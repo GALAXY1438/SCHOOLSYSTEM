@@ -1,0 +1,38 @@
+{
+  "name": "Parent Portal - SMS",
+  "short_name": "Parent Portal",
+  "description": "Monitor your children's progress, attendance, fees and communicate with the school.",
+  "start_url": "parent_login.php",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "lang": "en",
+  "icons": [
+    { "src": "assets/images/icon-96x96.png",   "sizes": "96x96",   "type": "image/png", "purpose": "any" },
+    { "src": "assets/images/icon-128x128.png", "sizes": "128x128", "type": "image/png", "purpose": "any" },
+    { "src": "assets/images/icon-152x152.png", "sizes": "152x152", "type": "image/png", "purpose": "any" },
+    { "src": "assets/images/icon-192x192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/images/icon-512x512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/images/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "assets/images/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "categories": ["education"],
+  "shortcuts": [
+    {
+      "name": "Dashboard",
+      "short_name": "Dashboard",
+      "description": "Parent dashboard",
+      "url": "parent_dashboard.php",
+      "icons": [{ "src": "assets/images/icon-96x96.png", "sizes": "96x96", "type": "image/png" }]
+    },
+    {
+      "name": "Announcements",
+      "short_name": "Announcements",
+      "description": "School announcements",
+      "url": "view_announcements.php",
+      "icons": [{ "src": "assets/images/icon-96x96.png", "sizes": "96x96", "type": "image/png" }]
+    }
+  ]
+}

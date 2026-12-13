@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title><?php echo $page_title ?? 'Teacher Portal'; ?> - SMS</title>
+
+    <!-- PWA Meta Tags -->
+    <meta name="description" content="Teacher Portal - Manage classes, attendance, grades and communicate with parents">
+    <meta name="theme-color" content="#673ab7">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Teacher Portal">
+
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest-teacher.json">
+
+    <!-- Icons -->
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/images/icon-96x96.png">
+    <link rel="apple-touch-icon" href="assets/images/icon-192x192.png">
+
+    <!-- Service Worker Registration -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.getRegistrations().then(registrations => {
+                    const stale = registrations.filter(r =>
+                        r.active && r.active.scriptURL &&
+                        (r.active.scriptURL.includes('-v1') || r.active.scriptURL.includes('-v2') ||
+                         r.active.scriptURL.includes('cache-v'))
+                    );
+                    return Promise.all(stale.map(r => r.unregister()));
+                }).then(() => {
+                    navigator.serviceWorker.register('service-worker-teacher.js', { scope: './' })
+                        .then(reg => console.log('Teacher SW registered', reg.scope))
+                        .catch(err => console.log('Teacher SW registration failed', err));
+                });
+            });
+        }
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        html, body {
+            font-family: 'Roboto', sans-serif;
+            background: #f5f5f5;
+            color: #212121;
+            overflow-x: hidden;
+            max-width: 100vw;
+            width: 100%;
+        }
+        
+        body {
+            padding-bottom: 90px;
+        }
+        
+        /* Sidebar - DESKTOP ONLY */
+        .sidebar {
+            display: none;
+        }
+        
+        /* Material UI App Bar */
+        .app-bar {
+            background: #ffffff;
+            color: #202124;
+            padding: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            width: 100%;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 100%;
+        }
+        
+        .app-title {
+            font-size: 20px;
+            font-weight: 600;
+            letter-spacing: 0;
+            color: #202124;
+        }
+        
+        .welcome-text {
+            font-size: 12px;
+            font-weight: 400;
+            margin-top: 2px;
+            color: #5f6368;
+        }
+        
+        .toolbar-actions {
+            display: flex;
+            gap: 4px;
+        }
+        
+        .icon-button {
+            background: #f8f9fa;
+            border: 1px solid #e0e0e0;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #5f6368;
+        }
+        
+        .icon-button:active {
+            background: #e8eaf6;
+            transform: scale(0.95);
+            color: #673ab7;
+        }
+        
+        .icon-button .material-icons {
+            font-size: 20px;
+        }
+        
+        /* Container */
+        .container {
+            max-width: 100%;
+            padding: 16px 16px 24px 16px;
+            width: 100%;
+            min-height: calc(100vh - 150px);
+        }
+        
+        /* Material Card */
+        .card {
+            background: white;
+            border-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 16px;
+            width: 100%;
+        }
+        
+        .card-content {
+            padding: 16px;
+        }
+        
+        /* Desktop - IMPROVED SIDEBAR */
+        @media (min-width: 769px) {
+            body {
+                padding-bottom: 0;
+                margin: 0;
+            }
+            
+            /* Hide Sidebar on Desktop */
+            .sidebar {
+                display: none !important;
+            }
+            
+            /* Adjust main content for no sidebar */
+            .app-bar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                width: 100%;
+                padding: 20px 32px;
+                z-index: 99;
+                box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+                background: #ffffff;
+            }
+            
+            .container {
+                margin-left: 0;
+                margin-top: 90px;
+                max-width: 100%;
+                padding: 32px;
+                min-height: calc(100vh - 90px);
+            }
+            
+            .toolbar {
+                max-width: 100%;
+                margin: 0;
+            }
+            
+            .app-title {
+                font-size: 28px;
+                font-weight: 600;
+                color: #202124;
+            }
+            
+            .welcome-text {
+                font-size: 15px;
+                margin-top: 4px;
+                color: #5f6368;
+            }
+            
+            .card-content {
+                padding: 20px;
+            }
+            
+            .icon-button {
+                width: 44px;
+                height: 44px;
+                background: #f8f9fa;
+                border: 1px solid #e0e0e0;
+                color: #5f6368;
+            }
+            
+            .icon-button:hover {
+                background: #e8eaf6;
+                transform: scale(1.05);
+                color: #673ab7;
+                border-color: #673ab7;
+            }
+            
+            .toolbar-actions {
+                gap: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar Navigation - DESKTOP ONLY -->
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <?php
+            // Get school settings for logo and name
+            try {
+                $db_header = (new Database())->connect();
+                $stmt_header = $db_header->query("SELECT school_name, school_logo FROM school_settings WHERE id = 1");
+                $school_settings = $stmt_header->fetch(PDO::FETCH_ASSOC);
+            } catch (Exception $e) {
+                $school_settings = ['school_name' => 'School Management System', 'school_logo' => ''];
+            }
+            ?>
+            
+            <?php if (!empty($school_settings['school_logo']) && file_exists($school_settings['school_logo'])): ?>
+            <div style="text-align: center;">
+                <img src="<?php echo htmlspecialchars($school_settings['school_logo']); ?>" 
+                     alt="School Logo" 
+                     style="width: 50px; height: 50px; object-fit: contain; background: white; border-radius: 12px; padding: 8px; margin-bottom: 12px;">
+                <h2 style="font-size: 16px; margin: 0; line-height: 1.3; font-weight: 600;"><?php echo htmlspecialchars($school_settings['school_name'] ?? 'SMS'); ?></h2>
+                <p style="font-size: 12px; margin: 4px 0 0 0; opacity: 0.9;">Teacher Portal</p>
+            </div>
+            <?php else: ?>
+            <h2>Teacher Portal</h2>
+            <p><?php echo htmlspecialchars($_SESSION['full_name']); ?></p>
+            <?php endif; ?>
+        </div>
+        
+        <div class="nav-menu">
+            <a href="teacher_dashboard.php" class="nav-item <?php echo (basename($_SERVER['PHP_SELF']) == 'teacher_dashboard.php') ? 'active' : ''; ?>">
+                <span class="material-icons">dashboard</span>
+                <span>Dashboard</span>
+            </a>
+            
+            <a href="my_classes.php" class="nav-item <?php echo (basename($_SERVER['PHP_SELF']) == 'my_classes.php') ? 'active' : ''; ?>">
+                <span class="material-icons">school</span>
+                <span>My Classes</span>
+            </a>
+            
+            <a href="my_students.php" class="nav-item <?php echo (basename($_SERVER['PHP_SELF']) == 'my_students.php') ? 'active' : ''; ?>">
+                <span class="material-icons">groups</span>
+                <span>My Students</span>
+            </a>
+            
+            <a href="teacher_homework.php" class="nav-item <?php echo (basename($_SERVER['PHP_SELF']) == 'teacher_homework.php') ? 'active' : ''; ?>">
+                <span class="material-icons">assignment</span>
+                <span>Homework</span>
+            </a>
+            
+            <a href="teacher_chat.php" class="nav-item <?php echo (basename($_SERVER['PHP_SELF']) == 'teacher_chat.php') ? 'active' : ''; ?>">
+                <span class="material-icons">chat</span>
+                <span>Live Chat</span>
+            </a>
+            
+            <a href="mark_attendance.php" class="nav-item <?php echo (basename($_SERVER['PHP_SELF']) == 'mark_attendance.php' || basename($_SERVER['PHP_SELF']) == 'attendance.php') ? 'active' : ''; ?>">
+                <span class="material-icons">how_to_reg</span>
+                <span>Attendance</span>
+            </a>
+            
+            <a href="grades.php" class="nav-item <?php echo (basename($_SERVER['PHP_SELF']) == 'grades.php') ? 'active' : ''; ?>">
+                <span class="material-icons">star</span>
+                <span>Grades</span>
+            </a>
+            
+            <a href="my_timetable.php" class="nav-item <?php echo (basename($_SERVER['PHP_SELF']) == 'my_timetable.php') ? 'active' : ''; ?>">
+                <span class="material-icons">schedule</span>
+                <span>My Timetable</span>
+            </a>
+            
+            <div class="nav-section">
+                <div class="nav-section-title">SETTINGS & TOOLS</div>
+                
+                <a href="my_account.php" class="nav-item <?php echo (basename($_SERVER['PHP_SELF']) == 'my_account.php') ? 'active' : ''; ?>">
+                    <span class="material-icons">account_circle</span>
+                    <span>My Account</span>
+                </a>
+                
+                <a href="teacher_tools.php" class="nav-item <?php echo (basename($_SERVER['PHP_SELF']) == 'teacher_tools.php') ? 'active' : ''; ?>">
+                    <span class="material-icons">build</span>
+                    <span>Teacher Tools</span>
+                </a>
+                
+                <a href="settings.php" class="nav-item <?php echo (basename($_SERVER['PHP_SELF']) == 'settings.php') ? 'active' : ''; ?>">
+                    <span class="material-icons">settings</span>
+                    <span>Settings</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Material UI App Bar -->
+    <div class="app-bar">
+        <div class="toolbar">
+            <div style="flex: 1; display: flex; align-items: center; gap: 16px;">
+                <?php if (isset($show_back_button) && $show_back_button): ?>
+                <button class="icon-button" onclick="window.location.href='<?php echo htmlspecialchars($back_url ?? 'teacher_dashboard.php'); ?>'" title="Back" style="background: #e8eaf6; border-color: #673ab7; color: #673ab7;">
+                    <span class="material-icons">arrow_back</span>
+                </button>
+                <?php endif; ?>
+                <div style="flex: 1;">
+                    <div class="app-title"><?php echo $page_title ?? 'Dashboard'; ?></div>
+                    <div class="welcome-text"><?php echo $page_subtitle ?? 'Welcome, ' . htmlspecialchars($_SESSION['full_name']); ?></div>
+                </div>
+            </div>
+            <div class="toolbar-actions">
+                <button class="icon-button" onclick="window.location.href='notifications.php'" title="Notifications">
+                    <span class="material-icons">notifications</span>
+                </button>
+                <button class="icon-button" onclick="window.location.href='my_account.php'" title="My Account">
+                    <span class="material-icons">account_circle</span>
+                </button>
+                <button class="icon-button" onclick="if(confirm('Are you sure you want to logout?')) window.location.href='logout.php'" title="Logout" style="background: #ffebee; border-color: #ffcdd2; color: #d32f2f;">
+                    <span class="material-icons">logout</span>
+                </button>
+            </div>
+        </div>
+    </div>

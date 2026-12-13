@@ -1,0 +1,550 @@
+<?php
+require_once 'config/database.php';
+require_once 'config/session.php';
+require_once 'includes/functions.php';
+require_once 'includes/sms_balance_helper.php';
+
+requireLogin();
+requireRole('super_admin');
+
+$db = (new Database())->connect();
+
+$message = '';
+$message_type = '';
+
+// Handle mark as read
+if (isset($_GET['mark_read'])) {
+    $notification_id = (int)$_GET['mark_read'];
+    try {
+        $stmt = $db->prepare("UPDATE notifications SET is_read = 1 WHERE id = ? AND user_id = ?");
+        $stmt->execute([$notification_id, $_SESSION['user_id']]);
+        header('Location: admin_notifications.php');
+        exit;
+    } catch (Exception $e) {
+        $message = "Error: " . $e->getMessage();
+        $message_type = 'error';
+    }
+}
+
+// Handle mark all as read
+if (isset($_GET['mark_all_read'])) {
+    try {
+        $stmt = $db->prepare("UPDATE notifications SET is_read = 1 WHERE user_id = ?");
+        $stmt->execute([$_SESSION['user_id']]);
+        $message = "All notifications marked as read!";
+        $message_type = 'success';
+    } catch (Exception $e) {
+        $message = "Error: " . $e->getMessage();
+        $message_type = 'error';
+    }
+}
+
+// Handle delete notification
+if (isset($_GET['delete'])) {
+    $notification_id = (int)$_GET['delete'];
+    try {
+        $stmt = $db->prepare("DELETE FROM notifications WHERE id = ? AND user_id = ?");
+        $stmt->execute([$notification_id, $_SESSION['user_id']]);
+        $message = "Notification deleted!";
+        $message_type = 'success';
+    } catch (Exception $e) {
+        $message = "Error: " . $e->getMessage();
+        $message_type = 'error';
+    }
+}
+
+// Get all notifications for current user
+try {
+    $stmt = $db->prepare("
+        SELECT * FROM notifications 
+        WHERE user_id = ? OR user_id IS NULL
+        ORDER BY created_at DESC
+    ");
+    $stmt->execute([$_SESSION['user_id']]);
+    $notifications = $stmt->fetchAll(PDO::FETCH_ASSOC);
+} catch (Exception $e) {
+    $notifications = [];
+    $message = "Error loading notifications. Please run setup script.";
+    $message_type = 'error';
+}
+
+// Get SMS balance
+$sms_balance = null;
+$sms_balance_error = null;
+
+// Get SMS settings from api_settings table
+try {
+    $stmt = $db->prepare("SELECT * FROM api_settings WHERE api_type = 'sms' LIMIT 1");
+    $stmt->execute();
+    $sms_settings = $stmt->fetch(PDO::FETCH_ASSOC);
+    
+    if ($sms_settings && !empty($sms_settings['api_key'])) {
+        try {
+            require_once 'includes/sms_helper.php';
+            $sms = new BlessedTextsSMS($sms_settings['api_key'], $sms_settings['sender_id']);
+            $balance_result = $sms->getBalance();
+            if ($balance_result['success']) {
+                $sms_balance = $balance_result['balance'];
+            } else {
+                $sms_balance_error = $balance_result['message'] ?? 'Unable to retrieve balance';
+            }
+        } catch (Exception $e) {
+            $sms_balance_error = 'Error: ' . $e->getMessage();
+        }
+    } else {
+        $sms_balance_error = 'SMS not configured';
+    }
+} catch (Exception $e) {
+    $sms_balance_error = 'SMS settings not found';
+}
+
+// Count unread notifications
+$unread_count = count(array_filter($notifications, fn($n) => !$n['is_read']));
+
+$page_title = "Admin Notifications";
+include 'includes/header.php';
+?>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+.notifications-page {
+    background: #f5f5f5;
+    min-height: 100vh;
+    padding: 24px;
+}
+
+.page-header {
+    background: linear-gradient(135deg, #1976d2 0%, #1565c0 100%);
+    padding: 32px 24px;
+    color: white;
+    border-radius: 8px;
+    margin-bottom: 24px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.page-title {
+    font-size: 28px;
+    font-weight: 500;
+    margin: 0 0 8px 0;
+}
+
+.page-subtitle {
+    font-size: 16px;
+    opacity: 0.9;
+    margin: 0;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+.stat-card {
+    background: white;
+    padding: 24px;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    border-left: 4px solid #1976d2;
+    transition: all 0.3s;
+}
+
+.stat-card:hover {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    transform: translateY(-2px);
+}
+
+.stat-card.sms { border-left-color: #2e7d32; }
+.stat-card.unread { border-left-color: #f57c00; }
+.stat-card.total { border-left-color: #1976d2; }
+
+.stat-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.stat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.stat-icon.blue { background: #e3f2fd; color: #1976d2; }
+.stat-icon.green { background: #e8f5e9; color: #2e7d32; }
+.stat-icon.orange { background: #fff3e0; color: #f57c00; }
+
+.stat-value {
+    font-size: 36px;
+    font-weight: 500;
+    color: #202124;
+    margin-bottom: 4px;
+}
+
+.stat-label {
+    font-size: 14px;
+    color: #5f6368;
+}
+
+.actions-bar {
+    background: white;
+    padding: 16px 24px;
+    border-radius: 8px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    transition: all 0.2s;
+}
+
+.btn-primary {
+    background: #1976d2;
+    color: white;
+}
+
+.btn-primary:hover {
+    background: #1565c0;
+    box-shadow: 0 2px 8px rgba(25, 118, 210, 0.3);
+}
+
+.btn-success {
+    background: #2e7d32;
+    color: white;
+}
+
+.btn-success:hover {
+    background: #1b5e20;
+}
+
+.btn-outlined {
+    background: transparent;
+    color: #5f6368;
+    border: 1px solid #dadce0;
+}
+
+.btn-outlined:hover {
+    background: #f8f9fa;
+}
+
+.notifications-container {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    overflow: hidden;
+}
+
+.notification-item {
+    padding: 20px 24px;
+    border-bottom: 1px solid #f0f0f0;
+    display: flex;
+    gap: 16px;
+    transition: all 0.2s;
+}
+
+.notification-item:hover {
+    background: #f8f9fa;
+}
+
+.notification-item:last-child {
+    border-bottom: none;
+}
+
+.notification-item.unread {
+    background: #e3f2fd;
+    border-left: 4px solid #1976d2;
+}
+
+.notification-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.notification-icon.success { background: #e8f5e9; color: #2e7d32; }
+.notification-icon.info { background: #e3f2fd; color: #1976d2; }
+.notification-icon.warning { background: #fff3e0; color: #f57c00; }
+.notification-icon.error { background: #ffebee; color: #d32f2f; }
+
+.notification-content {
+    flex: 1;
+}
+
+.notification-title {
+    font-size: 16px;
+    font-weight: 500;
+    color: #202124;
+    margin: 0 0 8px 0;
+}
+
+.notification-message {
+    font-size: 14px;
+    color: #5f6368;
+    margin: 0 0 8px 0;
+    line-height: 1.5;
+}
+
+.notification-time {
+    font-size: 12px;
+    color: #9aa0a6;
+}
+
+.notification-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.btn-icon {
+    padding: 8px;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 80px 20px;
+}
+
+.empty-state .material-icons {
+    font-size: 80px;
+    color: #e0e0e0;
+    margin-bottom: 16px;
+}
+
+.alert {
+    padding: 16px 24px;
+    border-radius: 8px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.alert-success {
+    background: #e8f5e9;
+    color: #2e7d32;
+    border-left: 4px solid #4caf50;
+}
+
+.alert-error {
+    background: #ffebee;
+    color: #c62828;
+    border-left: 4px solid #f44336;
+}
+
+@media (max-width: 768px) {
+    .notifications-page {
+        padding: 16px;
+    }
+    
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .actions-bar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .notification-item {
+        flex-direction: column;
+    }
+}
+</style>
+
+<div class="notifications-page">
+    <?php if ($message): ?>
+    <div class="alert alert-<?php echo $message_type; ?>">
+        <span class="material-icons"><?php echo $message_type == 'success' ? 'check_circle' : 'error'; ?></span>
+        <span><?php echo htmlspecialchars($message); ?></span>
+    </div>
+    <?php endif; ?>
+
+    <div class="page-header">
+        <h1 class="page-title">Admin Notifications</h1>
+        <p class="page-subtitle">Stay updated with important system alerts and messages</p>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="stats-grid">
+        <div class="stat-card sms">
+            <div class="stat-header">
+                <div class="stat-icon green">
+                    <span class="material-icons">sms</span>
+                </div>
+                <div>
+                    <div class="stat-label">SMS Balance</div>
+                </div>
+            </div>
+            <div class="stat-value">
+                <?php echo $sms_balance !== null ? number_format($sms_balance) : 'N/A'; ?>
+            </div>
+            <div class="stat-label">
+                <?php if ($sms_balance !== null): ?>
+                    <?php 
+                    if ($sms_balance < 500) echo '<span style="color: #d32f2f;">⚠️ Critical - Recharge Now</span>';
+                    elseif ($sms_balance < 1000) echo '<span style="color: #f57c00;">⚠️ Low Balance</span>';
+                    else echo '<span style="color: #2e7d32;">✓ Healthy Balance</span>';
+                    ?>
+                <?php else: ?>
+                    <span style="color: #d32f2f; font-size: 12px;"><?php echo htmlspecialchars($sms_balance_error); ?></span>
+                    <br>
+                    <a href="settings.php" style="color: #1976d2; font-size: 12px; text-decoration: none; margin-top: 4px; display: inline-block;">
+                        <span class="material-icons" style="font-size: 14px; vertical-align: middle;">settings</span>
+                        Configure SMS
+                    </a>
+                <?php endif; ?>
+            </div>
+        </div>
+
+        <div class="stat-card unread">
+            <div class="stat-header">
+                <div class="stat-icon orange">
+                    <span class="material-icons">notifications_active</span>
+                </div>
+                <div>
+                    <div class="stat-label">Unread Notifications</div>
+                </div>
+            </div>
+            <div class="stat-value"><?php echo $unread_count; ?></div>
+            <div class="stat-label">Requires attention</div>
+        </div>
+
+        <div class="stat-card total">
+            <div class="stat-header">
+                <div class="stat-icon blue">
+                    <span class="material-icons">inbox</span>
+                </div>
+                <div>
+                    <div class="stat-label">Total Notifications</div>
+                </div>
+            </div>
+            <div class="stat-value"><?php echo count($notifications); ?></div>
+            <div class="stat-label">All messages</div>
+        </div>
+    </div>
+
+    <!-- Actions Bar -->
+    <div class="actions-bar">
+        <div>
+            <h3 style="margin: 0; font-size: 18px; color: #202124;">All Notifications</h3>
+        </div>
+        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+            <a href="recharge_sms.php" class="btn btn-primary">
+                <span class="material-icons">add_card</span>
+                Recharge SMS
+            </a>
+            <?php if ($sms_balance !== null): ?>
+            <a href="sms.php" class="btn btn-outlined">
+                <span class="material-icons">sms</span>
+                Send SMS
+            </a>
+            <?php endif; ?>
+            <?php if ($unread_count > 0): ?>
+            <a href="?mark_all_read=1" class="btn btn-success">
+                <span class="material-icons">done_all</span>
+                Mark All Read
+            </a>
+            <?php endif; ?>
+        </div>
+    </div>
+
+    <!-- Notifications List -->
+    <div class="notifications-container">
+        <?php if (empty($notifications)): ?>
+        <div class="empty-state">
+            <span class="material-icons">notifications_none</span>
+            <h3 style="margin: 0 0 8px 0; color: #5f6368;">No Notifications</h3>
+            <p style="margin: 0; color: #9aa0a6;">You're all caught up! No notifications to display.</p>
+        </div>
+        <?php else: ?>
+            <?php foreach ($notifications as $notification): ?>
+            <div class="notification-item <?php echo !$notification['is_read'] ? 'unread' : ''; ?>">
+                <div class="notification-icon <?php echo $notification['type'] ?? 'info'; ?>">
+                    <span class="material-icons">
+                        <?php
+                        switch ($notification['type'] ?? 'info') {
+                            case 'success': echo 'check_circle'; break;
+                            case 'warning': echo 'warning'; break;
+                            case 'error': echo 'error'; break;
+                            default: echo 'info'; break;
+                        }
+                        ?>
+                    </span>
+                </div>
+                
+                <div class="notification-content">
+                    <h4 class="notification-title"><?php echo htmlspecialchars($notification['title']); ?></h4>
+                    <p class="notification-message"><?php echo htmlspecialchars($notification['message']); ?></p>
+                    <p class="notification-time">
+                        <?php
+                        $time = strtotime($notification['created_at']);
+                        $diff = time() - $time;
+                        
+                        if ($diff < 60) {
+                            echo 'Just now';
+                        } elseif ($diff < 3600) {
+                            echo floor($diff / 60) . ' minutes ago';
+                        } elseif ($diff < 86400) {
+                            echo floor($diff / 3600) . ' hours ago';
+                        } elseif ($diff < 604800) {
+                            echo floor($diff / 86400) . ' days ago';
+                        } else {
+                            echo date('M d, Y g:i A', $time);
+                        }
+                        ?>
+                    </p>
+                </div>
+                
+                <div class="notification-actions">
+                    <?php if (!$notification['is_read']): ?>
+                    <a href="?mark_read=<?php echo $notification['id']; ?>" class="btn btn-outlined btn-icon" title="Mark as read">
+                        <span class="material-icons">done</span>
+                    </a>
+                    <?php endif; ?>
+                    
+                    <a href="?delete=<?php echo $notification['id']; ?>" class="btn btn-outlined btn-icon" title="Delete" onclick="return confirm('Delete this notification?')">
+                        <span class="material-icons">delete</span>
+                    </a>
+                </div>
+            </div>
+            <?php endforeach; ?>
+        <?php endif; ?>
+    </div>
+</div>
+
+<?php include 'includes/footer.php'; ?>

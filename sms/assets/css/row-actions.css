@@ -1,0 +1,73 @@
+/* ============================================================
+   ROW ACTIONS MENU — collapses table action buttons into a
+   single "Actions" dropdown. Applied automatically by
+   assets/js/row-actions.js to any table with an Actions column.
+   ============================================================ */
+
+.ra-wrap { position: relative; display: inline-block; }
+
+.ra-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 28px;
+    padding: 0 10px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--mono-text);
+    background: transparent;
+    border: 1px solid var(--mono-border);
+    border-radius: 6px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.ra-btn:hover { background: var(--mono-hover); border-color: var(--mono-border-strong); }
+.ra-btn .material-icons { font-size: 16px; }
+.ra-wrap.open .ra-btn {
+    background: var(--mono-solid);
+    color: var(--mono-on-solid);
+    border-color: var(--mono-solid);
+}
+
+.ra-menu {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 3000;
+    display: none;
+    min-width: 190px;
+    max-height: 60vh;
+    overflow-y: auto;
+    padding: 6px;
+    background: var(--mono-surface);
+    border: 1px solid var(--mono-border);
+    border-radius: 8px;
+    box-shadow: var(--mono-shadow);
+}
+.ra-wrap.open .ra-menu { display: block; }
+
+.ra-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 7px 10px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--mono-text);
+    font-family: inherit;
+    font-size: 12.5px;
+    text-align: left;
+    cursor: pointer;
+}
+.ra-item .material-icons { font-size: 16px; color: var(--mono-text-2); }
+.ra-item:hover { background: var(--mono-hover); }
+.ra-item.is-danger .material-icons { color: var(--mono-text); }
+.ra-item-label { white-space: nowrap; }
+
+.ra-sep { height: 1px; margin: 4px 2px; background: var(--mono-border); }
+
+.ra-original { display: none !important; }

@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMS Gateway Setup Guide</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Roboto', sans-serif;
+        }
+        
+        body {
+            background: #f5f5f5;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            padding: 40px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #202124;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .subtitle {
+            color: #5f6368;
+            margin-bottom: 30px;
+            font-size: 16px;
+        }
+        
+        .status-box {
+            background: #e8f5e9;
+            border-left: 4px solid #4caf50;
+            padding: 20px;
+            border-radius: 4px;
+            margin-bottom: 30px;
+        }
+        
+        .status-box h3 {
+            color: #2e7d32;
+            margin-bottom: 10px;
+        }
+        
+        .status-box ul {
+            margin-left: 20px;
+            color: #5f6368;
+            line-height: 1.8;
+        }
+        
+        .warning-box {
+            background: #fff3e0;
+            border-left: 4px solid #f57c00;
+            padding: 20px;
+            border-radius: 4px;
+            margin-bottom: 30px;
+        }
+        
+        .warning-box h3 {
+            color: #f57c00;
+            margin-bottom: 10px;
+        }
+        
+        .step {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+        
+        .step-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            background: #1976d2;
+            color: white;
+            border-radius: 50%;
+            font-weight: 700;
+            margin-right: 12px;
+        }
+        
+        .step h3 {
+            color: #202124;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .code-block {
+            background: #263238;
+            color: #aed581;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        
+        .code-block .comment {
+            color: #78909c;
+        }
+        
+        .code-block .string {
+            color: #ffab91;
+        }
+        
+        .code-block .keyword {
+            color: #81d4fa;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background: #1976d2;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            font-weight: 500;
+            margin-right: 10px;
+            margin-top: 10px;
+        }
+        
+        .btn:hover {
+            background: #1565c0;
+        }
+        
+        .btn-success {
+            background: #2e7d32;
+        }
+        
+        .btn-success:hover {
+            background: #1b5e20;
+        }
+        
+        .info-box {
+            background: #e3f2fd;
+            padding: 16px;
+            border-radius: 4px;
+            margin: 15px 0;
+        }
+        
+        .info-box strong {
+            color: #1976d2;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>
+        <span class="material-icons" style="font-size: 36px; color: #1976d2;">send</span>
+        SMS Gateway Setup Guide
+    </h1>
+    <p class="subtitle">Configure real SMS sending in 3 easy steps</p>
+    
+    <div class="status-box">
+        <h3>✅ Current Status - Everything Working!</h3>
+        <ul>
+            <li>SMS interface: Working perfectly</li>
+            <li>Phone numbers: Retrieved correctly from database</li>
+            <li>Message formatting: Complete with student results</li>
+            <li>Selection & Preview: Fully functional</li>
+        </ul>
+    </div>
+    
+    <div class="warning-box">
+        <h3>⚠️ Why "Sent: 1" but No SMS Received?</h3>
+        <p style="color: #5f6368; margin-top: 10px;">
+            The system is currently using a <strong>placeholder function</strong> that simulates SMS sending. 
+            This is why it says "Sent: 1" but no actual SMS was delivered. 
+            You need to configure a real SMS gateway to send actual messages.
+        </p>
+    </div>
+    
+    <div class="step">
+        <h3>
+            <span class="step-number">1</span>
+            Choose SMS Gateway
+        </h3>
+        <p style="color: #5f6368; margin-bottom: 15px;">
+            Select an SMS provider based on your location and needs:
+        </p>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px;">
+            <div style="border: 2px solid #4caf50; border-radius: 8px; padding: 16px;">
+                <h4 style="color: #2e7d32; margin-bottom: 8px;">🇰🇪 Africa's Talking</h4>
+                <p style="font-size: 14px; color: #5f6368; margin-bottom: 10px;">
+                    Best for Kenya & East Africa<br>
+                    ~KES 0.80 per SMS (~$0.006)<br>
+                    Easy integration, reliable
+                </p>
+                <a href="https://africastalking.com/" target="_blank" class="btn btn-success">Sign Up →</a>
+            </div>
+            
+            <div style="border: 2px solid #1976d2; border-radius: 8px; padding: 16px;">
+                <h4 style="color: #1976d2; margin-bottom: 8px;">🌍 Twilio</h4>
+                <p style="font-size: 14px; color: #5f6368; margin-bottom: 10px;">
+                    International coverage<br>
+                    ~$0.01-0.05 per SMS<br>
+                    Global reach, many features
+                </p>
+                <a href="https://www.twilio.com/" target="_blank" class="btn">Sign Up →</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="step">
+        <h3>
+            <span class="step-number">2</span>
+            Install SMS SDK
+        </h3>
+        <p style="color: #5f6368; margin-bottom: 15px;">
+            Open Command Prompt (CMD) or PowerShell and run:
+        </p>
+        
+        <div class="info-box">
+            <strong>For Africa's Talking:</strong>
+        </div>
+        <div class="code-block">
+cd C:\xampp\htdocs\Humanresourse\sms
+composer require africastalking/africastalking
+        </div>
+        
+        <div class="info-box">
+            <strong>For Twilio:</strong>
+        </div>
+        <div class="code-block">
+cd C:\xampp\htdocs\Humanresourse\sms
+composer require twilio/sdk
+        </div>
+        
+        <p style="color: #5f6368; margin-top: 15px; font-size: 14px;">
+            <strong>Don't have Composer?</strong> Download from 
+            <a href="https://getcomposer.org/download/" target="_blank" style="color: #1976d2;">getcomposer.org</a>
+        </p>
+    </div>
+    
+    <div class="step">
+        <h3>
+            <span class="step-number">3</span>
+            Update sendSMS() Function
+        </h3>
+        <p style="color: #5f6368; margin-bottom: 15px;">
+            Open <code>send_results_sms.php</code> and find the <code>sendSMS()</code> function (around line 200).
+            Replace it with one of these:
+        </p>
+        
+        <div class="info-box">
+            <strong>Option A: Africa's Talking (Recommended for Kenya)</strong>
+        </div>
+        <div class="code-block">
+<span class="keyword">function</span> sendSMS($phone, $message) {
+    <span class="keyword">require_once</span> __DIR__ . <span class="string">'/vendor/autoload.php'</span>;
+    
+    <span class="comment">// Get from africastalking.com dashboard</span>
+    $username = <span class="string">"sandbox"</span>;  <span class="comment">// Use "sandbox" for testing</span>
+    $apiKey = <span class="string">"YOUR_API_KEY_HERE"</span>;  <span class="comment">// Replace with your API key</span>
+    
+    <span class="keyword">try</span> {
+        $AT = <span class="keyword">new</span> AfricasTalking\SDK\AfricasTalking($username, $apiKey);
+        $sms = $AT->sms();
+        
+        $result = $sms->send([
+            <span class="string">'to'</span> => $phone,
+            <span class="string">'message'</span> => $message
+        ]);
+        
+        <span class="keyword">if</span> (isset($result[<span class="string">'SMSMessageData'</span>][<span class="string">'Recipients'</span>][0])) {
+            $status = $result[<span class="string">'SMSMessageData'</span>][<span class="string">'Recipients'</span>][0][<span class="string">'status'</span>];
+            <span class="keyword">return</span> $status === <span class="string">'Success'</span>;
+        }
+        
+        <span class="keyword">return false</span>;
+        
+    } <span class="keyword">catch</span> (Exception $e) {
+        error_log(<span class="string">"SMS Error: "</span> . $e->getMessage());
+        <span class="keyword">return false</span>;
+    }
+}
+        </div>
+        
+        <div class="info-box" style="margin-top: 30px;">
+            <strong>Option B: Twilio (International)</strong>
+        </div>
+        <div class="code-block">
+<span class="keyword">function</span> sendSMS($phone, $message) {
+    <span class="keyword">require_once</span> __DIR__ . <span class="string">'/vendor/autoload.php'</span>;
+    
+    <span class="comment">// Get from twilio.com dashboard</span>
+    $sid = <span class="string">"YOUR_ACCOUNT_SID"</span>;
+    $token = <span class="string">"YOUR_AUTH_TOKEN"</span>;
+    $twilioNumber = <span class="string">"YOUR_TWILIO_NUMBER"</span>;  <span class="comment">// e.g., +15551234567</span>
+    
+    <span class="keyword">try</span> {
+        $client = <span class="keyword">new</span> Twilio\Rest\Client($sid, $token);
+        
+        $result = $client->messages->create(
+            $phone,
+            [
+                <span class="string">'from'</span> => $twilioNumber,
+                <span class="string">'body'</span> => $message
+            ]
+        );
+        
+        <span class="keyword">return</span> $result->status !== <span class="string">'failed'</span>;
+        
+    } <span class="keyword">catch</span> (Exception $e) {
+        error_log(<span class="string">"SMS Error: "</span> . $e->getMessage());
+        <span class="keyword">return false</span>;
+    }
+}
+        </div>
+    </div>
+    
+    <div class="step">
+        <h3>
+            <span class="step-number">4</span>
+            Test & Go Live!
+        </h3>
+        <p style="color: #5f6368; margin-bottom: 15px;">
+            After updating the code:
+        </p>
+        <ol style="margin-left: 20px; color: #5f6368; line-height: 2;">
+            <li>Save the file</li>
+            <li>Go to SMS interface: <code>new_exams.php</code> → Send SMS tab</li>
+            <li>Select 1-2 students for testing</li>
+            <li>Click "Send SMS to Selected"</li>
+            <li>Check your phone for the SMS!</li>
+            <li>If successful, send to all students</li>
+        </ol>
+        
+        <div style="margin-top: 20px;">
+            <a href="new_exams.php" class="btn btn-success">Go to SMS Interface →</a>
+            <a href="verify_parent_phones.php" class="btn">Verify Phone Numbers</a>
+        </div>
+    </div>
+    
+    <div style="background: #e3f2fd; padding: 20px; border-radius: 8px; margin-top: 30px;">
+        <h3 style="color: #1976d2; margin-bottom: 10px;">💡 Pro Tips</h3>
+        <ul style="margin-left: 20px; color: #5f6368; line-height: 1.8;">
+            <li>Use <strong>sandbox mode</strong> for testing (Africa's Talking)</li>
+            <li>Test with <strong>1-2 numbers</strong> before bulk sending</li>
+            <li>Check your <strong>account balance</strong> before sending</li>
+            <li>Monitor <strong>delivery status</strong> in gateway dashboard</li>
+            <li>Keep <strong>API credentials secure</strong> (use .env file)</li>
+        </ul>
+    </div>
+    
+    <div style="text-align: center; margin-top: 40px; padding-top: 30px; border-top: 2px solid #e0e0e0;">
+        <p style="color: #5f6368; margin-bottom: 15px;">
+            Need more help? Check the detailed documentation:
+        </p>
+        <a href="CONFIGURE_SMS_GATEWAY.md" class="btn">Full Documentation</a>
+        <a href="SMS_INTEGRATION_README.md" class="btn">Integration Guide</a>
+    </div>
+</div>
+
+</body>
+</html>

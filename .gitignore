@@ -1,0 +1,45 @@
+# ============================================================
+#  Sensitive — never commit
+# ============================================================
+.env
+**/.env
+**/.env.*
+!**/.env.example
+
+# Database dumps & backups
+sms1.sql
+*.backup
+*.sql.gz
+**/backups/
+
+# Logs & debug output
+*.log
+*_logs.txt
+*_debug.txt
+debug_save_*.txt
+channel_registration_debug.txt
+payment_debug.txt
+payment_api_logs.txt
+
+# Runtime uploads / user-uploaded data
+**/uploads/*
+!**/uploads/.htaccess
+
+# Runtime caches & local install state
+**/cache/*
+!**/cache/.htaccess
+!**/cache/index.php
+**/install.lock
+
+# Redundant library archives
+*.zip
+
+# ============================================================
+#  OS / editor
+# ============================================================
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/
+.kiro/
