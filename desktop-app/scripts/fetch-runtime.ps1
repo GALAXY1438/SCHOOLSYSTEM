@@ -52,6 +52,20 @@ if ([string]::IsNullOrWhiteSpace($PgSource)) {
     Copy-Tree $PgSource $pgDest $pgSkip
 }
 
+Write-Host '== Bundling VC++ runtime ==' -ForegroundColor Cyan
+# PHP and PostgreSQL are built with MSVC and need the Visual C++ runtime. A
+# clean Windows machine may not have it, so ship the DLLs next to each
+# executable (Windows searches the executable's own folder first).
+$vcDlls = @('vcruntime140.dll', 'vcruntime140_1.dll', 'msvcp140.dll', 'concrt140.dll')
+foreach ($dest in @($phpDest, (Join-Path $pgDest 'bin'))) {
+    if (-not (Test-Path $dest)) { continue }
+    foreach ($dll in $vcDlls) {
+        $src = Join-Path $env:WINDIR "System32\$dll"
+        if (Test-Path $src) { Copy-Item $src (Join-Path $dest $dll) -Force }
+    }
+    Write-Host "  VC++ runtime -> $dest"
+}
+
 $phpMb = [math]::Round((Get-ChildItem $phpDest -Recurse -File | Measure-Object Length -Sum).Sum / 1MB, 1)
 $pgMb  = if (Test-Path $pgDest) { [math]::Round((Get-ChildItem $pgDest -Recurse -File | Measure-Object Length -Sum).Sum / 1MB, 1) } else { 0 }
 Write-Host ''

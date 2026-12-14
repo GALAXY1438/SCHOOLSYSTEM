@@ -146,6 +146,18 @@ function isPortOpen(port) {
     });
 }
 
+function waitForPort(port, timeoutMs = 20000) {
+    const deadline = Date.now() + timeoutMs;
+    return new Promise((resolve, reject) => {
+        const tick = async () => {
+            if (await isPortOpen(port)) return resolve(true);
+            if (Date.now() > deadline) return reject(new Error(`no server on 127.0.0.1:${port}`));
+            setTimeout(tick, 500);
+        };
+        tick();
+    });
+}
+
 async function startBundledPostgres() {
     const initdb = findPgBin('initdb');
     const pgCtl = findPgBin('pg_ctl');
@@ -166,6 +178,19 @@ async function startBundledPostgres() {
         '-o', `-p ${PG_PORT} -h 127.0.0.1`,
         '-w', 'start'
     ], true);
+
+    // `postgres.exe` refuses to run with administrator rights. If the app was
+    // launched elevated the start silently fails, so surface a clear hint
+    // instead of hanging later on a database connection error.
+    try {
+        await waitForPort(PG_PORT);
+    } catch (e) {
+        throw new Error(
+            `The bundled database did not start (${e.message}).\n\n` +
+            'If you opened the app with "Run as administrator", close it and open it ' +
+            'normally — the local database will not run elevated.'
+        );
+    }
     pgStarted = true;
 }
 
