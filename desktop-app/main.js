@@ -17,6 +17,7 @@
  */
 
 const { app, BrowserWindow, dialog, shell, Menu } = require('electron');
+const { autoUpdater } = require('electron-updater');
 const { spawn } = require('child_process');
 const path = require('path');
 const fs = require('fs');
@@ -25,12 +26,16 @@ const net = require('net');
 
 const PACKAGED = app.isPackaged;
 
+// Taskbar / window icon. Installed builds already carry this as the exe icon;
+// this only matters when running from source (`npm start`).
+const WINDOW_ICON = path.join(__dirname, 'build', 'Dsms.ico');
+
 // ── Location of the PHP web application -------------------------------------
 // Packaged install: copied into the user's writable school folder at first run.
-// Development:     served straight from the repo's `mainschool/` folder.
+// Development:     served straight from the repo's `sms/` folder.
 const BUNDLED_WEB = PACKAGED
     ? path.join(process.resourcesPath, 'app')
-    : path.resolve(__dirname, '..', 'mainschool');
+    : path.resolve(__dirname, '..', 'sms');
 
 // ── Optional bundled runtimes (php/, pgsql/) shipped with the installer ------
 const BUNDLED_RUNTIME = PACKAGED
@@ -64,14 +69,95 @@ function copyDir(src, dest, skip = []) {
     }
 }
 
+// Never overwrite these when refreshing a school's copy of the application:
+// its database settings, its "set-up complete" marker, and its own data.
+const SCHOOL_DATA_SKIP = ['node_modules', '.git', '.env', 'install.lock', 'backups', 'uploads'];
+
+// Remembers which application version a school's local copy was taken from, so
+// a desktop update can refresh the code without touching the school's data.
+const SCHOOL_VERSION_FILE = path.join(SCHOOL_DIR, '.app-version');
+
+function readSchoolCodeVersion() {
+    try { return fs.readFileSync(SCHOOL_VERSION_FILE, 'utf8').trim(); } catch (_) { return ''; }
+}
+
+// Give this school its own copy of the application on first run, and refresh
+// that copy whenever the desktop app is updated — always preserving data.
+function syncSchoolCode() {
+    const current = app.getVersion();
+    const exists = fs.existsSync(WEB_ROOT);
+    if (exists && readSchoolCodeVersion() === current) return;
+
+    copyDir(BUNDLED_WEB, WEB_ROOT, SCHOOL_DATA_SKIP);
+    try { fs.writeFileSync(SCHOOL_VERSION_FILE, current, 'utf8'); } catch (_) { /* ignore */ }
+    logUpdate(exists
+        ? `Refreshed application files to v${current}.`
+        : `Installed application files (v${current}).`);
+}
+
+// Writable folders the web app expects (uploaded photos, documents, ...).
+const UPLOAD_SUBDIRS = [
+    'profiles',
+    'school',
+    'school_resources',
+    'newsletters',
+    'assignments',
+    'student_documents',
+    'students/photos',
+    'students/documents',
+    'students/id_cards'
+];
+
+// The installer ships no .env, so a fresh school gets a neutral local one that
+// points at this machine's own bundled PostgreSQL cluster.
+function ensureEnvFile() {
+    const envPath = path.join(WEB_ROOT, '.env');
+    if (fs.existsSync(envPath)) return;
+    const lines = [
+        '# School Management System - local desktop configuration',
+        'APP_NAME="School Management System"',
+        'APP_ENV=production',
+        'APP_DEBUG=false',
+        'SCHOOL_NAME="Your School Name"',
+        '',
+        '# Database (private local PostgreSQL for this school)',
+        'DB_DRIVER=pgsql',
+        'DB_HOST=127.0.0.1',
+        'DB_PORT=' + PG_PORT,
+        'DB_USER=admin',
+        'DB_PASS=admin',
+        'DB_NAME=sms1',
+        '',
+        'ACADEMIC_YEAR=' + new Date().getFullYear(),
+        'CURRENT_TERM=1',
+        '',
+        'RATE_LIMIT_ATTEMPTS=5',
+        'RATE_LIMIT_WINDOW=300',
+        'MAX_UPLOAD_SIZE=5242880',
+        'ALLOWED_EXTENSIONS=jpg,jpeg,png,pdf,doc,docx',
+        'SESSION_LIFETIME=3600',
+        ''
+    ];
+    fs.writeFileSync(envPath, lines.join('\r\n'), 'utf8');
+}
+
+function ensureUploadFolders() {
+    for (const sub of UPLOAD_SUBDIRS) {
+        fs.mkdirSync(path.join(WEB_ROOT, 'uploads', sub), { recursive: true });
+    }
+}
+
 function ensureSchoolFolders() {
     fs.mkdirSync(SCHOOL_DIR, { recursive: true });
     fs.mkdirSync(LOG_DIR, { recursive: true });
-    if (PACKAGED && !fs.existsSync(WEB_ROOT)) {
-        // First launch for this school: clone the application locally so this
-        // school owns its files and its own database from now on.
-        copyDir(BUNDLED_WEB, WEB_ROOT, ['node_modules', '.git']);
-    }
+    // First launch: clone the application locally so this school owns its files
+    // and its own database from now on. On later launches after an update, the
+    // same call refreshes the code while preserving the school's data.
+    if (PACKAGED) syncSchoolCode();
+    // A brand-new school starts with zero data: a neutral .env and empty
+    // upload folders, so the setup wizard runs against an empty database.
+    ensureEnvFile();
+    ensureUploadFolders();
 }
 
 function findPhp() {
@@ -269,6 +355,7 @@ function createWindow(port) {
         backgroundColor: '#f5f5f5',
         show: false,
         autoHideMenuBar: true,
+        icon: fs.existsSync(WINDOW_ICON) ? WINDOW_ICON : undefined,
         webPreferences: {
             preload: path.join(__dirname, 'preload.js'),
             contextIsolation: true,
@@ -288,6 +375,70 @@ function createWindow(port) {
 
     mainWindow.once('ready-to-show', () => mainWindow.show());
     mainWindow.on('closed', () => { mainWindow = null; });
+}
+
+// ── Application updates (GitHub Releases) ------------------------------------
+// Every start of an installed build quietly asks GitHub whether a newer release
+// exists. The outcome is always written to logs/updates.log so it can be
+// verified; the user is only interrupted when there is something to install.
+
+function logUpdate(line) {
+    try {
+        fs.mkdirSync(LOG_DIR, { recursive: true });
+        fs.appendFileSync(
+            path.join(LOG_DIR, 'updates.log'),
+            `[${new Date().toISOString()}] ${line}\r\n`
+        );
+    } catch (_) { /* logging must never break startup */ }
+}
+
+function setupAutoUpdate() {
+    if (!PACKAGED) {
+        logUpdate('Skipped update check: running from source, not an installed build.');
+        return;
+    }
+
+    autoUpdater.autoDownload = false;          // ask the school before downloading
+    autoUpdater.autoInstallOnAppQuit = true;
+
+    autoUpdater.on('checking-for-update', () => logUpdate('Checking GitHub for updates...'));
+    autoUpdater.on('update-not-available', (info) => logUpdate(`Up to date (installed v${app.getVersion()}, latest v${info.version}).`));
+    autoUpdater.on('error', (err) => logUpdate('Update error: ' + (err && err.message ? err.message : String(err))));
+
+    autoUpdater.on('update-available', (info) => {
+        logUpdate(`Update available: v${info.version}`);
+        const choice = dialog.showMessageBoxSync(mainWindow, {
+            type: 'info',
+            title: 'Update available',
+            message: `A new version of the School Management System is available (v${info.version}).`,
+            detail: 'Download it now? It will be installed the next time the app restarts.',
+            buttons: ['Download', 'Later'],
+            defaultId: 0,
+            cancelId: 1
+        });
+        if (choice === 0) {
+            autoUpdater.downloadUpdate().catch((e) => logUpdate('Download failed: ' + e.message));
+        }
+    });
+
+    autoUpdater.on('download-progress', (p) => logUpdate(`Downloading update: ${Math.round(p.percent)}%`));
+
+    autoUpdater.on('update-downloaded', (info) => {
+        logUpdate(`Update downloaded: v${info.version}`);
+        const choice = dialog.showMessageBoxSync(mainWindow, {
+            type: 'info',
+            title: 'Update ready',
+            message: `Version ${info.version} has been downloaded.`,
+            detail: 'Restart now to finish installing it?',
+            buttons: ['Restart now', 'Later'],
+            defaultId: 0,
+            cancelId: 1
+        });
+        if (choice === 0) autoUpdater.quitAndInstall();
+    });
+
+    autoUpdater.checkForUpdates()
+        .catch((e) => logUpdate('Update check failed: ' + (e && e.message ? e.message : String(e))));
 }
 
 // ── App lifecycle ------------------------------------------------------------
@@ -316,6 +467,9 @@ if (!gotLock) {
             );
             app.quit();
         }
+
+        // Ask GitHub for a newer release in the background, once the window is up.
+        setTimeout(setupAutoUpdate, 2500);
 
         app.on('activate', () => {
             if (BrowserWindow.getAllWindows().length === 0 && mainWindow === null) {

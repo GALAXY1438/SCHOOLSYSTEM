@@ -271,6 +271,19 @@ body .card { background: var(--mono-surface) !important; border: 1px solid var(-
 .preview { margin-top: 7px; font-size: 11.5px; color: var(--mono-muted); }
 .preview strong { color: var(--mono-text); }
 
+.recipient-list-wrap { margin-top: 8px; border: 1px solid var(--mono-border); border-radius: 8px; overflow: hidden; }
+.recipient-list-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 10px; background: var(--mono-surface-2); font-size: 11.5px; color: var(--mono-muted); }
+.recipient-list-head strong { color: var(--mono-text); font-weight: 600; }
+.recipient-list { max-height: 220px; overflow-y: auto; }
+.recipient-list[hidden] { display: none; }
+.recipient-item { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 10px; padding: 7px 10px; border-top: 1px solid var(--mono-border); font-size: 12.5px; color: var(--mono-text); }
+.recipient-item:hover { background: var(--mono-hover); }
+.recipient-item:first-child { border-top: none; }
+.recipient-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.recipient-meta { font-size: 10px; font-weight: 600; letter-spacing: .4px; text-transform: uppercase; color: var(--mono-muted); border: 1px solid var(--mono-border); border-radius: 999px; padding: 1px 7px; }
+.recipient-phone { font-variant-numeric: tabular-nums; color: var(--mono-text-2); }
+.recipient-empty { padding: 14px 10px; font-size: 12px; color: var(--mono-muted); text-align: center; }
+
 .counter { display: flex; justify-content: space-between; margin-top: 5px; font-size: 11px; color: var(--mono-muted); }
 .counter strong { color: var(--mono-text); font-weight: 600; }
 
@@ -403,6 +416,16 @@ body .modal-content { background: var(--mono-surface) !important; border: 1px so
 
                 <input type="hidden" name="selected_stream" id="selectedStreamField" value="">
 
+                <div class="recipient-list-wrap">
+                    <div class="recipient-list-head">
+                        <span><strong id="recipientListCount">0</strong> recipient(s) will receive this message</span>
+                        <button type="button" class="mbtn ghost" id="recipientToggle" onclick="toggleRecipientList()">Hide list</button>
+                    </div>
+                    <div class="recipient-list" id="recipientList">
+                        <div class="recipient-empty">Loading recipients...</div>
+                    </div>
+                </div>
+
                 <div class="field" style="margin-top: 12px;">
                     <label>Message</label>
                     <textarea name="sms_message" id="smsMessage" maxlength="160" placeholder="Type your message..." oninput="updateCounter()" required></textarea>
@@ -524,6 +547,93 @@ function refreshRecipients() {
     }
 
     preview.textContent = count;
+    loadRecipients();
+}
+
+/* --- recipient list preview --- */
+var recipientFetchToken = 0;
+
+function escapeHtml(value) {
+    return String(value == null ? '' : value)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function toggleRecipientList() {
+    var list = document.getElementById('recipientList');
+    list.hidden = !list.hidden;
+    document.getElementById('recipientToggle').textContent = list.hidden ? 'Show list' : 'Hide list';
+}
+
+function recipientListUrl() {
+    var type = currentType();
+    var params = new URLSearchParams();
+    params.set('recipient_type', type);
+    if (type === 'students_by_grade') {
+        params.set('grade', document.getElementById('gradeSelect').value);
+        params.set('stream', document.getElementById('gradeStreamSelect').value);
+    } else if (type === 'students_by_stream') {
+        params.set('stream', document.getElementById('streamSelect').value);
+    }
+    return 'ajax/get_sms_recipients.php?' + params.toString();
+}
+
+function renderRecipientList(count, recipients) {
+    var box = document.getElementById('recipientList');
+    document.getElementById('recipientListCount').textContent = count;
+    document.getElementById('previewCount').textContent = count;
+
+    if (!recipients || !recipients.length) {
+        box.innerHTML = '<div class="recipient-empty">No recipients with a phone number for this selection.</div>';
+        return;
+    }
+
+    var html = '';
+    recipients.forEach(function (r) {
+        html += '<div class="recipient-item">'
+             +  '<span class="recipient-name">' + escapeHtml(r.name) + '</span>'
+             +  '<span class="recipient-meta">' + escapeHtml(r.label || '') + '</span>'
+             +  '<span class="recipient-phone">' + escapeHtml(r.phone) + '</span>'
+             +  '</div>';
+    });
+    box.innerHTML = html;
+}
+
+function loadRecipients() {
+    var type = currentType();
+    var box = document.getElementById('recipientList');
+
+    if (type === 'manual') {
+        var raw = document.getElementById('manualRecipients').value;
+        var numbers = raw.split(',').map(function (part) { return part.trim(); }).filter(function (part) { return part !== ''; });
+        renderRecipientList(numbers.length, numbers.map(function (number) {
+            return { name: number, phone: 'Manual entry', label: 'Manual' };
+        }));
+        return;
+    }
+
+    if ((type === 'students_by_grade' && !document.getElementById('gradeSelect').value) ||
+        (type === 'students_by_stream' && !document.getElementById('streamSelect').value)) {
+        renderRecipientList(0, []);
+        return;
+    }
+
+    var token = ++recipientFetchToken;
+    box.innerHTML = '<div class="recipient-empty">Loading recipients...</div>';
+    fetch(recipientListUrl(), { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+            if (token !== recipientFetchToken) return;
+            if (data.error) {
+                box.innerHTML = '<div class="recipient-empty">' + escapeHtml(data.error) + '</div>';
+                return;
+            }
+            renderRecipientList(data.count || 0, data.recipients || []);
+        })
+        .catch(function () {
+            if (token !== recipientFetchToken) return;
+            box.innerHTML = '<div class="recipient-empty">Could not load recipients.</div>';
+        });
 }
 
 function syncStreamField() {

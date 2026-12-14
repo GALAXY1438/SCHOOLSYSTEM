@@ -1,7 +1,7 @@
 {
   "name": "school-management-system-desktop",
   "productName": "School Management System",
-  "version": "1.1.0",
+  "version": "1.2.1",
   "description": "Offline desktop edition of the School Management System. Each school install runs its own local copy with its own empty database and a license key issued from the SuperAdmin dashboard.",
   "main": "main.js",
   "author": "School Management System",
@@ -9,8 +9,12 @@
   "private": true,
   "scripts": {
     "start": "electron .",
-    "dist": "electron-builder --win nsis",
-    "pack": "electron-builder --dir"
+    "dist": "electron-builder --win nsis --publish never",
+    "pack": "electron-builder --dir",
+    "release": "electron-builder --win nsis --publish always"
+  },
+  "dependencies": {
+    "electron-updater": "^6.3.9"
   },
   "devDependencies": {
     "electron": "^32.2.0",
@@ -21,18 +25,27 @@
     "productName": "School Management System",
     "files": [
       "main.js",
-      "preload.js",
-      "lib/**/*"
+      "preload.js"
     ],
     "extraResources": [
       {
-        "from": "../mainschool",
+        "from": "../sms",
         "to": "app",
         "filter": [
           "**/*",
           "!node_modules/**",
           "!.git/**",
-          "!**/*.md"
+          "!**/*.md",
+          "!.env",
+          "!config/install.lock",
+          "!backups/**",
+          "!uploads/**",
+          "!**/debug_save_*.txt",
+          "!**/*_logs.txt",
+          "!**/payment_debug.txt",
+          "!**/channel_registration_debug.txt",
+          "!**/*.backup",
+          "!phpmailer.zip"
         ]
       },
       {
@@ -45,6 +58,7 @@
     ],
     "win": {
       "signAndEditExecutable": false,
+      "icon": "build/Dsms.ico",
       "target": [
         {
           "target": "nsis",
@@ -59,7 +73,17 @@
       "perMachine": true,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
-      "createStartMenuShortcut": true
-    }
+      "createStartMenuShortcut": true,
+      "installerIcon": "build/Dsms.ico",
+      "uninstallerIcon": "build/Dsms.ico"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "GALAXY1438",
+        "repo": "SCHOOLSYSTEM",
+        "releaseType": "release"
+      }
+    ]
   }
 }

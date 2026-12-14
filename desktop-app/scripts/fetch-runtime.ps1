@@ -41,6 +41,15 @@ if (-not (Test-Path $phpIni) -and (Test-Path $phpIniDev)) {
     Copy-Item $phpIniDev $phpIni
 }
 
+# OPcache must stay OFF in the bundled runtime. On Windows the shipped PHP build
+# aborts at startup with "Opcode handlers are unusable due to ASLR" (and can
+# take the built-in web server down with it). The last win: directives in an
+# INI file override earlier ones, so appending here is enough.
+if ((Test-Path $phpIni) -and -not (Select-String -Path $phpIni -Pattern 'SMS: disable opcache' -Quiet)) {
+    Add-Content -Path $phpIni -Value "`r`n; SMS: disable opcache (avoids the ASLR 'Opcode handlers are unusable' startup crash)`r`nopcache.enable = 0`r`nopcache.enable_cli = 0"
+    Write-Host '  disabled OPcache in php.ini'
+}
+
 Write-Host '== Bundling PostgreSQL ==' -ForegroundColor Cyan
 if ([string]::IsNullOrWhiteSpace($PgSource)) {
     $PgSource = Get-ChildItem 'C:\Program Files\PostgreSQL' -Directory -ErrorAction SilentlyContinue |
