@@ -42,7 +42,13 @@ const SCHOOL_DIR = path.join(app.getPath('userData'), 'school');
 const LOG_DIR = path.join(SCHOOL_DIR, 'logs');
 const WEB_ROOT = PACKAGED ? path.join(SCHOOL_DIR, 'app') : BUNDLED_WEB;
 
+// Private PostgreSQL cluster for this school, created on first run when the
+// installer ships a bundled database engine.
+const PG_DATA = path.join(SCHOOL_DIR, 'pgdata');
+const PG_PORT = 5432;
+
 let phpProc = null;
+let pgStarted = false;
 let mainWindow = null;
 
 // ── Small helpers ------------------------------------------------------------
@@ -92,6 +98,87 @@ function getFreePort() {
     });
 }
 
+// ── Bundled PostgreSQL lifecycle ---------------------------------------------
+// A school install is fully self-contained: the installer ships the database
+// engine, and on first run we initialise a private cluster for that school.
+// If a PostgreSQL server is already listening on 127.0.0.1:5432 we simply use
+// it instead of starting a second one.
+
+function findPgBin(name) {
+    const candidates = [
+        path.join(BUNDLED_RUNTIME, 'pgsql', 'bin', `${name}.exe`),
+        path.join(BUNDLED_RUNTIME, 'pgsql', 'bin', name)
+    ];
+    for (const c of candidates) {
+        if (fs.existsSync(c)) return c;
+    }
+    return null;
+}
+
+// Runs a helper to completion. `quiet` is required for commands that launch a
+// long-lived daemon (e.g. `pg_ctl start`): the daemon inherits the parent's
+// pipes, so a piped stdio keeps this promise from ever resolving.
+function runTool(exe, args, quiet = false) {
+    return new Promise((resolve, reject) => {
+        const proc = spawn(exe, args, {
+            windowsHide: true,
+            stdio: quiet ? 'ignore' : ['ignore', 'pipe', 'pipe']
+        });
+        let err = '';
+        if (!quiet && proc.stderr) {
+            proc.stderr.on('data', (d) => { err += d.toString(); });
+        }
+        proc.on('error', reject);
+        proc.on('close', (code) => {
+            if (code === 0) resolve();
+            else reject(new Error(`${path.basename(exe)} failed (${code}): ${err.trim()}`));
+        });
+    });
+}
+
+function isPortOpen(port) {
+    return new Promise((resolve) => {
+        const sock = net.connect({ host: '127.0.0.1', port });
+        const done = (open) => { sock.destroy(); resolve(open); };
+        sock.on('connect', () => done(true));
+        sock.on('error', () => done(false));
+        sock.setTimeout(1500, () => done(false));
+    });
+}
+
+async function startBundledPostgres() {
+    const initdb = findPgBin('initdb');
+    const pgCtl = findPgBin('pg_ctl');
+    if (!initdb || !pgCtl) return;              // no bundled engine — use whatever is installed
+    if (await isPortOpen(PG_PORT)) return;      // a database server is already running
+
+    fs.mkdirSync(SCHOOL_DIR, { recursive: true });
+    const logFile = path.join(LOG_DIR, 'postgres.log');
+
+    if (!fs.existsSync(path.join(PG_DATA, 'PG_VERSION'))) {
+        fs.mkdirSync(PG_DATA, { recursive: true });
+        await runTool(initdb, ['-D', PG_DATA, '-U', 'admin', '-A', 'trust', '-E', 'UTF8', '--no-locale']);
+    }
+
+    await runTool(pgCtl, [
+        '-D', PG_DATA,
+        '-l', logFile,
+        '-o', `-p ${PG_PORT} -h 127.0.0.1`,
+        '-w', 'start'
+    ], true);
+    pgStarted = true;
+}
+
+function stopBundledPostgres() {
+    if (!pgStarted) return;
+    pgStarted = false;
+    const pgCtl = findPgBin('pg_ctl');
+    if (!pgCtl) return;
+    try {
+        spawn(pgCtl, ['-D', PG_DATA, '-m', 'fast', 'stop'], { windowsHide: true, stdio: 'ignore' });
+    } catch (_) { /* ignore */ }
+}
+
 function waitForServer(port, timeoutMs = 30000) {
     const deadline = Date.now() + timeoutMs;
     return new Promise((resolve, reject) => {
@@ -114,6 +201,7 @@ function waitForServer(port, timeoutMs = 30000) {
 
 async function startPhpServer() {
     ensureSchoolFolders();
+    await startBundledPostgres();
 
     const port = await getFreePort();
     const php = findPhp();
@@ -213,9 +301,16 @@ if (!gotLock) {
 
     app.on('window-all-closed', () => {
         stopPhpServer();
+        stopBundledPostgres();
         if (process.platform !== 'darwin') app.quit();
     });
 
-    app.on('before-quit', stopPhpServer);
-    process.on('exit', stopPhpServer);
+    app.on('before-quit', () => {
+        stopPhpServer();
+        stopBundledPostgres();
+    });
+    process.on('exit', () => {
+        stopPhpServer();
+        stopBundledPostgres();
+    });
 }

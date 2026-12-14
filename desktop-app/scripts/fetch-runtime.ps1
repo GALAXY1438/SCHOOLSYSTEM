@@ -19,11 +19,17 @@ $runtime = Join-Path $root 'runtime'
 $phpDest = Join-Path $runtime 'php'
 $pgDest  = Join-Path $runtime 'pgsql'
 
-function Copy-Tree($src, $dest) {
+# Never copy these: cluster data (holds live school data), docs, headers and
+# other build-time-only folders that would bloat the installer.
+$pgSkip = @('data', 'doc', 'include', 'installer', 'pgAdmin 4', 'scripts', 'symbols')
+
+function Copy-Tree($src, $dest, [string[]]$skip = @()) {
     if (-not (Test-Path $src)) { throw "Source not found: $src" }
     if (Test-Path $dest) { Remove-Item $dest -Recurse -Force }
     New-Item -ItemType Directory -Path $dest -Force | Out-Null
-    Copy-Item -Path (Join-Path $src '*') -Destination $dest -Recurse -Force
+    Get-ChildItem -Path $src -Force | Where-Object { $skip -notcontains $_.Name } | ForEach-Object {
+        Copy-Item -Path $_.FullName -Destination $dest -Recurse -Force
+    }
     Write-Host "  copied $src -> $dest"
 }
 
@@ -43,8 +49,11 @@ if ([string]::IsNullOrWhiteSpace($PgSource)) {
 if ([string]::IsNullOrWhiteSpace($PgSource)) {
     Write-Warning 'No PostgreSQL installation found. Skipping. Install PostgreSQL or pass -PgSource.'
 } else {
-    Copy-Tree $PgSource $pgDest
+    Copy-Tree $PgSource $pgDest $pgSkip
 }
 
+$phpMb = [math]::Round((Get-ChildItem $phpDest -Recurse -File | Measure-Object Length -Sum).Sum / 1MB, 1)
+$pgMb  = if (Test-Path $pgDest) { [math]::Round((Get-ChildItem $pgDest -Recurse -File | Measure-Object Length -Sum).Sum / 1MB, 1) } else { 0 }
 Write-Host ''
-Write-Host 'Runtime bundled. Now run:  npm install  then  npm run dist' -ForegroundColor Green
+Write-Host "Runtime bundled (php ${phpMb} MB, pgsql ${pgMb} MB)." -ForegroundColor Green
+Write-Host 'Next:  npm install  then  npm run dist' -ForegroundColor Green
