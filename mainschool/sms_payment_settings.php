@@ -89,7 +89,7 @@ try {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SMS Payment Settings</title>
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link href="assets/css/icons.css?v=1" rel="stylesheet">
     <style>
         * {
             margin: 0;
@@ -287,7 +287,7 @@ try {
     <div class="container">
         <div class="header">
             <h1>
-                <span class="material-icons">settings</span>
+                <span class="mi mi-settings"></span>
                 SMS Payment Settings
             </h1>
             <p>Configure callback URLs and payment gateway settings for SMS credit purchases</p>
@@ -295,15 +295,13 @@ try {
 
         <?php if ($message): ?>
             <div class="alert alert-<?php echo $message_type; ?>">
-                <span class="material-icons">
-                    <?php echo $message_type === 'success' ? 'check_circle' : 'error'; ?>
-                </span>
+                <span class="mi <?php echo 'mi-' . ($message_type === 'success' ? 'check_circle' : 'error'); ?>"></span>
                 <?php echo $message; ?>
             </div>
         <?php endif; ?>
 
         <div class="info-box">
-            <h3>🌐 Important for Online Hosting</h3>
+            <h3>Important for Online Hosting</h3>
             <p>When you host your system online, you MUST update the callback URL to match your domain. 
             The callback URL is where PayHero sends payment notifications after MPESA transactions.</p>
         </div>
@@ -351,11 +349,11 @@ try {
 
                     <div class="actions">
                         <a href="sms.php" class="btn btn-secondary">
-                            <span class="material-icons">arrow_back</span>
+                            <span class="mi mi-arrow_back"></span>
                             Back to SMS
                         </a>
                         <button type="submit" class="btn btn-primary">
-                            <span class="material-icons">save</span>
+                            <span class="mi mi-save"></span>
                             Save Settings
                         </button>
                     </div>

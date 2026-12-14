@@ -93,7 +93,7 @@ include 'includes/teacher_material_header.php';
     margin-bottom: 16px;
 }
 
-.tool-icon .material-icons {
+.tool-icon .mi {
     font-size: 36px;
     color: white;
 }
@@ -164,7 +164,7 @@ include 'includes/teacher_material_header.php';
     <div class="tools-grid">
         <a href="teacher_homework.php" class="tool-card">
             <div class="tool-icon green">
-                <span class="material-icons">assignment</span>
+                <span class="mi mi-assignment"></span>
             </div>
             <h3>Homework & Assignments</h3>
             <p>Create, manage, and grade student assignments</p>
@@ -172,7 +172,7 @@ include 'includes/teacher_material_header.php';
         
         <a href="my_classes.php" class="tool-card">
             <div class="tool-icon blue">
-                <span class="material-icons">school</span>
+                <span class="mi mi-school"></span>
             </div>
             <h3>My Classes</h3>
             <p>View all your assigned classes and subjects</p>
@@ -180,7 +180,7 @@ include 'includes/teacher_material_header.php';
         
         <a href="my_students.php" class="tool-card">
             <div class="tool-icon purple">
-                <span class="material-icons">groups</span>
+                <span class="mi mi-groups"></span>
             </div>
             <h3>My Students</h3>
             <p>View and manage students in your classes</p>
@@ -188,7 +188,7 @@ include 'includes/teacher_material_header.php';
         
         <a href="grades.php" class="tool-card">
             <div class="tool-icon orange">
-                <span class="material-icons">grade</span>
+                <span class="mi mi-grade"></span>
             </div>
             <h3>Enter Exam Marks</h3>
             <p>Enter and manage student exam marks and grades</p>
@@ -196,7 +196,7 @@ include 'includes/teacher_material_header.php';
         
         <a href="teacher_chat.php" class="tool-card">
             <div class="tool-icon teal">
-                <span class="material-icons">chat</span>
+                <span class="mi mi-chat"></span>
             </div>
             <h3>Live Chat</h3>
             <p>Chat with your students in real-time</p>
@@ -207,7 +207,7 @@ include 'includes/teacher_material_header.php';
     <div class="tools-grid">
         <a href="mark_attendance.php" class="tool-card">
             <div class="tool-icon teal">
-                <span class="material-icons">how_to_reg</span>
+                <span class="mi mi-how_to_reg"></span>
             </div>
             <h3>Mark Attendance</h3>
             <p>Record daily student attendance for your classes</p>
@@ -215,7 +215,7 @@ include 'includes/teacher_material_header.php';
         
         <a href="attendance.php" class="tool-card">
             <div class="tool-icon blue">
-                <span class="material-icons">event_note</span>
+                <span class="mi mi-event_note"></span>
             </div>
             <h3>Attendance Reports</h3>
             <p>View attendance history and generate reports</p>
@@ -226,7 +226,7 @@ include 'includes/teacher_material_header.php';
     <div class="tools-grid">
         <a href="my_timetable.php" class="tool-card">
             <div class="tool-icon green">
-                <span class="material-icons">schedule</span>
+                <span class="mi mi-schedule"></span>
             </div>
             <h3>My Timetable</h3>
             <p>View your teaching schedule and class periods</p>
@@ -234,7 +234,7 @@ include 'includes/teacher_material_header.php';
         
         <a href="calendar.php" class="tool-card">
             <div class="tool-icon purple">
-                <span class="material-icons">event</span>
+                <span class="mi mi-event"></span>
             </div>
             <h3>Calendar</h3>
             <p>View school events and important dates</p>
@@ -245,7 +245,7 @@ include 'includes/teacher_material_header.php';
     <div class="tools-grid">
         <a href="learning.php" class="tool-card">
             <div class="tool-icon orange">
-                <span class="material-icons">menu_book</span>
+                <span class="mi mi-menu_book"></span>
             </div>
             <h3>Learning Resources</h3>
             <p>Access teaching materials and resources</p>
@@ -253,7 +253,7 @@ include 'includes/teacher_material_header.php';
         
         <a href="my_account.php" class="tool-card">
             <div class="tool-icon blue">
-                <span class="material-icons">account_circle</span>
+                <span class="mi mi-account_circle"></span>
             </div>
             <h3>My Account</h3>
             <p>Manage your profile and account settings</p>

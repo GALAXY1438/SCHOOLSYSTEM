@@ -10,13 +10,13 @@
 
     function syncUi(theme) {
         var icon = document.getElementById('themeIcon');
-        if (icon) icon.textContent = theme === 'dark' ? 'light_mode' : 'dark_mode';
+        if (icon) icon.className = 'mi ' + (theme === 'dark' ? 'mi-light_mode' : 'mi-dark_mode');
         var btn = document.getElementById('themeToggleBtn');
         if (btn) btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
         var meta = document.querySelector('meta[name="theme-color"]');
         if (meta) meta.setAttribute('content', theme === 'dark' ? '#0a0a0a' : '#ffffff');
         document.querySelectorAll('[data-theme-icon]').forEach(function (el) {
-            el.textContent = theme === 'dark' ? 'light_mode' : 'dark_mode';
+            el.className = 'mi ' + (theme === 'dark' ? 'mi-light_mode' : 'mi-dark_mode');
         });
     }
 

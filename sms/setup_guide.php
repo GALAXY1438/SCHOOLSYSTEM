@@ -165,19 +165,19 @@ include 'includes/header.php';
                 <div style="margin-bottom: 12px;">
                     <?php if ($tables_status['student_fee_balances'] && $tables_status['fee_balance_history']): ?>
                         <span class="status-badge status-completed">
-                            <span class="material-icons" style="font-size: 16px;">check_circle</span>
+                            <span class="mi mi-check_circle" style="font-size: 16px;"></span>
                             Completed
                         </span>
                     <?php else: ?>
                         <span class="status-badge status-pending">
-                            <span class="material-icons" style="font-size: 16px;">pending</span>
+                            <span class="mi mi-pending" style="font-size: 16px;"></span>
                             Pending
                         </span>
                     <?php endif; ?>
                 </div>
                 <?php if (!$tables_status['student_fee_balances'] || !$tables_status['fee_balance_history']): ?>
                     <a href="setup_fee_balances_table.php" class="btn-setup">
-                        <span class="material-icons" style="font-size: 18px;">play_arrow</span>
+                        <span class="mi mi-play_arrow" style="font-size: 18px;"></span>
                         Run Setup
                     </a>
                 <?php endif; ?>
@@ -195,24 +195,24 @@ include 'includes/header.php';
                 <div style="margin-bottom: 12px;">
                     <?php if ($tables_status['previous_balance_column']): ?>
                         <span class="status-badge status-completed">
-                            <span class="material-icons" style="font-size: 16px;">check_circle</span>
+                            <span class="mi mi-check_circle" style="font-size: 16px;"></span>
                             Completed
                         </span>
                     <?php else: ?>
                         <span class="status-badge status-pending">
-                            <span class="material-icons" style="font-size: 16px;">pending</span>
+                            <span class="mi mi-pending" style="font-size: 16px;"></span>
                             Pending
                         </span>
                     <?php endif; ?>
                 </div>
                 <?php if ($tables_status['student_fee_balances'] && !$tables_status['previous_balance_column']): ?>
                     <a href="setup_balance_carryforward.php" class="btn-setup">
-                        <span class="material-icons" style="font-size: 18px;">play_arrow</span>
+                        <span class="mi mi-play_arrow" style="font-size: 18px;"></span>
                         Run Setup
                     </a>
                 <?php elseif (!$tables_status['student_fee_balances']): ?>
                     <button class="btn-setup" disabled>
-                        <span class="material-icons" style="font-size: 18px;">lock</span>
+                        <span class="mi mi-lock" style="font-size: 18px;"></span>
                         Complete Step 1 First
                     </button>
                 <?php endif; ?>
@@ -230,21 +230,21 @@ include 'includes/header.php';
                 <?php if ($tables_status['student_fee_balances'] && $tables_status['previous_balance_column']): ?>
                     <div style="display: flex; gap: 12px; flex-wrap: wrap;">
                         <a href="finance.php?tab=components" class="btn-setup">
-                            <span class="material-icons" style="font-size: 18px;">attach_money</span>
+                            <span class="mi mi-attach_money" style="font-size: 18px;"></span>
                             Manage Fee Components
                         </a>
                         <a href="carry_forward_balances.php" class="btn-setup" style="background: #2e7d32;">
-                            <span class="material-icons" style="font-size: 18px;">forward</span>
+                            <span class="mi mi-forward" style="font-size: 18px;"></span>
                             Carry Forward Balances
                         </a>
                         <a href="finance.php" class="btn-setup" style="background: #f57c00;">
-                            <span class="material-icons" style="font-size: 18px;">dashboard</span>
+                            <span class="mi mi-dashboard" style="font-size: 18px;"></span>
                             Finance Dashboard
                         </a>
                     </div>
                 <?php else: ?>
                     <span class="status-badge status-pending">
-                        <span class="material-icons" style="font-size: 16px;">pending</span>
+                        <span class="mi mi-pending" style="font-size: 16px;"></span>
                         Complete Steps 1 & 2 First
                     </span>
                 <?php endif; ?>
@@ -258,7 +258,7 @@ include 'includes/header.php';
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px;">
             <div style="padding: 16px; background: #f8f9fa; border-radius: 8px;">
                 <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
-                    <span class="material-icons" style="color: #1976d2;">attach_money</span>
+                    <span class="mi mi-attach_money" style="color: #1976d2;"></span>
                     <strong>Fee Components</strong>
                 </div>
                 <p style="margin: 0; font-size: 13px; color: #5f6368;">
@@ -268,7 +268,7 @@ include 'includes/header.php';
             
             <div style="padding: 16px; background: #f8f9fa; border-radius: 8px;">
                 <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
-                    <span class="material-icons" style="color: #2e7d32;">forward</span>
+                    <span class="mi mi-forward" style="color: #2e7d32;"></span>
                     <strong>Balance Carry Forward</strong>
                 </div>
                 <p style="margin: 0; font-size: 13px; color: #5f6368;">
@@ -278,7 +278,7 @@ include 'includes/header.php';
             
             <div style="padding: 16px; background: #f8f9fa; border-radius: 8px;">
                 <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
-                    <span class="material-icons" style="color: #f57c00;">history</span>
+                    <span class="mi mi-history" style="color: #f57c00;"></span>
                     <strong>Audit Trail</strong>
                 </div>
                 <p style="margin: 0; font-size: 13px; color: #5f6368;">
@@ -288,7 +288,7 @@ include 'includes/header.php';
             
             <div style="padding: 16px; background: #f8f9fa; border-radius: 8px;">
                 <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
-                    <span class="material-icons" style="color: #7b1fa2;">print</span>
+                    <span class="mi mi-print" style="color: #7b1fa2;"></span>
                     <strong>Reports</strong>
                 </div>
                 <p style="margin: 0; font-size: 13px; color: #5f6368;">

@@ -76,7 +76,7 @@ include 'includes/header.php';
 .dash-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
 .stat-card { background: var(--mono-surface); border: 1px solid var(--mono-border); border-radius: 10px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; }
 .stat-icon { width: 40px; height: 40px; border-radius: 10px; background: var(--mono-surface-2); display: flex; align-items: center; justify-content: center; flex: 0 0 auto; }
-.stat-icon .material-icons { font-size: 20px; color: var(--mono-text); }
+.stat-icon .mi { font-size: 20px; color: var(--mono-text); }
 .stat-meta { display: flex; flex-direction: column; min-width: 0; }
 .stat-meta b { font-size: 19px; font-weight: 700; color: var(--mono-text); line-height: 1.15; }
 .stat-meta span { font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--mono-muted); }
@@ -108,19 +108,19 @@ table.mini th { font-size: 10px; text-transform: uppercase; letter-spacing: .05e
 
     <div class="dash-stats">
         <div class="stat-card">
-            <div class="stat-icon"><span class="material-icons">badge</span></div>
+            <div class="stat-icon"><span class="mi mi-badge"></span></div>
             <div class="stat-meta"><b><?php echo number_format($total_staff); ?></b><span>Staff members</span></div>
         </div>
         <div class="stat-card">
-            <div class="stat-icon"><span class="material-icons">people</span></div>
+            <div class="stat-icon"><span class="mi mi-people"></span></div>
             <div class="stat-meta"><b><?php echo number_format($total_teachers); ?></b><span>Teachers</span></div>
         </div>
         <div class="stat-card">
-            <div class="stat-icon"><span class="material-icons">family_restroom</span></div>
+            <div class="stat-icon"><span class="mi mi-family_restroom"></span></div>
             <div class="stat-meta"><b><?php echo number_format($total_parents); ?></b><span>Parents</span></div>
         </div>
         <div class="stat-card">
-            <div class="stat-icon"><span class="material-icons">manage_accounts</span></div>
+            <div class="stat-icon"><span class="mi mi-manage_accounts"></span></div>
             <div class="stat-meta"><b><?php echo number_format($total_users); ?></b><span>Total accounts</span></div>
         </div>
     </div>
@@ -133,7 +133,7 @@ table.mini th { font-size: 10px; text-transform: uppercase; letter-spacing: .05e
             <?php else: ?>
                 <?php foreach ($departments as $dept): ?>
                 <div class="dept-row">
-                    <span class="material-icons" style="font-size:16px;">business</span>
+                    <span class="mi mi-business" style="font-size:16px;"></span>
                     <span class="name"><?php echo htmlspecialchars((string)$dept['dept']); ?></span>
                     <span class="count"><?php echo (int)$dept['c']; ?></span>
                 </div>
@@ -178,7 +178,7 @@ table.mini th { font-size: 10px; text-transform: uppercase; letter-spacing: .05e
                 <div class="dash-links">
                     <?php foreach ($quick_links as $link): ?>
                     <a href="<?php echo htmlspecialchars($link[0], ENT_QUOTES, 'UTF-8'); ?>" class="dash-link">
-                        <div class="dash-link-icon"><span class="material-icons"><?php echo $link[1]; ?></span></div>
+                        <div class="dash-link-icon"><span class="mi <?php echo 'mi-' . ($link[1]); ?>"></span></div>
                         <div><b><?php echo htmlspecialchars($link[2], ENT_QUOTES, 'UTF-8'); ?></b><span class="sub"><?php echo htmlspecialchars($link[3], ENT_QUOTES, 'UTF-8'); ?></span></div>
                     </a>
                     <?php endforeach; ?>

@@ -604,7 +604,7 @@ function sendSMS($phone, $message) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Send SMS to Parents</title>
-    <link href="assets/css/material-icons.css?v=1" rel="stylesheet">
+    <link href="assets/css/icons.css?v=1" rel="stylesheet">
     <style>
         :root {
             color-scheme: light;
@@ -832,7 +832,7 @@ function sendSMS($phone, $message) {
             font-family: 'Roboto', sans-serif;
         }
         .sms-ghost-btn:hover { background: var(--mono-hover); }
-        .sms-ghost-btn .material-icons { font-size: 16px; }
+        .sms-ghost-btn .mi { font-size: 16px; }
         .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
         @keyframes spin {
@@ -864,7 +864,7 @@ function sendSMS($phone, $message) {
 
 <?php if ($message): ?>
 <div class="alert alert-<?php echo $message_type; ?>">
-    <span class="material-icons">
+    <span class="mi">
         <?php
         if ($message_type == 'success') echo 'check_circle';
         elseif ($message_type == 'warning') echo 'warning';
@@ -888,7 +888,7 @@ if (!empty($sms_results) && $sms_summary):
 
     <!-- Summary bar -->
     <div style="padding:16px 20px; border-bottom:1px solid #e0e0e0; display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
-        <span class="material-icons" style="color:#1976d2;">sms</span>
+        <span class="mi mi-sms" style="color:#1976d2;"></span>
         <strong style="font-size:15px;"><?php echo htmlspecialchars($sms_summary['exam']); ?> — SMS Report</strong>
         <span style="font-size:13px; color:#757575;"><?php echo $sms_summary['time']; ?></span>
         <div style="margin-left:auto; display:flex; gap:12px; flex-wrap:wrap;">
@@ -1006,7 +1006,7 @@ function filterSMSReport(status, btn) {
 
         <!-- Search bar -->
         <div style="position:relative; margin: 10px 0 8px;">
-            <span class="material-icons" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#9e9e9e;font-size:20px;pointer-events:none;">search</span>
+            <span class="mi mi-search" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#9e9e9e;font-size:20px;pointer-events:none;"></span>
             <input type="text" id="smsStudentSearch" placeholder="Search student name or admission no..."
                    oninput="filterSMSStudents(this.value)"
                    style="width:100%;padding:9px 70px 9px 38px;border-radius:6px;font-size:13px;box-sizing:border-box;">
@@ -1036,11 +1036,11 @@ function filterSMSReport(status, btn) {
         
         <div style="margin-top: 24px; display: flex; gap: 12px;">
             <button onclick="previewSMS()" class="sms-ghost-btn">
-                <span class="material-icons">visibility</span>
+                <span class="mi mi-visibility"></span>
                 Preview SMS
             </button>
             <button onclick="sendSMS()" class="btn btn-success" id="sendBtn">
-                <span class="material-icons">send</span>
+                <span class="mi mi-send"></span>
                 Send SMS to Selected
             </button>
         </div>
@@ -1096,7 +1096,7 @@ function loadStudents() {
             } else {
                 container.innerHTML = `
                     <div class="loading" style="color: #d32f2f;">
-                        <span class="material-icons" style="font-size: 48px;">error</span>
+                        <span class="mi mi-error" style="font-size: 48px;"></span>
                         <p>${data.error || 'Failed to load students'}</p>
                     </div>
                 `;
@@ -1106,7 +1106,7 @@ function loadStudents() {
             console.error('Error:', error);
             container.innerHTML = `
                 <div class="loading" style="color: #d32f2f;">
-                    <span class="material-icons" style="font-size: 48px;">error</span>
+                    <span class="mi mi-error" style="font-size: 48px;"></span>
                     <p>Connection error. Please try again.</p>
                 </div>
             `;
@@ -1125,7 +1125,7 @@ function renderStudents() {
     if (studentsData.length === 0) {
         container.innerHTML = `
             <div class="loading">
-                <span class="material-icons" style="font-size: 48px;">school</span>
+                <span class="mi mi-school" style="font-size: 48px;"></span>
                 <p>No students with results found</p>
             </div>
         `;
@@ -1311,7 +1311,7 @@ function sendSMS() {
     
     const sendBtn = document.getElementById('sendBtn');
     sendBtn.disabled = true;
-    sendBtn.innerHTML = '<span class="material-icons">hourglass_empty</span> Sending...';
+    sendBtn.innerHTML = '<span class="mi mi-hourglass_empty"></span> Sending...';
     
     // Create form and submit
     const form = document.createElement('form');

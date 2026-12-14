@@ -157,7 +157,7 @@ include 'includes/header.php';
                 <div class="transcript-header">
                     <div class="school-logo">
                         <div class="logo-placeholder">
-                            <span class="material-icons">school</span>
+                            <span class="mi mi-school"></span>
                         </div>
                     </div>
                     
@@ -172,7 +172,7 @@ include 'includes/header.php';
                             <img src="<?php echo htmlspecialchars($student_report['student']['photo']); ?>" alt="Student Photo">
                         <?php else: ?>
                             <div class="photo-placeholder">
-                                <span class="material-icons">person</span>
+                                <span class="mi mi-person"></span>
                             </div>
                         <?php endif; ?>
                     </div>
@@ -361,11 +361,11 @@ include 'includes/header.php';
                 <!-- Print Actions (hidden in print) -->
                 <div class="print-actions no-print">
                     <button onclick="window.print()" class="material-btn print-btn">
-                        <span class="material-icons">print</span>
+                        <span class="mi mi-print"></span>
                         Print Transcript
                     </button>
                     <a href="?exam_id=<?php echo $exam_id; ?>" class="material-btn back-btn">
-                        <span class="material-icons">arrow_back</span>
+                        <span class="mi mi-arrow_back"></span>
                         Back to List
                     </a>
                 </div>
@@ -377,7 +377,7 @@ include 'includes/header.php';
             <div class="header-content">
                 <div class="header-left">
                     <a href="new_exams.php" class="back-btn">
-                        <span class="material-icons">arrow_back</span>
+                        <span class="mi mi-arrow_back"></span>
                     </a>
                     <div>
                         <h1>Student Reports</h1>
@@ -399,11 +399,11 @@ include 'includes/header.php';
                     
                     <div class="print-options">
                         <button onclick="printAllReports()" class="material-btn print-all-btn">
-                            <span class="material-icons">print</span>
+                            <span class="mi mi-print"></span>
                             Print All Student Reports
                         </button>
                         <button onclick="printSelectedReports()" class="material-btn print-selected-btn">
-                            <span class="material-icons">checklist</span>
+                            <span class="mi mi-checklist"></span>
                             Print Selected Reports
                         </button>
                     </div>
@@ -424,7 +424,7 @@ include 'includes/header.php';
 
                 <?php if (empty($students)): ?>
                     <div class="empty-state">
-                        <span class="material-icons">school</span>
+                        <span class="mi mi-school"></span>
                         <h4>No Students Found</h4>
                         <p>No students found for this exam or no results have been entered yet.</p>
                     </div>
@@ -439,7 +439,7 @@ include 'includes/header.php';
                                 <?php if ($student['photo']): ?>
                                     <img src="<?php echo htmlspecialchars($student['photo']); ?>" alt="Student Photo">
                                 <?php else: ?>
-                                    <span class="material-icons">person</span>
+                                    <span class="mi mi-person"></span>
                                 <?php endif; ?>
                             </div>
                             <div class="student-details">
@@ -462,10 +462,10 @@ include 'includes/header.php';
                             </div>
                             <div class="student-actions">
                                 <button onclick="event.stopPropagation(); viewStudentReport(<?php echo $student['id']; ?>)" class="action-btn view-btn" title="View Report">
-                                    <span class="material-icons">visibility</span>
+                                    <span class="mi mi-visibility"></span>
                                 </button>
                                 <button onclick="event.stopPropagation(); printSingleReport(<?php echo $student['id']; ?>)" class="action-btn print-btn" title="Print Report">
-                                    <span class="material-icons">print</span>
+                                    <span class="mi mi-print"></span>
                                 </button>
                             </div>
                         </div>
@@ -521,7 +521,7 @@ include 'includes/header.php';
     background: #f8f9fa;
 }
 
-.logo-placeholder .material-icons {
+.logo-placeholder .mi {
     font-size: 32px;
     color: #666;
 }
@@ -577,7 +577,7 @@ include 'includes/header.php';
     height: 100%;
 }
 
-.photo-placeholder .material-icons {
+.photo-placeholder .mi {
     font-size: 32px;
     color: #666;
 }
@@ -919,7 +919,7 @@ include 'includes/header.php';
     object-fit: cover;
 }
 
-.student-photo .material-icons {
+.student-photo .mi {
     font-size: 32px;
     color: #9aa0a6;
 }
@@ -1323,7 +1323,7 @@ include 'includes/header.php';
     color: #5f6368;
 }
 
-.empty-state .material-icons {
+.empty-state .mi {
     font-size: 64px;
     color: #e0e0e0;
     margin-bottom: 16px;

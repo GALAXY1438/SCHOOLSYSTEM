@@ -145,7 +145,7 @@ include 'includes/parent_material_header.php';
     gap: 8px;
 }
 
-.class-teacher-card .material-icons {
+.class-teacher-card .mi {
     color: #ff9800;
 }
 
@@ -228,7 +228,7 @@ include 'includes/parent_material_header.php';
     color: #5f6368;
 }
 
-.contact-item .material-icons {
+.contact-item .mi {
     font-size: 20px;
     color: #ff9800;
 }
@@ -284,7 +284,7 @@ include 'includes/parent_material_header.php';
     background: #c8e6c9;
 }
 
-.btn-contact .material-icons {
+.btn-contact .mi {
     font-size: 18px;
 }
 
@@ -294,7 +294,7 @@ include 'includes/parent_material_header.php';
     color: #5f6368;
 }
 
-.empty-state .material-icons {
+.empty-state .mi {
     font-size: 64px;
     color: #dadce0;
     margin-bottom: 16px;
@@ -322,7 +322,7 @@ include 'includes/parent_material_header.php';
     <?php if (isset($class_teacher) && $class_teacher): ?>
     <div class="class-teacher-card">
         <h2>
-            <span class="material-icons">star</span>
+            <span class="mi mi-star"></span>
             Class Teacher
         </h2>
         <div class="teacher-header">
@@ -337,7 +337,7 @@ include 'includes/parent_material_header.php';
         <div class="contact-details">
             <?php if ($class_teacher['email']): ?>
             <div class="contact-item">
-                <span class="material-icons">email</span>
+                <span class="mi mi-email"></span>
                 <a href="mailto:<?php echo htmlspecialchars($class_teacher['email']); ?>">
                     <?php echo htmlspecialchars($class_teacher['email']); ?>
                 </a>
@@ -345,7 +345,7 @@ include 'includes/parent_material_header.php';
             <?php endif; ?>
             <?php if ($class_teacher['phone']): ?>
             <div class="contact-item">
-                <span class="material-icons">phone</span>
+                <span class="mi mi-phone"></span>
                 <a href="tel:<?php echo htmlspecialchars($class_teacher['phone']); ?>">
                     <?php echo htmlspecialchars($class_teacher['phone']); ?>
                 </a>
@@ -360,7 +360,7 @@ include 'includes/parent_material_header.php';
         
         <?php if (empty($teachers)): ?>
         <div class="empty-state">
-            <span class="material-icons">school</span>
+            <span class="mi mi-school"></span>
             <h3>No Teachers Found</h3>
             <p>No teachers assigned to this class yet</p>
         </div>
@@ -386,13 +386,13 @@ include 'includes/parent_material_header.php';
                 <div class="contact-details">
                     <?php if ($teacher['email']): ?>
                     <div class="contact-item">
-                        <span class="material-icons">email</span>
+                        <span class="mi mi-email"></span>
                         <span><?php echo htmlspecialchars($teacher['email']); ?></span>
                     </div>
                     <?php endif; ?>
                     <?php if ($teacher['phone']): ?>
                     <div class="contact-item">
-                        <span class="material-icons">phone</span>
+                        <span class="mi mi-phone"></span>
                         <span><?php echo htmlspecialchars($teacher['phone']); ?></span>
                     </div>
                     <?php endif; ?>
@@ -401,13 +401,13 @@ include 'includes/parent_material_header.php';
                 <div class="contact-actions">
                     <?php if ($teacher['email']): ?>
                     <a href="mailto:<?php echo htmlspecialchars($teacher['email']); ?>" class="btn-contact btn-email">
-                        <span class="material-icons">email</span>
+                        <span class="mi mi-email"></span>
                         Email
                     </a>
                     <?php endif; ?>
                     <?php if ($teacher['phone']): ?>
                     <a href="tel:<?php echo htmlspecialchars($teacher['phone']); ?>" class="btn-contact btn-phone">
-                        <span class="material-icons">phone</span>
+                        <span class="mi mi-phone"></span>
                         Call
                     </a>
                     <?php endif; ?>
@@ -419,7 +419,7 @@ include 'includes/parent_material_header.php';
     </div>
     <?php else: ?>
     <div class="empty-state">
-        <span class="material-icons">family_restroom</span>
+        <span class="mi mi-family_restroom"></span>
         <h3>No Children Found</h3>
         <p>No children linked to your account</p>
     </div>

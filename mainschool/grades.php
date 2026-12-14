@@ -476,7 +476,7 @@ include 'includes/teacher_material_header.php';
     color: #5f6368;
 }
 
-.empty-state .material-icons {
+.empty-state .mi {
     font-size: 64px;
     color: #dadce0;
     margin-bottom: 16px;
@@ -494,7 +494,7 @@ include 'includes/teacher_material_header.php';
     
     <?php if ($message): ?>
     <div class="alert alert-<?php echo $message_type; ?>" style="margin: 0 24px 24px 24px;">
-        <span class="material-icons"><?php echo $message_type === 'success' ? 'check_circle' : 'error'; ?></span>
+        <span class="mi <?php echo 'mi-' . ($message_type === 'success' ? 'check_circle' : 'error'); ?>"></span>
         <span><?php echo htmlspecialchars($message); ?></span>
     </div>
     <?php endif; ?>
@@ -502,7 +502,7 @@ include 'includes/teacher_material_header.php';
     <?php if (empty($teacher_classes)): ?>
     <div class="grades-card">
         <div class="empty-state">
-            <span class="material-icons">school</span>
+            <span class="mi mi-school"></span>
             <h3>No Classes Assigned</h3>
             <p>You don't have any classes assigned yet. Contact the administrator.</p>
         </div>
@@ -545,7 +545,7 @@ include 'includes/teacher_material_header.php';
                 
                 <div class="filter-group" style="align-self: flex-end;">
                     <button type="submit" class="btn-filter">
-                        <span class="material-icons">search</span>
+                        <span class="mi mi-search"></span>
                         Load Students
                     </button>
                 </div>
@@ -556,7 +556,7 @@ include 'includes/teacher_material_header.php';
     <?php if (empty($students)): ?>
     <div class="grades-card">
         <div class="empty-state">
-            <span class="material-icons">grade</span>
+            <span class="mi mi-grade"></span>
             <h3>No Students Found</h3>
             <p>Select exam and class to enter marks</p>
         </div>
@@ -641,11 +641,11 @@ include 'includes/teacher_material_header.php';
             
             <div class="form-actions">
                 <div style="color: #5f6368; font-size: 13px;">
-                    <span class="material-icons" style="font-size: 16px; vertical-align: middle;">info</span>
+                    <span class="mi mi-info" style="font-size: 16px; vertical-align: middle;"></span>
                     Grades: 90-100=EE1, 75-89=EE2, 58-74=ME1, 41-57=ME2, 31-40=AE1, 21-30=AE2, 11-20=BE1, 0-10=BE2
                 </div>
                 <button type="submit" class="btn-submit">
-                    <span class="material-icons">save</span>
+                    <span class="mi mi-save"></span>
                     Save All Marks
                 </button>
             </div>

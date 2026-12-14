@@ -58,10 +58,9 @@ foreach ($exams as $exam) {
 <head>
     <meta charset="UTF-8">
     <title>Progress Report - <?php echo htmlspecialchars($student['first_name'] . ' ' . $student['last_name']); ?></title>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Roboto', Arial, sans-serif; font-size: 12px; padding: 20mm; }
+        body { font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif; font-size: 12px; padding: 20mm; }
         @media print { .no-print { display: none !important; } }
         .header { text-align: center; border-bottom: 3px solid #2e7d32; padding-bottom: 15px; margin-bottom: 20px; }
         .school-logo { width: 70px; height: 70px; object-fit: contain; }
@@ -109,7 +108,7 @@ foreach ($exams as $exam) {
     </style>
 </head>
 <body>
-    <button class="print-btn no-print" onclick="window.print()">🖨️ Print Progress Report</button>
+    <button class="print-btn no-print" onclick="window.print()">Print Progress Report</button>
     
     <div class="header">
         <?php if (!empty($school['school_logo']) && file_exists($school['school_logo'])): ?>
@@ -146,7 +145,7 @@ foreach ($exams as $exam) {
     <?php else: ?>
         <!-- Graphical Analysis Section -->
         <div class="analysis-section no-print">
-            <div class="analysis-title">📊 PERFORMANCE ANALYSIS</div>
+            <div class="analysis-title">PERFORMANCE ANALYSIS</div>
             
             <!-- Performance Summary Cards -->
             <div class="performance-grid">

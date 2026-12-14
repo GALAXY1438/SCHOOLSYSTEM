@@ -35,7 +35,7 @@ $pwa_role = $pwa_role ?? 'app';
         justify-content: center;
         flex-shrink: 0;
     ">
-        <span class="material-icons" style="color: white; font-size: 24px;">school</span>
+        <span class="mi mi-school" style="color: white; font-size: 24px;"></span>
     </div>
     <div style="flex: 1; min-width: 0;">
         <div style="font-size: 14px; font-weight: 600; color: #202124; margin-bottom: 2px;">Install App</div>

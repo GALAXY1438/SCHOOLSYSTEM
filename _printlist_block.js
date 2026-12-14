@@ -64,13 +64,13 @@ function buildPrintListModal() {
         '<div class="modal-content" style="max-width:580px;max-height:92vh;overflow-y:auto;border-radius:8px;">' +
         '<div class="modal-header" style="background:#388e3c;border-radius:8px 8px 0 0;">' +
         '<h3 class="modal-title" style="color:white;display:flex;align-items:center;gap:8px;font-size:16px;">' +
-        '<span class="material-icons">checklist</span> Print Student List</h3>' +
+        '<span class="mi mi-checklist"></span> Print Student List</h3>' +
         '<button onclick="closePrintListModal()" class="close-btn" style="color:white;background:none;border:none;cursor:pointer;">' +
-        '<span class="material-icons">close</span></button></div>' +
+        '<span class="mi mi-close"></span></button></div>' +
         '<div style="padding:20px 24px 0;">' +
         '<div style="margin-bottom:16px;">' +
         '<label style="display:block;font-size:13px;font-weight:600;color:#333;margin-bottom:6px;">' +
-        '<span class="material-icons" style="font-size:15px;vertical-align:middle;margin-right:4px;">filter_list</span>' +
+        '<span class="mi mi-filter_list" style="font-size:15px;vertical-align:middle;margin-right:4px;"></span>' +
         'Filter by Grade / Stream</label>' +
         '<select id="plGradeFilter" style="width:100%;padding:10px 12px;border:1px solid #dadce0;border-radius:4px;font-size:13px;color:#333;">' +
         gradeOptions + '</select>' +
@@ -87,9 +87,9 @@ function buildPrintListModal() {
         '<div style="padding:16px 24px 20px;display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;border-top:1px solid #e0e0e0;margin-top:16px;">' +
         '<button onclick="closePrintListModal()" style="padding:10px 16px;background:white;color:#555;border:1px solid #ccc;border-radius:4px;cursor:pointer;font-size:13px;margin-right:auto;">Cancel</button>' +
         '<button onclick="executePrintList(\'excel\')" style="padding:10px 18px;background:white;color:#1976d2;border:1px solid #1976d2;border-radius:4px;cursor:pointer;font-size:13px;font-weight:500;display:flex;align-items:center;gap:6px;">' +
-        '<span class="material-icons" style="font-size:18px;">download</span> Export Excel</button>' +
+        '<span class="mi mi-download" style="font-size:18px;"></span> Export Excel</button>' +
         '<button onclick="executePrintList(\'print\')" style="padding:10px 18px;background:#388e3c;color:white;border:none;border-radius:4px;cursor:pointer;font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px;">' +
-        '<span class="material-icons" style="font-size:18px;">print</span> Print</button>' +
+        '<span class="mi mi-print" style="font-size:18px;"></span> Print</button>' +
         '</div></div>';
 
     modal.addEventListener('click', function(e) { if (e.target === modal) closePrintListModal(); });

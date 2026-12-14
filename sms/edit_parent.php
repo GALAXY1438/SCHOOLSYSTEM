@@ -155,9 +155,9 @@ include 'includes/header.php';
     <!-- Breadcrumb -->
     <nav style="margin-bottom:18px;font-size:13px;color:#5f6368;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
         <a href="super_admin_dashboard.php" style="color:#1976d2;text-decoration:none;">Dashboard</a>
-        <span class="material-icons" style="font-size:16px;">chevron_right</span>
+        <span class="mi mi-chevron_right" style="font-size:16px;"></span>
         <a href="parents.php" style="color:#1976d2;text-decoration:none;">Parents</a>
-        <span class="material-icons" style="font-size:16px;">chevron_right</span>
+        <span class="mi mi-chevron_right" style="font-size:16px;"></span>
         <span style="color:#202124;font-weight:500;">Edit Parent</span>
     </nav>
 
@@ -165,7 +165,7 @@ include 'includes/header.php';
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
         <div>
             <h1 style="margin:0;font-size:24px;font-weight:600;color:#202124;display:flex;align-items:center;gap:8px;">
-                <span class="material-icons" style="color:#1976d2;">edit</span>
+                <span class="mi mi-edit" style="color:#1976d2;"></span>
                 Edit Parent
             </h1>
             <p style="margin:4px 0 0;font-size:13px;color:#5f6368;">
@@ -173,13 +173,13 @@ include 'includes/header.php';
             </p>
         </div>
         <a href="parents.php" class="btn btn-grey">
-            <span class="material-icons" style="font-size:18px;">arrow_back</span> Back to Parents
+            <span class="mi mi-arrow_back" style="font-size:18px;"></span> Back to Parents
         </a>
     </div>
 
     <?php if ($message): ?>
     <div class="alert <?php echo $message_type; ?>">
-        <span class="material-icons" style="font-size:20px;flex-shrink:0;"><?php echo $message_type === 'success' ? 'check_circle' : 'error'; ?></span>
+        <span class="mi <?php echo 'mi-' . ($message_type === 'success' ? 'check_circle' : 'error'); ?>" style="font-size:20px;flex-shrink:0;"></span>
         <span><?php echo $message; ?></span>
     </div>
     <?php endif; ?>
@@ -190,7 +190,7 @@ include 'includes/header.php';
         <!-- Personal Details -->
         <div class="ep-card">
             <div class="ep-head">
-                <span class="material-icons" style="color:#1976d2;">person</span>
+                <span class="mi mi-person" style="color:#1976d2;"></span>
                 Personal Details
             </div>
             <div class="ep-body">
@@ -243,12 +243,12 @@ include 'includes/header.php';
         <!-- Reset Password -->
         <div class="ep-card">
             <div class="ep-head">
-                <span class="material-icons" style="color:#f57c00;">lock_reset</span>
+                <span class="mi mi-lock_reset" style="color:#f57c00;"></span>
                 Reset Portal Password
             </div>
             <div class="ep-body">
                 <div style="background:#fff3e0;border-left:4px solid #f57c00;padding:12px 16px;border-radius:4px;font-size:13px;color:#bf360c;margin-bottom:18px;">
-                    <span class="material-icons" style="font-size:16px;vertical-align:middle;">info</span>
+                    <span class="mi mi-info" style="font-size:16px;vertical-align:middle;"></span>
                     Leave blank to keep the current password unchanged.
                     The parent's login username is <strong><?php echo htmlspecialchars($parent['username']); ?></strong>.
                 </div>
@@ -262,7 +262,7 @@ include 'includes/header.php';
                     <div class="fg" style="display:flex;align-items:flex-end;">
                         <button type="button" onclick="setPhoneAsPassword()"
                                 style="background:#e3f2fd;border:1px solid #90caf9;color:#1565c0;border-radius:4px;padding:11px 14px;cursor:pointer;font-size:13px;font-family:'Roboto',sans-serif;display:flex;align-items:center;gap:6px;width:100%;justify-content:center;">
-                            <span class="material-icons" style="font-size:17px;">phone</span>
+                            <span class="mi mi-phone" style="font-size:17px;"></span>
                             Use phone number as password
                         </button>
                     </div>
@@ -273,10 +273,10 @@ include 'includes/header.php';
         <!-- Actions -->
         <div style="display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap;">
             <a href="parents.php" class="btn btn-grey">
-                <span class="material-icons">cancel</span> Cancel
+                <span class="mi mi-cancel"></span> Cancel
             </a>
             <button type="submit" class="btn btn-blue">
-                <span class="material-icons">save</span> Save Changes
+                <span class="mi mi-save"></span> Save Changes
             </button>
         </div>
     </form>
@@ -285,7 +285,7 @@ include 'includes/header.php';
     <?php if (!empty($children)): ?>
     <div class="ep-card" style="margin-top:24px;">
         <div class="ep-head">
-            <span class="material-icons" style="color:#2e7d32;">groups</span>
+            <span class="mi mi-groups" style="color:#2e7d32;"></span>
             Linked Children (<?php echo count($children); ?>)
         </div>
         <div class="ep-body" style="padding:8px 24px;">
@@ -306,7 +306,7 @@ include 'includes/header.php';
                 </div>
                 <a href="student_details.php?id=<?php echo $child['id']; ?>"
                    style="color:#1976d2;font-size:13px;text-decoration:none;display:flex;align-items:center;gap:4px;">
-                    <span class="material-icons" style="font-size:16px;">open_in_new</span> View
+                    <span class="mi mi-open_in_new" style="font-size:16px;"></span> View
                 </a>
             </div>
             <?php endforeach; ?>

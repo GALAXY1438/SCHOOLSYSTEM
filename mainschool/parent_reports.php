@@ -150,7 +150,7 @@ include 'includes/parent_material_header.php';
     margin-bottom: 16px;
 }
 
-.report-icon .material-icons {
+.report-icon .mi {
     font-size: 32px;
 }
 
@@ -176,7 +176,7 @@ include 'includes/parent_material_header.php';
     gap: 8px;
 }
 
-.meta-row .material-icons {
+.meta-row .mi {
     font-size: 18px;
     color: #ff9800;
 }
@@ -222,7 +222,7 @@ include 'includes/parent_material_header.php';
     background: #ffe0b2;
 }
 
-.btn-action .material-icons {
+.btn-action .mi {
     font-size: 18px;
 }
 
@@ -235,7 +235,7 @@ include 'includes/parent_material_header.php';
     box-shadow: 0 1px 3px rgba(0,0,0,0.12);
 }
 
-.empty-state .material-icons {
+.empty-state .mi {
     font-size: 64px;
     color: #dadce0;
     margin-bottom: 16px;
@@ -279,7 +279,7 @@ include 'includes/parent_material_header.php';
     <div class="section-title">Exam Reports</div>
     <?php if (empty($exam_reports)): ?>
     <div class="empty-state">
-        <span class="material-icons">assessment</span>
+        <span class="mi mi-assessment"></span>
         <h3>No Exam Reports</h3>
         <p>No exam results available yet</p>
     </div>
@@ -288,30 +288,30 @@ include 'includes/parent_material_header.php';
         <?php foreach ($exam_reports as $exam): ?>
         <div class="report-card">
             <div class="report-icon">
-                <span class="material-icons">assessment</span>
+                <span class="mi mi-assessment"></span>
             </div>
             <h3 class="report-title"><?php echo htmlspecialchars($exam['exam_name']); ?></h3>
             <div class="report-meta">
                 <div class="meta-row">
-                    <span class="material-icons">event</span>
+                    <span class="mi mi-event"></span>
                     <span><?php echo date('M j, Y', strtotime($exam['exam_date'])); ?></span>
                 </div>
                 <div class="meta-row">
-                    <span class="material-icons">book</span>
+                    <span class="mi mi-book"></span>
                     <span><?php echo $exam['subjects_count']; ?> Subjects</span>
                 </div>
                 <div class="meta-row">
-                    <span class="material-icons">school</span>
+                    <span class="mi mi-school"></span>
                     <span><?php echo htmlspecialchars($exam['academic_year'] . ' - Term ' . $exam['term']); ?></span>
                 </div>
             </div>
             <div class="report-actions">
                 <a href="parent_view_results.php?student_id=<?php echo $selected_child_id; ?>&exam_id=<?php echo $exam['id']; ?>" class="btn-action btn-secondary">
-                    <span class="material-icons">visibility</span>
+                    <span class="mi mi-visibility"></span>
                     View Results
                 </a>
                 <a href="print_transcript.php?student_id=<?php echo $selected_child_id; ?>&exam_id=<?php echo $exam['id']; ?>" target="_blank" class="btn-action btn-primary">
-                    <span class="material-icons">print</span>
+                    <span class="mi mi-print"></span>
                     Print
                 </a>
             </div>
@@ -325,18 +325,18 @@ include 'includes/parent_material_header.php';
     <div class="reports-grid">
         <div class="report-card">
             <div class="report-icon">
-                <span class="material-icons">how_to_reg</span>
+                <span class="mi mi-how_to_reg"></span>
             </div>
             <h3 class="report-title">Attendance Report</h3>
             <div class="report-meta">
                 <div class="meta-row">
-                    <span class="material-icons">info</span>
+                    <span class="mi mi-info"></span>
                     <span>View attendance history and statistics</span>
                 </div>
             </div>
             <div class="report-actions">
                 <a href="attendance_reports.php?student_id=<?php echo $selected_child_id; ?>" class="btn-action btn-primary">
-                    <span class="material-icons">visibility</span>
+                    <span class="mi mi-visibility"></span>
                     View Report
                 </a>
             </div>
@@ -344,18 +344,18 @@ include 'includes/parent_material_header.php';
         
         <div class="report-card">
             <div class="report-icon">
-                <span class="material-icons">account_balance_wallet</span>
+                <span class="mi mi-account_balance_wallet"></span>
             </div>
             <h3 class="report-title">Fee Statement</h3>
             <div class="report-meta">
                 <div class="meta-row">
-                    <span class="material-icons">info</span>
+                    <span class="mi mi-info"></span>
                     <span>View fee payments and balance</span>
                 </div>
             </div>
             <div class="report-actions">
                 <a href="fee_statements.php?student_id=<?php echo $selected_child_id; ?>" class="btn-action btn-primary">
-                    <span class="material-icons">visibility</span>
+                    <span class="mi mi-visibility"></span>
                     View Statement
                 </a>
             </div>
@@ -363,18 +363,18 @@ include 'includes/parent_material_header.php';
         
         <div class="report-card">
             <div class="report-icon">
-                <span class="material-icons">assignment</span>
+                <span class="mi mi-assignment"></span>
             </div>
             <h3 class="report-title">Assignments Report</h3>
             <div class="report-meta">
                 <div class="meta-row">
-                    <span class="material-icons">info</span>
+                    <span class="mi mi-info"></span>
                     <span>View homework and assignment submissions</span>
                 </div>
             </div>
             <div class="report-actions">
                 <a href="parent_assignments.php?student_id=<?php echo $selected_child_id; ?>" class="btn-action btn-primary">
-                    <span class="material-icons">visibility</span>
+                    <span class="mi mi-visibility"></span>
                     View Assignments
                 </a>
             </div>
@@ -384,7 +384,7 @@ include 'includes/parent_material_header.php';
     <?php endif; ?>
     <?php else: ?>
     <div class="empty-state">
-        <span class="material-icons">family_restroom</span>
+        <span class="mi mi-family_restroom"></span>
         <h3>No Children Found</h3>
         <p>No children linked to your account</p>
     </div>

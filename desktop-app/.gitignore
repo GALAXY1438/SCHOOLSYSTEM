@@ -1,0 +1,12 @@
+# Desktop build artifacts
+node_modules/
+dist/
+out/
+release/
+
+# Bundled runtimes are downloaded by scripts/fetch-runtime.ps1
+runtime/php/
+runtime/pgsql/
+
+# Local logs
+*.log

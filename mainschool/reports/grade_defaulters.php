@@ -337,7 +337,7 @@ $school = $stmt->fetch(PDO::FETCH_ASSOC);
     
     <?php if (empty($defaulters)): ?>
         <div class="no-data">
-            🎉 Great news! No fee defaulters found. All students have cleared their balances!
+            Great news! No fee defaulters found. All students have cleared their balances!
         </div>
     <?php else: ?>
         <table>

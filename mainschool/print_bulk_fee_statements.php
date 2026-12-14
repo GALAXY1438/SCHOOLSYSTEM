@@ -255,10 +255,10 @@ $school_settings = $db->query("SELECT * FROM school_settings LIMIT 1")->fetch(PD
 <body>
     <div class="no-print" style="text-align: center; padding: 10px; background: #f5f5f5; margin-bottom: 10px;">
         <button onclick="window.print()" class="print-btn">
-            🖨️ Print All Statements (<?php echo count($students); ?> students)
+            Print All Statements (<?php echo count($students); ?> students)
         </button>
         <button onclick="window.close()" class="print-btn close">
-            ✕ Close
+            Close
         </button>
     </div>
 

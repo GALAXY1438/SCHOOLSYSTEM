@@ -409,7 +409,7 @@ include 'includes/header.php';
 <!-- Success/Error Messages -->
 <?php if ($message): ?>
 <div class="material-alert <?php echo $message_type; ?>">
-    <span class="material-icons"><?php echo $message_type == 'success' ? 'check_circle' : 'error'; ?></span>
+    <span class="mi <?php echo 'mi-' . ($message_type == 'success' ? 'check_circle' : 'error'); ?>"></span>
     <span><?php echo htmlspecialchars($message); ?></span>
 </div>
 <?php endif; ?>
@@ -422,15 +422,15 @@ include 'includes/header.php';
     </div>
     <div style="display: flex; gap: 12px;">
         <button onclick="openBulkSMSModal()" class="material-btn" style="background: #1976d2; color: white;">
-            <span class="material-icons">sms</span>
+            <span class="mi mi-sms"></span>
             <span>Send SMS</span>
         </button>
         <button onclick="openFeeReminderModal()" class="material-btn" style="background: #f57c00; color: white;">
-            <span class="material-icons">account_balance_wallet</span>
+            <span class="mi mi-account_balance_wallet"></span>
             <span>Fee Reminders</span>
         </button>
         <button onclick="openExamReportModal()" class="material-btn" style="background: #388e3c; color: white;">
-            <span class="material-icons">assessment</span>
+            <span class="mi mi-assessment"></span>
             <span>Exam Reports</span>
         </button>
     </div>
@@ -440,7 +440,7 @@ include 'includes/header.php';
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px;">
     <div class="stats-card">
         <div class="stats-icon" style="background: #e3f2fd; color: #1976d2;">
-            <span class="material-icons">sms</span>
+            <span class="mi mi-sms"></span>
         </div>
         <div class="stats-content">
             <div class="stats-number"><?php echo number_format($sms_stats['total_sent']); ?></div>
@@ -450,7 +450,7 @@ include 'includes/header.php';
     
     <div class="stats-card">
         <div class="stats-icon" style="background: #fff3e0; color: #f57c00;">
-            <span class="material-icons">account_balance_wallet</span>
+            <span class="mi mi-account_balance_wallet"></span>
         </div>
         <div class="stats-content">
             <div class="stats-number"><?php echo number_format($sms_stats['fee_reminders']); ?></div>
@@ -460,7 +460,7 @@ include 'includes/header.php';
     
     <div class="stats-card">
         <div class="stats-icon" style="background: #e8f5e9; color: #388e3c;">
-            <span class="material-icons">assessment</span>
+            <span class="mi mi-assessment"></span>
         </div>
         <div class="stats-content">
             <div class="stats-number"><?php echo number_format($sms_stats['exam_reports']); ?></div>
@@ -470,7 +470,7 @@ include 'includes/header.php';
     
     <div class="stats-card">
         <div class="stats-icon" style="background: #f3e5f5; color: #7b1fa2;">
-            <span class="material-icons">trending_up</span>
+            <span class="mi mi-trending_up"></span>
         </div>
         <div class="stats-content">
             <div class="stats-number"><?php echo number_format($sms_stats['sent_this_month']); ?></div>
@@ -482,7 +482,7 @@ include 'includes/header.php';
 <!-- Parents Table -->
 <?php if (empty($parents)): ?>
 <div class="empty-state">
-    <span class="material-icons">family_restroom</span>
+    <span class="mi mi-family_restroom"></span>
     <h3 style="margin: 0 0 8px 0; font-size: 18px; font-weight: 500;">No Parents Found</h3>
     <p style="margin: 0 0 20px 0;">Parents will appear here automatically when you add students.</p>
 </div>
@@ -497,11 +497,11 @@ include 'includes/header.php';
         </div>
         <div class="table-actions">
             <button class="material-btn outlined" onclick="selectAllParents()">
-                <span class="material-icons">select_all</span>
+                <span class="mi mi-select_all"></span>
                 <span>Select All</span>
             </button>
             <button class="material-btn outlined" onclick="exportParents()">
-                <span class="material-icons">download</span>
+                <span class="mi mi-download"></span>
                 <span>Export</span>
             </button>
         </div>
@@ -529,7 +529,7 @@ include 'includes/header.php';
             min-width: 200px;
             transition: border-color .2s;
         " id="searchBox">
-            <span class="material-icons" style="color:#9e9e9e;font-size:20px;margin-right:8px;">search</span>
+            <span class="mi mi-search" style="color:#9e9e9e;font-size:20px;margin-right:8px;"></span>
             <input type="text"
                    id="parentSearch"
                    placeholder="Search by name, email, or phone…"
@@ -538,7 +538,7 @@ include 'includes/header.php';
                        border: none;
                        outline: none;
                        font-size: 14px;
-                       font-family: 'Roboto', sans-serif;
+                       font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;
                        width: 100%;
                        padding: 10px 0;
                        background: transparent;
@@ -546,7 +546,7 @@ include 'includes/header.php';
                    ">
             <button onclick="clearSearch()" id="clearBtn"
                     style="display:none;background:none;border:none;cursor:pointer;padding:4px;color:#9e9e9e;">
-                <span class="material-icons" style="font-size:18px;">close</span>
+                <span class="mi mi-close" style="font-size:18px;"></span>
             </button>
         </div>
 
@@ -556,7 +556,7 @@ include 'includes/header.php';
             border: 1px solid #dadce0;
             border-radius: 4px;
             font-size: 14px;
-            font-family: 'Roboto', sans-serif;
+            font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;
             background: white;
             color: #202124;
             cursor: pointer;
@@ -573,7 +573,7 @@ include 'includes/header.php';
             border: 1px solid #dadce0;
             border-radius: 4px;
             font-size: 14px;
-            font-family: 'Roboto', sans-serif;
+            font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;
             background: white;
             color: #202124;
             cursor: pointer;
@@ -586,7 +586,7 @@ include 'includes/header.php';
 
         <!-- No-results message -->
         <span id="noResultsMsg" style="display:none;font-size:13px;color:#f57c00;font-weight:500;">
-            <span class="material-icons" style="font-size:15px;vertical-align:middle;">search_off</span>
+            <span class="mi mi-search_off" style="font-size:15px;vertical-align:middle;"></span>
             No parents match your search
         </span>
     </div>
@@ -628,13 +628,13 @@ include 'includes/header.php';
                     <td class="contact-info">
                         <?php if ($parent['phone']): ?>
                         <div class="phone-number">
-                            <span class="material-icons">phone</span>
+                            <span class="mi mi-phone"></span>
                             <?php echo htmlspecialchars($parent['phone']); ?>
                         </div>
                         <?php endif; ?>
                         <?php if ($parent['emergency_contact']): ?>
                         <div class="emergency-contact">
-                            <span class="material-icons">emergency</span>
+                            <span class="mi mi-emergency"></span>
                             <?php echo htmlspecialchars($parent['emergency_contact']); ?>
                         </div>
                         <?php endif; ?>
@@ -666,22 +666,22 @@ include 'includes/header.php';
                     <td class="actions-cell">
                         <div class="table-actions-menu">
                             <button onclick="viewParent(<?php echo $parent['id']; ?>)" class="action-btn view-btn" title="View Details">
-                                <span class="material-icons">visibility</span>
+                                <span class="mi mi-visibility"></span>
                             </button>
                             <button onclick="editParent(<?php echo $parent['id']; ?>)" class="action-btn edit-btn" title="Edit Parent">
-                                <span class="material-icons">edit</span>
+                                <span class="mi mi-edit"></span>
                             </button>
                             <button onclick="deleteParent(<?php echo $parent['id']; ?>, '<?php echo htmlspecialchars($parent['full_name']); ?>')" class="action-btn delete-btn" title="Delete Parent">
-                                <span class="material-icons">delete</span>
+                                <span class="mi mi-delete"></span>
                             </button>
                             <button onclick="sendSMSToParent(<?php echo $parent['id']; ?>)" class="action-btn sms-btn" title="Send SMS">
-                                <span class="material-icons">sms</span>
+                                <span class="mi mi-sms"></span>
                             </button>
                             <button onclick="viewChildren(<?php echo $parent['id']; ?>)" class="action-btn children-btn" title="View Children">
-                                <span class="material-icons">groups</span>
+                                <span class="mi mi-groups"></span>
                             </button>
                             <button onclick="showParentActions(<?php echo $parent['id']; ?>)" class="action-btn more-btn" title="More Actions">
-                                <span class="material-icons">more_vert</span>
+                                <span class="mi mi-more_vert"></span>
                             </button>
                         </div>
                     </td>
@@ -698,11 +698,11 @@ include 'includes/header.php';
         </div>
         <div class="bulk-actions" id="bulkActions" style="display: none;">
             <button onclick="bulkSendSMS()" class="material-btn" style="background: #1976d2; color: white;">
-                <span class="material-icons">sms</span>
+                <span class="mi mi-sms"></span>
                 <span>Send SMS</span>
             </button>
             <button onclick="bulkFeeReminder()" class="material-btn" style="background: #f57c00; color: white;">
-                <span class="material-icons">account_balance_wallet</span>
+                <span class="mi mi-account_balance_wallet"></span>
                 <span>Fee Reminder</span>
             </button>
         </div>
@@ -715,7 +715,7 @@ include 'includes/header.php';
         <div class="modal-header">
             <h3 class="modal-title">Send SMS to Parents</h3>
             <button onclick="closeBulkSMSModal()" class="close-btn">
-                <span class="material-icons">close</span>
+                <span class="mi mi-close"></span>
             </button>
         </div>
         
@@ -745,11 +745,11 @@ include 'includes/header.php';
                 <label>Recipients</label>
                 <div class="recipients-selection">
                     <button type="button" onclick="selectAllParentsInModal()" class="material-btn outlined">
-                        <span class="material-icons">select_all</span>
+                        <span class="mi mi-select_all"></span>
                         <span>Select All</span>
                     </button>
                     <button type="button" onclick="selectParentsWithBalance()" class="material-btn outlined">
-                        <span class="material-icons">account_balance_wallet</span>
+                        <span class="mi mi-account_balance_wallet"></span>
                         <span>With Fee Balance</span>
                     </button>
                 </div>
@@ -774,7 +774,7 @@ include 'includes/header.php';
                     Cancel
                 </button>
                 <button type="submit" class="material-btn" style="background: #1976d2; color: white;">
-                    <span class="material-icons">send</span>
+                    <span class="mi mi-send"></span>
                     <span>Send SMS</span>
                 </button>
             </div>
@@ -788,7 +788,7 @@ include 'includes/header.php';
         <div class="modal-header">
             <h3 class="modal-title">Send Fee Reminders</h3>
             <button onclick="closeFeeReminderModal()" class="close-btn">
-                <span class="material-icons">close</span>
+                <span class="mi mi-close"></span>
             </button>
         </div>
         
@@ -796,7 +796,7 @@ include 'includes/header.php';
             <input type="hidden" name="action" value="send_fee_reminder">
             
             <div class="info-box">
-                <span class="material-icons">info</span>
+                <span class="mi mi-info"></span>
                 <div>
                     <strong>Automatic Fee Reminder</strong>
                     <p>This will send personalized fee balance messages to selected parents. Only parents with outstanding balances will receive messages.</p>
@@ -807,11 +807,11 @@ include 'includes/header.php';
                 <label>Select Parents</label>
                 <div class="recipients-selection">
                     <button type="button" onclick="selectParentsWithBalanceOnly()" class="material-btn outlined">
-                        <span class="material-icons">account_balance_wallet</span>
+                        <span class="mi mi-account_balance_wallet"></span>
                         <span>Only With Balance</span>
                     </button>
                     <button type="button" onclick="selectAllParentsInFeeModal()" class="material-btn outlined">
-                        <span class="material-icons">select_all</span>
+                        <span class="mi mi-select_all"></span>
                         <span>Select All</span>
                     </button>
                 </div>
@@ -838,7 +838,7 @@ include 'includes/header.php';
                     Cancel
                 </button>
                 <button type="submit" class="material-btn" style="background: #f57c00; color: white;">
-                    <span class="material-icons">send</span>
+                    <span class="mi mi-send"></span>
                     <span>Send Reminders</span>
                 </button>
             </div>
@@ -852,7 +852,7 @@ include 'includes/header.php';
         <div class="modal-header">
             <h3 class="modal-title">Send Exam Reports</h3>
             <button onclick="closeExamReportModal()" class="close-btn">
-                <span class="material-icons">close</span>
+                <span class="mi mi-close"></span>
             </button>
         </div>
         
@@ -872,7 +872,7 @@ include 'includes/header.php';
             </div>
             
             <div class="info-box">
-                <span class="material-icons">info</span>
+                <span class="mi mi-info"></span>
                 <div>
                     <strong>Exam Report SMS</strong>
                     <p>This will send exam results summary to selected parents. Only parents whose children have results for the selected exam will receive messages.</p>
@@ -883,7 +883,7 @@ include 'includes/header.php';
                 <label>Select Parents</label>
                 <div class="recipients-selection">
                     <button type="button" onclick="selectAllParentsInExamModal()" class="material-btn outlined">
-                        <span class="material-icons">select_all</span>
+                        <span class="mi mi-select_all"></span>
                         <span>Select All</span>
                     </button>
                 </div>
@@ -908,7 +908,7 @@ include 'includes/header.php';
                     Cancel
                 </button>
                 <button type="submit" class="material-btn" style="background: #388e3c; color: white;">
-                    <span class="material-icons">send</span>
+                    <span class="mi mi-send"></span>
                     <span>Send Reports</span>
                 </button>
             </div>
@@ -919,11 +919,11 @@ include 'includes/header.php';
 <!-- Notification Snackbar -->
 <div id="notificationSnackbar" class="snackbar">
     <div class="snackbar-content">
-        <span class="snackbar-icon material-icons">info</span>
+        <span class="snackbar-icon mi mi-info"></span>
         <span class="snackbar-message">Action completed successfully</span>
     </div>
     <button class="snackbar-close" onclick="closeNotification()">
-        <span class="material-icons">close</span>
+        <span class="mi mi-close"></span>
     </button>
 </div>
 <style>
@@ -947,7 +947,7 @@ include 'includes/header.php';
     justify-content: center;
 }
 
-.stats-icon .material-icons {
+.stats-icon .mi {
     font-size: 24px;
 }
 
@@ -1087,7 +1087,7 @@ include 'includes/header.php';
     margin-bottom: 4px;
 }
 
-.phone-number .material-icons, .emergency-contact .material-icons {
+.phone-number .mi, .emergency-contact .mi {
     font-size: 14px;
 }
 
@@ -1179,7 +1179,7 @@ include 'includes/header.php';
     background: #f0f0f0;
 }
 
-.action-btn .material-icons {
+.action-btn .mi {
     font-size: 18px;
 }
 
@@ -1308,7 +1308,7 @@ include 'includes/header.php';
     border: 1px solid #dadce0;
     border-radius: 4px;
     font-size: 14px;
-    font-family: 'Roboto', sans-serif;
+    font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;
     transition: border-color 0.2s;
     box-sizing: border-box;
 }
@@ -1380,7 +1380,7 @@ include 'includes/header.php';
     margin-bottom: 16px;
 }
 
-.info-box .material-icons {
+.info-box .mi {
     color: #1976d2;
     font-size: 20px;
     margin-top: 2px;
@@ -1426,7 +1426,7 @@ include 'includes/header.php';
     border-left: 4px solid #f44336;
 }
 
-.material-alert .material-icons {
+.material-alert .mi {
     margin-right: 12px;
     font-size: 20px;
 }
@@ -1437,7 +1437,7 @@ include 'includes/header.php';
     color: #5f6368;
 }
 
-.empty-state .material-icons {
+.empty-state .mi {
     font-size: 64px;
     color: #e0e0e0;
     margin-bottom: 16px;
@@ -1455,7 +1455,7 @@ include 'includes/header.php';
     align-items: center;
     gap: 8px;
     text-decoration: none;
-    font-family: 'Roboto', sans-serif;
+    font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;
 }
 
 .material-btn:hover {
@@ -1544,7 +1544,7 @@ include 'includes/header.php';
     background: rgba(255, 255, 255, 0.1);
 }
 
-.snackbar-close .material-icons {
+.snackbar-close .mi {
     font-size: 18px;
 }
 
@@ -1588,7 +1588,7 @@ include 'includes/header.php';
         height: 28px;
     }
     
-    .action-btn .material-icons {
+    .action-btn .mi {
         font-size: 16px;
     }
     

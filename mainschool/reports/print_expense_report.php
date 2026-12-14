@@ -250,7 +250,7 @@ $school_info = $db->query("SELECT * FROM school_settings LIMIT 1")->fetch(PDO::F
 </head>
 <body>
     <div class="no-print">
-        <button onclick="window.print()" class="print-btn">🖨️ Print Report</button>
+        <button onclick="window.print()" class="print-btn">Print Report</button>
     </div>
     
     <div class="header">

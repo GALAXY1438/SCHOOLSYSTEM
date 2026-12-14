@@ -71,11 +71,11 @@ include 'includes/header.php';
 .dash-head h2 { margin: 0; font-size: 20px; font-weight: 600; color: var(--mono-text); }
 .dash-head p { margin: 3px 0 0; font-size: 12.5px; color: var(--mono-muted); }
 .dash-note { font-size: 11.5px; color: var(--mono-muted); border: 1px dashed var(--mono-border); border-radius: 8px; padding: 9px 12px; display: flex; align-items: center; gap: 8px; }
-.dash-note .material-icons { font-size: 16px; }
+.dash-note .mi { font-size: 16px; }
 .dash-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
 .stat-card { background: var(--mono-surface); border: 1px solid var(--mono-border); border-radius: 10px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; }
 .stat-icon { width: 40px; height: 40px; border-radius: 10px; background: var(--mono-surface-2); display: flex; align-items: center; justify-content: center; flex: 0 0 auto; }
-.stat-icon .material-icons { font-size: 20px; color: var(--mono-text); }
+.stat-icon .mi { font-size: 20px; color: var(--mono-text); }
 .stat-meta { display: flex; flex-direction: column; min-width: 0; }
 .stat-meta b { font-size: 19px; font-weight: 700; color: var(--mono-text); line-height: 1.15; }
 .stat-meta span { font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--mono-muted); }
@@ -102,29 +102,29 @@ table.mini th { font-size: 10px; text-transform: uppercase; letter-spacing: .05e
     </div>
 
     <div class="dash-note">
-        <span class="material-icons">visibility</span>
+        <span class="mi mi-visibility"></span>
         <span>Read-only access: you can view students and attendance, but cannot edit records.</span>
     </div>
 
     <div class="dash-stats">
         <div class="stat-card">
-            <div class="stat-icon"><span class="material-icons">groups</span></div>
+            <div class="stat-icon"><span class="mi mi-groups"></span></div>
             <div class="stat-meta"><b><?php echo number_format($total_students); ?></b><span>Active students</span></div>
         </div>
         <div class="stat-card">
-            <div class="stat-icon"><span class="material-icons">school</span></div>
+            <div class="stat-icon"><span class="mi mi-school"></span></div>
             <div class="stat-meta"><b><?php echo number_format($total_classes); ?></b><span>Classes</span></div>
         </div>
         <div class="stat-card">
-            <div class="stat-icon"><span class="material-icons">how_to_reg</span></div>
+            <div class="stat-icon"><span class="mi mi-how_to_reg"></span></div>
             <div class="stat-meta"><b><?php echo number_format($today_present); ?></b><span>Present today</span></div>
         </div>
         <div class="stat-card">
-            <div class="stat-icon"><span class="material-icons">event_available</span></div>
+            <div class="stat-icon"><span class="mi mi-event_available"></span></div>
             <div class="stat-meta"><b><?php echo number_format($today_records); ?></b><span>Marked today</span></div>
         </div>
         <div class="stat-card">
-            <div class="stat-icon"><span class="material-icons">history</span></div>
+            <div class="stat-icon"><span class="mi mi-history"></span></div>
             <div class="stat-meta"><b><?php echo number_format($total_records); ?></b><span>Total attendance records</span></div>
         </div>
     </div>
@@ -165,7 +165,7 @@ table.mini th { font-size: 10px; text-transform: uppercase; letter-spacing: .05e
                 <div class="dash-links">
                     <?php foreach ($quick_links as $link): ?>
                     <a href="<?php echo htmlspecialchars($link[0], ENT_QUOTES, 'UTF-8'); ?>" class="dash-link">
-                        <div class="dash-link-icon"><span class="material-icons"><?php echo $link[1]; ?></span></div>
+                        <div class="dash-link-icon"><span class="mi <?php echo 'mi-' . ($link[1]); ?>"></span></div>
                         <div><b><?php echo htmlspecialchars($link[2], ENT_QUOTES, 'UTF-8'); ?></b><span class="sub"><?php echo htmlspecialchars($link[3], ENT_QUOTES, 'UTF-8'); ?></span></div>
                     </a>
                     <?php endforeach; ?>

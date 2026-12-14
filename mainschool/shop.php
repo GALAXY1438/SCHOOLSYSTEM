@@ -98,12 +98,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <body>
                         <div class='container'>
                             <div class='header'>
-                                <h2>🔄 Updated Product Request</h2>
+                                <h2>Updated Product Request</h2>
                                 <p style='margin: 5px 0 0 0; font-size: 14px;'><span class='update-badge'>UPDATED</span> School Shop - Product Request</p>
                             </div>
                             <div class='content'>
                                 <div class='school-info'>
-                                    <h3>🏫 School Information</h3>
+                                    <h3>School Information</h3>
                                     <div class='info-row'>
                                         <span class='label'>School Name:</span> " . htmlspecialchars($school_name) . "
                                     </div>
@@ -119,7 +119,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 </div>
                                 
                                 <div class='user-info'>
-                                    <h3>👤 Updated By</h3>
+                                    <h3>Updated By</h3>
                                     <div class='info-row'>
                                         <span class='label'>Name:</span> " . htmlspecialchars($user['username']) . "
                                     </div>
@@ -135,13 +135,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 </div>
                                 
                                 <div class='product-list'>
-                                    <h4>📦 Updated Product List (" . count($requested_items) . " items):</h4>
+                                    <h4>Updated Product List (" . count($requested_items) . " items):</h4>
                                     <pre style='font-family: Arial; font-size: 14px; margin: 10px 0; line-height: 1.8;'>" . $products_list . "</pre>
                                 </div>
                                 
                                 " . ($additional_notes ? "
                                 <div style='background: white; padding: 15px; border-left: 4px solid #9c27b0; border-radius: 4px;'>
-                                    <h3 style='color: #9c27b0;'>📝 Additional Notes:</h3>
+                                    <h3 style='color: #9c27b0;'>Additional Notes:</h3>
                                     <p style='margin: 10px 0; white-space: pre-wrap;'>" . nl2br(htmlspecialchars($additional_notes)) . "</p>
                                 </div>
                                 " : "") . "
@@ -270,12 +270,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <body>
                         <div class='container'>
                             <div class='header'>
-                                <h2>🛒 New Product Request</h2>
+                                <h2>New Product Request</h2>
                                 <p style='margin: 5px 0 0 0; font-size: 14px;'>School Shop - Product Request Notification</p>
                             </div>
                             <div class='content'>
                                 <div class='school-info'>
-                                    <h3>🏫 School Information</h3>
+                                    <h3>School Information</h3>
                                     <div class='info-row'>
                                         <span class='label'>School Name:</span> " . htmlspecialchars($school_name) . "
                                     </div>
@@ -291,7 +291,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 </div>
                                 
                                 <div class='user-info'>
-                                    <h3>👤 Requested By</h3>
+                                    <h3>Requested By</h3>
                                     <div class='info-row'>
                                         <span class='label'>Name:</span> " . htmlspecialchars($user['username']) . "
                                     </div>
@@ -307,13 +307,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 </div>
                                 
                                 <div class='product-list'>
-                                    <h4>📦 Requested Products (" . count($requested_items) . " items):</h4>
+                                    <h4>Requested Products (" . count($requested_items) . " items):</h4>
                                     <pre style='font-family: Arial; font-size: 14px; margin: 10px 0; line-height: 1.8;'>" . $products_list . "</pre>
                                 </div>
                                 
                                 " . ($additional_notes ? "
                                 <div style='background: white; padding: 15px; border-left: 4px solid #9c27b0; border-radius: 4px;'>
-                                    <h3 style='color: #9c27b0;'>📝 Additional Notes:</h3>
+                                    <h3 style='color: #9c27b0;'>Additional Notes:</h3>
                                     <p style='margin: 10px 0; white-space: pre-wrap;'>" . nl2br(htmlspecialchars($additional_notes)) . "</p>
                                 </div>
                                 " : "") . "
@@ -1006,11 +1006,11 @@ include 'includes/header.php';
     
     <div class="shop-header">
         <div>
-            <h1 style="margin: 0 0 8px 0;">🛒 School Shop</h1>
+            <h1 style="margin: 0 0 8px 0;">School Shop</h1>
             <p style="margin: 0; color: #5f6368;">Purchase equipment and supplies for the school</p>
         </div>
         <button onclick="openRequestProductModal()" class="btn btn-primary">
-            <span class="material-icons">add_shopping_cart</span>
+            <span class="mi mi-add_shopping_cart"></span>
             Request Product
         </button>
     </div>
@@ -1045,7 +1045,7 @@ include 'includes/header.php';
     <div id="products-tab" class="tab-content active">
         <?php if (empty($products)): ?>
         <div style="text-align: center; padding: 60px 20px; color: #5f6368;">
-            <span class="material-icons" style="font-size: 64px; color: #e0e0e0;">shopping_cart</span>
+            <span class="mi mi-shopping_cart" style="font-size: 64px; color: #e0e0e0;"></span>
             <h3>No Products Available</h3>
             <p>Add products to start shopping</p>
         </div>
@@ -1077,11 +1077,11 @@ include 'includes/header.php';
     <div id="requests-tab" class="tab-content">
         <?php if (empty($grouped_requests)): ?>
         <div style="text-align: center; padding: 60px 20px; color: #757575;">
-            <span class="material-icons" style="font-size: 64px; color: #e0e0e0;">request_quote</span>
+            <span class="mi mi-request_quote" style="font-size: 64px; color: #e0e0e0;"></span>
             <h3>No Product Requests Yet</h3>
             <p>Request products that aren't in our catalog</p>
             <button onclick="openRequestProductModal()" class="btn btn-primary" style="margin-top: 16px;">
-                <span class="material-icons">add_shopping_cart</span>
+                <span class="mi mi-add_shopping_cart"></span>
                 Request Products
             </button>
         </div>
@@ -1098,19 +1098,19 @@ include 'includes/header.php';
                             </span>
                         </div>
                         <p style="color: #757575; font-size: 13px; margin: 0;">
-                            <span class="material-icons" style="font-size: 14px; vertical-align: middle;">schedule</span>
+                            <span class="mi mi-schedule" style="font-size: 14px; vertical-align: middle;"></span>
                             <?php echo date('F j, Y \a\t g:i a', strtotime($request_group['created_at'])); ?>
                         </p>
                     </div>
                     <div style="display: flex; gap: 8px;">
                         <button onclick="openEditRequestModal(<?php echo htmlspecialchars(json_encode($request_group['products'])); ?>, '<?php echo htmlspecialchars($request_group['description']); ?>', <?php echo $request_group['ids'][0]; ?>)" 
                                 class="btn" style="background: #1976d2; color: white; padding: 8px 16px;">
-                            <span class="material-icons" style="font-size: 18px;">edit</span>
+                            <span class="mi mi-edit" style="font-size: 18px;"></span>
                             Edit
                         </button>
                         <button onclick="deleteRequest(<?php echo $request_group['ids'][0]; ?>)" 
                                 class="btn-icon-delete" style="padding: 8px 16px;">
-                            <span class="material-icons" style="font-size: 18px;">delete</span>
+                            <span class="mi mi-delete" style="font-size: 18px;"></span>
                             Delete
                         </button>
                     </div>
@@ -1118,7 +1118,7 @@ include 'includes/header.php';
                 
                 <div style="background: #f5f5f5; padding: 16px; border-radius: 4px; margin-bottom: 12px;">
                     <h4 style="margin: 0 0 12px 0; color: #1976d2; font-size: 14px; text-transform: uppercase;">
-                        <span class="material-icons" style="font-size: 16px; vertical-align: middle;">shopping_basket</span>
+                        <span class="mi mi-shopping_basket" style="font-size: 16px; vertical-align: middle;"></span>
                         Requested Products (<?php echo count($request_group['products']); ?>)
                     </h4>
                     <div style="display: flex; flex-wrap: wrap; gap: 8px;">
@@ -1132,7 +1132,7 @@ include 'includes/header.php';
                 
                 <?php if (!empty($request_group['description'])): ?>
                 <div style="background: #fff3e0; padding: 12px; border-radius: 4px; border-left: 4px solid #ff9800;">
-                    <strong style="color: #e65100; font-size: 13px;">📝 Notes:</strong>
+                    <strong style="color: #e65100; font-size: 13px;">Notes:</strong>
                     <p style="margin: 8px 0 0 0; color: #5f6368; font-size: 14px; white-space: pre-wrap;"><?php echo htmlspecialchars($request_group['description']); ?></p>
                 </div>
                 <?php endif; ?>
@@ -1146,7 +1146,7 @@ include 'includes/header.php';
 <!-- Edit Request Modal -->
 <div id="editRequestModal" class="modal">
     <div class="modal-content">
-        <h3>✏️ Edit Product Request</h3>
+        <h3>Edit Product Request</h3>
         <p>Update your product request. An email notification will be sent with the changes.</p>
         
         <form method="POST">
@@ -1176,7 +1176,7 @@ include 'includes/header.php';
 <!-- Request Product Modal -->
 <div id="requestProductModal" class="modal">
     <div class="modal-content">
-        <h3>🛒 Request Products</h3>
+        <h3>Request Products</h3>
         <p>Can't find what you're looking for? Select the products you need and we'll add them to our catalog.</p>
         
         <form method="POST">
@@ -1187,7 +1187,7 @@ include 'includes/header.php';
                 <div class="checkbox-container">
                     
                     <div class="checkbox-section">
-                        <h4>💻 Electronics</h4>
+                        <h4>Electronics</h4>
                         <label class="checkbox-item"><input type="checkbox" name="products[]" value="Laptops"> Laptops</label>
                         <label class="checkbox-item"><input type="checkbox" name="products[]" value="Desktops"> Desktops</label>
                         <label class="checkbox-item"><input type="checkbox" name="products[]" value="Printers"> Printers</label>
@@ -1198,7 +1198,7 @@ include 'includes/header.php';
                     </div>
                     
                     <div class="checkbox-section">
-                        <h4>🖱️ Computer Accessories</h4>
+                        <h4>Computer Accessories</h4>
                         <label class="checkbox-item"><input type="checkbox" name="products[]" value="Keyboards"> Keyboards</label>
                         <label class="checkbox-item"><input type="checkbox" name="products[]" value="Mouse"> Mouse</label>
                         <label class="checkbox-item"><input type="checkbox" name="products[]" value="Headphones"> Headphones</label>
@@ -1209,7 +1209,7 @@ include 'includes/header.php';
                     </div>
                     
                     <div class="checkbox-section">
-                        <h4>✏️ Writing & Stationery</h4>
+                        <h4>Writing & Stationery</h4>
                         <label class="checkbox-item"><input type="checkbox" name="products[]" value="Pens"> Pens</label>
                         <label class="checkbox-item"><input type="checkbox" name="products[]" value="Pencils"> Pencils</label>
                         <label class="checkbox-item"><input type="checkbox" name="products[]" value="Markers"> Markers</label>
@@ -1220,7 +1220,7 @@ include 'includes/header.php';
                     </div>
                     
                     <div class="checkbox-section">
-                        <h4>📎 Office Supplies</h4>
+                        <h4>Office Supplies</h4>
                         <label class="checkbox-item"><input type="checkbox" name="products[]" value="Folders & Files"> Folders & Files</label>
                         <label class="checkbox-item"><input type="checkbox" name="products[]" value="Staplers & Punches"> Staplers & Punches</label>
                         <label class="checkbox-item"><input type="checkbox" name="products[]" value="Scissors"> Scissors</label>
@@ -1229,7 +1229,7 @@ include 'includes/header.php';
                     </div>
                     
                     <div class="checkbox-section">
-                        <h4>📚 Educational</h4>
+                        <h4>Educational</h4>
                         <label class="checkbox-item"><input type="checkbox" name="products[]" value="White Boards"> White Boards</label>
                         <label class="checkbox-item"><input type="checkbox" name="products[]" value="Books & Textbooks"> Books & Textbooks</label>
                         <label class="checkbox-item"><input type="checkbox" name="products[]" value="Art Supplies"> Art Supplies</label>
@@ -1237,7 +1237,7 @@ include 'includes/header.php';
                     </div>
                     
                     <div class="checkbox-section">
-                        <h4>🏫 Other</h4>
+                        <h4>Other</h4>
                         <label class="checkbox-item"><input type="checkbox" name="products[]" value="Sports Equipment"> Sports Equipment</label>
                         <label class="checkbox-item"><input type="checkbox" name="products[]" value="Furniture"> Furniture</label>
                         <label class="checkbox-item"><input type="checkbox" name="products[]" value="Cleaning Supplies"> Cleaning Supplies</label>
@@ -1368,12 +1368,12 @@ function openEditRequestModal(products, notes, requestId) {
     
     // Create checkbox list
     const categories = {
-        '💻 Electronics': ['Laptops', 'Desktops', 'Printers', 'Projectors', 'Scanners', 'Tablets', 'Monitors'],
-        '🖱️ Computer Accessories': ['Keyboards', 'Mouse', 'Headphones', 'Speakers', 'Cables & Adapters', 'Storage Devices', 'Networking Equipment'],
-        '✏️ Writing & Stationery': ['Pens', 'Pencils', 'Markers', 'Erasers/Rubbers', 'Rulers', 'Notebooks', 'Paper & Stationery'],
-        '📎 Office Supplies': ['Folders & Files', 'Staplers & Punches', 'Scissors', 'Glue & Tape', 'Calculators'],
-        '📚 Educational': ['White Boards', 'Books & Textbooks', 'Art Supplies', 'Science Equipment'],
-        '🏫 Other': ['Sports Equipment', 'Furniture', 'Cleaning Supplies', 'School Branding', 'Uniforms']
+        'Electronics': ['Laptops', 'Desktops', 'Printers', 'Projectors', 'Scanners', 'Tablets', 'Monitors'],
+        'Computer Accessories': ['Keyboards', 'Mouse', 'Headphones', 'Speakers', 'Cables & Adapters', 'Storage Devices', 'Networking Equipment'],
+        'Writing & Stationery': ['Pens', 'Pencils', 'Markers', 'Erasers/Rubbers', 'Rulers', 'Notebooks', 'Paper & Stationery'],
+        'Office Supplies': ['Folders & Files', 'Staplers & Punches', 'Scissors', 'Glue & Tape', 'Calculators'],
+        'Educational': ['White Boards', 'Books & Textbooks', 'Art Supplies', 'Science Equipment'],
+        'Other': ['Sports Equipment', 'Furniture', 'Cleaning Supplies', 'School Branding', 'Uniforms']
     };
     
     let html = '';

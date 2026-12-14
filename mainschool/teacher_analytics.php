@@ -69,7 +69,7 @@ include 'includes/header.php';
     background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%);
 }
 
-.stat-icon .material-icons {
+.stat-icon .mi {
     font-size: 32px;
     color: white;
 }
@@ -144,7 +144,7 @@ th {
         
         <div class="stat-card">
             <div class="stat-icon">
-                <span class="material-icons">people</span>
+                <span class="mi mi-people"></span>
             </div>
             <div class="stat-content">
                 <h3><?php echo $teacher_count; ?></h3>
@@ -154,7 +154,7 @@ th {
         
         <div class="stat-card">
             <div class="stat-icon">
-                <span class="material-icons">person_check</span>
+                <span class="mi mi-person_check"></span>
             </div>
             <div class="stat-content">
                 <h3><?php echo $active_teacher_count; ?></h3>
@@ -164,7 +164,7 @@ th {
         
         <div class="stat-card">
             <div class="stat-icon">
-                <span class="material-icons">groups</span>
+                <span class="mi mi-groups"></span>
             </div>
             <div class="stat-content">
                 <h3><?php echo $student_count; ?></h3>
@@ -174,7 +174,7 @@ th {
         
         <div class="stat-card">
             <div class="stat-icon">
-                <span class="material-icons">school</span>
+                <span class="mi mi-school"></span>
             </div>
             <div class="stat-content">
                 <h3><?php echo $class_count; ?></h3>
@@ -220,7 +220,7 @@ th {
                 echo "</table>";
             } else {
                 echo "<div class='no-data'>";
-                echo "<span class='material-icons' style='font-size: 64px; opacity: 0.3;'>people</span>";
+                echo "<span class='mi mi-people' style='font-size: 64px; opacity: 0.3;'></span>";
                 echo "<h3>No Teachers Found</h3>";
                 echo "<p>No teacher records found in the database.</p>";
                 echo "</div>";
@@ -320,7 +320,7 @@ th {
                 echo "</div>";
             } else {
                 echo "<div class='no-data'>";
-                echo "<span class='material-icons' style='font-size: 64px; opacity: 0.3;'>school</span>";
+                echo "<span class='mi mi-school' style='font-size: 64px; opacity: 0.3;'></span>";
                 echo "<h3>No Class Data Found</h3>";
                 echo "<p>No class performance data available.</p>";
                 echo "</div>";
@@ -398,7 +398,7 @@ th {
                 echo "</div>";
             } else {
                 echo "<div style='text-align: center; padding: 20px; color: #666;'>";
-                echo "<span class='material-icons' style='font-size: 48px; opacity: 0.3;'>timeline</span>";
+                echo "<span class='mi mi-timeline' style='font-size: 48px; opacity: 0.3;'></span>";
                 echo "<p>No term-wise exam data available yet.</p>";
                 echo "</div>";
             }
@@ -486,7 +486,7 @@ th {
                 echo "</div>";
             } else {
                 echo "<div class='no-data'>";
-                echo "<span class='material-icons' style='font-size: 64px; opacity: 0.3;'>assignment</span>";
+                echo "<span class='mi mi-assignment' style='font-size: 64px; opacity: 0.3;'></span>";
                 echo "<h3>No Exam Records Found</h3>";
                 echo "<p>No exam records available in the database.</p>";
                 echo "</div>";
@@ -599,7 +599,7 @@ th {
                 }
             });
         } else {
-            document.getElementById('performanceChart').innerHTML = '<div style="text-align: center; padding: 60px; color: #666;"><span class="material-icons" style="font-size: 48px; opacity: 0.3;">show_chart</span><p>No performance trend data available</p></div>';
+            document.getElementById('performanceChart').innerHTML = '<div style="text-align: center; padding: 60px; color: #666;"><span class="mi mi-show_chart" style="font-size: 48px; opacity: 0.3;"></span><p>No performance trend data available</p></div>';
         }
         </script>
     </div>

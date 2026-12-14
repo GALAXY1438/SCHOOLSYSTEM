@@ -85,7 +85,7 @@ include 'includes/header.php';
     border-bottom: 2px solid #e0e0e0;
 }
 
-.page-header .material-icons {
+.page-header .mi {
     font-size: 40px;
     color: #1976d2;
 }
@@ -119,7 +119,7 @@ include 'includes/header.php';
     gap: 12px;
 }
 
-.card-header .material-icons {
+.card-header .mi {
     font-size: 28px;
 }
 
@@ -144,7 +144,7 @@ include 'includes/header.php';
     margin-bottom: 8px;
 }
 
-.form-group label .material-icons {
+.form-group label .mi {
     font-size: 18px;
     vertical-align: middle;
     margin-right: 4px;
@@ -185,7 +185,7 @@ include 'includes/header.php';
     gap: 4px;
 }
 
-.form-help .material-icons {
+.form-help .mi {
     font-size: 16px;
 }
 
@@ -211,7 +211,7 @@ include 'includes/header.php';
     text-decoration: none;
 }
 
-.btn .material-icons {
+.btn .mi {
     font-size: 20px;
 }
 
@@ -257,7 +257,7 @@ include 'includes/header.php';
     }
 }
 
-.alert .material-icons {
+.alert .mi {
     font-size: 24px;
 }
 
@@ -291,7 +291,7 @@ include 'includes/header.php';
     gap: 8px;
 }
 
-.info-box h3 .material-icons {
+.info-box h3 .mi {
     font-size: 22px;
 }
 
@@ -338,7 +338,7 @@ include 'includes/header.php';
 
 <div class="settings-container">
     <div class="page-header">
-        <span class="material-icons">payment</span>
+        <span class="mi mi-payment"></span>
         <div class="page-header-content">
             <h1>Payment Settings</h1>
             <p>Configure M-Pesa and payment options for school fees</p>
@@ -347,14 +347,14 @@ include 'includes/header.php';
     
     <?php if ($message): ?>
     <div class="alert alert-<?php echo $message_type; ?>">
-        <span class="material-icons"><?php echo $message_type === 'success' ? 'check_circle' : 'error'; ?></span>
+        <span class="mi <?php echo 'mi-' . ($message_type === 'success' ? 'check_circle' : 'error'); ?>"></span>
         <span><?php echo htmlspecialchars($message); ?></span>
     </div>
     <?php endif; ?>
     
     <div class="info-box">
         <h3>
-            <span class="material-icons">info</span>
+            <span class="mi mi-info"></span>
             M-Pesa Payment Information
         </h3>
         <p>Configure your school's M-Pesa payment details. This information will be displayed to parents when making fee payments.</p>
@@ -368,7 +368,7 @@ include 'includes/header.php';
     
     <div class="settings-card">
         <div class="card-header">
-            <span class="material-icons">settings</span>
+            <span class="mi mi-settings"></span>
             <h2>M-Pesa Payment Configuration</h2>
         </div>
         <div class="card-body">
@@ -377,7 +377,7 @@ include 'includes/header.php';
                 
                 <div class="form-group">
                     <label>
-                        <span class="material-icons">account_balance</span>
+                        <span class="mi mi-account_balance"></span>
                         M-Pesa Paybill Number
                     </label>
                     <input type="text" 
@@ -386,14 +386,14 @@ include 'includes/header.php';
                            placeholder="e.g., 123456"
                            maxlength="50">
                     <div class="form-help">
-                        <span class="material-icons">help_outline</span>
+                        <span class="mi mi-help_outline"></span>
                         <span>Enter your school's M-Pesa paybill number</span>
                     </div>
                 </div>
                 
                 <div class="form-group">
                     <label>
-                        <span class="material-icons">badge</span>
+                        <span class="mi mi-badge"></span>
                         Account Number Format
                     </label>
                     <input type="text" 
@@ -402,14 +402,14 @@ include 'includes/header.php';
                            placeholder="e.g., Student Admission Number"
                            maxlength="100">
                     <div class="form-help">
-                        <span class="material-icons">help_outline</span>
+                        <span class="mi mi-help_outline"></span>
                         <span>Specify what parents should enter as account number (e.g., "Student Admission Number" or "Student ID")</span>
                     </div>
                 </div>
                 
                 <div class="form-group">
                     <label>
-                        <span class="material-icons">store</span>
+                        <span class="mi mi-store"></span>
                         M-Pesa Till Number (Optional)
                     </label>
                     <input type="text" 
@@ -418,32 +418,32 @@ include 'includes/header.php';
                            placeholder="e.g., 789012"
                            maxlength="50">
                     <div class="form-help">
-                        <span class="material-icons">help_outline</span>
+                        <span class="mi mi-help_outline"></span>
                         <span>Enter M-Pesa till number if you use one (optional)</span>
                     </div>
                 </div>
                 
                 <div class="form-group">
                     <label>
-                        <span class="material-icons">description</span>
+                        <span class="mi mi-description"></span>
                         Payment Instructions
                     </label>
                     <textarea name="payment_instructions" 
                               rows="5"
                               placeholder="Enter additional payment instructions for parents..."><?php echo htmlspecialchars($settings['payment_instructions'] ?? ''); ?></textarea>
                     <div class="form-help">
-                        <span class="material-icons">help_outline</span>
+                        <span class="mi mi-help_outline"></span>
                         <span>Additional instructions or notes for parents making payments</span>
                     </div>
                 </div>
                 
                 <div class="form-actions">
                     <a href="super_admin_dashboard.php" class="btn btn-secondary">
-                        <span class="material-icons">arrow_back</span>
+                        <span class="mi mi-arrow_back"></span>
                         Back to Dashboard
                     </a>
                     <button type="submit" class="btn btn-primary">
-                        <span class="material-icons">save</span>
+                        <span class="mi mi-save"></span>
                         Save Settings
                     </button>
                 </div>
@@ -454,13 +454,13 @@ include 'includes/header.php';
     <!-- Preview Card -->
     <div class="settings-card">
         <div class="card-header" style="background: linear-gradient(135deg, #2e7d32 0%, #1b5e20 100%);">
-            <span class="material-icons">visibility</span>
+            <span class="mi mi-visibility"></span>
             <h2>Payment Information Preview</h2>
         </div>
         <div class="card-body">
             <div class="info-box" style="background: #f5f5f5; border-left: 4px solid #2e7d32;">
                 <h3 style="color: #2e7d32;">
-                    <span class="material-icons">payment</span>
+                    <span class="mi mi-payment"></span>
                     How Parents Will See Payment Details
                 </h3>
                 <div style="margin-top: 16px; padding: 16px; background: white; border-radius: 8px; border: 1px solid #e0e0e0;">
@@ -490,7 +490,7 @@ include 'includes/header.php';
                     
                     <?php if (empty($settings['payment_paybill']) && empty($settings['payment_till_number'])): ?>
                     <p style="text-align: center; color: #9e9e9e; font-size: 13px; padding: 20px;">
-                        <span class="material-icons" style="font-size: 48px; display: block; margin-bottom: 8px; color: #e0e0e0;">payment</span>
+                        <span class="mi mi-payment" style="font-size: 48px; display: block; margin-bottom: 8px; color: #e0e0e0;"></span>
                         No payment information configured yet
                     </p>
                     <?php endif; ?>

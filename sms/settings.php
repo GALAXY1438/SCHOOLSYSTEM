@@ -984,7 +984,7 @@ include 'includes/header.php';
     padding: 4px;
 }
 
-.hero-logo .material-icons {
+.hero-logo .mi {
     font-size: 26px;
     color: var(--text-primary, #202124);
 }
@@ -1100,8 +1100,8 @@ include 'includes/header.php';
     color: var(--mono-on-solid, #ffffff);
 }
 
-.settings-nav button .material-icons,
-.settings-nav a .material-icons {
+.settings-nav button .mi,
+.settings-nav a .mi {
     font-size: 19px;
 }
 
@@ -1165,7 +1165,7 @@ include 'includes/header.php';
     color: var(--text-primary, #202124) !important;
 }
 
-.card-head h3 .material-icons {
+.card-head h3 .mi {
     font-size: 19px;
     padding: 7px;
     border: 1px solid var(--border-color, #e0e0e0);
@@ -1272,8 +1272,8 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 
 .btn-ghost:hover { background: var(--bg-hover, #f8f9fa); }
 
-.btn-primary .material-icons,
-.btn-ghost .material-icons { font-size: 18px; }
+.btn-primary .mi,
+.btn-ghost .mi { font-size: 18px; }
 
 .actions-row {
     display: flex;
@@ -1299,7 +1299,7 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 }
 
 .alert-error { border-left-color: #b3261e; }
-.alert .material-icons { font-size: 19px; }
+.alert .mi { font-size: 19px; }
 
 /* ── Info box ─────────────────────────────────── */
 .info-box {
@@ -1423,7 +1423,7 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 }
 
 .upload-area:hover { border-color: var(--mono-border-strong, #111111); }
-.upload-area .material-icons { font-size: 34px; color: var(--text-muted, #9aa0a6); }
+.upload-area .mi { font-size: 34px; color: var(--text-muted, #9aa0a6); }
 .upload-area p { margin: 8px 0 4px; font-weight: 600; font-size: 13.5px; color: var(--text-primary, #202124); }
 .upload-area small { color: var(--text-muted, #9aa0a6); font-size: 11.5px; }
 .upload-area input[type="file"] { margin-top: 12px; font-size: 12.5px; }
@@ -1537,7 +1537,7 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     transform: translateY(-1px);
 }
 
-.doc-link .material-icons {
+.doc-link .mi {
     font-size: 19px;
     padding: 7px;
     border: 1px solid var(--border-color, #e0e0e0);
@@ -1589,7 +1589,7 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     color: var(--text-primary, #202124);
 }
 
-.license-banner .license-title .material-icons {
+.license-banner .license-title .mi {
     font-size: 24px;
     padding: 8px;
     border: 1px solid var(--border-color, #e0e0e0);
@@ -1659,11 +1659,11 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 .toast { display: flex; align-items: flex-start; gap: 10px; min-width: 280px; max-width: 380px; padding: 14px 16px; border-radius: 10px; background: var(--mono-solid, #111111); color: var(--mono-on-solid, #ffffff); box-shadow: 0 12px 30px rgba(0,0,0,0.25); font-size: 13.5px; opacity: 0; transform: translateY(-10px); transition: opacity .25s ease, transform .25s ease; }
 .toast.show { opacity: 1; transform: translateY(0); }
 .toast.is-error { background: #b3261e; }
-.toast > .material-icons { font-size: 18px; margin-top: 1px; }
+.toast > .mi { font-size: 18px; margin-top: 1px; }
 .toast .toast-text { flex: 1; line-height: 1.45; }
 .toast .toast-close { background: none; border: 0; padding: 0; color: inherit; cursor: pointer; opacity: .8; display: inline-flex; }
 .toast .toast-close:hover { opacity: 1; }
-.toast .toast-close .material-icons { font-size: 16px; }
+.toast .toast-close .mi { font-size: 16px; }
 @media (max-width: 480px) { .toast-container { top: 12px; left: 12px; right: 12px; } .toast { max-width: none; min-width: 0; } }
 
 /* ── Network & hosting ─────────────────────────── */
@@ -1688,7 +1688,7 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 <div class="settings-container">
     <?php if ($message): ?>
     <div class="alert alert-<?php echo settings_e($message_type); ?>">
-        <span class="material-icons"><?php echo $message_type == 'success' ? 'check_circle' : 'error'; ?></span>
+        <span class="mi <?php echo 'mi-' . ($message_type == 'success' ? 'check_circle' : 'error'); ?>"></span>
         <span><?php echo settings_e($message); ?></span>
     </div>
     <?php endif; ?>
@@ -1699,7 +1699,7 @@ textarea.form-control { resize: vertical; min-height: 90px; }
                 <?php if ($has_logo): ?>
                     <img src="<?php echo settings_e($school_logo_path); ?>" alt="School logo">
                 <?php else: ?>
-                    <span class="material-icons">settings</span>
+                    <span class="mi mi-settings"></span>
                 <?php endif; ?>
             </div>
             <div>
@@ -1728,42 +1728,42 @@ textarea.form-control { resize: vertical; min-height: 90px; }
             <div class="nav-group">
                 <div class="nav-group-title">General</div>
                 <button type="button" data-tab="general" class="<?php echo $activeTab == 'general' ? 'active' : ''; ?>" onclick="switchTab('general')">
-                    <span class="material-icons">business</span><span>General &amp; Branding</span>
+                    <span class="mi mi-business"></span><span>General &amp; Branding</span>
                 </button>
             </div>
 
             <div class="nav-group">
                 <div class="nav-group-title">System</div>
                 <button type="button" data-tab="system" class="<?php echo $activeTab == 'system' ? 'active' : ''; ?>" onclick="switchTab('system')">
-                    <span class="material-icons">tune</span><span>System Configuration</span>
+                    <span class="mi mi-tune"></span><span>System Configuration</span>
                 </button>
                 <button type="button" data-tab="network" class="<?php echo $activeTab == 'network' ? 'active' : ''; ?>" onclick="switchTab('network')">
-                    <span class="material-icons">lan</span><span>Network &amp; Hosting</span>
+                    <span class="mi mi-lan"></span><span>Network &amp; Hosting</span>
                 </button>
                 <button type="button" data-tab="sms" class="<?php echo $activeTab == 'sms' ? 'active' : ''; ?>" onclick="switchTab('sms')">
-                    <span class="material-icons">sms</span><span>SMS</span>
+                    <span class="mi mi-sms"></span><span>SMS</span>
                 </button>
                 <button type="button" data-tab="email" class="<?php echo $activeTab == 'email' ? 'active' : ''; ?>" onclick="switchTab('email')">
-                    <span class="material-icons">email</span><span>Email</span>
+                    <span class="mi mi-email"></span><span>Email</span>
                 </button>
                 <button type="button" data-tab="payments" class="<?php echo $activeTab == 'payments' ? 'active' : ''; ?>" onclick="switchTab('payments')">
-                    <span class="material-icons">payments</span><span>Payments</span>
+                    <span class="mi mi-payments"></span><span>Payments</span>
                 </button>
                 <button type="button" data-tab="security" class="<?php echo $activeTab == 'security' ? 'active' : ''; ?>" onclick="switchTab('security')">
-                    <span class="material-icons">admin_panel_settings</span><span>Security</span>
+                    <span class="mi mi-admin_panel_settings"></span><span>Security</span>
                 </button>
                 <button type="button" data-tab="roles" class="<?php echo $activeTab == 'roles' ? 'active' : ''; ?>" onclick="switchTab('roles')">
-                    <span class="material-icons">manage_accounts</span><span>Role Management</span>
+                    <span class="mi mi-manage_accounts"></span><span>Role Management</span>
                 </button>
             </div>
 
             <div class="nav-group">
                 <div class="nav-group-title">System Information</div>
                 <button type="button" data-tab="docs" class="<?php echo $activeTab == 'docs' ? 'active' : ''; ?>" onclick="switchTab('docs')">
-                    <span class="material-icons">menu_book</span><span>Documentation &amp; Terms</span>
+                    <span class="mi mi-menu_book"></span><span>Documentation &amp; Terms</span>
                 </button>
                 <button type="button" data-tab="license" class="<?php echo $activeTab == 'license' ? 'active' : ''; ?>" onclick="switchTab('license')">
-                    <span class="material-icons">workspace_premium</span><span>Licensing</span>
+                    <span class="mi mi-workspace_premium"></span><span>Licensing</span>
                 </button>
             </div>
         </aside>
@@ -1778,7 +1778,7 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 
                 <div class="settings-card">
                     <div class="card-head">
-                        <h3><span class="material-icons">business</span>Basic Information</h3>
+                        <h3><span class="mi mi-business"></span>Basic Information</h3>
                     </div>
 
                     <form method="POST">
@@ -1801,7 +1801,7 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 
                         <div class="actions-row">
                             <button type="submit" class="btn-primary">
-                                <span class="material-icons">save</span>Save Basic Information
+                                <span class="mi mi-save"></span>Save Basic Information
                             </button>
                         </div>
                     </form>
@@ -1809,7 +1809,7 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 
                 <div class="settings-card">
                     <div class="card-head">
-                        <h3><span class="material-icons">contact_mail</span>Contact Details</h3>
+                        <h3><span class="mi mi-contact_mail"></span>Contact Details</h3>
                     </div>
 
                     <form method="POST">
@@ -1839,7 +1839,7 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 
                         <div class="actions-row">
                             <button type="submit" class="btn-primary">
-                                <span class="material-icons">save</span>Save Contact Details
+                                <span class="mi mi-save"></span>Save Contact Details
                             </button>
                         </div>
                     </form>
@@ -1847,7 +1847,7 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 
                 <div class="settings-card">
                     <div class="card-head">
-                        <h3><span class="material-icons">calendar_today</span>Academic Information</h3>
+                        <h3><span class="mi mi-calendar_today"></span>Academic Information</h3>
                         <div class="card-note">Changing the year or term keeps academic records and terms in sync.</div>
                     </div>
 
@@ -1884,7 +1884,7 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 
                         <div class="actions-row">
                             <button type="submit" class="btn-primary">
-                                <span class="material-icons">save</span>Save Academic Information
+                                <span class="mi mi-save"></span>Save Academic Information
                             </button>
                         </div>
                     </form>
@@ -1893,7 +1893,7 @@ textarea.form-control { resize: vertical; min-height: 90px; }
                 <div class="split-grid">
                     <div class="settings-card">
                         <div class="card-head">
-                            <h3><span class="material-icons">image</span>School Logo</h3>
+                            <h3><span class="mi mi-image"></span>School Logo</h3>
                         </div>
 
                         <?php if (!empty($settings['school_logo']) && file_exists($settings['school_logo'])): ?>
@@ -1907,7 +1907,7 @@ textarea.form-control { resize: vertical; min-height: 90px; }
                             <input type="hidden" name="tab" value="upload_logo">
 
                             <div class="upload-area">
-                                <span class="material-icons">cloud_upload</span>
+                                <span class="mi mi-cloud_upload"></span>
                                 <p>Upload school logo</p>
                                 <small>Recommended 200×200px, PNG or JPG</small>
                                 <input type="file" name="school_logo" accept="image/*" class="form-control" required>
@@ -1915,7 +1915,7 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 
                             <div class="actions-row">
                                 <button type="submit" class="btn-primary">
-                                    <span class="material-icons">upload</span>Upload Logo
+                                    <span class="mi mi-upload"></span>Upload Logo
                                 </button>
                             </div>
                         </form>
@@ -1923,7 +1923,7 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 
                     <div class="settings-card">
                         <div class="card-head">
-                            <h3><span class="material-icons">verified</span>School Stamp</h3>
+                            <h3><span class="mi mi-verified"></span>School Stamp</h3>
                         </div>
 
                         <?php if (!empty($settings['school_signature']) && file_exists($settings['school_signature'])): ?>
@@ -1937,7 +1937,7 @@ textarea.form-control { resize: vertical; min-height: 90px; }
                             <input type="hidden" name="tab" value="upload_signature">
 
                             <div class="upload-area">
-                                <span class="material-icons">draw</span>
+                                <span class="mi mi-draw"></span>
                                 <p>Upload school stamp / signature</p>
                                 <small>Used on official documents and certificates</small>
                                 <input type="file" name="school_signature" accept="image/*" class="form-control" required>
@@ -1945,7 +1945,7 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 
                             <div class="actions-row">
                                 <button type="submit" class="btn-primary">
-                                    <span class="material-icons">upload</span>Upload Stamp
+                                    <span class="mi mi-upload"></span>Upload Stamp
                                 </button>
                             </div>
                         </form>
@@ -1953,7 +1953,7 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 
                     <div class="settings-card">
                         <div class="card-head">
-                            <h3><span class="material-icons">gesture</span>Principal Signature</h3>
+                            <h3><span class="mi mi-gesture"></span>Principal Signature</h3>
                         </div>
 
                         <?php if (!empty($settings['principal_signature']) && file_exists($settings['principal_signature'])): ?>
@@ -1967,7 +1967,7 @@ textarea.form-control { resize: vertical; min-height: 90px; }
                             <input type="hidden" name="tab" value="upload_principal_signature">
 
                             <div class="upload-area">
-                                <span class="material-icons">gesture</span>
+                                <span class="mi mi-gesture"></span>
                                 <p>Upload principal signature</p>
                                 <small>For report cards and official documents</small>
                                 <input type="file" name="principal_signature" accept="image/*" class="form-control" required>
@@ -1975,7 +1975,7 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 
                             <div class="actions-row">
                                 <button type="submit" class="btn-primary">
-                                    <span class="material-icons">upload</span>Upload Signature
+                                    <span class="mi mi-upload"></span>Upload Signature
                                 </button>
                             </div>
                         </form>
@@ -1996,7 +1996,7 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 
                 <div class="settings-card">
                     <div class="card-head">
-                        <h3><span class="material-icons">tune</span>Regional &amp; Display Settings</h3>
+                        <h3><span class="mi mi-tune"></span>Regional &amp; Display Settings</h3>
                     </div>
 
                     <form method="POST">
@@ -2044,7 +2044,7 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 
                         <div class="actions-row">
                             <button type="submit" class="btn-primary">
-                                <span class="material-icons">save</span>Save Configuration
+                                <span class="mi mi-save"></span>Save Configuration
                             </button>
                         </div>
                     </form>
@@ -2052,7 +2052,7 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 
                 <div class="settings-card">
                     <div class="card-head">
-                        <h3><span class="material-icons">monitor_heart</span>System Status</h3>
+                        <h3><span class="mi mi-monitor_heart"></span>System Status</h3>
                     </div>
 
                     <div class="kv-list">
@@ -2078,7 +2078,7 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 
                 <div class="settings-card">
                     <div class="card-head">
-                        <h3><span class="material-icons">sms</span>Delivery &amp; Gateway</h3>
+                        <h3><span class="mi mi-sms"></span>Delivery &amp; Gateway</h3>
                         <div class="card-note">
                             <span class="tag"><?php echo (($sms_mode === 'own' && $own_key_ready) || ($sms_mode === 'system' && $system_key_ready)) ? 'Active' : 'Not set'; ?></span>
                         </div>
@@ -2179,7 +2179,7 @@ textarea.form-control { resize: vertical; min-height: 90px; }
                             </div>
                             <div class="actions-row" style="margin-top: 8px; align-items: center;">
                                 <button type="button" class="btn-ghost" id="testSmsBtn" onclick="sendTestSMS()">
-                                    <span class="material-icons">send</span>Send Test SMS
+                                    <span class="mi mi-send"></span>Send Test SMS
                                 </button>
                                 <span id="testSmsResult" class="field-hint" style="margin-top: 0;"></span>
                             </div>
@@ -2188,7 +2188,7 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 
                         <div class="actions-row">
                             <button type="submit" class="btn-primary">
-                                <span class="material-icons">save</span>Save SMS Settings
+                                <span class="mi mi-save"></span>Save SMS Settings
                             </button>
                         </div>
                     </form>
@@ -2204,7 +2204,7 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 
                 <div class="settings-card">
                     <div class="card-head">
-                        <h3><span class="material-icons">email</span>SMTP Configuration</h3>
+                        <h3><span class="mi mi-email"></span>SMTP Configuration</h3>
                         <div class="card-note">
                             <span class="tag"><?php echo $smtp_configured ? 'Configured' : 'Not configured'; ?></span>
                         </div>
@@ -2257,7 +2257,7 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 
                         <div class="actions-row">
                             <button type="submit" class="btn-primary">
-                                <span class="material-icons">save</span>Save SMTP Settings
+                                <span class="mi mi-save"></span>Save SMTP Settings
                             </button>
                         </div>
                     </form>
@@ -2265,7 +2265,7 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 
                 <div class="settings-card">
                     <div class="card-head">
-                        <h3><span class="material-icons">outgoing_mail</span>Send Test Email</h3>
+                        <h3><span class="mi mi-outgoing_mail"></span>Send Test Email</h3>
                         <div class="card-note">Verifies the saved SMTP settings</div>
                     </div>
 
@@ -2277,7 +2277,7 @@ textarea.form-control { resize: vertical; min-height: 90px; }
                         </div>
                         <div class="actions-row">
                             <button type="submit" class="btn-ghost">
-                                <span class="material-icons">outgoing_mail</span>Send Test Email
+                                <span class="mi mi-outgoing_mail"></span>Send Test Email
                             </button>
                         </div>
                     </form>
@@ -2293,7 +2293,7 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 
                 <div class="settings-card">
                     <div class="card-head">
-                        <h3><span class="material-icons">payments</span>Payment Channels</h3>
+                        <h3><span class="mi mi-payments"></span>Payment Channels</h3>
                         <div class="card-note">Saved changes appear immediately on parent-facing documents.</div>
                     </div>
 
@@ -2360,7 +2360,7 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 
                         <div class="actions-row">
                             <button type="submit" class="btn-primary">
-                                <span class="material-icons">save</span>Save Payment Details
+                                <span class="mi mi-save"></span>Save Payment Details
                             </button>
                         </div>
                     </form>
@@ -2373,7 +2373,7 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 
                 <div class="settings-card">
                     <div class="card-head">
-                        <h3><span class="material-icons">visibility</span>What Parents See</h3>
+                        <h3><span class="mi mi-visibility"></span>What Parents See</h3>
                         <div class="card-note">Preview of the details printed on fee documents.</div>
                     </div>
 
@@ -2429,7 +2429,7 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 
                 <div class="settings-card">
                     <div class="card-head">
-                        <h3><span class="material-icons">lock</span>Finance Access Gate</h3>
+                        <h3><span class="mi mi-lock"></span>Finance Access Gate</h3>
                         <div class="card-note">When enabled, staff must enter this key before opening finance pages.</div>
                     </div>
 
@@ -2452,7 +2452,7 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 
                         <div class="actions-row">
                             <button type="submit" class="btn-primary">
-                                <span class="material-icons">save</span>Save Security Settings
+                                <span class="mi mi-save"></span>Save Security Settings
                             </button>
                         </div>
                     </form>
@@ -2460,7 +2460,7 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 
                 <div class="settings-card">
                     <div class="card-head">
-                        <h3><span class="material-icons">shield</span>Account &amp; Login Protection</h3>
+                        <h3><span class="mi mi-shield"></span>Account &amp; Login Protection</h3>
                     </div>
 
                     <div class="kv-list">
@@ -2489,7 +2489,7 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 
                 <div class="settings-card">
                     <div class="card-head">
-                        <h3><span class="material-icons">backup</span>Data Protection</h3>
+                        <h3><span class="mi mi-backup"></span>Data Protection</h3>
                     </div>
 
                     <div class="kv-list">
@@ -2509,7 +2509,7 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 
                     <div class="actions-row">
                         <a href="backup_settings.php" class="btn-ghost">
-                            <span class="material-icons">settings_backup_restore</span>Backup Settings
+                            <span class="mi mi-settings_backup_restore"></span>Backup Settings
                         </a>
                     </div>
                 </div>
@@ -2524,7 +2524,7 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 
                 <div class="settings-card">
                     <div class="card-head">
-                        <h3><span class="material-icons">manage_accounts</span>Access Overview</h3>
+                        <h3><span class="mi mi-manage_accounts"></span>Access Overview</h3>
                     </div>
 
                     <div class="stat-grid">
@@ -2547,20 +2547,20 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 
                     <div class="actions-row">
                         <a href="permissions.php" class="btn-primary">
-                            <span class="material-icons">admin_panel_settings</span>Manage Roles &amp; Permissions
+                            <span class="mi mi-admin_panel_settings"></span>Manage Roles &amp; Permissions
                         </a>
                         <a href="users.php" class="btn-ghost">
-                            <span class="material-icons">group</span>Manage Users
+                            <span class="mi mi-group"></span>Manage Users
                         </a>
                         <a href="manage_credentials.php" class="btn-ghost">
-                            <span class="material-icons">key</span>Credentials
+                            <span class="mi mi-key"></span>Credentials
                         </a>
                     </div>
                 </div>
 
                 <div class="settings-card">
                     <div class="card-head">
-                        <h3><span class="material-icons">groups</span>Roles</h3>
+                        <h3><span class="mi mi-groups"></span>Roles</h3>
                     </div>
 
                     <?php if (!empty($role_stats['rows'])): ?>
@@ -2597,33 +2597,33 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 
                 <div class="settings-card">
                     <div class="card-head">
-                        <h3><span class="material-icons">menu_book</span>Documentation</h3>
+                        <h3><span class="mi mi-menu_book"></span>Documentation</h3>
                     </div>
 
                     <div class="doc-grid">
                         <a class="doc-link" href="documentation.php">
-                            <span class="material-icons">description</span>
+                            <span class="mi mi-description"></span>
                             <div>
                                 <h4>System Documentation</h4>
                                 <p>Setup, modules, permissions and day-to-day operations.</p>
                             </div>
                         </a>
                         <a class="doc-link" href="school_resources.php">
-                            <span class="material-icons">library_books</span>
+                            <span class="mi mi-library_books"></span>
                             <div>
                                 <h4>School Resources</h4>
                                 <p>Upload and share files staff can download from the portal.</p>
                             </div>
                         </a>
                         <a class="doc-link" href="backup_settings.php">
-                            <span class="material-icons">settings_backup_restore</span>
+                            <span class="mi mi-settings_backup_restore"></span>
                             <div>
                                 <h4>Backup &amp; Recovery</h4>
                                 <p>Schedule backups and keep a safe copy of school data.</p>
                             </div>
                         </a>
                         <a class="doc-link" href="my_account.php">
-                            <span class="material-icons">account_circle</span>
+                            <span class="mi mi-account_circle"></span>
                             <div>
                                 <h4>Account &amp; Security</h4>
                                 <p>Password, two-factor authentication and personal settings.</p>
@@ -2634,7 +2634,7 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 
                 <div class="settings-card">
                     <div class="card-head">
-                        <h3><span class="material-icons">gavel</span>Terms &amp; Conditions</h3>
+                        <h3><span class="mi mi-gavel"></span>Terms &amp; Conditions</h3>
                         <div class="card-note">Applies to <strong><?php echo settings_e($settings['school_name'] ?? 'this school'); ?></strong>.</div>
                     </div>
 
@@ -2683,7 +2683,7 @@ textarea.form-control { resize: vertical; min-height: 90px; }
                     <div class="license-banner">
                         <div>
                             <div class="license-title">
-                                <span class="material-icons">workspace_premium</span>
+                                <span class="mi mi-workspace_premium"></span>
                                 <?php echo settings_e($plan_label); ?> Edition
                             </div>
                             <div class="license-sub">
@@ -2715,10 +2715,10 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 
                     <div class="actions-row">
                         <a href="activate_school.php" class="btn-primary">
-                            <span class="material-icons">verified_user</span>Activate / Renew License
+                            <span class="mi mi-verified_user"></span>Activate / Renew License
                         </a>
                         <a href="subscription_payment.php" class="btn-ghost">
-                            <span class="material-icons">payments</span>Subscription Payment
+                            <span class="mi mi-payments"></span>Subscription Payment
                         </a>
                     </div>
 
@@ -2737,7 +2737,7 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 
                 <div class="settings-card">
                     <div class="card-head">
-                        <h3><span class="material-icons">dns</span>This server</h3>
+                        <h3><span class="mi mi-dns"></span>This server</h3>
                     </div>
                     <div class="kv-list">
                         <div class="kv"><span class="k">Computer name</span><span class="v mono"><?php echo settings_e(gethostname() ?: '—'); ?></span></div>
@@ -2752,7 +2752,7 @@ textarea.form-control { resize: vertical; min-height: 90px; }
                 <?php if ($net_mode === 'local' && $net_local_ips): ?>
                 <div class="settings-card">
                     <div class="card-head">
-                        <h3><span class="material-icons">devices</span>Connect the other computers</h3>
+                        <h3><span class="mi mi-devices"></span>Connect the other computers</h3>
                     </div>
                     <p style="margin-top:0;color:var(--mono-muted,#7c7c7c);font-size:13px;">On every other computer, point the app at this server's database, then open the app from this server's address. The data all stays on the server.</p>
                     <ol class="net-steps">
@@ -2771,7 +2771,7 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 
                 <div class="settings-card">
                     <div class="card-head">
-                        <h3><span class="material-icons">lan</span>Hosting configuration</h3>
+                        <h3><span class="mi mi-lan"></span>Hosting configuration</h3>
                     </div>
                     <form method="POST">
                         <input type="hidden" name="tab" value="network">
@@ -2827,10 +2827,10 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 
                         <div class="actions-row">
                             <button type="submit" class="btn-primary">
-                                <span class="material-icons">save</span>Save hosting settings
+                                <span class="mi mi-save"></span>Save hosting settings
                             </button>
                             <button type="button" class="btn-ghost" id="netTestBtn" onclick="testDbConnection()">
-                                <span class="material-icons">cable</span>Test connection
+                                <span class="mi mi-cable"></span>Test connection
                             </button>
                         </div>
 
@@ -2861,7 +2861,7 @@ function showToast(message, type) {
     toast.className = 'toast' + (type === 'error' ? ' is-error' : '');
 
     const icon = document.createElement('span');
-    icon.className = 'material-icons';
+    icon.className = 'mi';
     icon.textContent = type === 'error' ? 'error' : 'check_circle';
 
     const text = document.createElement('div');
@@ -2872,7 +2872,7 @@ function showToast(message, type) {
     close.type = 'button';
     close.className = 'toast-close';
     close.setAttribute('aria-label', 'Close');
-    close.innerHTML = '<span class="material-icons">close</span>';
+    close.innerHTML = '<span class="mi mi-close"></span>';
     close.addEventListener('click', function () { removeToast(toast); });
 
     toast.appendChild(icon);

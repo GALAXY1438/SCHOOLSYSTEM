@@ -111,7 +111,7 @@ function getGradeFromPercentage($percentage, $grade_scales) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Print Selected Reports - <?php echo htmlspecialchars($exam['exam_name']); ?></title>
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link href="assets/css/icons.css?v=1" rel="stylesheet">
     <style>
         * {
             margin: 0;
@@ -166,7 +166,7 @@ function getGradeFromPercentage($percentage, $grade_scales) {
             background: #f8f9fa;
         }
 
-        .logo-placeholder .material-icons {
+        .logo-placeholder .mi {
             font-size: 32px;
             color: #666;
         }
@@ -222,7 +222,7 @@ function getGradeFromPercentage($percentage, $grade_scales) {
             height: 100%;
         }
 
-        .photo-placeholder .material-icons {
+        .photo-placeholder .mi {
             font-size: 32px;
             color: #666;
         }
@@ -466,7 +466,7 @@ function getGradeFromPercentage($percentage, $grade_scales) {
         <div class="transcript-header">
             <div class="school-logo">
                 <div class="logo-placeholder">
-                    <span class="material-icons">school</span>
+                    <span class="mi mi-school"></span>
                 </div>
             </div>
             
@@ -481,7 +481,7 @@ function getGradeFromPercentage($percentage, $grade_scales) {
                     <img src="<?php echo htmlspecialchars($student['photo']); ?>" alt="Student Photo">
                 <?php else: ?>
                     <div class="photo-placeholder">
-                        <span class="material-icons">person</span>
+                        <span class="mi mi-person"></span>
                     </div>
                 <?php endif; ?>
             </div>

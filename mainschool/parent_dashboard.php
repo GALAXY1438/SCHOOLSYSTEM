@@ -93,10 +93,7 @@ $page_title = "Dashboard";
         }
     </script>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link href="assets/css/icons.css?v=1" rel="stylesheet">
     <style>
         * {
             margin: 0;
@@ -108,7 +105,7 @@ $page_title = "Dashboard";
         html, body {
             max-width: 100vw;
             overflow-x: hidden;
-            font-family: 'Roboto', sans-serif;
+            font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;
             background: #f5f5f5;
             color: #202124;
         }
@@ -386,7 +383,7 @@ $page_title = "Dashboard";
             background: #fff3e0;
         }
         
-        .quick-action-btn .material-icons {
+        .quick-action-btn .mi {
             color: #ff9800;
         }
         
@@ -459,7 +456,7 @@ $page_title = "Dashboard";
             box-shadow: 0 2px 8px rgba(255, 111, 0, 0.3);
         }
         
-        .mobile-action-icon .material-icons {
+        .mobile-action-icon .mi {
             font-size: 30px;
         }
         
@@ -508,7 +505,7 @@ $page_title = "Dashboard";
             color: #ff9800;
         }
         
-        .mobile-nav-item .material-icons {
+        .mobile-nav-item .mi {
             font-size: 24px;
         }
         
@@ -602,7 +599,7 @@ $page_title = "Dashboard";
             </div>
             <div class="user-info">
                 <a href="logout.php" class="logout-btn">
-                    <span class="material-icons">logout</span>
+                    <span class="mi mi-logout"></span>
                     <span>Logout</span>
                 </a>
             </div>
@@ -616,67 +613,67 @@ $page_title = "Dashboard";
             <div class="mobile-actions-grid">
                 <a href="my_children.php" class="mobile-action-item">
                     <div class="mobile-action-icon">
-                        <span class="material-icons">groups</span>
+                        <span class="mi mi-groups"></span>
                     </div>
                     <span class="mobile-action-label">My Children</span>
                 </a>
                 <a href="parent_view_results.php?student_id=<?php echo $children[0]['id'] ?? 0; ?>" class="mobile-action-item">
                     <div class="mobile-action-icon">
-                        <span class="material-icons">assessment</span>
+                        <span class="mi mi-assessment"></span>
                     </div>
                     <span class="mobile-action-label">Results</span>
                 </a>
                 <a href="parent_assignments.php" class="mobile-action-item">
                     <div class="mobile-action-icon">
-                        <span class="material-icons">assignment</span>
+                        <span class="mi mi-assignment"></span>
                     </div>
                     <span class="mobile-action-label">Homework</span>
                 </a>
                 <a href="parent_notifications.php" class="mobile-action-item">
                     <div class="mobile-action-icon">
-                        <span class="material-icons">notifications</span>
+                        <span class="mi mi-notifications"></span>
                     </div>
                     <span class="mobile-action-label">Notifications</span>
                 </a>
                 <a href="all_attendance.php" class="mobile-action-item">
                     <div class="mobile-action-icon">
-                        <span class="material-icons">how_to_reg</span>
+                        <span class="mi mi-how_to_reg"></span>
                     </div>
                     <span class="mobile-action-label">Attendance</span>
                 </a>
                 <a href="fee_statements.php" class="mobile-action-item">
                     <div class="mobile-action-icon">
-                        <span class="material-icons">receipt</span>
+                        <span class="mi mi-receipt"></span>
                     </div>
                     <span class="mobile-action-label">Fees</span>
                 </a>
                 <a href="view_announcements.php" class="mobile-action-item">
                     <div class="mobile-action-icon">
-                        <span class="material-icons">campaign</span>
+                        <span class="mi mi-campaign"></span>
                     </div>
                     <span class="mobile-action-label">Announcements</span>
                 </a>
                 <a href="parent_chat.php" class="mobile-action-item">
                     <div class="mobile-action-icon" style="background: linear-gradient(135deg, #9c27b0 0%, #7b1fa2 100%);">
-                        <span class="material-icons">chat</span>
+                        <span class="mi mi-chat"></span>
                     </div>
                     <span class="mobile-action-label">Chat</span>
                 </a>
                 <a href="school_resources_view.php" class="mobile-action-item">
                     <div class="mobile-action-icon" style="background: linear-gradient(135deg, #1976d2 0%, #1565c0 100%);">
-                        <span class="material-icons">library_books</span>
+                        <span class="mi mi-library_books"></span>
                     </div>
                     <span class="mobile-action-label">School Resources</span>
                 </a>
                 <a href="contact_teachers.php" class="mobile-action-item">
                     <div class="mobile-action-icon">
-                        <span class="material-icons">mail</span>
+                        <span class="mi mi-mail"></span>
                     </div>
                     <span class="mobile-action-label">Contact</span>
                 </a>
                 <a href="profile.php" class="mobile-action-item">
                     <div class="mobile-action-icon">
-                        <span class="material-icons">person</span>
+                        <span class="mi mi-person"></span>
                     </div>
                     <span class="mobile-action-label">Profile</span>
                 </a>
@@ -719,7 +716,7 @@ $page_title = "Dashboard";
                 
                 <div class="child-actions">
                     <a href="parent_view_results.php?student_id=<?php echo $child['id']; ?>" class="action-btn" style="background: #e3f2fd; border-color: #2196f3; color: #1976d2; font-weight: 500;">
-                        <span class="material-icons" style="font-size: 14px; vertical-align: middle;">assessment</span>
+                        <span class="mi mi-assessment" style="font-size: 14px; vertical-align: middle;"></span>
                         Results
                     </a>
                     <a href="child_attendance.php?id=<?php echo $child['id']; ?>" class="action-btn">Attendance</a>
@@ -731,7 +728,7 @@ $page_title = "Dashboard";
         <?php else: ?>
         <div class="section">
             <p style="text-align: center; color: #5f6368; padding: 40px;">
-                <span class="material-icons" style="font-size: 48px; display: block; margin-bottom: 16px;">family_restroom</span>
+                <span class="mi mi-family_restroom" style="font-size: 48px; display: block; margin-bottom: 16px;"></span>
                 No children found. Please contact the school administrator to link your children to your account.
             </p>
         </div>
@@ -742,35 +739,35 @@ $page_title = "Dashboard";
             <h2>Quick Actions</h2>
             <div class="quick-actions">
                 <a href="parent_view_results.php?student_id=<?php echo $children[0]['id'] ?? 0; ?>" class="quick-action-btn" style="border-color: #2196f3; background: #e3f2fd;">
-                    <span class="material-icons" style="color: #1976d2;">assessment</span>
+                    <span class="mi mi-assessment" style="color: #1976d2;"></span>
                     <span>View Exam Results</span>
                 </a>
                 <a href="parent_assignments.php" class="quick-action-btn" style="border-color: #ff9800; background: #fff3e0;">
-                    <span class="material-icons" style="color: #f57c00;">assignment</span>
+                    <span class="mi mi-assignment" style="color: #f57c00;"></span>
                     <span>View Assignments</span>
                 </a>
                 <a href="all_attendance.php" class="quick-action-btn">
-                    <span class="material-icons">how_to_reg</span>
+                    <span class="mi mi-how_to_reg"></span>
                     <span>View All Attendance</span>
                 </a>
                 <a href="fee_statements.php" class="quick-action-btn">
-                    <span class="material-icons">receipt</span>
+                    <span class="mi mi-receipt"></span>
                     <span>Fee Statements</span>
                 </a>
                 <a href="view_announcements.php" class="quick-action-btn">
-                    <span class="material-icons">campaign</span>
+                    <span class="mi mi-campaign"></span>
                     <span>School Announcements</span>
                 </a>
                 <a href="parent_chat.php" class="quick-action-btn" style="border-color: #9c27b0; background: #f3e5f5;">
-                    <span class="material-icons" style="color: #7b1fa2;">chat</span>
+                    <span class="mi mi-chat" style="color: #7b1fa2;"></span>
                     <span>Chat with Teachers</span>
                 </a>
                 <a href="contact_teachers.php" class="quick-action-btn">
-                    <span class="material-icons">contact_mail</span>
+                    <span class="mi mi-contact_mail"></span>
                     <span>Contact Teachers</span>
                 </a>
                 <a href="profile.php" class="quick-action-btn">
-                    <span class="material-icons">person</span>
+                    <span class="mi mi-person"></span>
                     <span>My Profile</span>
                 </a>
             </div>
@@ -793,7 +790,7 @@ $page_title = "Dashboard";
                         'Late' => 'schedule',
                         'Excused' => 'info'
                     ];
-                    echo '<span class="material-icons">' . ($icons[$attendance['status']] ?? 'help') . '</span>';
+                    echo '<span class="mi mi-' . ($icons[$attendance['status']] ?? 'help') . '"></span>';
                     ?>
                 </div>
                 <div class="attendance-content">

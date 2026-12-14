@@ -124,15 +124,15 @@ include 'includes/header.php';
     background: #ffebee;
 }
 
-.status-icon .material-icons {
+.status-icon .mi {
     font-size: 48px;
 }
 
-.status-icon.success .material-icons {
+.status-icon.success .mi {
     color: #4caf50;
 }
 
-.status-icon.error .material-icons {
+.status-icon.error .mi {
     color: #f44336;
 }
 
@@ -188,20 +188,20 @@ include 'includes/header.php';
     border-left: 4px solid #ff9800;
 }
 
-.test-item .material-icons {
+.test-item .mi {
     font-size: 24px;
     margin-top: 2px;
 }
 
-.test-item.success .material-icons {
+.test-item.success .mi {
     color: #4caf50;
 }
 
-.test-item.error .material-icons {
+.test-item.error .mi {
     color: #f44336;
 }
 
-.test-item.info .material-icons {
+.test-item.info .mi {
     color: #ff9800;
 }
 
@@ -293,9 +293,9 @@ include 'includes/header.php';
 
     <div class="overall-status">
         <div class="status-icon <?php echo $overall_status; ?>">
-            <span class="material-icons">
-                <?php echo $overall_status === 'success' ? 'check_circle' : 'error'; ?>
-            </span>
+            <span class="mi 
+                <?php echo $overall_status === 'success' ? 'mi-check_circle' : 'mi-error'; ?>
+            "></span>
         </div>
         <div class="status-title <?php echo $overall_status; ?>">
             <?php echo $overall_status === 'success' ? 'All Tests Passed!' : 'Some Tests Failed'; ?>
@@ -312,13 +312,13 @@ include 'includes/header.php';
         
         <?php foreach ($test_results as $result): ?>
         <div class="test-item <?php echo $result['status']; ?>">
-            <span class="material-icons">
+            <span class="mi 
                 <?php 
-                if ($result['status'] === 'success') echo 'check_circle';
-                elseif ($result['status'] === 'error') echo 'error';
-                else echo 'info';
+                if ($result['status'] === 'success') echo 'mi-check_circle';
+                elseif ($result['status'] === 'mi-error') echo 'mi-error';
+                else echo 'mi-info';
                 ?>
-            </span>
+            "></span>
             <div class="test-item-content">
                 <h3><?php echo htmlspecialchars($result['name']); ?></h3>
                 <p><?php echo htmlspecialchars($result['message']); ?></p>
@@ -329,11 +329,11 @@ include 'includes/header.php';
 
     <div class="action-buttons">
         <a href="sms_api.php" class="btn btn-primary">
-            <span class="material-icons">arrow_back</span>
+            <span class="mi mi-arrow_back"></span>
             Back to Configuration
         </a>
         <button onclick="location.reload()" class="btn btn-secondary">
-            <span class="material-icons">refresh</span>
+            <span class="mi mi-refresh"></span>
             Run Test Again
         </button>
     </div>

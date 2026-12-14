@@ -885,7 +885,7 @@ foreach ($classes as $cbc_class_row) {
     color: #5f6368;
 }
 
-.info-item .material-icons {
+.info-item .mi {
     font-size: 18px;
     color: #9aa0a6;
 }
@@ -1030,7 +1030,7 @@ foreach ($classes as $cbc_class_row) {
     border-left: 4px solid #f44336;
 }
 
-.material-alert .material-icons {
+.material-alert .mi {
     margin-right: 12px;
     font-size: 20px;
 }
@@ -1041,7 +1041,7 @@ foreach ($classes as $cbc_class_row) {
     color: #5f6368;
 }
 
-.empty-state .material-icons {
+.empty-state .mi {
     font-size: 64px;
     color: #e0e0e0;
     margin-bottom: 16px;
@@ -1196,7 +1196,7 @@ foreach ($classes as $cbc_class_row) {
     height: 36px;
 }
 
-.btn-sm .material-icons {
+.btn-sm .mi {
     font-size: 18px;
 }
 
@@ -1434,7 +1434,7 @@ foreach ($classes as $cbc_class_row) {
     color: #5f6368;
 }
 
-.info-item .material-icons {
+.info-item .mi {
     font-size: 18px;
     color: #9aa0a6;
 }
@@ -1579,7 +1579,7 @@ foreach ($classes as $cbc_class_row) {
     border-left: 4px solid #f44336;
 }
 
-.material-alert .material-icons {
+.material-alert .mi {
     margin-right: 12px;
     font-size: 20px;
 }
@@ -1590,7 +1590,7 @@ foreach ($classes as $cbc_class_row) {
     color: #5f6368;
 }
 
-.empty-state .material-icons {
+.empty-state .mi {
     font-size: 64px;
     color: #e0e0e0;
     margin-bottom: 16px;
@@ -1619,7 +1619,7 @@ foreach ($classes as $cbc_class_row) {
     color: var(--mono-text-2); text-decoration: none;
 }
 .cbc-breadcrumb a:hover { color: var(--mono-text); text-decoration: underline; }
-.cbc-breadcrumb .material-icons { font-size: 16px; }
+.cbc-breadcrumb .mi { font-size: 16px; }
 .cbc-sep { color: var(--mono-muted); }
 .cbc-current {
     display: inline-flex; align-items: center; gap: 4px;
@@ -1658,7 +1658,7 @@ foreach ($classes as $cbc_class_row) {
     padding: 10px 16px; border-radius: 7px;
     font-size: 13px; font-weight: 500;
 }
-.cbc-page .tab-button .material-icons { font-size: 18px; margin-right: 0 !important; }
+.cbc-page .tab-button .mi { font-size: 18px; margin-right: 0 !important; }
 .cbc-page .tab-button:hover { background: var(--mono-hover) !important; color: var(--mono-text) !important; }
 .cbc-page .tab-button.active:hover { background: var(--mono-solid) !important; color: var(--mono-on-solid) !important; }
 .cbc-page .tab-content { padding: 20px; }
@@ -1689,7 +1689,7 @@ foreach ($classes as $cbc_class_row) {
     display: inline-flex; align-items: center; justify-content: center;
     width: 30px; height: 30px; padding: 0; border-radius: 6px;
 }
-.cbc-page .table-actions .btn-sm .material-icons { font-size: 16px; margin: 0; }
+.cbc-page .table-actions .btn-sm .mi { font-size: 16px; margin: 0; }
 .cbc-page .table-actions .btn-primary {
     background: transparent !important; color: var(--mono-text) !important;
     border: 1px solid var(--mono-border-strong) !important;
@@ -1700,7 +1700,7 @@ foreach ($classes as $cbc_class_row) {
 
 /* Buttons */
 .cbc-page .material-btn, .cbc-page .btn-sm { font-size: 13px; }
-.cbc-page .material-btn .material-icons { font-size: 18px; }
+.cbc-page .material-btn .mi { font-size: 18px; }
 .cbc-page .material-btn.outlined,
 .modal .material-btn.outlined {
     background: transparent !important; color: var(--mono-text) !important;
@@ -1719,7 +1719,7 @@ foreach ($classes as $cbc_class_row) {
     border: 1px solid var(--mono-border); border-left: 3px solid var(--mono-border-strong);
     border-radius: 8px; font-size: 13px;
 }
-.cbc-note .material-icons { font-size: 20px; color: var(--mono-text); }
+.cbc-note .mi { font-size: 20px; color: var(--mono-text); }
 .cbc-note strong { color: var(--mono-text); }
 .cbc-note p { margin: 6px 0 0; font-size: 13px; line-height: 1.55; }
 .cbc-panel {
@@ -1744,12 +1744,12 @@ foreach ($classes as $cbc_class_row) {
 <header class="cbc-head">
     <nav class="cbc-breadcrumb" aria-label="Breadcrumb">
         <a href="super_admin_dashboard.php">
-            <span class="material-icons">home</span>
+            <span class="mi mi-home"></span>
             <span>Dashboard</span>
         </a>
-        <span class="material-icons cbc-sep">chevron_right</span>
+        <span class="mi cbc-sep mi-chevron_right"></span>
         <span class="cbc-current">
-            <span class="material-icons">school</span>
+            <span class="mi mi-school"></span>
             <span>CBC Grades &amp; Streams</span>
         </span>
     </nav>
@@ -1773,7 +1773,7 @@ foreach ($classes as $cbc_class_row) {
 <!-- Success/Error Messages -->
 <?php if ($message): ?>
 <div class="material-alert <?php echo $message_type; ?>">
-    <span class="material-icons"><?php echo $message_type == 'success' ? 'check_circle' : 'error'; ?></span>
+    <span class="mi <?php echo 'mi-' . ($message_type == 'success' ? 'check_circle' : 'error'); ?>"></span>
     <span><?php echo htmlspecialchars($message); ?></span>
 </div>
 <?php endif; ?>
@@ -1782,19 +1782,19 @@ foreach ($classes as $cbc_class_row) {
 <div class="tabs-container">
     <div class="tabs-header">
         <button class="tab-button active" onclick="switchTab('grades')">
-            <span class="material-icons" style="margin-right: 8px;">school</span>
+            <span class="mi mi-school" style="margin-right: 8px;"></span>
             Grades Management
         </button>
         <button class="tab-button" onclick="switchTab('streams')">
-            <span class="material-icons" style="margin-right: 8px;">stream</span>
+            <span class="mi mi-stream" style="margin-right: 8px;"></span>
             Streams Management
         </button>
         <button class="tab-button" onclick="switchTab('classes')">
-            <span class="material-icons" style="margin-right: 8px;">class</span>
+            <span class="mi mi-class" style="margin-right: 8px;"></span>
             Create Classes
         </button>
         <button class="tab-button" onclick="switchTab('promotion')">
-            <span class="material-icons" style="margin-right: 8px;">trending_up</span>
+            <span class="mi mi-trending_up" style="margin-right: 8px;"></span>
             Student Promotion
         </button>
     </div>
@@ -1805,11 +1805,11 @@ foreach ($classes as $cbc_class_row) {
             <h3 style="margin: 0; font-size: 18px; font-weight: 500;">CBC Grades (PP1, PP2, 1-12)</h3>
             <div style="display: flex; gap: 12px;">
                 <button onclick="exportGradesToExcel()" class="material-btn outlined">
-                    <span class="material-icons">download</span>
+                    <span class="mi mi-download"></span>
                     <span>Export to Excel</span>
                 </button>
                 <button onclick="openAddGradeModal()" class="material-btn" style="background: #1976d2; color: white;">
-                    <span class="material-icons">add</span>
+                    <span class="mi mi-add"></span>
                     <span>Add Grade</span>
                 </button>
             </div>
@@ -1817,11 +1817,11 @@ foreach ($classes as $cbc_class_row) {
         
         <?php if (empty($grades)): ?>
         <div class="empty-state">
-            <span class="material-icons">school</span>
+            <span class="mi mi-school"></span>
             <h3 style="margin: 0 0 8px 0; font-size: 18px; font-weight: 500;">No Grades Found</h3>
             <p style="margin: 0 0 20px 0;">Start by adding your first CBC grade.</p>
             <button onclick="openAddGradeModal()" class="material-btn" style="background: #1976d2; color: white; padding: 8px 16px; font-size: 14px;">
-                <span class="material-icons" style="font-size: 18px;">add</span>
+                <span class="mi mi-add" style="font-size: 18px;"></span>
                 <span>Add First Grade</span>
             </button>
         </div>
@@ -1863,13 +1863,13 @@ foreach ($classes as $cbc_class_row) {
                         <td>
                             <div class="table-actions">
                                 <button onclick="viewGrade(<?php echo $grade['id']; ?>)" class="btn-sm btn-success" title="View Grade">
-                                    <span class="material-icons">visibility</span>
+                                    <span class="mi mi-visibility"></span>
                                 </button>
                                 <button onclick="editGrade(<?php echo $grade['id']; ?>)" class="btn-sm btn-primary" title="Edit Grade">
-                                    <span class="material-icons">edit</span>
+                                    <span class="mi mi-edit"></span>
                                 </button>
                                 <button onclick="deleteGrade(<?php echo $grade['id']; ?>, '<?php echo htmlspecialchars($grade['grade_name']); ?>')" class="btn-sm btn-danger" title="Delete Grade">
-                                    <span class="material-icons">delete</span>
+                                    <span class="mi mi-delete"></span>
                                 </button>
                             </div>
                         </td>
@@ -1887,11 +1887,11 @@ foreach ($classes as $cbc_class_row) {
             <h3 style="margin: 0; font-size: 18px; font-weight: 500;">Class Streams</h3>
             <div style="display: flex; gap: 12px;">
                 <button onclick="exportStreamsToExcel()" class="material-btn outlined">
-                    <span class="material-icons">download</span>
+                    <span class="mi mi-download"></span>
                     <span>Export to Excel</span>
                 </button>
                 <button onclick="openAddStreamModal()" class="material-btn" style="background: #1976d2; color: white;">
-                    <span class="material-icons">add</span>
+                    <span class="mi mi-add"></span>
                     <span>Add Stream</span>
                 </button>
             </div>
@@ -1899,11 +1899,11 @@ foreach ($classes as $cbc_class_row) {
         
         <?php if (empty($streams)): ?>
         <div class="empty-state">
-            <span class="material-icons">stream</span>
+            <span class="mi mi-stream"></span>
             <h3 style="margin: 0 0 8px 0; font-size: 18px; font-weight: 500;">No Streams Found</h3>
             <p style="margin: 0 0 20px 0;">Start by adding your first class stream.</p>
             <button onclick="openAddStreamModal()" class="material-btn" style="background: #1976d2; color: white;">
-                <span class="material-icons">add</span>
+                <span class="mi mi-add"></span>
                 <span>Add First Stream</span>
             </button>
         </div>
@@ -1940,13 +1940,13 @@ foreach ($classes as $cbc_class_row) {
                         <td>
                             <div class="table-actions">
                                 <button onclick="viewStream(<?php echo $stream['id']; ?>)" class="btn-sm btn-success" title="View Stream">
-                                    <span class="material-icons">visibility</span>
+                                    <span class="mi mi-visibility"></span>
                                 </button>
                                 <button onclick="editStream(<?php echo $stream['id']; ?>)" class="btn-sm btn-primary" title="Edit Stream">
-                                    <span class="material-icons">edit</span>
+                                    <span class="mi mi-edit"></span>
                                 </button>
                                 <button onclick="deleteStream(<?php echo $stream['id']; ?>, '<?php echo htmlspecialchars($stream['stream_name']); ?>')" class="btn-sm btn-danger" title="Delete Stream">
-                                    <span class="material-icons">delete</span>
+                                    <span class="mi mi-delete"></span>
                                 </button>
                             </div>
                         </td>
@@ -1966,22 +1966,22 @@ foreach ($classes as $cbc_class_row) {
                 <div id="bulkActionsBar" style="display: none; align-items: center; gap: 12px;">
                     <span id="selectedCount" style="color: #5f6368; font-size: 14px;">0 selected</span>
                     <button onclick="bulkDeleteClasses()" class="material-btn" style="background: #d32f2f; color: white;">
-                        <span class="material-icons">delete</span>
+                        <span class="mi mi-delete"></span>
                         <span>Delete Selected</span>
                     </button>
                     <button onclick="clearSelection()" class="material-btn outlined" style="border-color: #5f6368; color: #5f6368;">
-                        <span class="material-icons">close</span>
+                        <span class="mi mi-close"></span>
                         <span>Clear</span>
                     </button>
                 </div>
             </div>
             <div style="display: flex; gap: 12px;">
                 <button onclick="exportClassesToExcel()" class="material-btn outlined">
-                    <span class="material-icons">download</span>
+                    <span class="mi mi-download"></span>
                     <span>Export to Excel</span>
                 </button>
                 <button onclick="openAddClassModal()" class="material-btn" style="background: #1976d2; color: white;">
-                    <span class="material-icons">add</span>
+                    <span class="mi mi-add"></span>
                     <span>Create Class</span>
                 </button>
             </div>
@@ -1989,11 +1989,11 @@ foreach ($classes as $cbc_class_row) {
         
         <?php if (empty($classes)): ?>
         <div class="empty-state">
-            <span class="material-icons">class</span>
+            <span class="mi mi-class"></span>
             <h3 style="margin: 0 0 8px 0; font-size: 18px; font-weight: 500;">No Classes Found</h3>
             <p style="margin: 0 0 20px 0;">Create classes by combining grades and streams.</p>
             <button onclick="openAddClassModal()" class="material-btn" style="background: #1976d2; color: white;">
-                <span class="material-icons">add</span>
+                <span class="mi mi-add"></span>
                 <span>Create First Class</span>
             </button>
         </div>
@@ -2044,13 +2044,13 @@ foreach ($classes as $cbc_class_row) {
                         </td>
                         <td>
                             <div style="display: flex; align-items: center; gap: 4px;">
-                                <span class="material-icons" style="font-size: 16px; color: #5f6368;">groups</span>
+                                <span class="mi mi-groups" style="font-size: 16px; color: #5f6368;"></span>
                                 <span><?php echo $class['student_count']; ?>/<?php echo $class['capacity']; ?></span>
                             </div>
                         </td>
                         <td>
                             <div style="display: flex; align-items: center; gap: 4px;">
-                                <span class="material-icons" style="font-size: 16px; color: #5f6368;">person</span>
+                                <span class="mi mi-person" style="font-size: 16px; color: #5f6368;"></span>
                                 <span style="color: <?php echo $class['teacher_name'] ? '#202124' : '#9aa0a6'; ?>;">
                                     <?php echo $class['teacher_name'] ? htmlspecialchars($class['teacher_name']) : 'Not assigned'; ?>
                                 </span>
@@ -2062,13 +2062,13 @@ foreach ($classes as $cbc_class_row) {
                         <td>
                             <div class="table-actions">
                                 <button onclick="viewClass(<?php echo $class['id']; ?>)" class="btn-sm btn-success" title="View Class">
-                                    <span class="material-icons">visibility</span>
+                                    <span class="mi mi-visibility"></span>
                                 </button>
                                 <button onclick="editClass(<?php echo $class['id']; ?>)" class="btn-sm btn-primary" title="Edit Class">
-                                    <span class="material-icons">edit</span>
+                                    <span class="mi mi-edit"></span>
                                 </button>
                                 <button onclick="deleteClass(<?php echo $class['id']; ?>, '<?php echo htmlspecialchars($class['class_name']); ?>')" class="btn-sm btn-danger" title="Delete Class">
-                                    <span class="material-icons">delete</span>
+                                    <span class="mi mi-delete"></span>
                                 </button>
                             </div>
                         </td>
@@ -2088,7 +2088,7 @@ foreach ($classes as $cbc_class_row) {
         </div>
         
         <div class="cbc-note">
-            <span class="material-icons">info</span>
+            <span class="mi mi-info"></span>
             <div>
                 <strong>Important:</strong>
                 <p>
@@ -2147,11 +2147,11 @@ foreach ($classes as $cbc_class_row) {
             
             <div style="display: flex; gap: 12px; justify-content: flex-end;">
                 <button type="button" onclick="resetPromotionForm()" class="material-btn outlined">
-                    <span class="material-icons">refresh</span>
+                    <span class="mi mi-refresh"></span>
                     Reset
                 </button>
                 <button type="submit" class="material-btn" style="background: #2e7d32; color: white;">
-                    <span class="material-icons">trending_up</span>
+                    <span class="mi mi-trending_up"></span>
                     Promote Students
                 </button>
             </div>
@@ -2162,7 +2162,7 @@ foreach ($classes as $cbc_class_row) {
             <h4 style="margin: 0 0 16px 0; font-size: 16px; font-weight: 600;">Recent Promotions</h4>
             <div class="cbc-panel">
                 <p style="text-align: center; color: #9aa0a6; padding: 20px; margin: 0;">
-                    <span class="material-icons" style="font-size: 48px; display: block; margin-bottom: 8px;">history</span>
+                    <span class="mi mi-history" style="font-size: 48px; display: block; margin-bottom: 8px;"></span>
                     Promotion history will appear here
                 </p>
             </div>
@@ -2177,7 +2177,7 @@ foreach ($classes as $cbc_class_row) {
         <div class="modal-header">
             <h3 class="modal-title" id="gradeModalTitle">Add New Grade</h3>
             <button onclick="closeGradeModal()" class="close-btn">
-                <span class="material-icons">close</span>
+                <span class="mi mi-close"></span>
             </button>
         </div>
         
@@ -2251,7 +2251,7 @@ foreach ($classes as $cbc_class_row) {
                     Cancel
                 </button>
                 <button type="submit" class="material-btn" style="background: #1976d2; color: white;">
-                    <span class="material-icons">save</span>
+                    <span class="mi mi-save"></span>
                     <span id="gradeSubmitText">Add Grade</span>
                 </button>
             </div>
@@ -2265,7 +2265,7 @@ foreach ($classes as $cbc_class_row) {
         <div class="modal-header">
             <h3 class="modal-title" id="streamModalTitle">Add New Stream</h3>
             <button onclick="closeStreamModal()" class="close-btn">
-                <span class="material-icons">close</span>
+                <span class="mi mi-close"></span>
             </button>
         </div>
         
@@ -2297,7 +2297,7 @@ foreach ($classes as $cbc_class_row) {
                     Cancel
                 </button>
                 <button type="submit" class="material-btn" style="background: #1976d2; color: white;">
-                    <span class="material-icons">save</span>
+                    <span class="mi mi-save"></span>
                     <span id="streamSubmitText">Add Stream</span>
                 </button>
             </div>
@@ -2311,7 +2311,7 @@ foreach ($classes as $cbc_class_row) {
         <div class="modal-header">
             <h3 class="modal-title">Create New Class</h3>
             <button onclick="closeClassModal()" class="close-btn">
-                <span class="material-icons">close</span>
+                <span class="mi mi-close"></span>
             </button>
         </div>
         
@@ -2372,7 +2372,7 @@ foreach ($classes as $cbc_class_row) {
                     Cancel
                 </button>
                 <button type="submit" class="material-btn" style="background: #1976d2; color: white;">
-                    <span class="material-icons">save</span>
+                    <span class="mi mi-save"></span>
                     <span>Create Class</span>
                 </button>
             </div>
@@ -2386,7 +2386,7 @@ foreach ($classes as $cbc_class_row) {
         <div class="modal-header">
             <h3 class="modal-title">Edit Class</h3>
             <button onclick="closeEditClassModal()" class="close-btn">
-                <span class="material-icons">close</span>
+                <span class="mi mi-close"></span>
             </button>
         </div>
         
@@ -2428,7 +2428,7 @@ foreach ($classes as $cbc_class_row) {
                     Cancel
                 </button>
                 <button type="submit" class="material-btn" style="background: #1976d2; color: white;">
-                    <span class="material-icons">save</span>
+                    <span class="mi mi-save"></span>
                     <span>Update Class</span>
                 </button>
             </div>
@@ -2442,7 +2442,7 @@ foreach ($classes as $cbc_class_row) {
         <div class="modal-header">
             <h3 class="modal-title">Class Details</h3>
             <button onclick="closeViewClassModal()" class="close-btn">
-                <span class="material-icons">close</span>
+                <span class="mi mi-close"></span>
             </button>
         </div>
         
@@ -2464,7 +2464,7 @@ foreach ($classes as $cbc_class_row) {
         <div class="modal-header">
             <h3 class="modal-title">Grade Details</h3>
             <button onclick="closeViewGradeModal()" class="close-btn">
-                <span class="material-icons">close</span>
+                <span class="mi mi-close"></span>
             </button>
         </div>
         
@@ -2486,7 +2486,7 @@ foreach ($classes as $cbc_class_row) {
         <div class="modal-header">
             <h3 class="modal-title">Stream Details</h3>
             <button onclick="closeViewStreamModal()" class="close-btn">
-                <span class="material-icons">close</span>
+                <span class="mi mi-close"></span>
             </button>
         </div>
         
@@ -2508,7 +2508,7 @@ foreach ($classes as $cbc_class_row) {
         <div class="modal-header">
             <h3 class="modal-title">Confirm Delete</h3>
             <button onclick="closeDeleteModal()" class="close-btn">
-                <span class="material-icons">close</span>
+                <span class="mi mi-close"></span>
             </button>
         </div>
         
@@ -2528,7 +2528,7 @@ foreach ($classes as $cbc_class_row) {
                     Cancel
                 </button>
                 <button type="submit" class="material-btn" style="background: #d32f2f; color: white;">
-                    <span class="material-icons">delete</span>
+                    <span class="mi mi-delete"></span>
                     <span>Delete</span>
                 </button>
             </div>
@@ -2878,7 +2878,7 @@ function viewClass(classId) {
                     studentsHtml = `
                         <div style="margin-top: 24px;">
                             <h4 style="margin: 0 0 16px 0; font-size: 16px; font-weight: 600; color: #2e7d32; display: flex; align-items: center; gap: 8px;">
-                                <span class="material-icons">groups</span>
+                                <span class="mi mi-groups"></span>
                                 Students in this Class (${students.length})
                             </h4>
                             <div style="max-height: 300px; overflow-y: auto; border: 1px solid #e0e0e0; border-radius: 8px;">
@@ -2920,7 +2920,7 @@ function viewClass(classId) {
                 } else {
                     studentsHtml = `
                         <div style="margin-top: 24px; text-align: center; padding: 40px; background: #f5f5f5; border-radius: 8px;">
-                            <span class="material-icons" style="font-size: 48px; color: #e0e0e0; display: block; margin-bottom: 12px;">groups</span>
+                            <span class="mi mi-groups" style="font-size: 48px; color: #e0e0e0; display: block; margin-bottom: 12px;"></span>
                             <p style="color: #9aa0a6; margin: 0;">No students enrolled in this class yet</p>
                         </div>
                     `;
@@ -2929,42 +2929,42 @@ function viewClass(classId) {
                 const content = `
                     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-bottom: 20px;">
                         <div class="info-item">
-                            <span class="material-icons">class</span>
+                            <span class="mi mi-class"></span>
                             <div>
                                 <strong>Class Name:</strong><br>
                                 ${classInfo.class_name}
                             </div>
                         </div>
                         <div class="info-item">
-                            <span class="material-icons">school</span>
+                            <span class="mi mi-school"></span>
                             <div>
                                 <strong>Grade Level:</strong><br>
                                 ${classInfo.grade_level}
                             </div>
                         </div>
                         <div class="info-item">
-                            <span class="material-icons">stream</span>
+                            <span class="mi mi-stream"></span>
                             <div>
                                 <strong>Stream:</strong><br>
                                 ${classInfo.stream_name}
                             </div>
                         </div>
                         <div class="info-item">
-                            <span class="material-icons">groups</span>
+                            <span class="mi mi-groups"></span>
                             <div>
                                 <strong>Capacity:</strong><br>
                                 ${classInfo.student_count}/${classInfo.capacity}
                             </div>
                         </div>
                         <div class="info-item">
-                            <span class="material-icons">person</span>
+                            <span class="mi mi-person"></span>
                             <div>
                                 <strong>Class Teacher:</strong><br>
                                 ${classInfo.teacher_name || 'Not assigned'}
                             </div>
                         </div>
                         <div class="info-item">
-                            <span class="material-icons">calendar_today</span>
+                            <span class="mi mi-calendar_today"></span>
                             <div>
                                 <strong>Academic Year:</strong><br>
                                 ${classInfo.academic_year}
@@ -3082,28 +3082,28 @@ function viewGrade(gradeId) {
         const content = `
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-bottom: 20px;">
                 <div class="info-item">
-                    <span class="material-icons">school</span>
+                    <span class="mi mi-school"></span>
                     <div>
                         <strong>Grade Name:</strong><br>
                         ${grade.grade_name}
                     </div>
                 </div>
                 <div class="info-item">
-                    <span class="material-icons">format_list_numbered</span>
+                    <span class="mi mi-format_list_numbered"></span>
                     <div>
                         <strong>Grade Level:</strong><br>
                         ${gradeDisplay}
                     </div>
                 </div>
                 <div class="info-item">
-                    <span class="material-icons">description</span>
+                    <span class="mi mi-description"></span>
                     <div>
                         <strong>Description:</strong><br>
                         ${grade.description || 'No description provided'}
                     </div>
                 </div>
                 <div class="info-item">
-                    <span class="material-icons">calendar_today</span>
+                    <span class="mi mi-calendar_today"></span>
                     <div>
                         <strong>Created:</strong><br>
                         ${grade.created_at ? new Date(grade.created_at).toLocaleDateString() : 'N/A'}
@@ -3125,14 +3125,14 @@ function viewStream(streamId) {
         const content = `
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-bottom: 20px;">
                 <div class="info-item">
-                    <span class="material-icons">stream</span>
+                    <span class="mi mi-stream"></span>
                     <div>
                         <strong>Stream Name:</strong><br>
                         ${stream.stream_name} Stream
                     </div>
                 </div>
                 <div class="info-item">
-                    <span class="material-icons">palette</span>
+                    <span class="mi mi-palette"></span>
                     <div>
                         <strong>Stream Color:</strong><br>
                         <div style="display: flex; align-items: center; gap: 8px; margin-top: 4px;">
@@ -3142,14 +3142,14 @@ function viewStream(streamId) {
                     </div>
                 </div>
                 <div class="info-item">
-                    <span class="material-icons">description</span>
+                    <span class="mi mi-description"></span>
                     <div>
                         <strong>Description:</strong><br>
                         ${stream.description || 'No description provided'}
                     </div>
                 </div>
                 <div class="info-item">
-                    <span class="material-icons">calendar_today</span>
+                    <span class="mi mi-calendar_today"></span>
                     <div>
                         <strong>Created:</strong><br>
                         ${stream.created_at ? new Date(stream.created_at).toLocaleDateString() : 'N/A'}

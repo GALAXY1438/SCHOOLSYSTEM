@@ -1,6 +1,7 @@
 <?php
 require_once 'config/database.php';
 require_once 'config/session.php';
+require_once 'config/license.php';
 
 requireSuperAdminLogin();
 
@@ -24,23 +25,47 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
         }
         
         if ($_POST['action'] === 'regenerate_key') {
-            $school_id = $_POST['school_id'];
-            
-            // Generate new activation key
-            $activation_key = strtoupper(sprintf(
-                '%04X-%04X-%04X-%04X',
-                mt_rand(0, 0xFFFF),
-                mt_rand(0, 0xFFFF),
-                mt_rand(0, 0xFFFF),
-                mt_rand(0, 0xFFFF)
-            ));
-            
-            $activation_expiry = date('Y-m-d H:i:s', strtotime('+365 days'));
-            
+            $school_id = (int)$_POST['school_id'];
+
+            $stmt = $db->prepare("SELECT school_name FROM schools WHERE id = ?");
+            $stmt->execute([$school_id]);
+            $school_name = $stmt->fetchColumn();
+
+            if (!$school_name) {
+                throw new Exception('School not found.');
+            }
+
+            // Signed, school-bound offline license key.
+            $license = generateLicenseKey($school_name, null, 12);
+
             $stmt = $db->prepare("UPDATE schools SET activation_key = ?, activation_expiry = ?, is_activated = 0, activated_at = NULL WHERE id = ?");
-            $stmt->execute([$activation_key, $activation_expiry, $school_id]);
-            
-            $message = "New activation key generated: <strong>{$activation_key}</strong>";
+            $stmt->execute([$license['key'], $license['expiry'], $school_id]);
+
+            $message = "New license key generated for <strong>" . htmlspecialchars($school_name) . "</strong>:"
+                . "<br><br><code style='font-family:monospace; font-size:15px; letter-spacing:1px; word-break:break-all;'>"
+                . htmlspecialchars($license['key']) . "</code>"
+                . "<br><small>Valid until " . htmlspecialchars($license['expiry']) . "</small>";
+            $message_type = 'success';
+        }
+
+        if ($_POST['action'] === 'generate_license') {
+            $school_name = trim($_POST['license_school_name'] ?? '');
+            $months = (int)($_POST['license_months'] ?? 12);
+
+            if ($school_name === '') {
+                throw new Exception('Please enter the school name the license is bound to.');
+            }
+            if ($months < 1 || $months > 120) {
+                $months = 12;
+            }
+
+            $license = generateLicenseKey($school_name, null, $months);
+
+            $message = "License key for <strong>" . htmlspecialchars($school_name) . "</strong> (valid until "
+                . htmlspecialchars($license['expiry']) . "):"
+                . "<br><br><code style='font-family:monospace; font-size:15px; letter-spacing:1px; word-break:break-all;'>"
+                . htmlspecialchars($license['key']) . "</code>"
+                . "<br><small>Paste this key into the school's activation page. It only works for a school whose name matches.</small>";
             $message_type = 'success';
         }
     } catch (Exception $e) {
@@ -93,7 +118,7 @@ include 'includes/header.php';
 .stat-icon.active { background: linear-gradient(135deg, #4caf50 0%, #388e3c 100%); }
 .stat-icon.inactive { background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%); }
 
-.stat-icon .material-icons {
+.stat-icon .mi {
     font-size: 32px;
     color: white;
 }
@@ -215,16 +240,50 @@ td {
 
     <?php if ($message): ?>
         <div class="alert alert-<?php echo $message_type; ?>">
-            <span class="material-icons"><?php echo $message_type === 'success' ? 'check_circle' : 'error'; ?></span>
+            <span class="mi <?php echo $message_type === 'success' ? 'mi-check_circle' : 'mi-error'; ?>"></span>
             <?php echo $message; ?>
         </div>
     <?php endif; ?>
+
+    <!-- License Key Generator -->
+    <div class="schools-card" style="margin-bottom: 32px;">
+        <h2 style="font-size: 20px; font-weight: 500; color: #202124; margin-bottom: 8px;">
+            License Key Generator
+        </h2>
+        <p style="color: #5f6368; font-size: 14px; margin-bottom: 20px;">
+            Create a unique, signed license key bound to a school name. Paste it into that school's
+            activation page — it validates offline and only works for the exact school name.
+        </p>
+
+        <form method="POST" action="" style="display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-end;">
+            <input type="hidden" name="action" value="generate_license">
+
+            <div style="flex: 1; min-width: 260px;">
+                <label style="display:block; font-size:13px; font-weight:500; color:#5f6368; margin-bottom:8px; text-transform:uppercase; letter-spacing:0.5px;">School Name *</label>
+                <input type="text" name="license_school_name" required
+                       placeholder="e.g., Green Valley High School"
+                       value="<?php echo htmlspecialchars($_POST['license_school_name'] ?? ''); ?>"
+                       style="width:100%; padding:14px 16px; border:1px solid #dadce0; border-radius:4px; font-size:15px; background:#fafafa;">
+            </div>
+
+            <div style="width: 200px;">
+                <label style="display:block; font-size:13px; font-weight:500; color:#5f6368; margin-bottom:8px; text-transform:uppercase; letter-spacing:0.5px;">Validity (months)</label>
+                <input type="number" name="license_months" min="1" max="120" value="<?php echo htmlspecialchars($_POST['license_months'] ?? '12'); ?>"
+                       style="width:100%; padding:14px 16px; border:1px solid #dadce0; border-radius:4px; font-size:15px; background:#fafafa;">
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="padding:14px 28px;">
+                <span class="mi mi-vpn_key"></span>
+                Generate Key
+            </button>
+        </form>
+    </div>
 
     <!-- Statistics -->
     <div class="stats-grid">
         <div class="stat-card">
             <div class="stat-icon total">
-                <span class="material-icons">school</span>
+                <span class="mi mi-school"></span>
             </div>
             <div class="stat-content">
                 <h3><?php echo $total_schools; ?></h3>
@@ -234,7 +293,7 @@ td {
         
         <div class="stat-card">
             <div class="stat-icon active">
-                <span class="material-icons">check_circle</span>
+                <span class="mi mi-check_circle"></span>
             </div>
             <div class="stat-content">
                 <h3><?php echo $active_schools; ?></h3>
@@ -244,7 +303,7 @@ td {
         
         <div class="stat-card">
             <div class="stat-icon inactive">
-                <span class="material-icons">cancel</span>
+                <span class="mi mi-cancel"></span>
             </div>
             <div class="stat-content">
                 <h3><?php echo $inactive_schools; ?></h3>
@@ -256,11 +315,11 @@ td {
     <!-- Quick Actions -->
     <div style="margin-bottom: 24px;">
         <a href="schools_api.php" class="btn btn-primary">
-            <span class="material-icons">add_circle</span>
+            <span class="mi mi-add_circle"></span>
             Register New School
         </a>
         <a href="import_existing_school.php" class="btn btn-success">
-            <span class="material-icons">upload</span>
+            <span class="mi mi-upload"></span>
             Import Existing School
         </a>
     </div>
@@ -307,18 +366,24 @@ td {
                             <?php echo htmlspecialchars($school['phone']); ?>
                         </td>
                         <td>
-                            <code style="background: #fff3e0; padding: 6px 10px; border-radius: 4px; font-weight: bold; color: #ff9800; display: block; text-align: center;">
+                            <code id="key-<?php echo $school['id']; ?>" style="background: #fff3e0; padding: 6px 10px; border-radius: 4px; font-weight: bold; color: #ff9800; display: block; text-align: center; word-break: break-all;">
                                 <?php echo htmlspecialchars($school['activation_key']); ?>
                             </code>
-                            <small style="color: #5f6368; font-size: 11px;">
-                                Expires: <?php echo date('M d, Y', strtotime($school['activation_expiry'])); ?>
-                            </small>
+                            <div style="display:flex; gap:6px; align-items:center; margin-top:6px;">
+                                <button type="button" class="btn btn-primary" style="padding:4px 10px; font-size:12px;"
+                                        onclick="copyKey('key-<?php echo $school['id']; ?>', this)">
+                                    <span class="mi mi-content_copy" style="font-size:14px;"></span> Copy
+                                </button>
+                                <small style="color: #5f6368; font-size: 11px;">
+                                    Expires: <?php echo !empty($school['activation_expiry']) ? date('M d, Y', strtotime($school['activation_expiry'])) : '—'; ?>
+                                </small>
+                            </div>
                         </td>
                         <td>
                             <span class="status-badge <?php echo $school['is_activated'] ? 'status-active' : 'status-inactive'; ?>">
-                                <span class="material-icons" style="font-size: 14px;">
-                                    <?php echo $school['is_activated'] ? 'check_circle' : 'cancel'; ?>
-                                </span>
+                                <span class="mi 
+                                    <?php echo $school['is_activated'] ? 'mi-check_circle' : 'mi-cancel'; ?>
+                                " style="font-size: 14px;"></span>
                                 <?php echo $school['is_activated'] ? 'Activated' : 'Pending'; ?>
                             </span>
                             <?php if ($school['is_activated']): ?>
@@ -339,9 +404,9 @@ td {
                                     <input type="hidden" name="school_id" value="<?php echo $school['id']; ?>">
                                     <input type="hidden" name="new_status" value="<?php echo $school['is_activated'] ? 0 : 1; ?>">
                                     <button type="submit" class="btn <?php echo $school['is_activated'] ? 'btn-danger' : 'btn-success'; ?>">
-                                        <span class="material-icons" style="font-size: 16px;">
-                                            <?php echo $school['is_activated'] ? 'block' : 'check_circle'; ?>
-                                        </span>
+                                        <span class="mi 
+                                            <?php echo $school['is_activated'] ? 'mi-block' : 'mi-check_circle'; ?>
+                                        " style="font-size: 16px;"></span>
                                         <?php echo $school['is_activated'] ? 'Deactivate' : 'Activate'; ?>
                                     </button>
                                 </form>
@@ -350,13 +415,13 @@ td {
                                     <input type="hidden" name="action" value="regenerate_key">
                                     <input type="hidden" name="school_id" value="<?php echo $school['id']; ?>">
                                     <button type="submit" class="btn btn-warning" onclick="return confirm('Generate new activation key? This will deactivate the school.')">
-                                        <span class="material-icons" style="font-size: 16px;">refresh</span>
+                                        <span class="mi mi-refresh" style="font-size: 16px;"></span>
                                         New Key
                                     </button>
                                 </form>
                                 
                                 <button onclick='viewDetails(<?php echo json_encode($school); ?>)' class="btn btn-primary">
-                                    <span class="material-icons" style="font-size: 16px;">visibility</span>
+                                    <span class="mi mi-visibility" style="font-size: 16px;"></span>
                                     View
                                 </button>
                             </div>
@@ -368,7 +433,7 @@ td {
         </div>
         <?php else: ?>
         <div style="text-align: center; padding: 48px; color: #5f6368;">
-            <span class="material-icons" style="font-size: 64px; opacity: 0.3;">school</span>
+            <span class="mi mi-school" style="font-size: 64px; opacity: 0.3;"></span>
             <p style="font-size: 18px; margin-top: 16px;">No schools registered yet</p>
             <p style="margin-top: 8px;">Click "Register New School" or "Import Existing School" to get started</p>
         </div>
@@ -382,7 +447,7 @@ td {
         <div style="padding: 24px; border-bottom: 1px solid #e0e0e0; display: flex; justify-content: space-between; align-items: center;">
             <h3 style="margin: 0; font-size: 20px; font-weight: 500; color: #202124;">School Details</h3>
             <button onclick="closeDetailsModal()" style="background: none; border: none; cursor: pointer; padding: 8px;">
-                <span class="material-icons" style="color: #5f6368;">close</span>
+                <span class="mi mi-close" style="color: #5f6368;"></span>
             </button>
         </div>
         
@@ -498,6 +563,24 @@ document.getElementById('detailsModal').addEventListener('click', function(e) {
         closeDetailsModal();
     }
 });
+
+function copyKey(id, btn) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const text = el.textContent.trim();
+    const done = () => {
+        const original = btn.innerHTML;
+        btn.innerHTML = '<span class="mi mi-check" style="font-size:14px;"></span> Copied';
+        setTimeout(() => { btn.innerHTML = original; }, 1500);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => {
+            window.prompt('Copy the license key:', text);
+        });
+    } else {
+        window.prompt('Copy the license key:', text);
+    }
+}
 </script>
 
 <?php include 'includes/footer.php'; ?>

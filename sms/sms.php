@@ -276,7 +276,7 @@ body .card { background: var(--mono-surface) !important; border: 1px solid var(-
 
 body .material-btn, body .mbtn { height: 30px; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-family: inherit; font-size: 12px; font-weight: 500; border-radius: 6px; background: transparent; color: var(--mono-text); border: 1px solid var(--mono-border-strong); cursor: pointer; text-decoration: none; }
 body .material-btn:hover, body .mbtn:hover { background: var(--mono-hover); }
-body .material-btn .material-icons, body .mbtn .material-icons { font-size: 16px; }
+body .material-btn .mi, body .mbtn .mi { font-size: 16px; }
 body .material-btn.primary, body .mbtn.primary { background: var(--mono-solid) !important; color: var(--mono-on-solid) !important; border-color: var(--mono-solid) !important; }
 body .mbtn.ghost { border-color: var(--mono-border) !important; }
 
@@ -298,7 +298,7 @@ body .badge.sent { color: var(--mono-text) !important; border-color: var(--mono-
 body .badge.failed { border-style: dashed !important; }
 
 .alert { padding: 10px 12px; border-radius: 8px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; font-size: 12.5px; background: var(--mono-surface-2) !important; color: var(--mono-text) !important; border: 1px solid var(--mono-border) !important; border-left: 3px solid var(--mono-border-strong) !important; }
-.alert .material-icons { font-size: 16px; }
+.alert .mi { font-size: 16px; }
 
 .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, .45); z-index: 1000; align-items: center; justify-content: center; padding: 16px; }
 .modal.show { display: flex; }
@@ -309,7 +309,7 @@ body .modal-content { background: var(--mono-surface) !important; border: 1px so
 .modal-footer { padding: 10px 14px; border-top: 1px solid var(--mono-border); display: flex; justify-content: flex-end; gap: 8px; }
 .close-btn { display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; padding: 0; background: none; border: none; border-radius: 6px; color: var(--mono-text-2); cursor: pointer; }
 .close-btn:hover { background: var(--mono-hover); }
-.close-btn .material-icons { font-size: 17px; }
+.close-btn .mi { font-size: 17px; }
 
 .mode-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
 .mode-card { display: flex; gap: 8px; align-items: flex-start; padding: 10px; border: 1px solid var(--mono-border); border-radius: 8px; cursor: pointer; }
@@ -330,7 +330,7 @@ body .modal-content { background: var(--mono-surface) !important; border: 1px so
 
 <?php if ($message): ?>
 <div class="alert">
-    <span class="material-icons"><?php echo $message_type === 'success' ? 'check_circle' : 'error'; ?></span>
+    <span class="mi <?php echo 'mi-' . ($message_type === 'success' ? 'check_circle' : 'error'); ?>"></span>
     <span><?php echo htmlspecialchars($message); ?></span>
 </div>
 <?php endif; ?>
@@ -420,7 +420,7 @@ body .modal-content { background: var(--mono-surface) !important; border: 1px so
                     <?php endif; ?>
                 </span>
                 <button type="submit" class="material-btn primary">
-                    <span class="material-icons">send</span> Send Message
+                    <span class="mi mi-send"></span> Send Message
                 </button>
             </div>
         </form>

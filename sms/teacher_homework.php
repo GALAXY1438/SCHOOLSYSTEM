@@ -192,7 +192,7 @@ body {
     border-color: #1976d2;
 }
 
-.back-button .material-icons {
+.back-button .mi {
     font-size: 20px;
     color: #424242;
 }
@@ -211,7 +211,7 @@ body {
     gap: 8px;
 }
 
-.page-header-title h2 .material-icons {
+.page-header-title h2 .mi {
     font-size: 20px;
 }
 
@@ -238,7 +238,7 @@ body {
     letter-spacing: 0.5px;
 }
 
-.btn .material-icons {
+.btn .mi {
     font-size: 16px;
 }
 
@@ -333,7 +333,7 @@ body {
     color: #757575;
 }
 
-.meta-item .material-icons {
+.meta-item .mi {
     font-size: 14px;
 }
 
@@ -396,7 +396,7 @@ body {
     border-left: 2px solid #4caf50;
 }
 
-.attachment-box .material-icons {
+.attachment-box .mi {
     color: #4caf50;
     font-size: 18px;
 }
@@ -518,7 +518,7 @@ textarea.form-control {
     box-shadow: 0 1px 3px rgba(0,0,0,0.08);
 }
 
-.empty-state .material-icons {
+.empty-state .mi {
     font-size: 48px;
     color: #e0e0e0;
     margin-bottom: 12px;
@@ -576,7 +576,7 @@ textarea.form-control {
         height: 32px;
     }
     
-    .back-button .material-icons {
+    .back-button .mi {
         font-size: 18px;
     }
     
@@ -584,7 +584,7 @@ textarea.form-control {
         font-size: 14px;
     }
     
-    .page-header-title h2 .material-icons {
+    .page-header-title h2 .mi {
         font-size: 18px;
     }
     
@@ -597,7 +597,7 @@ textarea.form-control {
         font-size: 11px;
     }
     
-    .page-header .btn-primary .material-icons {
+    .page-header .btn-primary .mi {
         font-size: 14px;
     }
     
@@ -670,18 +670,18 @@ textarea.form-control {
         <div class="page-header">
             <div class="page-header-left">
                 <button class="back-button" onclick="window.location.href='teacher_dashboard.php'" title="Back to Dashboard">
-                    <span class="material-icons">arrow_back</span>
+                    <span class="mi mi-arrow_back"></span>
                 </button>
                 <div class="page-header-title">
                     <h2>
-                        <span class="material-icons">assignment</span>
+                        <span class="mi mi-assignment"></span>
                         Homework & Assignments
                     </h2>
                     <p>Create and manage assignments</p>
                 </div>
             </div>
             <button onclick="openModal('createAssignmentModal')" class="btn btn-primary">
-                <span class="material-icons">add</span>
+                <span class="mi mi-add"></span>
                 New
             </button>
         </div>
@@ -695,7 +695,7 @@ textarea.form-control {
     
     <?php if (empty($assignments)): ?>
     <div class="empty-state">
-        <span class="material-icons">assignment</span>
+        <span class="mi mi-assignment"></span>
         <h3>No Assignments Yet</h3>
         <p>Create your first assignment</p>
     </div>
@@ -723,25 +723,25 @@ textarea.form-control {
                     <input type="hidden" name="action" value="delete_assignment">
                     <input type="hidden" name="assignment_id" value="<?php echo $assignment['id']; ?>">
                     <button type="submit" class="btn btn-danger" style="padding: 4px 8px;">
-                        <span class="material-icons" style="font-size: 16px;">delete</span>
+                        <span class="mi mi-delete" style="font-size: 16px;"></span>
                     </button>
                 </form>
             </div>
             
             <div class="assignment-meta">
                 <div class="meta-item">
-                    <span class="material-icons">event</span>
+                    <span class="mi mi-event"></span>
                     <span>Due: <?php echo date('M j, Y', strtotime($assignment['due_date'])); ?></span>
                     <?php if ($is_overdue): ?>
                     <span style="color: #d32f2f; font-weight: 500;">(Overdue)</span>
                     <?php endif; ?>
                 </div>
                 <div class="meta-item">
-                    <span class="material-icons">grade</span>
+                    <span class="mi mi-grade"></span>
                     <span><?php echo $assignment['total_marks']; ?> marks</span>
                 </div>
                 <div class="meta-item">
-                    <span class="material-icons">calendar_today</span>
+                    <span class="mi mi-calendar_today"></span>
                     <span><?php echo date('M j', strtotime($assignment['created_at'])); ?></span>
                 </div>
             </div>
@@ -754,13 +754,13 @@ textarea.form-control {
             
             <?php if ($assignment['file_path']): ?>
             <div class="attachment-box">
-                <span class="material-icons">attach_file</span>
+                <span class="mi mi-attach_file"></span>
                 <div class="attachment-info">
                     <div class="attachment-title">Attachment</div>
                     <div class="attachment-filename"><?php echo basename($assignment['file_path']); ?></div>
                 </div>
                 <a href="<?php echo htmlspecialchars($assignment['file_path']); ?>" download class="btn btn-secondary" style="padding: 4px 8px;">
-                    <span class="material-icons" style="font-size: 14px;">download</span>
+                    <span class="mi mi-download" style="font-size: 14px;"></span>
                 </a>
             </div>
             <?php endif; ?>
@@ -782,12 +782,12 @@ textarea.form-control {
             
             <div class="assignment-actions">
                 <a href="teacher_grade_assignment.php?assignment_id=<?php echo $assignment['id']; ?>" class="btn btn-primary">
-                    <span class="material-icons">grade</span>
+                    <span class="mi mi-grade"></span>
                     Grade
                 </a>
                 <?php if ($assignment['file_path']): ?>
                 <a href="<?php echo htmlspecialchars($assignment['file_path']); ?>" download class="btn btn-secondary">
-                    <span class="material-icons">download</span>
+                    <span class="mi mi-download"></span>
                     File
                 </a>
                 <?php endif; ?>
@@ -857,11 +857,11 @@ textarea.form-control {
                 <label>Attach File (Optional)</label>
                 <div style="display: flex; gap: 8px; margin-bottom: 6px;">
                     <button type="button" onclick="document.getElementById('assignment_file').click()" class="btn btn-secondary" style="flex: 1;">
-                        <span class="material-icons">attach_file</span>
+                        <span class="mi mi-attach_file"></span>
                         File
                     </button>
                     <button type="button" onclick="document.getElementById('camera_input').click()" class="btn btn-secondary" style="flex: 1;">
-                        <span class="material-icons">photo_camera</span>
+                        <span class="mi mi-photo_camera"></span>
                         Photo
                     </button>
                 </div>
@@ -874,7 +874,7 @@ textarea.form-control {
             <div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px;">
                 <button type="button" onclick="closeModal('createAssignmentModal')" class="btn btn-secondary">Cancel</button>
                 <button type="submit" class="btn btn-primary">
-                    <span class="material-icons">save</span>
+                    <span class="mi mi-save"></span>
                     Create
                 </button>
             </div>
@@ -922,7 +922,7 @@ function showFileName(input) {
     if (input.files && input.files[0]) {
         const fileName = input.files[0].name;
         const fileSize = (input.files[0].size / 1024 / 1024).toFixed(2);
-        fileNameDiv.innerHTML = `<span class="material-icons" style="font-size: 12px; vertical-align: middle; color: #1976d2;">check_circle</span> ${fileName} (${fileSize} MB)`;
+        fileNameDiv.innerHTML = `<span class="mi mi-check_circle" style="font-size: 12px; vertical-align: middle; color: #1976d2;"></span> ${fileName} (${fileSize} MB)`;
         fileNameDiv.style.color = '#1976d2';
         fileNameDiv.style.fontWeight = '500';
     } else {

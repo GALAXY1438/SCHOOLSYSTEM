@@ -339,7 +339,7 @@ include 'includes/header.php';
     padding: 80px 20px;
 }
 
-.empty-state .material-icons {
+.empty-state .mi {
     font-size: 80px;
     color: #e0e0e0;
     margin-bottom: 16px;
@@ -389,7 +389,7 @@ include 'includes/header.php';
 <div class="notifications-page">
     <?php if ($message): ?>
     <div class="alert alert-<?php echo $message_type; ?>">
-        <span class="material-icons"><?php echo $message_type == 'success' ? 'check_circle' : 'error'; ?></span>
+        <span class="mi <?php echo 'mi-' . ($message_type == 'success' ? 'check_circle' : 'error'); ?>"></span>
         <span><?php echo htmlspecialchars($message); ?></span>
     </div>
     <?php endif; ?>
@@ -404,7 +404,7 @@ include 'includes/header.php';
         <div class="stat-card sms">
             <div class="stat-header">
                 <div class="stat-icon green">
-                    <span class="material-icons">sms</span>
+                    <span class="mi mi-sms"></span>
                 </div>
                 <div>
                     <div class="stat-label">SMS Balance</div>
@@ -416,15 +416,15 @@ include 'includes/header.php';
             <div class="stat-label">
                 <?php if ($sms_balance !== null): ?>
                     <?php 
-                    if ($sms_balance < 500) echo '<span style="color: #d32f2f;">⚠️ Critical - Recharge Now</span>';
-                    elseif ($sms_balance < 1000) echo '<span style="color: #f57c00;">⚠️ Low Balance</span>';
-                    else echo '<span style="color: #2e7d32;">✓ Healthy Balance</span>';
+                    if ($sms_balance < 500) echo '<span style="color: #d32f2f;">Critical - Recharge Now</span>';
+                    elseif ($sms_balance < 1000) echo '<span style="color: #f57c00;">Low Balance</span>';
+                    else echo '<span style="color: #2e7d32;">Healthy Balance</span>';
                     ?>
                 <?php else: ?>
                     <span style="color: #d32f2f; font-size: 12px;"><?php echo htmlspecialchars($sms_balance_error); ?></span>
                     <br>
                     <a href="settings.php" style="color: #1976d2; font-size: 12px; text-decoration: none; margin-top: 4px; display: inline-block;">
-                        <span class="material-icons" style="font-size: 14px; vertical-align: middle;">settings</span>
+                        <span class="mi mi-settings" style="font-size: 14px; vertical-align: middle;"></span>
                         Configure SMS
                     </a>
                 <?php endif; ?>
@@ -434,7 +434,7 @@ include 'includes/header.php';
         <div class="stat-card unread">
             <div class="stat-header">
                 <div class="stat-icon orange">
-                    <span class="material-icons">notifications_active</span>
+                    <span class="mi mi-notifications_active"></span>
                 </div>
                 <div>
                     <div class="stat-label">Unread Notifications</div>
@@ -447,7 +447,7 @@ include 'includes/header.php';
         <div class="stat-card total">
             <div class="stat-header">
                 <div class="stat-icon blue">
-                    <span class="material-icons">inbox</span>
+                    <span class="mi mi-inbox"></span>
                 </div>
                 <div>
                     <div class="stat-label">Total Notifications</div>
@@ -465,18 +465,18 @@ include 'includes/header.php';
         </div>
         <div style="display: flex; gap: 12px; flex-wrap: wrap;">
             <a href="recharge_sms.php" class="btn btn-primary">
-                <span class="material-icons">add_card</span>
+                <span class="mi mi-add_card"></span>
                 Recharge SMS
             </a>
             <?php if ($sms_balance !== null): ?>
             <a href="sms.php" class="btn btn-outlined">
-                <span class="material-icons">sms</span>
+                <span class="mi mi-sms"></span>
                 Send SMS
             </a>
             <?php endif; ?>
             <?php if ($unread_count > 0): ?>
             <a href="?mark_all_read=1" class="btn btn-success">
-                <span class="material-icons">done_all</span>
+                <span class="mi mi-done_all"></span>
                 Mark All Read
             </a>
             <?php endif; ?>
@@ -487,7 +487,7 @@ include 'includes/header.php';
     <div class="notifications-container">
         <?php if (empty($notifications)): ?>
         <div class="empty-state">
-            <span class="material-icons">notifications_none</span>
+            <span class="mi mi-notifications_none"></span>
             <h3 style="margin: 0 0 8px 0; color: #5f6368;">No Notifications</h3>
             <p style="margin: 0; color: #9aa0a6;">You're all caught up! No notifications to display.</p>
         </div>
@@ -495,7 +495,7 @@ include 'includes/header.php';
             <?php foreach ($notifications as $notification): ?>
             <div class="notification-item <?php echo !$notification['is_read'] ? 'unread' : ''; ?>">
                 <div class="notification-icon <?php echo $notification['type'] ?? 'info'; ?>">
-                    <span class="material-icons">
+                    <span class="mi">
                         <?php
                         switch ($notification['type'] ?? 'info') {
                             case 'success': echo 'check_circle'; break;
@@ -533,12 +533,12 @@ include 'includes/header.php';
                 <div class="notification-actions">
                     <?php if (!$notification['is_read']): ?>
                     <a href="?mark_read=<?php echo $notification['id']; ?>" class="btn btn-outlined btn-icon" title="Mark as read">
-                        <span class="material-icons">done</span>
+                        <span class="mi mi-done"></span>
                     </a>
                     <?php endif; ?>
                     
                     <a href="?delete=<?php echo $notification['id']; ?>" class="btn btn-outlined btn-icon" title="Delete" onclick="return confirm('Delete this notification?')">
-                        <span class="material-icons">delete</span>
+                        <span class="mi mi-delete"></span>
                     </a>
                 </div>
             </div>

@@ -359,7 +359,7 @@ include 'includes/header.php';
 
 .bs-panel { background: var(--mono-surface); border: 1px solid var(--mono-border); border-radius: 8px; margin-bottom: 14px; overflow: hidden; }
 .bs-panel-head { display: flex; align-items: center; gap: 8px; padding: 11px 14px; border-bottom: 1px solid var(--mono-border); }
-.bs-panel-head > .material-icons { font-size: 18px; color: var(--mono-text-2); }
+.bs-panel-head > .mi { font-size: 18px; color: var(--mono-text-2); }
 .bs-panel-title { font-size: 13.5px; font-weight: 600; color: var(--mono-text); }
 .bs-panel-head .bs-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
 .bs-panel-body { padding: 14px; }
@@ -373,7 +373,7 @@ include 'includes/header.php';
 .bs-btn.solid { background: var(--mono-solid); border-color: var(--mono-solid); color: var(--mono-on-solid); }
 .bs-btn.solid:hover { opacity: .88; background: var(--mono-solid); }
 .bs-btn:disabled { opacity: .45; cursor: not-allowed; }
-.bs-btn .material-icons { font-size: 15px; }
+.bs-btn .mi { font-size: 15px; }
 
 .bs-table-wrap { border: 1px solid var(--mono-border); border-radius: 8px; overflow-x: auto; }
 .bs-table { width: 100%; border-collapse: collapse; }
@@ -382,7 +382,7 @@ include 'includes/header.php';
 .bs-table tr:last-child td { border-bottom: none; }
 .bs-table .num { white-space: nowrap; color: var(--mono-text-2); }
 .bs-file { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.bs-file > .material-icons { font-size: 17px; color: var(--mono-text-2); flex-shrink: 0; }
+.bs-file > .mi { font-size: 17px; color: var(--mono-text-2); flex-shrink: 0; }
 .bs-file-name { font-weight: 600; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; }
 .bs-chip { display: inline-block; margin-left: 6px; padding: 1px 6px; font-size: 10px; font-weight: 500; border: 1px solid var(--mono-border); border-radius: 10px; color: var(--mono-text-2); }
 .bs-actions-col { width: 104px; text-align: right; }
@@ -404,7 +404,7 @@ include 'includes/header.php';
 .bs-switch input:checked + i::before { transform: translateX(18px); background: var(--mono-on-solid); }
 
 .bs-credit { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 9px; border: 1px solid var(--mono-border); border-radius: 12px; font-size: 11px; color: var(--mono-text-2); }
-.bs-credit .material-icons { font-size: 14px; }
+.bs-credit .mi { font-size: 14px; }
 .bs-form-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
 .bs-upload { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -412,18 +412,18 @@ include 'includes/header.php';
 .bs-file-label.has-file { color: var(--mono-text); }
 
 .bs-alert { display: flex; align-items: flex-start; gap: 8px; padding: 10px 12px; margin-bottom: 14px; font-size: 12.5px; line-height: 1.45; background: var(--mono-surface); border: 1px solid var(--mono-border); border-left: 3px solid var(--mono-solid); border-radius: 6px; }
-.bs-alert .material-icons { font-size: 18px; color: var(--mono-text); flex-shrink: 0; }
+.bs-alert .mi { font-size: 18px; color: var(--mono-text); flex-shrink: 0; }
 
 /* Actions dropdown */
 .bs-page .row-actions { position: relative; display: inline-block; }
 .bs-page .row-actions-btn { display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 10px; font-size: 12px; font-weight: 500; font-family: inherit; background: transparent; color: var(--mono-text); border: 1px solid var(--mono-border); border-radius: 6px; cursor: pointer; }
 .bs-page .row-actions-btn:hover { background: var(--mono-hover); border-color: var(--mono-border-strong); }
-.bs-page .row-actions-btn .material-icons { font-size: 16px; }
+.bs-page .row-actions-btn .mi { font-size: 16px; }
 .bs-page .row-actions.open .row-actions-btn { background: var(--mono-solid); color: var(--mono-on-solid); border-color: var(--mono-solid); }
 .bs-page .row-actions-menu { position: fixed; top: 0; left: 0; z-index: 3000; display: none; min-width: 180px; padding: 6px; background: var(--mono-surface); border: 1px solid var(--mono-border); border-radius: 8px; box-shadow: var(--mono-shadow); }
 .bs-page .row-actions.open .row-actions-menu { display: block; }
 .bs-page .row-action-item { display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 10px; border: none; border-radius: 6px; background: transparent; color: var(--mono-text); font-size: 12.5px; font-family: inherit; text-align: left; cursor: pointer; }
-.bs-page .row-action-item .material-icons { font-size: 16px; color: var(--mono-text-2); }
+.bs-page .row-action-item .mi { font-size: 16px; color: var(--mono-text-2); }
 .bs-page .row-action-item:hover { background: var(--mono-hover); }
 .bs-page .row-action-divider { height: 1px; margin: 4px 2px; background: var(--mono-border); }
 </style>
@@ -446,7 +446,7 @@ include 'includes/header.php';
 
     <?php if ($msg): ?>
     <div class="bs-alert">
-        <span class="material-icons"><?php echo $msg_type === 'success' ? 'check_circle' : 'error'; ?></span>
+        <span class="mi <?php echo 'mi-' . ($msg_type === 'success' ? 'check_circle' : 'error'); ?>"></span>
         <span><?php echo $msg; ?></span>
     </div>
     <?php endif; ?>
@@ -454,13 +454,13 @@ include 'includes/header.php';
     <!-- Database backup + saved files -->
     <section class="bs-panel">
         <div class="bs-panel-head">
-            <span class="material-icons">backup</span>
+            <span class="mi mi-backup"></span>
             <span class="bs-panel-title">Database backup</span>
             <div class="bs-right">
                 <form method="POST">
                     <input type="hidden" name="action" value="create_backup">
                     <button type="submit" class="bs-btn solid">
-                        <span class="material-icons">save</span>
+                        <span class="mi mi-save"></span>
                         Create backup
                     </button>
                 </form>
@@ -487,7 +487,7 @@ include 'includes/header.php';
                         <tr>
                             <td>
                                 <div class="bs-file">
-                                    <span class="material-icons">description</span>
+                                    <span class="mi mi-description"></span>
                                     <span class="bs-file-name"><?php echo htmlspecialchars($bk['filename']); ?></span>
                                     <?php if (strpos($bk['filename'], 'uploaded_') === 0): ?>
                                         <span class="bs-chip">uploaded</span>
@@ -502,20 +502,20 @@ include 'includes/header.php';
                                             onclick="toggleBackupActions(this, event)"
                                             aria-haspopup="true" aria-expanded="false">
                                         <span>Actions</span>
-                                        <span class="material-icons">expand_more</span>
+                                        <span class="mi mi-expand_more"></span>
                                     </button>
                                     <div class="row-actions-menu" role="menu">
                                         <a class="row-action-item" role="menuitem" href="?download=<?php echo urlencode($bk['filename']); ?>">
-                                            <span class="material-icons">download</span>
+                                            <span class="mi mi-download"></span>
                                             <span>Download</span>
                                         </a>
                                         <button type="button" class="row-action-item" role="menuitem" onclick="restoreBackup('<?php echo htmlspecialchars($bk['filename'], ENT_QUOTES); ?>')">
-                                            <span class="material-icons">restore</span>
+                                            <span class="mi mi-restore"></span>
                                             <span>Restore</span>
                                         </button>
                                         <div class="row-action-divider"></div>
                                         <button type="button" class="row-action-item" role="menuitem" onclick="deleteBackup('<?php echo htmlspecialchars($bk['filename'], ENT_QUOTES); ?>')">
-                                            <span class="material-icons">delete</span>
+                                            <span class="mi mi-delete"></span>
                                             <span>Delete</span>
                                         </button>
                                     </div>
@@ -535,7 +535,7 @@ include 'includes/header.php';
     <!-- Upload -->
     <section class="bs-panel">
         <div class="bs-panel-head">
-            <span class="material-icons">cloud_upload</span>
+            <span class="mi mi-cloud_upload"></span>
             <span class="bs-panel-title">Upload backup</span>
         </div>
         <div class="bs-panel-body tight">
@@ -543,12 +543,12 @@ include 'includes/header.php';
                 <input type="hidden" name="action" value="upload_backup">
                 <input type="file" id="backupFileInput" name="backup_file" accept=".backup,.sql" style="display:none;" onchange="updateFileLabel(this)">
                 <button type="button" class="bs-btn" onclick="document.getElementById('backupFileInput').click()">
-                    <span class="material-icons">folder_open</span>
+                    <span class="mi mi-folder_open"></span>
                     Choose .backup file
                 </button>
                 <span class="bs-file-label" id="fileLabel">No file selected</span>
                 <button type="submit" class="bs-btn solid" id="uploadBtn" disabled>
-                    <span class="material-icons">upload</span>
+                    <span class="mi mi-upload"></span>
                     Upload
                 </button>
             </form>
@@ -558,11 +558,11 @@ include 'includes/header.php';
     <!-- Daily reminder SMS -->
     <section class="bs-panel">
         <div class="bs-panel-head">
-            <span class="material-icons">notifications</span>
+            <span class="mi mi-notifications"></span>
             <span class="bs-panel-title">Daily reminder SMS</span>
             <div class="bs-right">
                 <span class="bs-credit">
-                    <span class="material-icons">sms</span>
+                    <span class="mi mi-sms"></span>
                     <?php echo number_format($sms_balance); ?> credits
                 </span>
             </div>

@@ -101,7 +101,7 @@ include 'includes/header.php';
     color: white;
 }
 
-.class-icon .material-icons {
+.class-icon .mi {
     font-size: 32px;
 }
 
@@ -137,7 +137,7 @@ include 'includes/header.php';
     color: #5f6368;
 }
 
-.detail-item .material-icons {
+.detail-item .mi {
     font-size: 20px;
     color: #2e7d32;
 }
@@ -188,7 +188,7 @@ include 'includes/header.php';
     background: #e8eaed;
 }
 
-.btn-action .material-icons {
+.btn-action .mi {
     font-size: 18px;
 }
 
@@ -198,7 +198,7 @@ include 'includes/header.php';
     color: #5f6368;
 }
 
-.empty-state .material-icons {
+.empty-state .mi {
     font-size: 80px;
     color: #dadce0;
     margin-bottom: 16px;
@@ -245,7 +245,7 @@ include 'includes/header.php';
     
     <?php if (empty($classes)): ?>
     <div class="empty-state">
-        <span class="material-icons">school</span>
+        <span class="mi mi-school"></span>
         <h3>No Classes Assigned</h3>
         <p>You don't have any classes assigned yet. Contact the administrator.</p>
     </div>
@@ -255,7 +255,7 @@ include 'includes/header.php';
         <div class="class-card">
             <div class="class-header">
                 <div class="class-icon">
-                    <span class="material-icons">school</span>
+                    <span class="mi mi-school"></span>
                 </div>
                 <div class="class-info">
                     <h3><?php echo htmlspecialchars($class['class_name']); ?></h3>
@@ -265,14 +265,14 @@ include 'includes/header.php';
             
             <div class="class-details">
                 <div class="detail-item">
-                    <span class="material-icons">groups</span>
+                    <span class="mi mi-groups"></span>
                     <div>
                         <strong><?php echo $class['student_count']; ?></strong> Students
                     </div>
                 </div>
                 
                 <div class="detail-item">
-                    <span class="material-icons">book</span>
+                    <span class="mi mi-book"></span>
                     <div>
                         <strong>Subjects:</strong><br>
                         <?php echo htmlspecialchars($class['subjects']); ?>
@@ -282,11 +282,11 @@ include 'includes/header.php';
             
             <div class="class-actions">
                 <a href="my_students.php?class_id=<?php echo $class['class_id']; ?>" class="btn-action btn-primary">
-                    <span class="material-icons">groups</span>
+                    <span class="mi mi-groups"></span>
                     View Students
                 </a>
                 <a href="mark_attendance.php?class_id=<?php echo $class['class_id']; ?>" class="btn-action btn-secondary">
-                    <span class="material-icons">how_to_reg</span>
+                    <span class="mi mi-how_to_reg"></span>
                     Attendance
                 </a>
             </div>

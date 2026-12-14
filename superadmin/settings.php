@@ -21,17 +21,17 @@ $error_message = '';
 // Create system_settings table if it doesn't exist
 try {
     $conn->exec("CREATE TABLE IF NOT EXISTS system_settings (
-        id INT AUTO_INCREMENT PRIMARY KEY,
+        id SERIAL PRIMARY KEY,
         setting_key VARCHAR(100) UNIQUE NOT NULL,
         setting_value TEXT,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     )");
 } catch (Exception $e) {}
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     try {
-        $stmt = $conn->prepare("INSERT INTO system_settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)");
+        $stmt = $conn->prepare("INSERT INTO system_settings (setting_key, setting_value) VALUES (?, ?) ON CONFLICT (setting_key) DO UPDATE SET setting_value = EXCLUDED.setting_value, updated_at = CURRENT_TIMESTAMP");
 
         if (isset($_POST['action'])) {
             switch ($_POST['action']) {
@@ -133,7 +133,7 @@ include 'includes/header.php';
         border-radius: 50%;
         display: flex; align-items: center; justify-content: center;
     }
-    .page-banner-icon .material-icons { color: #1976d2; font-size: 26px; }
+    .page-banner-icon .mi { color: #1976d2; font-size: 26px; }
     .page-banner h1 { font-size: 20px; font-weight: 600; color: #212121; margin: 0 0 2px; }
     .page-banner p  { font-size: 13px; color: #757575; margin: 0; }
 
@@ -148,7 +148,7 @@ include 'includes/header.php';
     }
     .s-alert.success { background: #e8f5e9; color: #2e7d32; border: 1px solid #a5d6a7; }
     .s-alert.error   { background: #ffebee; color: #c62828; border: 1px solid #ef9a9a; }
-    .s-alert .material-icons { font-size: 20px; }
+    .s-alert .mi { font-size: 20px; }
 
     /* Tab Strip */
     .tab-strip {
@@ -181,7 +181,7 @@ include 'includes/header.php';
         border-bottom-color: #1976d2;
         background: #f8f9ff;
     }
-    .tab-btn .material-icons { font-size: 20px; }
+    .tab-btn .mi { font-size: 20px; }
 
     /* Settings Card */
     .s-card {
@@ -209,10 +209,10 @@ include 'includes/header.php';
     .s-card-header-icon.blue   { background: #e3f2fd; }
     .s-card-header-icon.green  { background: #e8f5e9; }
     .s-card-header-icon.orange { background: #fff3e0; }
-    .s-card-header-icon .material-icons { font-size: 20px; }
-    .blue .material-icons   { color: #1976d2; }
-    .green .material-icons  { color: #388e3c; }
-    .orange .material-icons { color: #f57c00; }
+    .s-card-header-icon .mi { font-size: 20px; }
+    .blue .mi   { color: #1976d2; }
+    .green .mi  { color: #388e3c; }
+    .orange .mi { color: #f57c00; }
     .s-card-header h3 { font-size: 16px; font-weight: 600; color: #212121; margin: 0; }
     .s-card-header p  { font-size: 12px; color: #757575; margin: 2px 0 0; }
 
@@ -311,7 +311,7 @@ include 'includes/header.php';
     }
     .btn-save:hover { background: #1565c0; transform: translateY(-1px); }
     .btn-save:active { transform: translateY(0); }
-    .btn-save .material-icons { font-size: 18px; }
+    .btn-save .mi { font-size: 18px; }
 
     .section-divider {
         border: none;
@@ -338,7 +338,7 @@ include 'includes/header.php';
     <!-- Banner -->
     <div class="page-banner">
         <div class="page-banner-icon">
-            <span class="material-icons">settings</span>
+            <span class="mi mi-settings"></span>
         </div>
         <div>
             <h1>System Settings</h1>
@@ -349,13 +349,13 @@ include 'includes/header.php';
     <!-- Alerts -->
     <?php if ($success_message): ?>
     <div class="s-alert success">
-        <span class="material-icons">check_circle</span>
+        <span class="mi mi-check_circle"></span>
         <?php echo htmlspecialchars($success_message); ?>
     </div>
     <?php endif; ?>
     <?php if ($error_message): ?>
     <div class="s-alert error">
-        <span class="material-icons">error</span>
+        <span class="mi mi-error"></span>
         <?php echo htmlspecialchars($error_message); ?>
     </div>
     <?php endif; ?>
@@ -363,15 +363,15 @@ include 'includes/header.php';
     <!-- Tabs -->
     <div class="tab-strip">
         <button class="tab-btn <?php echo $active_tab === 'system' ? 'active' : ''; ?>" onclick="switchTab('system')">
-            <span class="material-icons">business</span>
+            <span class="mi mi-business"></span>
             <span class="tab-label">System</span>
         </button>
         <button class="tab-btn <?php echo $active_tab === 'sms' ? 'active' : ''; ?>" onclick="switchTab('sms')">
-            <span class="material-icons">sms</span>
+            <span class="mi mi-sms"></span>
             <span class="tab-label">SMS</span>
         </button>
         <button class="tab-btn <?php echo $active_tab === 'payment' ? 'active' : ''; ?>" onclick="switchTab('payment')">
-            <span class="material-icons">payment</span>
+            <span class="mi mi-payment"></span>
             <span class="tab-label">Payment</span>
         </button>
     </div>
@@ -380,7 +380,7 @@ include 'includes/header.php';
     <div id="tab-system" class="s-card <?php echo $active_tab === 'system' ? 'active' : ''; ?>">
         <div class="s-card-header">
             <div class="s-card-header-icon blue">
-                <span class="material-icons">business</span>
+                <span class="mi mi-business"></span>
             </div>
             <div>
                 <h3>System Settings</h3>
@@ -432,7 +432,7 @@ include 'includes/header.php';
                 <div class="form-footer" style="margin-top:20px;">
                     <span>Fields marked <span style="color:#f44336">*</span> are required</span>
                     <button type="submit" class="btn-save">
-                        <span class="material-icons">save</span>
+                        <span class="mi mi-save"></span>
                         Save System Settings
                     </button>
                 </div>
@@ -444,7 +444,7 @@ include 'includes/header.php';
     <div id="tab-sms" class="s-card <?php echo $active_tab === 'sms' ? 'active' : ''; ?>">
         <div class="s-card-header">
             <div class="s-card-header-icon green">
-                <span class="material-icons">sms</span>
+                <span class="mi mi-sms"></span>
             </div>
             <div>
                 <h3>SMS Settings</h3>
@@ -496,7 +496,7 @@ include 'includes/header.php';
                 <div class="form-footer">
                     <span></span>
                     <button type="submit" class="btn-save" style="background:#388e3c;">
-                        <span class="material-icons">save</span>
+                        <span class="mi mi-save"></span>
                         Save SMS Settings
                     </button>
                 </div>
@@ -508,7 +508,7 @@ include 'includes/header.php';
     <div id="tab-payment" class="s-card <?php echo $active_tab === 'payment' ? 'active' : ''; ?>">
         <div class="s-card-header">
             <div class="s-card-header-icon orange">
-                <span class="material-icons">payment</span>
+                <span class="mi mi-payment"></span>
             </div>
             <div>
                 <h3>Payment Settings</h3>
@@ -568,7 +568,7 @@ include 'includes/header.php';
                 <div class="form-footer">
                     <span></span>
                     <button type="submit" class="btn-save" style="background:#f57c00;">
-                        <span class="material-icons">save</span>
+                        <span class="mi mi-save"></span>
                         Save Payment Settings
                     </button>
                 </div>

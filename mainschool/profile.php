@@ -95,7 +95,7 @@ html, body {
 }
 
 body {
-    font-family: 'Roboto', sans-serif;
+    font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;
     background: #f5f5f5;
     padding-bottom: 70px;
 }
@@ -196,7 +196,7 @@ body {
     border: 1px solid #dadce0;
     border-radius: 4px;
     font-size: 14px;
-    font-family: 'Roboto', sans-serif;
+    font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;
 }
 
 .form-control:focus {
@@ -271,7 +271,7 @@ body {
 
 <div class="profile-container">
     <a href="<?php echo $_SESSION['role']; ?>_dashboard.php" class="back-btn">
-        <span class="material-icons">arrow_back</span>
+        <span class="mi mi-arrow_back"></span>
         Back to Dashboard
     </a>
     
@@ -311,7 +311,7 @@ body {
                 </div>
                 
                 <button type="submit" class="btn btn-primary">
-                    <span class="material-icons" style="vertical-align: middle; font-size: 18px;">save</span>
+                    <span class="mi mi-save" style="vertical-align: middle; font-size: 18px;"></span>
                     Update Profile
                 </button>
             </form>
@@ -340,7 +340,7 @@ body {
                 </div>
                 
                 <button type="submit" class="btn btn-primary">
-                    <span class="material-icons" style="vertical-align: middle; font-size: 18px;">lock</span>
+                    <span class="mi mi-lock" style="vertical-align: middle; font-size: 18px;"></span>
                     Change Password
                 </button>
             </form>

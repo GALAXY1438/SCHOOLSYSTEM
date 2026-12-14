@@ -112,7 +112,7 @@ body {
         padding: 6px 12px !important;
     }
     
-    .action-btn .material-icons {
+    .action-btn .mi {
         font-size: 16px !important;
     }
 }
@@ -223,7 +223,7 @@ body {
     color: #5f6368;
 }
 
-.no-records .material-icons {
+.no-records .mi {
     font-size: 64px;
     color: #dadce0;
     margin-bottom: 16px;
@@ -263,7 +263,7 @@ body {
     color: #ff9800;
 }
 
-.mobile-nav-item .material-icons {
+.mobile-nav-item .mi {
     font-size: 24px;
 }
 
@@ -302,14 +302,14 @@ body {
 
 <div class="fees-container">
     <a href="parent_dashboard.php" class="back-btn">
-        <span class="material-icons">arrow_back</span>
+        <span class="mi mi-arrow_back"></span>
         Back to Dashboard
     </a>
     
     <?php if (empty($children)): ?>
         <div class="student-fee-card">
             <div class="no-records">
-                <span class="material-icons">family_restroom</span>
+                <span class="mi mi-family_restroom"></span>
                 <h3>No Children Found</h3>
                 <p>Please contact the school to link your children to your account.</p>
             </div>
@@ -387,19 +387,19 @@ body {
                         <a href="download_fee_structure.php?student_id=<?php echo $child['id']; ?>&year=<?php echo $current_year; ?>&term=<?php echo $current_term; ?>" 
                            class="action-btn" 
                            style="display: flex; align-items: center; gap: 6px; padding: 8px 16px; background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.5); color: white; text-decoration: none; border-radius: 6px; font-size: 13px; font-weight: 500; transition: all 0.3s;">
-                            <span class="material-icons" style="font-size: 18px;">download</span>
+                            <span class="mi mi-download" style="font-size: 18px;"></span>
                             Fee Structure
                         </a>
                         <a href="download_receipt.php?student_id=<?php echo $child['id']; ?>&year=<?php echo $current_year; ?>&term=<?php echo $current_term; ?>" 
                            class="action-btn" 
                            style="display: flex; align-items: center; gap: 6px; padding: 8px 16px; background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.5); color: white; text-decoration: none; border-radius: 6px; font-size: 13px; font-weight: 500; transition: all 0.3s;">
-                            <span class="material-icons" style="font-size: 18px;">receipt</span>
+                            <span class="mi mi-receipt" style="font-size: 18px;"></span>
                             Receipt
                         </a>
                         <a href="pay_fees.php?student_id=<?php echo $child['id']; ?>" 
                            class="action-btn" 
                            style="display: flex; align-items: center; gap: 6px; padding: 8px 16px; background: #4caf50; border: 1px solid #4caf50; color: white; text-decoration: none; border-radius: 6px; font-size: 13px; font-weight: 500; transition: all 0.3s;">
-                            <span class="material-icons" style="font-size: 18px;">payment</span>
+                            <span class="mi mi-payment" style="font-size: 18px;"></span>
                             Pay Fees
                         </a>
                     </div>
@@ -435,7 +435,7 @@ body {
                 <?php if (!empty($active_discounts)): ?>
                 <div style="padding: 20px 24px; background: #f1f8e9; border-bottom: 1px solid #e0e0e0;">
                     <h4 style="font-size: 14px; font-weight: 500; color: #558b2f; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
-                        <span class="material-icons" style="font-size: 18px;">local_offer</span>
+                        <span class="mi mi-local_offer" style="font-size: 18px;"></span>
                         Active Discounts
                     </h4>
                     <?php foreach ($active_discounts as $discount): ?>
@@ -476,7 +476,7 @@ body {
                     <?php if ($has_mpesa): ?>
                     <div style="background: #e8f5e9; border-left: 4px solid #2e7d32; padding: 16px; border-radius: 8px; margin-bottom: 16px;">
                         <h5 style="margin: 0 0 12px 0; font-size: 15px; font-weight: 600; color: #2e7d32; display: flex; align-items: center; gap: 8px;">
-                            <span class="material-icons" style="font-size: 20px;">phone_android</span>
+                            <span class="mi mi-phone_android" style="font-size: 20px;"></span>
                             M-Pesa Payment
                         </h5>
                         
@@ -511,7 +511,7 @@ body {
                     <?php if ($has_bank): ?>
                     <div style="background: #e3f2fd; border-left: 4px solid #1976d2; padding: 16px; border-radius: 8px;">
                         <h5 style="margin: 0 0 12px 0; font-size: 15px; font-weight: 600; color: #1976d2; display: flex; align-items: center; gap: 8px;">
-                            <span class="material-icons" style="font-size: 20px;">account_balance</span>
+                            <span class="mi mi-account_balance" style="font-size: 20px;"></span>
                             Bank Payment
                         </h5>
                         
@@ -561,7 +561,7 @@ body {
                     <h4>Payment History</h4>
                     <?php if (empty($payments)): ?>
                         <div class="no-payments">
-                            <span class="material-icons" style="font-size: 48px; color: #dadce0;">receipt_long</span>
+                            <span class="mi mi-receipt_long" style="font-size: 48px; color: #dadce0;"></span>
                             <p>No payment records found</p>
                         </div>
                     <?php else: ?>
@@ -594,23 +594,23 @@ body {
 <div class="mobile-bottom-nav">
     <div class="mobile-nav-items">
         <a href="parent_dashboard.php" class="mobile-nav-item">
-            <span class="material-icons">home</span>
+            <span class="mi mi-home"></span>
             <span>Home</span>
         </a>
         <a href="parent_view_results.php?student_id=<?php echo $children[0]['id'] ?? 0; ?>" class="mobile-nav-item">
-            <span class="material-icons">assessment</span>
+            <span class="mi mi-assessment"></span>
             <span>Results</span>
         </a>
         <a href="all_attendance.php" class="mobile-nav-item">
-            <span class="material-icons">how_to_reg</span>
+            <span class="mi mi-how_to_reg"></span>
             <span>Attendance</span>
         </a>
         <a href="fee_statements.php" class="mobile-nav-item active">
-            <span class="material-icons">receipt</span>
+            <span class="mi mi-receipt"></span>
             <span>Fees</span>
         </a>
         <a href="profile.php" class="mobile-nav-item">
-            <span class="material-icons">person</span>
+            <span class="mi mi-person"></span>
             <span>Profile</span>
         </a>
     </div>

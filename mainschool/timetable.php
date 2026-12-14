@@ -30,7 +30,7 @@ include 'includes/header.php';
         text-align: center;
     ">
         <div style="background: linear-gradient(135deg, #1976d2 0%, #0d47a1 100%); padding: 32px 24px;">
-            <span class="material-icons" style="font-size: 64px; color: white; display: block; margin-bottom: 12px;">workspace_premium</span>
+            <span class="mi mi-workspace_premium" style="font-size: 64px; color: white; display: block; margin-bottom: 12px;"></span>
             <h2 style="color: white; margin: 0; font-size: 22px; font-weight: 600;">Paid Feature</h2>
         </div>
         <div style="padding: 32px 28px;">
@@ -43,12 +43,12 @@ include 'includes/header.php';
             <div style="background: #f0f4ff; border-radius: 8px; padding: 18px 20px; margin-bottom: 8px;">
                 <p style="margin: 0 0 10px 0; font-size: 13px; color: #5f6368; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600;">Contact Support</p>
                 <a href="tel:0790554926" style="display: inline-flex; align-items: center; gap: 8px; color: #1976d2; text-decoration: none; font-size: 17px; font-weight: 600; margin-bottom: 6px;">
-                    <span class="material-icons" style="font-size: 20px;">phone</span>
+                    <span class="mi mi-phone" style="font-size: 20px;"></span>
                     0790 554 926
                 </a>
                 <br>
                 <a href="tel:0706039116" style="display: inline-flex; align-items: center; gap: 8px; color: #1976d2; text-decoration: none; font-size: 17px; font-weight: 600; margin-top: 6px;">
-                    <span class="material-icons" style="font-size: 20px;">phone</span>
+                    <span class="mi mi-phone" style="font-size: 20px;"></span>
                     0706 039 116
                 </a>
             </div>

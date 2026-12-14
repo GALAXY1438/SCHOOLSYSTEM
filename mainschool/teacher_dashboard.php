@@ -485,7 +485,7 @@ include 'includes/teacher_material_header.php';
     <div class="container">
         <!-- Dashboard Header -->
         <div class="dashboard-header">
-            <h1>👋 Welcome, <?php echo htmlspecialchars($_SESSION['full_name']); ?></h1>
+            <h1>Welcome, <?php echo htmlspecialchars($_SESSION['full_name']); ?></h1>
             <p>Your teaching dashboard - Manage classes, students, and assignments</p>
         </div>
         

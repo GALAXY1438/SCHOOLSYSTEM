@@ -7,7 +7,7 @@ echo "<h2>Adding Activation Key Column to School Settings</h2>";
 
 try {
     // Add activation_key column
-    $db->exec("ALTER TABLE school_settings ADD COLUMN IF NOT EXISTS activation_key VARCHAR(50) DEFAULT NULL");
+    $db->exec("ALTER TABLE school_settings ADD COLUMN IF NOT EXISTS activation_key VARCHAR(255) DEFAULT NULL");
     echo "✅ Added activation_key column<br>";
     
     // Add activation_expiry column

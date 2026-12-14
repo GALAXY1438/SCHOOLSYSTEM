@@ -231,7 +231,7 @@ body {
     color: #5f6368;
 }
 
-.empty-state .material-icons {
+.empty-state .mi {
     font-size: 80px;
     color: #dadce0;
     margin-bottom: 16px;
@@ -255,7 +255,7 @@ body {
     color: var(--mono-text) !important;
     box-shadow: none !important;
 }
-.back-btn .material-icons { font-size: 16px !important; }
+.back-btn .mi { font-size: 16px !important; }
 .student-header { padding: 16px 18px !important; }
 .stats-grid {
     grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)) !important;
@@ -276,7 +276,7 @@ body {
     color: var(--mono-muted) !important;
     margin-bottom: 6px !important;
 }
-.stat-label .material-icons { font-size: 14px !important; color: var(--mono-muted) !important; }
+.stat-label .mi { font-size: 14px !important; color: var(--mono-muted) !important; }
 .stat-value { font-size: 20px !important; font-weight: 600 !important; color: var(--mono-text) !important; }
 .content-section {
     margin: 0 0 14px !important;
@@ -321,12 +321,12 @@ body {
 }
 .status-present { border-color: var(--mono-border-strong) !important; }
 .empty-state { padding: 32px 16px !important; }
-.empty-state .material-icons { font-size: 40px !important; color: var(--mono-muted) !important; margin-bottom: 8px !important; }
+.empty-state .mi { font-size: 40px !important; color: var(--mono-muted) !important; margin-bottom: 8px !important; }
 </style>
 
 <div class="attendance-container">
     <a href="students.php" class="back-btn">
-        <span class="material-icons">arrow_back</span>
+        <span class="mi mi-arrow_back"></span>
         Back to Students
     </a>
     
@@ -342,7 +342,7 @@ body {
     <div class="stats-grid">
         <div class="stat-card rate">
             <div class="stat-label">
-                <span class="material-icons" style="font-size: 16px;">trending_up</span>
+                <span class="mi mi-trending_up" style="font-size: 16px;"></span>
                 Attendance Rate
             </div>
             <div class="stat-value"><?php echo $attendance_rate; ?>%</div>
@@ -350,7 +350,7 @@ body {
         
         <div class="stat-card present">
             <div class="stat-label">
-                <span class="material-icons" style="font-size: 16px;">check_circle</span>
+                <span class="mi mi-check_circle" style="font-size: 16px;"></span>
                 Present
             </div>
             <div class="stat-value"><?php echo $present_count; ?></div>
@@ -358,7 +358,7 @@ body {
         
         <div class="stat-card absent">
             <div class="stat-label">
-                <span class="material-icons" style="font-size: 16px;">cancel</span>
+                <span class="mi mi-cancel" style="font-size: 16px;"></span>
                 Absent
             </div>
             <div class="stat-value"><?php echo $absent_count; ?></div>
@@ -366,7 +366,7 @@ body {
         
         <div class="stat-card late">
             <div class="stat-label">
-                <span class="material-icons" style="font-size: 16px;">schedule</span>
+                <span class="mi mi-schedule" style="font-size: 16px;"></span>
                 Late
             </div>
             <div class="stat-value"><?php echo $late_count; ?></div>
@@ -376,13 +376,13 @@ body {
     <!-- Attendance Records -->
     <div class="content-section">
         <h2 class="section-title">
-            <span class="material-icons">how_to_reg</span>
+            <span class="mi mi-how_to_reg"></span>
             Attendance History (Last 100 Days)
         </h2>
         
         <?php if (empty($attendance_records)): ?>
         <div class="empty-state">
-            <span class="material-icons">event_busy</span>
+            <span class="mi mi-event_busy"></span>
             <p>No attendance records found</p>
         </div>
         <?php else: ?>

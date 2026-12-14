@@ -36,8 +36,7 @@ $school_settings = $db->query("SELECT * FROM school_settings LIMIT 1")->fetch(PD
 <head>
     <meta charset="UTF-8">
     <title>Fee Structure - <?php echo htmlspecialchars($structure['grade_name']); ?></title>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link href="assets/css/icons.css?v=1" rel="stylesheet">
     <style>
         @media print {
             .no-print { display: none; }
@@ -51,7 +50,7 @@ $school_settings = $db->query("SELECT * FROM school_settings LIMIT 1")->fetch(PD
         }
         
         body {
-            font-family: 'Roboto', Arial, sans-serif;
+            font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;
             margin: 0;
             padding: 20px;
             color: #202124;
@@ -95,7 +94,7 @@ $school_settings = $db->query("SELECT * FROM school_settings LIMIT 1")->fetch(PD
             justify-content: center;
         }
         
-        .logo-placeholder .material-icons {
+        .logo-placeholder .mi {
             font-size: 48px;
             color: #9e9e9e;
         }
@@ -253,11 +252,11 @@ $school_settings = $db->query("SELECT * FROM school_settings LIMIT 1")->fetch(PD
 <body>
     <div class="no-print" style="text-align: center;">
         <button onclick="window.print()" class="print-btn">
-            <span class="material-icons" style="font-size: 18px;">print</span>
+            <span class="mi mi-print" style="font-size: 18px;"></span>
             Print Fee Structure
         </button>
         <button onclick="window.close()" class="print-btn close-btn">
-            <span class="material-icons" style="font-size: 18px;">close</span>
+            <span class="mi mi-close" style="font-size: 18px;"></span>
             Close
         </button>
     </div>
@@ -269,7 +268,7 @@ $school_settings = $db->query("SELECT * FROM school_settings LIMIT 1")->fetch(PD
                     <img src="<?php echo htmlspecialchars($school_settings['school_logo']); ?>" alt="School Logo" class="school-logo">
                 <?php else: ?>
                     <div class="logo-placeholder">
-                        <span class="material-icons">school</span>
+                        <span class="mi mi-school"></span>
                     </div>
                 <?php endif; ?>
             </div>

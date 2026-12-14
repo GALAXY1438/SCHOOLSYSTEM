@@ -157,7 +157,7 @@ body {
     font-size: 14px;
 }
 
-.detail-row .material-icons {
+.detail-row .mi {
     font-size: 20px;
     color: #ff9800;
 }
@@ -230,7 +230,7 @@ body {
     background: #ffe0b2;
 }
 
-.action-btn .material-icons {
+.action-btn .mi {
     font-size: 18px;
 }
 
@@ -240,7 +240,7 @@ body {
     color: #5f6368;
 }
 
-.empty-state .material-icons {
+.empty-state .mi {
     font-size: 80px;
     color: #dadce0;
     margin-bottom: 16px;
@@ -301,7 +301,7 @@ body {
     
     <?php if (empty($children)): ?>
     <div class="empty-state">
-        <span class="material-icons">family_restroom</span>
+        <span class="mi mi-family_restroom"></span>
         <h3>No Children Found</h3>
         <p>No children are linked to your account. Contact the school administrator.</p>
     </div>
@@ -331,19 +331,19 @@ body {
             
             <div class="child-details">
                 <div class="detail-row">
-                    <span class="material-icons">school</span>
+                    <span class="mi mi-school"></span>
                     <span class="detail-label">Class:</span>
                     <span class="detail-value"><?php echo htmlspecialchars($child['class_name']); ?></span>
                 </div>
                 
                 <div class="detail-row">
-                    <span class="material-icons">cake</span>
+                    <span class="mi mi-cake"></span>
                     <span class="detail-label">Age:</span>
                     <span class="detail-value"><?php echo $age; ?> years old</span>
                 </div>
                 
                 <div class="detail-row">
-                    <span class="material-icons">wc</span>
+                    <span class="mi mi-wc"></span>
                     <span class="detail-label">Gender:</span>
                     <span class="gender-badge gender-<?php echo strtolower($child['gender']); ?>">
                         <?php echo htmlspecialchars($child['gender']); ?>
@@ -353,19 +353,19 @@ body {
             
             <div class="child-actions">
                 <a href="parent_view_results.php?student_id=<?php echo $child['id']; ?>" class="action-btn primary">
-                    <span class="material-icons">assessment</span>
+                    <span class="mi mi-assessment"></span>
                     View Results
                 </a>
                 <a href="parent_assignments.php?student_id=<?php echo $child['id']; ?>" class="action-btn secondary">
-                    <span class="material-icons">assignment</span>
+                    <span class="mi mi-assignment"></span>
                     Assignments
                 </a>
                 <a href="attendance_reports.php?student_id=<?php echo $child['id']; ?>" class="action-btn secondary">
-                    <span class="material-icons">how_to_reg</span>
+                    <span class="mi mi-how_to_reg"></span>
                     Attendance
                 </a>
                 <a href="fee_statements.php?student_id=<?php echo $child['id']; ?>" class="action-btn secondary">
-                    <span class="material-icons">account_balance_wallet</span>
+                    <span class="mi mi-account_balance_wallet"></span>
                     Fee Statement
                 </a>
             </div>

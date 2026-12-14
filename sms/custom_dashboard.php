@@ -59,7 +59,7 @@ include 'includes/header.php';
 .cd-roles { display: flex; flex-direction: column; gap: 8px; }
 .cd-role { display: flex; align-items: center; gap: 10px; border: 1px solid var(--mono-border); border-radius: 8px; padding: 9px 12px; }
 .cd-role-icon { width: 28px; height: 28px; border-radius: 7px; background: var(--mono-surface-2); display: flex; align-items: center; justify-content: center; flex: 0 0 auto; }
-.cd-role-icon .material-icons { font-size: 16px; color: var(--mono-text); }
+.cd-role-icon .mi { font-size: 16px; color: var(--mono-text); }
 .cd-role-name { font-size: 13px; font-weight: 600; color: var(--mono-text); }
 .cd-role-desc { font-size: 11.5px; color: var(--mono-muted); }
 .cd-role-count { margin-left: auto; font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: var(--mono-text-2); border: 1px solid var(--mono-border); border-radius: 999px; padding: 3px 9px; white-space: nowrap; }
@@ -67,7 +67,7 @@ include 'includes/header.php';
 .cd-link { display: flex; align-items: center; gap: 10px; border: 1px solid var(--mono-border); border-radius: 8px; padding: 12px; text-decoration: none; color: var(--mono-text); transition: background .15s ease, border-color .15s ease; }
 .cd-link:hover { background: var(--mono-hover); border-color: var(--mono-border-strong); }
 .cd-link-icon { width: 32px; height: 32px; border-radius: 8px; background: var(--mono-surface-2); display: flex; align-items: center; justify-content: center; flex: 0 0 auto; }
-.cd-link-icon .material-icons { font-size: 17px; }
+.cd-link-icon .mi { font-size: 17px; }
 .cd-link b { display: block; font-size: 13px; font-weight: 600; }
 .cd-link span.cd-link-sub { display: block; font-size: 11.5px; color: var(--mono-muted); }
 .cd-perms { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -100,7 +100,7 @@ include 'includes/header.php';
                 <div class="cd-roles">
                     <?php foreach ($user_roles as $role): ?>
                         <div class="cd-role">
-                            <div class="cd-role-icon"><span class="material-icons">verified_user</span></div>
+                            <div class="cd-role-icon"><span class="mi mi-verified_user"></span></div>
                             <div>
                                 <div class="cd-role-name"><?php echo htmlspecialchars($role['role_name']); ?></div>
                                 <div class="cd-role-desc"><?php echo htmlspecialchars($role['description'] ?: 'No description'); ?></div>
@@ -122,7 +122,7 @@ include 'includes/header.php';
                 <div class="cd-links">
                     <?php foreach ($quick_links as $link): ?>
                         <a href="<?php echo $link[0]; ?>" class="cd-link">
-                            <div class="cd-link-icon"><span class="material-icons"><?php echo $link[1]; ?></span></div>
+                            <div class="cd-link-icon"><span class="mi <?php echo 'mi-' . ($link[1]); ?>"></span></div>
                             <div>
                                 <b><?php echo $link[2]; ?></b>
                                 <span class="cd-link-sub"><?php echo $link[3]; ?></span>
@@ -130,7 +130,7 @@ include 'includes/header.php';
                         </a>
                     <?php endforeach; ?>
                     <a href="my_account.php" class="cd-link">
-                        <div class="cd-link-icon"><span class="material-icons">account_circle</span></div>
+                        <div class="cd-link-icon"><span class="mi mi-account_circle"></span></div>
                         <div>
                             <b>My Account</b>
                             <span class="cd-link-sub">Profile and password</span>

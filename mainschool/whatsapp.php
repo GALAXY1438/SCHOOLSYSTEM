@@ -158,7 +158,7 @@ include 'includes/header.php';
     border-bottom: 1px solid #e0e0e0;
 }
 
-.page-header .material-icons {
+.page-header .mi {
     font-size: 40px;
     color: #25d366;
 }
@@ -331,7 +331,7 @@ include 'includes/header.php';
     <?php endif; ?>
     
     <div class="page-header">
-        <span class="material-icons">whatsapp</span>
+        <span class="mi mi-whatsapp"></span>
         <div>
             <h1>WhatsApp Messaging</h1>
             <p style="color: #757575; margin: 4px 0 0 0; font-size: 14px;">Send messages to parents and teachers via WhatsApp</p>
@@ -342,11 +342,11 @@ include 'includes/header.php';
     <div class="tabs">
         <div class="tabs-wrapper">
             <button class="tab active" onclick="switchTab('compose', event)">
-                <span class="material-icons" style="font-size: 18px; vertical-align: middle; margin-right: 4px;">send</span>
+                <span class="mi mi-send" style="font-size: 18px; vertical-align: middle; margin-right: 4px;"></span>
                 Compose Message
             </button>
             <button class="tab" onclick="switchTab('config', event)">
-                <span class="material-icons" style="font-size: 18px; vertical-align: middle; margin-right: 4px;">settings</span>
+                <span class="mi mi-settings" style="font-size: 18px; vertical-align: middle; margin-right: 4px;"></span>
                 API Configuration
             </button>
         </div>
@@ -355,7 +355,7 @@ include 'includes/header.php';
     <!-- Compose Tab -->
     <div id="compose" class="tab-content active">
         <div class="info-box">
-            <strong>📱 WhatsApp Business API Integration</strong>
+            <strong>WhatsApp Business API Integration</strong>
             <p style="margin: 8px 0 0 0; font-size: 14px;">
                 To enable WhatsApp messaging, you need to configure WhatsApp Business API credentials in the Configuration tab.
                 Messages will be sent through the official WhatsApp Business platform.
@@ -429,7 +429,7 @@ include 'includes/header.php';
             </div>
             
             <button type="submit" class="btn btn-whatsapp">
-                <span class="material-icons">send</span>
+                <span class="mi mi-send"></span>
                 Send WhatsApp Message
             </button>
         </form>
@@ -441,7 +441,7 @@ include 'includes/header.php';
         <h3 style="margin-bottom: 24px; color: #212121; font-weight: 500;">WhatsApp Business API Configuration</h3>
         
         <div class="info-box" style="margin-bottom: 24px;">
-            <strong>🔐 API Credentials Required</strong>
+            <strong>API Credentials Required</strong>
             <p style="margin: 8px 0 0 0; font-size: 14px;">
                 You need a WhatsApp Business API account to send messages. Get your credentials from:
             </p>
@@ -507,7 +507,7 @@ include 'includes/header.php';
             </div>
             
             <div style="background: #fff3e0; padding: 16px; border-radius: 4px; border-left: 4px solid #f57c00; margin: 24px 0;">
-                <strong style="color: #e65100;">⚠️ Important Security Note</strong>
+                <strong style="color: #e65100;">Important Security Note</strong>
                 <p style="margin: 8px 0 0 0; font-size: 14px; color: #5f6368;">
                     Keep your API credentials secure. Never share them publicly or commit them to version control.
                     These credentials allow sending messages on behalf of your WhatsApp Business account.
@@ -516,11 +516,11 @@ include 'includes/header.php';
             
             <div style="display: flex; gap: 12px;">
                 <button type="submit" class="btn btn-whatsapp">
-                    <span class="material-icons">save</span>
+                    <span class="mi mi-save"></span>
                     Save Configuration
                 </button>
                 <button type="button" onclick="testWhatsAppConnection()" class="btn" style="background: #1976d2; color: white;">
-                    <span class="material-icons">check_circle</span>
+                    <span class="mi mi-check_circle"></span>
                     Test Connection
                 </button>
             </div>

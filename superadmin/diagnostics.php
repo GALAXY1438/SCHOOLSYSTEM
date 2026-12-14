@@ -4,8 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SuperAdmin Diagnostics</title>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <script>(function(){var t=localStorage.getItem('sms_theme')||'light';document.documentElement.classList.add('theme-booting');document.documentElement.setAttribute('data-theme',t);})();</script>
+    <link rel="stylesheet" href="assets/css/mono-theme.css?v=1">
+    <link rel="stylesheet" href="assets/css/icons.css?v=1">
     <style>
         * {
             margin: 0;
@@ -14,7 +15,7 @@
         }
         
         body {
-            font-family: 'Roboto', sans-serif;
+            font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             min-height: 100vh;
             padding: 40px 20px;
@@ -76,7 +77,7 @@
             margin-bottom: 20px;
         }
         
-        .tool-icon .material-icons {
+        .tool-icon .mi {
             font-size: 36px;
             color: white;
         }
@@ -193,7 +194,7 @@
         <div class="tools-grid">
             <a href="test_session.php" class="tool-card">
                 <div class="tool-icon icon-blue">
-                    <span class="material-icons">settings</span>
+                    <span class="mi mi-settings"></span>
                 </div>
                 <div class="tool-title">Session Test</div>
                 <div class="tool-description">
@@ -204,7 +205,7 @@
             
             <a href="check_user.php" class="tool-card">
                 <div class="tool-icon icon-green">
-                    <span class="material-icons">person_search</span>
+                    <span class="mi mi-person_search"></span>
                 </div>
                 <div class="tool-title">Check User</div>
                 <div class="tool-description">
@@ -215,7 +216,7 @@
             
             <a href="test_login.php" class="tool-card">
                 <div class="tool-icon icon-orange">
-                    <span class="material-icons">login</span>
+                    <span class="mi mi-login"></span>
                 </div>
                 <div class="tool-title">Test Login</div>
                 <div class="tool-description">
@@ -226,7 +227,7 @@
             
             <a href="debug_login.php" class="tool-card">
                 <div class="tool-icon icon-purple">
-                    <span class="material-icons">bug_report</span>
+                    <span class="mi mi-bug_report"></span>
                 </div>
                 <div class="tool-title">Debug Login</div>
                 <div class="tool-description">
@@ -237,7 +238,7 @@
             
             <a href="setup_superadmin_database.php" class="tool-card">
                 <div class="tool-icon icon-red">
-                    <span class="material-icons">storage</span>
+                    <span class="mi mi-storage"></span>
                 </div>
                 <div class="tool-title">Setup Database</div>
                 <div class="tool-description">
@@ -248,7 +249,7 @@
             
             <a href="reset_database.php" class="tool-card">
                 <div class="tool-icon icon-green">
-                    <span class="material-icons">refresh</span>
+                    <span class="mi mi-refresh"></span>
                 </div>
                 <div class="tool-title">Reset Database</div>
                 <div class="tool-description">
@@ -260,11 +261,11 @@
         
         <div class="main-actions">
             <a href="login.php" class="btn btn-primary">
-                <span class="material-icons">login</span>
+                <span class="mi mi-login"></span>
                 Go to Login Page
             </a>
             <a href="index.php" class="btn btn-success">
-                <span class="material-icons">dashboard</span>
+                <span class="mi mi-dashboard"></span>
                 Go to Dashboard
             </a>
         </div>

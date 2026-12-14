@@ -239,7 +239,7 @@ body {
 
 <div class="payment-container">
     <a href="fee_statements.php" class="back-btn">
-        <span class="material-icons">arrow_back</span>
+        <span class="mi mi-arrow_back"></span>
         Back to Fee Statements
     </a>
     
@@ -267,7 +267,7 @@ body {
             </div>
             
             <div class="alert alert-info">
-                <span class="material-icons">info</span>
+                <span class="mi mi-info"></span>
                 <span>Select a payment method below to proceed with payment</span>
             </div>
             
@@ -277,7 +277,7 @@ body {
                 <?php if (!empty($school['payment_paybill']) || !empty($school['payment_till_number'])): ?>
                 <div class="payment-method-card" onclick="selectPaymentMethod('mpesa')">
                     <div class="payment-method-header">
-                        <span class="material-icons" style="font-size: 28px; color: #2e7d32;">phone_android</span>
+                        <span class="mi mi-phone_android" style="font-size: 28px; color: #2e7d32;"></span>
                         <h3>M-Pesa Payment</h3>
                     </div>
                     <div class="payment-details">
@@ -300,7 +300,7 @@ body {
                 <?php if (!empty($school['bank_name']) || !empty($school['bank_account_number'])): ?>
                 <div class="payment-method-card" onclick="selectPaymentMethod('bank')">
                     <div class="payment-method-header">
-                        <span class="material-icons" style="font-size: 28px; color: #1976d2;">account_balance</span>
+                        <span class="mi mi-account_balance" style="font-size: 28px; color: #1976d2;"></span>
                         <h3>Bank Transfer</h3>
                     </div>
                     <div class="payment-details">
@@ -343,7 +343,7 @@ body {
                 </div>
                 
                 <button type="submit" class="btn-primary">
-                    <span class="material-icons">payment</span>
+                    <span class="mi mi-payment"></span>
                     Submit Payment
                 </button>
             </form>
@@ -369,19 +369,19 @@ function selectPaymentMethod(method) {
 <!-- Mobile Bottom Navigation -->
 <div class="mobile-nav">
     <a href="parent_dashboard.php" class="mobile-nav-item">
-        <span class="material-icons">dashboard</span>
+        <span class="mi mi-dashboard"></span>
         <span>Dashboard</span>
     </a>
     <a href="parent_attendance.php" class="mobile-nav-item">
-        <span class="material-icons">event_available</span>
+        <span class="mi mi-event_available"></span>
         <span>Attendance</span>
     </a>
     <a href="fee_statements.php" class="mobile-nav-item active">
-        <span class="material-icons">receipt</span>
+        <span class="mi mi-receipt"></span>
         <span>Fees</span>
     </a>
     <a href="parent_chat.php" class="mobile-nav-item">
-        <span class="material-icons">chat</span>
+        <span class="mi mi-chat"></span>
         <span>Chat</span>
     </a>
 </div>
@@ -415,7 +415,7 @@ function selectPaymentMethod(method) {
     color: #ff9800;
 }
 
-.mobile-nav-item .material-icons {
+.mobile-nav-item .mi {
     font-size: 24px;
     margin-bottom: 4px;
 }

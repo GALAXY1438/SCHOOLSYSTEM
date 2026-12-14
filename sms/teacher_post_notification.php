@@ -131,7 +131,7 @@ body {
     gap: 12px;
 }
 
-.page-header h2 .material-icons {
+.page-header h2 .mi {
     font-size: 28px;
 }
 
@@ -328,7 +328,7 @@ textarea.form-control {
     background: #d32f2f;
 }
 
-.delete-btn .material-icons {
+.delete-btn .mi {
     font-size: 16px;
 }
 
@@ -373,14 +373,14 @@ textarea.form-control {
 <div class="notification-container">
     <div class="page-header">
         <h2>
-            <span class="material-icons">notifications_active</span>
+            <span class="mi mi-notifications_active"></span>
             Post Notification
         </h2>
     </div>
     
     <?php if ($message): ?>
     <div class="alert alert-<?php echo $message_type; ?>">
-        <span class="material-icons"><?php echo $message_type === 'success' ? 'check_circle' : 'error'; ?></span>
+        <span class="mi <?php echo 'mi-' . ($message_type === 'success' ? 'check_circle' : 'error'); ?>"></span>
         <?php echo htmlspecialchars($message); ?>
     </div>
     <?php endif; ?>
@@ -444,7 +444,7 @@ textarea.form-control {
             </div>
             
             <button type="submit" class="btn btn-primary">
-                <span class="material-icons">send</span>
+                <span class="mi mi-send"></span>
                 Post Notification
             </button>
         </form>

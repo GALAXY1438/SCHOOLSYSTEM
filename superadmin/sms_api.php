@@ -6,6 +6,20 @@ requireSuperAdminLogin();
 
 $db = (new SuperAdminDatabase())->connect();
 
+// Ensure the settings table exists (self-healing, prevents fatal errors on a fresh DB)
+try {
+    $db->exec("CREATE TABLE IF NOT EXISTS sms_api_settings (
+        id SERIAL PRIMARY KEY,
+        provider_name VARCHAR(50) UNIQUE NOT NULL,
+        api_key VARCHAR(255),
+        sender_id VARCHAR(11),
+        api_url VARCHAR(500),
+        is_active SMALLINT DEFAULT 1,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )");
+} catch (Exception $e) {}
+
 $message = '';
 $message_type = '';
 
@@ -162,7 +176,7 @@ include 'includes/header.php';
     justify-content: center;
 }
 
-.api-icon .material-icons {
+.api-icon .mi {
     font-size: 36px;
     color: white;
 }
@@ -206,7 +220,7 @@ include 'includes/header.php';
     border: 1px solid #dadce0;
     border-radius: 4px;
     font-size: 15px;
-    font-family: 'Roboto', sans-serif;
+    font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;
     transition: all 0.2s ease;
     background: #fafafa;
 }
@@ -250,7 +264,7 @@ include 'includes/header.php';
     box-shadow: 0 4px 8px rgba(0,0,0,0.3);
 }
 
-.btn .material-icons {
+.btn .mi {
     font-size: 20px;
 }
 
@@ -288,7 +302,7 @@ include 'includes/header.php';
     border-left: 4px solid #f44336;
 }
 
-.alert .material-icons {
+.alert .mi {
     font-size: 24px;
 }
 
@@ -324,7 +338,7 @@ include 'includes/header.php';
 
     <?php if ($message): ?>
         <div class="alert alert-<?php echo $message_type; ?>">
-            <span class="material-icons"><?php echo $message_type === 'success' ? 'check_circle' : 'error'; ?></span>
+            <span class="mi <?php echo $message_type === 'success' ? 'mi-check_circle' : 'mi-error'; ?>"></span>
             <?php echo htmlspecialchars($message); ?>
         </div>
     <?php endif; ?>
@@ -334,7 +348,7 @@ include 'includes/header.php';
         <div style="display: flex; align-items: center; justify-content: space-between;">
             <div style="display: flex; align-items: center; gap: 20px;">
                 <div style="width: 80px; height: 80px; background: rgba(255,255,255,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
-                    <span class="material-icons" style="font-size: 48px; color: white;">cloud</span>
+                    <span class="mi mi-cloud" style="font-size: 48px; color: white;"></span>
                 </div>
                 <div>
                     <h3 style="margin: 0 0 8px 0; font-size: 16px; font-weight: 400; opacity: 0.9;">API SMS Balance</h3>
@@ -354,7 +368,7 @@ include 'includes/header.php';
             </div>
             <div style="text-align: right;">
                 <a href="https://sms.blessedtexts.com" target="_blank" style="display: inline-flex; align-items: center; gap: 8px; background: white; color: #ff9800; padding: 12px 24px; border-radius: 4px; text-decoration: none; font-weight: 500; font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px;">
-                    <span class="material-icons">open_in_new</span>
+                    <span class="mi mi-open_in_new"></span>
                     Buy Credits
                 </a>
                 <div style="font-size: 12px; opacity: 0.9;">
@@ -368,7 +382,7 @@ include 'includes/header.php';
     <div class="api-card">
         <div class="api-header">
             <div class="api-icon">
-                <span class="material-icons">sms</span>
+                <span class="mi mi-sms"></span>
             </div>
             <div class="api-title">
                 <h2>Blessed Texts SMS API</h2>
@@ -377,7 +391,7 @@ include 'includes/header.php';
             <?php if ($sms_config && isset($sms_config['id'])): ?>
                 <div style="margin-left: auto;">
                     <span class="status-badge status-active">
-                        <span class="material-icons" style="font-size: 16px;">check_circle</span>
+                        <span class="mi mi-check_circle" style="font-size: 16px;"></span>
                         Configured
                     </span>
                 </div>
@@ -397,7 +411,7 @@ include 'includes/header.php';
                                placeholder="Enter your Blessed Texts API key" required>
                         <button type="button" onclick="toggleSMSApiKey()" 
                                 style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; padding: 8px; display: flex; align-items: center;">
-                            <span class="material-icons" id="sms_api_key_icon" style="color: #5f6368; font-size: 20px;">visibility</span>
+                            <span class="mi mi-visibility" id="sms_api_key_icon" style="color: #5f6368; font-size: 20px;"></span>
                         </button>
                     </div>
                 </div>
@@ -425,13 +439,13 @@ include 'includes/header.php';
 
             <div style="display: flex; gap: 12px; margin-top: 32px;">
                 <button type="submit" class="btn btn-primary">
-                    <span class="material-icons">save</span>
+                    <span class="mi mi-save"></span>
                     Save Configuration
                 </button>
                 
                 <?php if ($sms_config && isset($sms_config['id'])): ?>
                 <a href="test_sms_connection.php" target="_blank" class="btn" style="background: #4caf50; text-decoration: none; color: white;">
-                    <span class="material-icons">check_circle</span>
+                    <span class="mi mi-check_circle"></span>
                     Test Connection
                 </a>
                 <?php endif; ?>
@@ -487,7 +501,7 @@ include 'includes/header.php';
         
         <div style="background: #fff3cd; padding: 16px; border-radius: 8px; border-left: 4px solid #ff9800; margin-bottom: 16px;">
             <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
-                <span class="material-icons" style="color: #f57c00;">info</span>
+                <span class="mi mi-info" style="color: #f57c00;"></span>
                 <strong style="color: #e65100;">Where These Credentials Are Used</strong>
             </div>
             <p style="color: #e65100; font-size: 13px; line-height: 1.6; margin: 0;">
@@ -511,10 +525,10 @@ function toggleSMSApiKey() {
     
     if (apiKeyInput.type === 'password') {
         apiKeyInput.type = 'text';
-        apiKeyIcon.textContent = 'visibility_off';
+        apiKeyIcon.className = 'mi mi-visibility_off';
     } else {
         apiKeyInput.type = 'password';
-        apiKeyIcon.textContent = 'visibility';
+        apiKeyIcon.className = 'mi mi-visibility';
     }
 }
 </script>

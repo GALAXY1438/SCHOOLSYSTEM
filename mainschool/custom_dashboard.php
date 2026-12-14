@@ -134,7 +134,7 @@ include 'includes/header.php';
     
     <div class="roles-card">
         <h3>
-            <span class="material-icons">admin_panel_settings</span>
+            <span class="mi mi-admin_panel_settings"></span>
             Your Roles
         </h3>
         <?php if (empty($user_roles)): ?>
@@ -142,7 +142,7 @@ include 'includes/header.php';
         <?php else: ?>
             <?php foreach ($user_roles as $role): ?>
                 <div class="role-badge">
-                    <span class="material-icons">verified_user</span>
+                    <span class="mi mi-verified_user"></span>
                     <div>
                         <div style="font-weight: 600;"><?php echo htmlspecialchars($role['role_name']); ?></div>
                         <div style="font-size: 12px; opacity: 0.8;"><?php echo htmlspecialchars($role['description']); ?></div>
@@ -155,7 +155,7 @@ include 'includes/header.php';
     <div class="quick-links">
         <a href="finance.php" class="quick-link-card">
             <div class="quick-link-icon" style="background: #e3f2fd; color: #1976d2;">
-                <span class="material-icons">account_balance</span>
+                <span class="mi mi-account_balance"></span>
             </div>
             <div class="quick-link-content">
                 <h4>Finance Management</h4>
@@ -165,7 +165,7 @@ include 'includes/header.php';
         
         <a href="my_account.php" class="quick-link-card">
             <div class="quick-link-icon" style="background: #f3e5f5; color: #7b1fa2;">
-                <span class="material-icons">account_circle</span>
+                <span class="mi mi-account_circle"></span>
             </div>
             <div class="quick-link-content">
                 <h4>My Account</h4>

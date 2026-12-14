@@ -254,7 +254,7 @@ include 'includes/header.php';
     color: var(--color-primary);
 }
 
-.stat-icon .material-icons {
+.stat-icon .mi {
     font-size: 22px;
 }
 
@@ -283,7 +283,7 @@ include 'includes/header.php';
     color: var(--color-primary);
 }
 
-.stat-change .material-icons {
+.stat-change .mi {
     font-size: 16px;
 }
 
@@ -598,7 +598,7 @@ include 'includes/header.php';
     border-color: var(--mono-border-strong, #111111);
 }
 
-.sa-chip .material-icons {
+.sa-chip .mi {
     font-size: 16px;
 }
 
@@ -619,7 +619,7 @@ include 'includes/header.php';
     border-radius: 8px;
 }
 
-.sa-stat > .material-icons {
+.sa-stat > .mi {
     font-size: 20px;
     color: var(--mono-muted, #7c7c7c);
 }
@@ -681,7 +681,7 @@ include 'includes/header.php';
     border-color: var(--mono-border-strong, #111111);
 }
 
-.sa-action .material-icons {
+.sa-action .mi {
     font-size: 18px;
     color: var(--mono-text-2, #4a4a4a);
 }
@@ -711,7 +711,7 @@ include 'includes/header.php';
     border-right: 0;
 }
 
-.sa-control-item > .material-icons {
+.sa-control-item > .mi {
     font-size: 20px;
     color: var(--mono-muted, #7c7c7c);
 }
@@ -772,7 +772,7 @@ include 'includes/header.php';
     background: var(--mono-hover, #ededed);
 }
 
-.sa-analytics-head > .material-icons:first-child {
+.sa-analytics-head > .mi:first-child {
     font-size: 18px;
     color: var(--mono-muted, #7c7c7c);
 }
@@ -867,7 +867,7 @@ require_once 'daily_backup_check.php';
 .sub-head p { margin: 3px 0 0; font-size: 11.5px; color: var(--mono-muted, #7c7c7c); }
 .sub-close { display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; background: none; border: none; border-radius: 6px; color: var(--mono-text-2, #4a4a4a); cursor: pointer; }
 .sub-close:hover { background: var(--mono-hover, #ededed); }
-.sub-close .material-icons { font-size: 18px; }
+.sub-close .mi { font-size: 18px; }
 .sub-body { padding: 14px; }
 .sub-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; padding: 10px 12px; margin-bottom: 12px; background: var(--mono-surface-2, #f7f7f7); border: 1px solid var(--mono-border, #dedede); border-radius: 8px; }
 .sub-lbl { font-size: 10px; font-weight: 600; letter-spacing: .5px; text-transform: uppercase; color: var(--mono-muted, #7c7c7c); }
@@ -877,7 +877,7 @@ require_once 'daily_backup_check.php';
 .sub-input { width: 100%; height: 34px; padding: 0 10px; box-sizing: border-box; font-family: inherit; font-size: 12.5px; color: var(--mono-text, #111); background: var(--mono-surface-2, #f7f7f7); border: 1px solid var(--mono-border, #dedede); border-radius: 6px; }
 .sub-input:focus { outline: none; border-color: var(--mono-border-strong, #111); box-shadow: 0 0 0 2px var(--mono-ring, rgba(0,0,0,.08)); }
 .sub-btn { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; height: 32px; padding: 0 12px; font-family: inherit; font-size: 12px; font-weight: 500; color: var(--mono-text, #111); background: transparent; border: 1px solid var(--mono-border-strong, #111); border-radius: 6px; cursor: pointer; text-decoration: none; }
-.sub-btn .material-icons { font-size: 16px; }
+.sub-btn .mi { font-size: 16px; }
 .sub-btn:hover { background: var(--mono-hover, #ededed); }
 .sub-btn + .sub-btn { margin-top: 8px; }
 .sub-btn-primary { background: var(--mono-solid, #111); border-color: var(--mono-solid, #111); color: var(--mono-on-solid, #fff); }
@@ -890,7 +890,7 @@ require_once 'daily_backup_check.php';
 .sub-actions { display: flex; gap: 8px; margin-top: 12px; }
 .sub-actions .sub-btn { margin-top: 0; }
 .sub-success { text-align: center; padding: 6px 0 2px; }
-.sub-success > .material-icons { font-size: 28px; }
+.sub-success > .mi { font-size: 28px; }
 .sub-success h4 { margin: 8px 0 6px; font-size: 14px; font-weight: 600; }
 .sub-success p { margin: 0 0 10px; font-size: 12px; color: var(--mono-muted, #7c7c7c); }
 #subscriptionModal { display: none; position: fixed; inset: 0; z-index: 9999; align-items: center; justify-content: center; padding: 16px; background: rgba(0,0,0,.45); }
@@ -908,19 +908,19 @@ require_once 'daily_backup_check.php';
     <div class="sa-topbar-actions">
         <!-- Install App Button (PWA) -->
         <button id="installButton" class="sa-chip" style="display: none;">
-            <span class="material-icons">get_app</span>
+            <span class="mi mi-get_app"></span>
             <span>Install App</span>
         </button>
 
         <!-- Activate Subscription Button -->
         <button onclick="openSubscriptionModal()" class="sa-chip">
-            <span class="material-icons">card_membership</span>
+            <span class="mi mi-card_membership"></span>
             <span><?php echo $is_expired ? 'Renew Subscription' : 'Activate Subscription'; ?></span>
         </button>
 
         <!-- SMS Credits / Provider -->
         <a href="sms.php" class="sa-chip">
-            <span class="material-icons">account_balance_wallet</span>
+            <span class="mi mi-account_balance_wallet"></span>
             <?php if ($sms_mode === 'own'): ?>
                 <span><?php echo $sms_balance !== null ? 'SMS Balance: ' . htmlspecialchars((string)$sms_balance) : 'SMS: Own Provider'; ?></span>
             <?php else: ?>
@@ -933,35 +933,35 @@ require_once 'daily_backup_check.php';
 <!-- Summary -->
 <section class="sa-stats" aria-label="School summary">
     <div class="sa-stat">
-        <span class="material-icons">people</span>
+        <span class="mi mi-people"></span>
         <div class="sa-stat-body">
             <span class="sa-stat-label">Users</span>
             <span class="sa-stat-value"><?php echo number_format($stats['total_users']); ?></span>
         </div>
     </div>
     <div class="sa-stat">
-        <span class="material-icons">school</span>
+        <span class="mi mi-school"></span>
         <div class="sa-stat-body">
             <span class="sa-stat-label">Teachers</span>
             <span class="sa-stat-value"><?php echo number_format($stats['total_teachers']); ?></span>
         </div>
     </div>
     <div class="sa-stat">
-        <span class="material-icons">groups</span>
+        <span class="mi mi-groups"></span>
         <div class="sa-stat-body">
             <span class="sa-stat-label">Students</span>
             <span class="sa-stat-value"><?php echo number_format($stats['total_students']); ?></span>
         </div>
     </div>
     <div class="sa-stat">
-        <span class="material-icons">family_restroom</span>
+        <span class="mi mi-family_restroom"></span>
         <div class="sa-stat-body">
             <span class="sa-stat-label">Parents</span>
             <span class="sa-stat-value"><?php echo number_format($stats['total_parents']); ?></span>
         </div>
     </div>
     <div class="sa-stat">
-        <span class="material-icons">class</span>
+        <span class="mi mi-class"></span>
         <div class="sa-stat-body">
             <span class="sa-stat-label">Classes</span>
             <span class="sa-stat-value"><?php echo number_format($stats['total_classes']); ?></span>
@@ -973,35 +973,35 @@ require_once 'daily_backup_check.php';
 <p class="sa-section-label">Quick actions</p>
 <nav class="sa-actions" aria-label="Quick actions">
     <a href="students.php" class="sa-action">
-        <span class="material-icons">groups</span>
+        <span class="mi mi-groups"></span>
         <span>Students</span>
     </a>
     <a href="teachers.php" class="sa-action">
-        <span class="material-icons">people</span>
+        <span class="mi mi-people"></span>
         <span>Teachers</span>
     </a>
     <a href="classes.php" class="sa-action">
-        <span class="material-icons">school</span>
+        <span class="mi mi-school"></span>
         <span>Classes</span>
     </a>
     <a href="finance.php" class="sa-action">
-        <span class="material-icons">account_balance_wallet</span>
+        <span class="mi mi-account_balance_wallet"></span>
         <span>Finance</span>
     </a>
     <a href="printouts.php" class="sa-action">
-        <span class="material-icons">print</span>
+        <span class="mi mi-print"></span>
         <span>Reports</span>
     </a>
     <a href="timetable.php" class="sa-action">
-        <span class="material-icons">schedule</span>
+        <span class="mi mi-schedule"></span>
         <span>Timetable</span>
     </a>
     <a href="settings.php?tab=payments" class="sa-action">
-        <span class="material-icons">payment</span>
+        <span class="mi mi-payment"></span>
         <span>Payment Settings</span>
     </a>
     <a href="school_resources.php" class="sa-action">
-        <span class="material-icons">library_books</span>
+        <span class="mi mi-library_books"></span>
         <span>Resources</span>
     </a>
 </nav>
@@ -1016,14 +1016,14 @@ $license_status = $subscription_active ? ($is_expired ? 'Expired' : 'Active') : 
 <section class="sa-control-group" aria-label="App activation and license">
     <div class="sa-control-status">
         <div class="sa-control-item">
-            <span class="material-icons"><?php echo $app_active ? 'verified' : 'gpp_maybe'; ?></span>
+            <span class="mi <?php echo 'mi-' . ($app_active ? 'verified' : 'gpp_maybe'); ?>"></span>
             <div class="sa-control-body">
                 <span class="sa-control-label">App</span>
                 <span class="sa-control-value"><?php echo $app_active ? 'Active' : ($app_activated ? 'Activated (subscription inactive)' : 'Not activated'); ?></span>
             </div>
         </div>
         <div class="sa-control-item">
-            <span class="material-icons">card_membership</span>
+            <span class="mi mi-card_membership"></span>
             <div class="sa-control-body">
                 <span class="sa-control-label">License</span>
                 <span class="sa-control-value"><?php echo htmlspecialchars($license_status); ?></span>
@@ -1031,7 +1031,7 @@ $license_status = $subscription_active ? ($is_expired ? 'Expired' : 'Active') : 
         </div>
         <?php if ($subscription_expiry): ?>
         <div class="sa-control-item">
-            <span class="material-icons">event</span>
+            <span class="mi mi-event"></span>
             <div class="sa-control-body">
                 <span class="sa-control-label"><?php echo $is_expired ? 'Expired' : 'Expires'; ?></span>
                 <span class="sa-control-value"><?php echo date('d M Y', strtotime($subscription_expiry)); ?></span>
@@ -1039,7 +1039,7 @@ $license_status = $subscription_active ? ($is_expired ? 'Expired' : 'Active') : 
         </div>
         <?php endif; ?>
         <a href="activate_school.php" class="sa-chip">
-            <span class="material-icons">vpn_key</span>
+            <span class="mi mi-vpn_key"></span>
             <span><?php echo $app_activated ? 'Manage activation' : 'Activate app'; ?></span>
         </a>
     </div>
@@ -1049,27 +1049,27 @@ $license_status = $subscription_active ? ($is_expired ? 'Expired' : 'Active') : 
     <p class="sa-section-label">Messaging</p>
     <nav class="sa-actions">
         <a href="announcements.php" class="sa-action">
-            <span class="material-icons">campaign</span>
+            <span class="mi mi-campaign"></span>
             <span>Announcements</span>
         </a>
         <a href="sms.php" class="sa-action">
-            <span class="material-icons">sms</span>
+            <span class="mi mi-sms"></span>
             <span>Send SMS</span>
         </a>
         <a href="send_message.php" class="sa-action">
-            <span class="material-icons">forum</span>
+            <span class="mi mi-forum"></span>
             <span>Send Message</span>
         </a>
         <a href="email.php" class="sa-action">
-            <span class="material-icons">email</span>
+            <span class="mi mi-email"></span>
             <span>Email</span>
         </a>
         <a href="whatsapp.php" class="sa-action">
-            <span class="material-icons">chat</span>
+            <span class="mi mi-chat"></span>
             <span>WhatsApp</span>
         </a>
         <a href="admin_notifications.php" class="sa-action">
-            <span class="material-icons">notifications_active</span>
+            <span class="mi mi-notifications_active"></span>
             <span>Notifications</span>
         </a>
     </nav>
@@ -1079,39 +1079,39 @@ $license_status = $subscription_active ? ($is_expired ? 'Expired' : 'Active') : 
     <p class="sa-section-label">App control</p>
     <nav class="sa-actions">
         <a href="app_config.php" class="sa-action">
-            <span class="material-icons">phone_android</span>
+            <span class="mi mi-phone_android"></span>
             <span>App Config</span>
         </a>
         <a href="permissions.php" class="sa-action">
-            <span class="material-icons">lock</span>
+            <span class="mi mi-lock"></span>
             <span>Permissions</span>
         </a>
         <a href="users.php" class="sa-action">
-            <span class="material-icons">manage_accounts</span>
+            <span class="mi mi-manage_accounts"></span>
             <span>Users</span>
         </a>
         <a href="manage_credentials.php" class="sa-action">
-            <span class="material-icons">vpn_key</span>
+            <span class="mi mi-vpn_key"></span>
             <span>Login Credentials</span>
         </a>
         <a href="settings.php" class="sa-action">
-            <span class="material-icons">settings</span>
+            <span class="mi mi-settings"></span>
             <span>System Settings</span>
         </a>
         <a href="settings.php#network" class="sa-action">
-            <span class="material-icons">lan</span>
+            <span class="mi mi-lan"></span>
             <span>Network &amp; Hosting</span>
         </a>
         <a href="backup_settings.php" class="sa-action">
-            <span class="material-icons">backup</span>
+            <span class="mi mi-backup"></span>
             <span>Backup</span>
         </a>
         <a href="check_system_status.php" class="sa-action">
-            <span class="material-icons">monitor_heart</span>
+            <span class="mi mi-monitor_heart"></span>
             <span>System Status</span>
         </a>
         <a href="security_dashboard.php" class="sa-action">
-            <span class="material-icons">security</span>
+            <span class="mi mi-security"></span>
             <span>Security</span>
         </a>
     </nav>
@@ -1122,32 +1122,32 @@ $license_status = $subscription_active ? ($is_expired ? 'Expired' : 'Active') : 
     <style>
     .fin-launch { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; background: var(--mono-surface, #fff); border: 1px solid var(--mono-border, #dedede); border-radius: 12px; padding: 14px 16px; margin-bottom: 20px; }
     .fin-launch-icon { width: 42px; height: 42px; border-radius: 10px; background: var(--mono-surface-2, #f2f2f2); display: flex; align-items: center; justify-content: center; flex: 0 0 auto; }
-    .fin-launch-icon .material-icons { font-size: 21px; color: var(--mono-text, #111); }
+    .fin-launch-icon .mi { font-size: 21px; color: var(--mono-text, #111); }
     .fin-launch-text { flex: 1 1 auto; min-width: 0; }
     .fin-launch-text h3 { margin: 0; font-size: 15px; font-weight: 600; color: var(--mono-text, #111); }
     .fin-launch-text p { margin: 2px 0 0; font-size: 12.5px; color: var(--mono-muted, #7c7c7c); }
     .fin-launch-btn { margin-left: auto; display: inline-flex; align-items: center; gap: 7px; padding: 9px 16px; border-radius: 8px; background: var(--mono-solid, #111); color: var(--mono-on-solid, #fff); font-size: 13px; font-weight: 500; text-decoration: none; white-space: nowrap; }
     .fin-launch-btn:hover { opacity: .88; }
-    .fin-launch-btn .material-icons { font-size: 17px; }
+    .fin-launch-btn .mi { font-size: 17px; }
     @media (max-width: 640px) { .fin-launch-btn { margin-left: 0; } }
     </style>
-    <div class="fin-launch-icon"><span class="material-icons">account_balance</span></div>
+    <div class="fin-launch-icon"><span class="mi mi-account_balance"></span></div>
     <div class="fin-launch-text">
         <h3>Finance Management</h3>
         <p>Fee structures, payments, accounts and reports — opens in a new window.</p>
     </div>
     <a class="fin-launch-btn" href="finance.php" target="_blank" rel="noopener">
-        <span class="material-icons">open_in_new</span><span>Open Finance Management</span>
+        <span class="mi mi-open_in_new"></span><span>Open Finance Management</span>
     </a>
 </section>
 
 <!-- Dashboard Analytics Graphs -->
 <section class="sa-analytics" id="analyticsSection">
     <button type="button" class="sa-analytics-head" id="analyticsToggle" aria-expanded="false" aria-controls="analyticsBody">
-        <span class="material-icons">insights</span>
+        <span class="mi mi-insights"></span>
         <span>Analytics &amp; charts</span>
         <span class="sa-analytics-hint" id="analyticsHint">Show</span>
-        <span class="material-icons sa-chevron">expand_more</span>
+        <span class="mi sa-chevron mi-expand_more"></span>
     </button>
 
     <div class="sa-analytics-body" id="analyticsBody">
@@ -1546,7 +1546,7 @@ new Chart(rolesStackedCtx, {
                 <p>Pay your termly subscription.</p>
             </div>
             <button type="button" onclick="closeSubscriptionModal()" class="sub-close" aria-label="Close">
-                <span class="material-icons">close</span>
+                <span class="mi mi-close"></span>
             </button>
         </div>
 
@@ -1589,14 +1589,14 @@ new Chart(rolesStackedCtx, {
                 <input type="hidden" name="amount" id="subscription_amount" value="1">
 
                 <button type="submit" class="sub-btn sub-btn-primary">
-                    <span class="material-icons">send</span>
+                    <span class="mi mi-send"></span>
                     Pay via M-PESA
                 </button>
 
                 <div class="sub-or">or</div>
 
                 <button type="button" onclick="showSubscriptionManualPayment()" class="sub-btn">
-                    <span class="material-icons">account_balance</span>
+                    <span class="mi mi-account_balance"></span>
                     Pay manually via till
                 </button>
             </form>
@@ -1608,14 +1608,14 @@ new Chart(rolesStackedCtx, {
 <?php if ($is_expired): ?>
 <div id="expiryBlockerModal">
     <div class="expiry-dialog">
-        <span class="material-icons expiry-icon">lock</span>
+        <span class="mi expiry-icon mi-lock"></span>
         <h3>Subscription expired</h3>
         <p>
             Expired <?php echo abs($days_remaining); ?> day(s) ago on
             <?php echo date('d M Y', strtotime($subscription_expiry)); ?>.
         </p>
         <button onclick="openSubscriptionModal()" class="sub-btn sub-btn-primary">
-            <span class="material-icons">payment</span>
+            <span class="mi mi-payment"></span>
             Renew subscription
         </button>
         <p class="sub-hint">Need help? Contact support.</p>
@@ -1693,11 +1693,11 @@ function showSubscriptionManualPayment() {
             <div class="sub-actions">
                 <button type="button" onclick="closeSubscriptionModal()" class="sub-btn">Cancel</button>
                 <button type="button" onclick="copySubscriptionTillNumber(this)" class="sub-btn">
-                    <span class="material-icons">content_copy</span>
+                    <span class="mi mi-content_copy"></span>
                     Copy till
                 </button>
                 <button type="button" onclick="submitManualSubscriptionPayment(this)" class="sub-btn sub-btn-primary">
-                    <span class="material-icons">send</span>
+                    <span class="mi mi-send"></span>
                     Submit
                 </button>
             </div>
@@ -1745,7 +1745,7 @@ function showSubscriptionCopySuccess(button) {
     if (!button) { return; }
     const originalContent = button.innerHTML;
 
-    button.innerHTML = '<span class="material-icons">check</span>Copied';
+    button.innerHTML = '<span class="mi mi-check"></span>Copied';
     button.classList.add('is-copied');
 
     setTimeout(function() {
@@ -1798,7 +1798,7 @@ function submitManualSubscriptionPayment(submitBtn) {
             const form = document.getElementById('subscriptionPaymentForm');
             form.innerHTML = `
                 <div class="sub-success">
-                    <span class="material-icons">check_circle</span>
+                    <span class="mi mi-check_circle"></span>
                     <h4>Payment submitted</h4>
                     <p>We will verify your M-PESA payment and activate the subscription shortly.</p>
                     <div class="sub-summary" style="text-align: left;">
@@ -1878,7 +1878,7 @@ function showPaymentStatus(reference, type) {
                     clearInterval(paymentCheckInterval);
                     statusMsg.style.background = '#e8f5e9';
                     statusMsg.style.color = '#2e7d32';
-                    statusMsg.innerHTML = '<div style="display: flex; align-items: center; justify-content: center; gap: 8px;"><span class="material-icons">check_circle</span><span>âœ“ Payment successful! Subscription activated</span></div>';
+                    statusMsg.innerHTML = '<div style="display: flex; align-items: center; justify-content: center; gap: 8px;"><span class="mi mi-check_circle"></span><span>âœ“ Payment successful! Subscription activated</span></div>';
                     
                     // Auto-close and reload after 2 seconds
                     setTimeout(function() {
@@ -1889,7 +1889,7 @@ function showPaymentStatus(reference, type) {
                     clearInterval(paymentCheckInterval);
                     statusMsg.style.background = '#ffebee';
                     statusMsg.style.color = '#c62828';
-                    statusMsg.innerHTML = '<div style="display: flex; align-items: center; justify-content: center; gap: 8px;"><span class="material-icons">cancel</span><span>âœ— Payment cancelled or failed</span></div>';
+                    statusMsg.innerHTML = '<div style="display: flex; align-items: center; justify-content: center; gap: 8px;"><span class="mi mi-cancel"></span><span>âœ— Payment cancelled or failed</span></div>';
                     
                     // Reset form after 3 seconds
                     setTimeout(function() {
@@ -1901,7 +1901,7 @@ function showPaymentStatus(reference, type) {
                     clearInterval(paymentCheckInterval);
                     statusMsg.style.background = '#e3f2fd';
                     statusMsg.style.color = '#1976d2';
-                    statusMsg.innerHTML = '<div style="display: flex; align-items: center; justify-content: center; gap: 8px;"><span class="material-icons">warning</span><span>âš  Payment timeout. Check your phone or try again</span></div>';
+                    statusMsg.innerHTML = '<div style="display: flex; align-items: center; justify-content: center; gap: 8px;"><span class="mi mi-warning"></span><span>âš  Payment timeout. Check your phone or try again</span></div>';
                     
                     setTimeout(function() {
                         form.innerHTML = formContent;

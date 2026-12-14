@@ -141,7 +141,7 @@ include 'includes/teacher_material_header.php';
             gap: 12px;
         }
         
-        .teacher-info h3 .material-icons {
+        .teacher-info h3 .mi {
             color: #673ab7;
             font-size: 28px;
         }
@@ -169,7 +169,7 @@ include 'includes/teacher_material_header.php';
             transform: translateY(-2px);
         }
         
-        .info-item .material-icons {
+        .info-item .mi {
             font-size: 32px;
             color: #673ab7;
             flex-shrink: 0;
@@ -256,7 +256,7 @@ include 'includes/teacher_material_header.php';
         .stat-card.subjects .stat-icon { background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%); }
         .stat-card.attendance .stat-icon { background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%); }
         
-        .stat-icon .material-icons {
+        .stat-icon .mi {
             font-size: 36px;
         }
         
@@ -294,7 +294,7 @@ include 'includes/teacher_material_header.php';
             gap: 12px;
         }
         
-        .section-title .material-icons {
+        .section-title .mi {
             color: #673ab7;
             font-size: 32px;
         }
@@ -345,13 +345,13 @@ include 'includes/teacher_material_header.php';
             transform: scaleX(1);
         }
         
-        .action-item .material-icons {
+        .action-item .mi {
             font-size: 44px;
             color: #673ab7;
             transition: all 0.3s;
         }
         
-        .action-item:hover .material-icons {
+        .action-item:hover .mi {
             transform: scale(1.15);
             color: #5e35b1;
         }
@@ -402,7 +402,7 @@ include 'includes/teacher_material_header.php';
                 height: 40px;
             }
             
-            .stat-icon .material-icons {
+            .stat-icon .mi {
                 font-size: 24px;
             }
             
@@ -433,7 +433,7 @@ include 'includes/teacher_material_header.php';
                 padding: 16px 8px;
             }
             
-            .action-item .material-icons {
+            .action-item .mi {
                 font-size: 28px;
             }
             
@@ -471,7 +471,7 @@ include 'includes/teacher_material_header.php';
                 color: #673ab7;
             }
             
-            .nav-item .material-icons {
+            .nav-item .mi {
                 font-size: 24px;
             }
             
@@ -485,7 +485,7 @@ include 'includes/teacher_material_header.php';
     <div class="container">
         <!-- Dashboard Header -->
         <div class="dashboard-header">
-            <h1>👋 Welcome, <?php echo htmlspecialchars($_SESSION['full_name']); ?></h1>
+            <h1>Welcome, <?php echo htmlspecialchars($_SESSION['full_name']); ?></h1>
             <p>Your teaching dashboard - Manage classes, students, and assignments</p>
         </div>
         
@@ -493,19 +493,19 @@ include 'includes/teacher_material_header.php';
         <?php if ($teacher): ?>
         <div class="teacher-info">
             <h3>
-                <span class="material-icons">person</span>
+                <span class="mi mi-person"></span>
                 Teacher Profile
             </h3>
             <div class="info-grid">
                 <div class="info-item">
-                    <span class="material-icons">badge</span>
+                    <span class="mi mi-badge"></span>
                     <div class="info-item-content">
                         <div class="info-item-label">Teacher ID</div>
                         <div class="info-item-value"><?php echo htmlspecialchars($teacher['teacher_id'] ?? 'Not assigned'); ?></div>
                     </div>
                 </div>
                 <div class="info-item">
-                    <span class="material-icons">book</span>
+                    <span class="mi mi-book"></span>
                     <div class="info-item-content">
                         <div class="info-item-label">Subjects Teaching</div>
                         <div class="info-item-value">
@@ -523,7 +523,7 @@ include 'includes/teacher_material_header.php';
                     </div>
                 </div>
                 <div class="info-item">
-                    <span class="material-icons">class</span>
+                    <span class="mi mi-class"></span>
                     <div class="info-item-content">
                         <div class="info-item-label">Classes Assigned</div>
                         <div class="info-item-value">
@@ -548,7 +548,7 @@ include 'includes/teacher_material_header.php';
         <div class="stats-grid">
             <div class="stat-card classes">
                 <div class="stat-icon">
-                    <span class="material-icons">class</span>
+                    <span class="mi mi-class"></span>
                 </div>
                 <div class="stat-number"><?php echo number_format($stats['my_classes']); ?></div>
                 <div class="stat-label">My Classes</div>
@@ -556,7 +556,7 @@ include 'includes/teacher_material_header.php';
             
             <div class="stat-card students">
                 <div class="stat-icon">
-                    <span class="material-icons">groups</span>
+                    <span class="mi mi-groups"></span>
                 </div>
                 <div class="stat-number"><?php echo number_format($stats['my_students']); ?></div>
                 <div class="stat-label">Students</div>
@@ -564,7 +564,7 @@ include 'includes/teacher_material_header.php';
             
             <div class="stat-card subjects">
                 <div class="stat-icon">
-                    <span class="material-icons">book</span>
+                    <span class="mi mi-book"></span>
                 </div>
                 <div class="stat-number"><?php echo number_format($stats['my_subjects']); ?></div>
                 <div class="stat-label">Subjects</div>
@@ -572,7 +572,7 @@ include 'includes/teacher_material_header.php';
             
             <div class="stat-card attendance">
                 <div class="stat-icon">
-                    <span class="material-icons">how_to_reg</span>
+                    <span class="mi mi-how_to_reg"></span>
                 </div>
                 <div class="stat-number"><?php echo number_format($stats['today_attendance']); ?></div>
                 <div class="stat-label">Today</div>
@@ -582,40 +582,40 @@ include 'includes/teacher_material_header.php';
         <!-- Quick Actions Section -->
         <div class="actions-section">
             <div class="section-title">
-                <span class="material-icons">bolt</span>
+                <span class="mi mi-bolt"></span>
                 Quick Actions
             </div>
             <div class="actions-grid">
                 <a href="my_classes.php" class="action-item">
-                    <span class="material-icons">class</span>
+                    <span class="mi mi-class"></span>
                     <span>My Classes</span>
                 </a>
                 <a href="mark_attendance.php" class="action-item">
-                    <span class="material-icons">how_to_reg</span>
+                    <span class="mi mi-how_to_reg"></span>
                     <span>Attendance</span>
                 </a>
                 <a href="teacher_homework.php" class="action-item">
-                    <span class="material-icons">assignment</span>
+                    <span class="mi mi-assignment"></span>
                     <span>Homework</span>
                 </a>
                 <a href="enter_grades.php" class="action-item">
-                    <span class="material-icons">grade</span>
+                    <span class="mi mi-grade"></span>
                     <span>Enter Grades</span>
                 </a>
                 <a href="teacher_post_notification.php" class="action-item">
-                    <span class="material-icons">notifications_active</span>
+                    <span class="mi mi-notifications_active"></span>
                     <span>Post Notification</span>
                 </a>
                 <a href="my_timetable.php" class="action-item">
-                    <span class="material-icons">schedule</span>
+                    <span class="mi mi-schedule"></span>
                     <span>Timetable</span>
                 </a>
                 <a href="teacher_parent_chat.php" class="action-item">
-                    <span class="material-icons">chat</span>
+                    <span class="mi mi-chat"></span>
                     <span>Parent Chat</span>
                 </a>
                 <a href="teacher_reports.php" class="action-item">
-                    <span class="material-icons">assessment</span>
+                    <span class="mi mi-assessment"></span>
                     <span>Reports</span>
                 </a>
             </div>

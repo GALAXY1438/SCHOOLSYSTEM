@@ -581,14 +581,14 @@ include 'includes/header.php';
 <div class="resources-container">
     <?php if ($message): ?>
     <div class="alert alert-<?php echo $message_type; ?>">
-        <span class="material-icons"><?php echo $message_type == 'success' ? 'check_circle' : 'error'; ?></span>
+        <span class="mi <?php echo 'mi-' . ($message_type == 'success' ? 'check_circle' : 'error'); ?>"></span>
         <span><?php echo htmlspecialchars($message); ?></span>
     </div>
     <?php endif; ?>
 
     <div style="margin-bottom: 24px;">
         <h2 style="margin: 0 0 8px 0; display: flex; align-items: center; gap: 12px;">
-            <span class="material-icons" style="font-size: 32px; color: #1976d2;">library_books</span>
+            <span class="mi mi-library_books" style="font-size: 32px; color: #1976d2;"></span>
             School Resources Management
         </h2>
         <p style="margin: 0; color: #5f6368;">Manage videos, books, gallery, history, top performers, and awards</p>
@@ -596,27 +596,27 @@ include 'includes/header.php';
 
     <div class="resources-tabs">
         <button class="tab-button <?php echo $activeTab == 'videos' ? 'active' : ''; ?>" onclick="switchTab('videos')">
-            <span class="material-icons">play_circle</span>
+            <span class="mi mi-play_circle"></span>
             <span>Videos</span>
         </button>
         <button class="tab-button <?php echo $activeTab == 'books' ? 'active' : ''; ?>" onclick="switchTab('books')">
-            <span class="material-icons">menu_book</span>
+            <span class="mi mi-menu_book"></span>
             <span>Books</span>
         </button>
         <button class="tab-button <?php echo $activeTab == 'gallery' ? 'active' : ''; ?>" onclick="switchTab('gallery')">
-            <span class="material-icons">photo_library</span>
+            <span class="mi mi-photo_library"></span>
             <span>Gallery</span>
         </button>
         <button class="tab-button <?php echo $activeTab == 'history' ? 'active' : ''; ?>" onclick="switchTab('history')">
-            <span class="material-icons">history_edu</span>
+            <span class="mi mi-history_edu"></span>
             <span>History</span>
         </button>
         <button class="tab-button <?php echo $activeTab == 'performers' ? 'active' : ''; ?>" onclick="switchTab('performers')">
-            <span class="material-icons">emoji_events</span>
+            <span class="mi mi-emoji_events"></span>
             <span>Top Performers</span>
         </button>
         <button class="tab-button <?php echo $activeTab == 'awards' ? 'active' : ''; ?>" onclick="switchTab('awards')">
-            <span class="material-icons">military_tech</span>
+            <span class="mi mi-military_tech"></span>
             <span>Awards</span>
         </button>
     </div>
@@ -627,7 +627,7 @@ include 'includes/header.php';
         <!-- Add Video Form -->
         <div class="resource-card">
             <h3 style="margin: 0 0 20px 0; display: flex; align-items: center; gap: 8px;">
-                <span class="material-icons" style="color: #1976d2;">add_circle</span>
+                <span class="mi mi-add_circle" style="color: #1976d2;"></span>
                 Add New Video
             </h3>
             
@@ -663,7 +663,7 @@ include 'includes/header.php';
                         <div style="display: flex; gap: 8px; margin-bottom: 8px;">
                             <input type="file" id="thumbnail_file" accept="image/*" class="form-control" style="flex: 1;" onchange="uploadFile(this, 'thumbnail_url', 'video_thumbnail')">
                             <button type="button" class="btn-edit" onclick="document.getElementById('thumbnail_file').value=''; document.getElementById('thumbnail_url').value=''; document.getElementById('thumbnail_preview').style.display='none';">
-                                <span class="material-icons" style="font-size: 16px;">clear</span>
+                                <span class="mi mi-clear" style="font-size: 16px;"></span>
                             </button>
                         </div>
                         <input type="url" name="thumbnail_url" id="thumbnail_url" class="form-control" placeholder="Or paste URL: https://example.com/thumbnail.jpg">
@@ -675,7 +675,7 @@ include 'includes/header.php';
                 </div>
                 
                 <button type="submit" class="btn-primary">
-                    <span class="material-icons">save</span>
+                    <span class="mi mi-save"></span>
                     Add Video
                 </button>
             </form>
@@ -715,7 +715,7 @@ include 'includes/header.php';
                                     <input type="hidden" name="action" value="delete_video">
                                     <input type="hidden" name="id" value="<?php echo $video['id']; ?>">
                                     <button type="submit" class="btn-danger">
-                                        <span class="material-icons" style="font-size: 16px;">delete</span>
+                                        <span class="mi mi-delete" style="font-size: 16px;"></span>
                                         Delete
                                     </button>
                                 </form>
@@ -734,7 +734,7 @@ include 'includes/header.php';
         <!-- Add Book Form -->
         <div class="resource-card">
             <h3 style="margin: 0 0 20px 0; display: flex; align-items: center; gap: 8px;">
-                <span class="material-icons" style="color: #1976d2;">add_circle</span>
+                <span class="mi mi-add_circle" style="color: #1976d2;"></span>
                 Add New Book/Document
             </h3>
             
@@ -764,7 +764,7 @@ include 'includes/header.php';
                         <div style="display: flex; gap: 8px; margin-bottom: 8px;">
                             <input type="file" id="book_file" accept=".pdf,.doc,.docx,.epub,.txt" class="form-control" style="flex: 1;" onchange="uploadFile(this, 'file_url', 'book')">
                             <button type="button" class="btn-edit" onclick="document.getElementById('book_file').value=''; document.getElementById('file_url').value=''; document.getElementById('file_size').value='';">
-                                <span class="material-icons" style="font-size: 16px;">clear</span>
+                                <span class="mi mi-clear" style="font-size: 16px;"></span>
                             </button>
                         </div>
                         <input type="url" name="file_url" id="file_url" class="form-control" placeholder="Or paste URL: https://example.com/book.pdf">
@@ -802,7 +802,7 @@ include 'includes/header.php';
                 </div>
                 
                 <button type="submit" class="btn-primary">
-                    <span class="material-icons">save</span>
+                    <span class="mi mi-save"></span>
                     Add Book
                 </button>
             </form>
@@ -844,7 +844,7 @@ include 'includes/header.php';
                                     <input type="hidden" name="action" value="delete_book">
                                     <input type="hidden" name="id" value="<?php echo $book['id']; ?>">
                                     <button type="submit" class="btn-danger">
-                                        <span class="material-icons" style="font-size: 16px;">delete</span>
+                                        <span class="mi mi-delete" style="font-size: 16px;"></span>
                                         Delete
                                     </button>
                                 </form>
@@ -863,7 +863,7 @@ include 'includes/header.php';
         <!-- Add Gallery Photo Form -->
         <div class="resource-card">
             <h3 style="margin: 0 0 20px 0; display: flex; align-items: center; gap: 8px;">
-                <span class="material-icons" style="color: #1976d2;">add_circle</span>
+                <span class="mi mi-add_circle" style="color: #1976d2;"></span>
                 Add New Gallery Photo
             </h3>
             
@@ -893,7 +893,7 @@ include 'includes/header.php';
                         <div style="display: flex; gap: 8px; margin-bottom: 8px;">
                             <input type="file" id="gallery_file" accept="image/*" class="form-control" style="flex: 1;" onchange="uploadFile(this, 'image_url', 'image')">
                             <button type="button" class="btn-edit" onclick="document.getElementById('gallery_file').value=''; document.getElementById('image_url').value=''; document.getElementById('gallery_preview').style.display='none';">
-                                <span class="material-icons" style="font-size: 16px;">clear</span>
+                                <span class="mi mi-clear" style="font-size: 16px;"></span>
                             </button>
                         </div>
                         <input type="url" name="image_url" id="image_url" class="form-control" placeholder="Or paste URL: https://example.com/photo.jpg">
@@ -910,7 +910,7 @@ include 'includes/header.php';
                 </div>
                 
                 <button type="submit" class="btn-primary">
-                    <span class="material-icons">save</span>
+                    <span class="mi mi-save"></span>
                     Add Photo
                 </button>
             </form>
@@ -952,7 +952,7 @@ include 'includes/header.php';
                                     <input type="hidden" name="action" value="delete_gallery">
                                     <input type="hidden" name="id" value="<?php echo $photo['id']; ?>">
                                     <button type="submit" class="btn-danger">
-                                        <span class="material-icons" style="font-size: 16px;">delete</span>
+                                        <span class="mi mi-delete" style="font-size: 16px;"></span>
                                         Delete
                                     </button>
                                 </form>
@@ -971,7 +971,7 @@ include 'includes/header.php';
         <!-- Add History Entry Form -->
         <div class="resource-card">
             <h3 style="margin: 0 0 20px 0; display: flex; align-items: center; gap: 8px;">
-                <span class="material-icons" style="color: #1976d2;">add_circle</span>
+                <span class="mi mi-add_circle" style="color: #1976d2;"></span>
                 Add New History Entry
             </h3>
             
@@ -1006,7 +1006,7 @@ include 'includes/header.php';
                     <div style="display: flex; gap: 8px; margin-bottom: 8px;">
                         <input type="file" id="history_file" accept="image/*" class="form-control" style="flex: 1;" onchange="uploadFile(this, 'history_image_url', 'image')">
                         <button type="button" class="btn-edit" onclick="document.getElementById('history_file').value=''; document.getElementById('history_image_url').value=''; document.getElementById('history_preview').style.display='none';">
-                            <span class="material-icons" style="font-size: 16px;">clear</span>
+                            <span class="mi mi-clear" style="font-size: 16px;"></span>
                         </button>
                     </div>
                     <input type="url" name="image_url" id="history_image_url" class="form-control" placeholder="Or paste URL: https://example.com/history-photo.jpg">
@@ -1017,7 +1017,7 @@ include 'includes/header.php';
                 </div>
                 
                 <button type="submit" class="btn-primary">
-                    <span class="material-icons">save</span>
+                    <span class="mi mi-save"></span>
                     Add History Entry
                 </button>
             </form>
@@ -1057,7 +1057,7 @@ include 'includes/header.php';
                                     <input type="hidden" name="action" value="delete_history">
                                     <input type="hidden" name="id" value="<?php echo $item['id']; ?>">
                                     <button type="submit" class="btn-danger">
-                                        <span class="material-icons" style="font-size: 16px;">delete</span>
+                                        <span class="mi mi-delete" style="font-size: 16px;"></span>
                                         Delete
                                     </button>
                                 </form>
@@ -1076,7 +1076,7 @@ include 'includes/header.php';
         <!-- Add Top Performer Form -->
         <div class="resource-card">
             <h3 style="margin: 0 0 20px 0; display: flex; align-items: center; gap: 8px;">
-                <span class="material-icons" style="color: #1976d2;">add_circle</span>
+                <span class="mi mi-add_circle" style="color: #1976d2;"></span>
                 Add New Top Performer
             </h3>
             
@@ -1138,7 +1138,7 @@ include 'includes/header.php';
                         <div style="display: flex; gap: 8px; margin-bottom: 8px;">
                             <input type="file" id="performer_file" accept="image/*" class="form-control" style="flex: 1;" onchange="uploadFile(this, 'photo_url', 'image')">
                             <button type="button" class="btn-edit" onclick="document.getElementById('performer_file').value=''; document.getElementById('photo_url').value=''; document.getElementById('performer_preview').style.display='none';">
-                                <span class="material-icons" style="font-size: 16px;">clear</span>
+                                <span class="mi mi-clear" style="font-size: 16px;"></span>
                             </button>
                         </div>
                         <input type="url" name="photo_url" id="photo_url" class="form-control" placeholder="Or paste URL: https://example.com/student-photo.jpg">
@@ -1155,7 +1155,7 @@ include 'includes/header.php';
                 </div>
                 
                 <button type="submit" class="btn-primary">
-                    <span class="material-icons">save</span>
+                    <span class="mi mi-save"></span>
                     Add Top Performer
                 </button>
             </form>
@@ -1205,7 +1205,7 @@ include 'includes/header.php';
                                     <input type="hidden" name="action" value="delete_performer">
                                     <input type="hidden" name="id" value="<?php echo $performer['id']; ?>">
                                     <button type="submit" class="btn-danger">
-                                        <span class="material-icons" style="font-size: 16px;">delete</span>
+                                        <span class="mi mi-delete" style="font-size: 16px;"></span>
                                         Delete
                                     </button>
                                 </form>
@@ -1224,7 +1224,7 @@ include 'includes/header.php';
         <!-- Add Award Form -->
         <div class="resource-card">
             <h3 style="margin: 0 0 20px 0; display: flex; align-items: center; gap: 8px;">
-                <span class="material-icons" style="color: #1976d2;">add_circle</span>
+                <span class="mi mi-add_circle" style="color: #1976d2;"></span>
                 Add New Award
             </h3>
             
@@ -1266,7 +1266,7 @@ include 'includes/header.php';
                         <div style="display: flex; gap: 8px; margin-bottom: 8px;">
                             <input type="file" id="award_image_file" accept="image/*" class="form-control" style="flex: 1;" onchange="uploadFile(this, 'award_image_url', 'image')">
                             <button type="button" class="btn-edit" onclick="document.getElementById('award_image_file').value=''; document.getElementById('award_image_url').value=''; document.getElementById('award_image_preview').style.display='none';">
-                                <span class="material-icons" style="font-size: 16px;">clear</span>
+                                <span class="mi mi-clear" style="font-size: 16px;"></span>
                             </button>
                         </div>
                         <input type="url" name="image_url" id="award_image_url" class="form-control" placeholder="Or paste URL: https://example.com/trophy.jpg">
@@ -1281,7 +1281,7 @@ include 'includes/header.php';
                         <div style="display: flex; gap: 8px; margin-bottom: 8px;">
                             <input type="file" id="certificate_file" accept=".pdf,image/*" class="form-control" style="flex: 1;" onchange="uploadFile(this, 'certificate_url', 'certificate')">
                             <button type="button" class="btn-edit" onclick="document.getElementById('certificate_file').value=''; document.getElementById('certificate_url').value='';">
-                                <span class="material-icons" style="font-size: 16px;">clear</span>
+                                <span class="mi mi-clear" style="font-size: 16px;"></span>
                             </button>
                         </div>
                         <input type="url" name="certificate_url" id="certificate_url" class="form-control" placeholder="Or paste URL: https://example.com/certificate.pdf">
@@ -1296,7 +1296,7 @@ include 'includes/header.php';
                 </div>
                 
                 <button type="submit" class="btn-primary">
-                    <span class="material-icons">save</span>
+                    <span class="mi mi-save"></span>
                     Add Award
                 </button>
             </form>
@@ -1338,7 +1338,7 @@ include 'includes/header.php';
                                     <input type="hidden" name="action" value="delete_award">
                                     <input type="hidden" name="id" value="<?php echo $award['id']; ?>">
                                     <button type="submit" class="btn-danger">
-                                        <span class="material-icons" style="font-size: 16px;">delete</span>
+                                        <span class="mi mi-delete" style="font-size: 16px;"></span>
                                         Delete
                                     </button>
                                 </form>
@@ -1444,7 +1444,7 @@ function showMessage(message, type) {
     const alert = document.createElement('div');
     alert.className = 'alert alert-' + type;
     alert.innerHTML = `
-        <span class="material-icons">${type === 'success' ? 'check_circle' : 'error'}</span>
+        <span class="mi mi-${type === 'success' ? 'check_circle' : 'error'}"></span>
         <span>${message}</span>
     `;
     

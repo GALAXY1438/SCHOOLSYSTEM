@@ -180,7 +180,7 @@ require_once 'includes/header.php';
     margin-bottom: 24px;
 }
 
-.info-box .material-icons {
+.info-box .mi {
     color: #1976d2;
     vertical-align: middle;
     margin-right: 8px;
@@ -194,7 +194,7 @@ require_once 'includes/header.php';
     margin-bottom: 24px;
 }
 
-.warning-box .material-icons {
+.warning-box .mi {
     color: #f57c00;
     vertical-align: middle;
     margin-right: 8px;
@@ -305,7 +305,7 @@ tr:hover {
     color: #9aa0a6;
 }
 
-.empty-state .material-icons {
+.empty-state .mi {
     font-size: 64px;
     display: block;
     margin-bottom: 16px;
@@ -315,7 +315,7 @@ tr:hover {
 
 <?php if ($message): ?>
 <div class="alert <?php echo $message_type; ?>">
-    <span class="material-icons"><?php echo $message_type == 'success' ? 'check_circle' : 'error'; ?></span>
+    <span class="mi <?php echo 'mi-' . ($message_type == 'success' ? 'check_circle' : 'error'); ?>"></span>
     <span><?php echo htmlspecialchars($message); ?></span>
 </div>
 <?php endif; ?>
@@ -328,14 +328,14 @@ tr:hover {
         </div>
         <div class="card-body">
             <div class="info-box">
-                <span class="material-icons">info</span>
+                <span class="mi mi-info"></span>
                 <span>Create a complete backup of your database. This includes all users, students, teachers, classes, and system data.</span>
             </div>
             
             <form method="POST">
                 <input type="hidden" name="action" value="create_backup">
                 <button type="submit" class="material-btn" style="background: #2e7d32; color: white;">
-                    <span class="material-icons">backup</span>
+                    <span class="mi mi-backup"></span>
                     <span>Create Backup Now</span>
                 </button>
             </form>
@@ -350,13 +350,13 @@ tr:hover {
         </div>
         <div class="card-body">
             <div class="warning-box">
-                <span class="material-icons">warning</span>
+                <span class="mi mi-warning"></span>
                 <span><strong>Warning:</strong> Restoring a backup will replace all current data with the backup data. This action cannot be undone. Please create a backup before restoring.</span>
             </div>
             
             <?php if (empty($backups)): ?>
             <div class="empty-state">
-                <span class="material-icons">folder_open</span>
+                <span class="mi mi-folder_open"></span>
                 <p>No backups found. Create your first backup to get started.</p>
             </div>
             <?php else: ?>
@@ -375,7 +375,7 @@ tr:hover {
                         <tr>
                             <td>
                                 <div style="display: flex; align-items: center; gap: 8px;">
-                                    <span class="material-icons" style="color: #1976d2;">description</span>
+                                    <span class="mi mi-description" style="color: #1976d2;"></span>
                                     <span style="font-weight: 500;"><?php echo htmlspecialchars($backup['filename']); ?></span>
                                 </div>
                             </td>
@@ -383,15 +383,15 @@ tr:hover {
                             <td><?php echo number_format($backup['size'] / 1024, 2); ?> KB</td>
                             <td>
                                 <a href="?download=<?php echo urlencode($backup['filename']); ?>" class="action-btn download">
-                                    <span class="material-icons" style="font-size: 16px;">download</span>
+                                    <span class="mi mi-download" style="font-size: 16px;"></span>
                                     <span>Download</span>
                                 </a>
                                 <button class="action-btn restore" onclick="confirmRestore('<?php echo htmlspecialchars($backup['filename']); ?>')">
-                                    <span class="material-icons" style="font-size: 16px;">restore</span>
+                                    <span class="mi mi-restore" style="font-size: 16px;"></span>
                                     <span>Restore</span>
                                 </button>
                                 <button class="action-btn delete" onclick="confirmDelete('<?php echo htmlspecialchars($backup['filename']); ?>')">
-                                    <span class="material-icons" style="font-size: 16px;">delete</span>
+                                    <span class="mi mi-delete" style="font-size: 16px;"></span>
                                     <span>Delete</span>
                                 </button>
                             </td>

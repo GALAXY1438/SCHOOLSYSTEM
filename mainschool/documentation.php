@@ -67,7 +67,7 @@ $total_parents  = $db->query("SELECT COUNT(*) FROM users WHERE role='parent'  AN
     letter-spacing: 1px;
     color: rgba(255,255,255,.4);
 }
-.doc-sidebar nav .material-icons { font-size: 18px; opacity: .8; }
+.doc-sidebar nav .mi { font-size: 18px; opacity: .8; }
 
 .doc-content {
     flex: 1;
@@ -157,7 +157,7 @@ $total_parents  = $db->query("SELECT COUNT(*) FROM users WHERE role='parent'  AN
     box-shadow: 0 1px 4px rgba(0,0,0,.1);
     display: flex; gap: 12px;
 }
-.feat-card .material-icons { font-size: 28px; flex-shrink: 0; margin-top: 2px; }
+.feat-card .mi { font-size: 28px; flex-shrink: 0; margin-top: 2px; }
 .feat-card h4 { margin: 0 0 5px; font-size: 14px; font-weight: 600; color: #202124; }
 .feat-card p  { margin: 0; font-size: 12px; color: #5f6368; line-height: 1.6; }
 
@@ -181,7 +181,7 @@ $total_parents  = $db->query("SELECT COUNT(*) FROM users WHERE role='parent'  AN
 .doc-note.warning { background: #fff3e0; color: #bf360c; border-left: 4px solid #f57c00; }
 .doc-note.success { background: #e8f5e9; color: #1b5e20; border-left: 4px solid #4caf50; }
 .doc-note.danger  { background: #ffebee; color: #b71c1c; border-left: 4px solid #f44336; }
-.doc-note .material-icons { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+.doc-note .mi { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
 
 /* ── Print ───────────────────────────────────────────────────────────────── */
 @media print {
@@ -201,46 +201,46 @@ $total_parents  = $db->query("SELECT COUNT(*) FROM users WHERE role='parent'  AN
 <!-- ── Sidebar ── -->
 <div class="doc-sidebar">
     <div class="doc-sidebar-header">
-        <h3>📘 Documentation</h3>
+        <h3>Documentation</h3>
         <p>School Management System</p>
     </div>
     <nav>
         <div class="section-label">Overview</div>
-        <a href="#overview"><span class="material-icons">home</span> System Overview</a>
-        <a href="#portals"><span class="material-icons">account_circle</span> User Portals</a>
-        <a href="#urls"><span class="material-icons">link</span> Login URLs</a>
+        <a href="#overview"><span class="mi mi-home"></span> System Overview</a>
+        <a href="#portals"><span class="mi mi-account_circle"></span> User Portals</a>
+        <a href="#urls"><span class="mi mi-link"></span> Login URLs</a>
 
         <div class="section-label">Admin Portal</div>
-        <a href="#dashboard"><span class="material-icons">dashboard</span> Dashboard</a>
-        <a href="#students"><span class="material-icons">groups</span> Students</a>
-        <a href="#teachers"><span class="material-icons">school</span> Teachers & Staff</a>
-        <a href="#parents"><span class="material-icons">family_restroom</span> Parents</a>
-        <a href="#classes"><span class="material-icons">class</span> Classes & Grades</a>
-        <a href="#exams"><span class="material-icons">quiz</span> Exams & Results</a>
-        <a href="#finance"><span class="material-icons">account_balance_wallet</span> Finance & Fees</a>
-        <a href="#attendance"><span class="material-icons">how_to_reg</span> Attendance</a>
-        <a href="#timetable"><span class="material-icons">schedule</span> Timetable</a>
-        <a href="#sms"><span class="material-icons">sms</span> SMS & Communication</a>
-        <a href="#reports"><span class="material-icons">assessment</span> Reports & Prints</a>
-        <a href="#settings"><span class="material-icons">settings</span> Settings</a>
-        <a href="#backup"><span class="material-icons">backup</span> Backup & Recovery</a>
+        <a href="#dashboard"><span class="mi mi-dashboard"></span> Dashboard</a>
+        <a href="#students"><span class="mi mi-groups"></span> Students</a>
+        <a href="#teachers"><span class="mi mi-school"></span> Teachers & Staff</a>
+        <a href="#parents"><span class="mi mi-family_restroom"></span> Parents</a>
+        <a href="#classes"><span class="mi mi-class"></span> Classes & Grades</a>
+        <a href="#exams"><span class="mi mi-quiz"></span> Exams & Results</a>
+        <a href="#finance"><span class="mi mi-account_balance_wallet"></span> Finance & Fees</a>
+        <a href="#attendance"><span class="mi mi-how_to_reg"></span> Attendance</a>
+        <a href="#timetable"><span class="mi mi-schedule"></span> Timetable</a>
+        <a href="#sms"><span class="mi mi-sms"></span> SMS & Communication</a>
+        <a href="#reports"><span class="mi mi-assessment"></span> Reports & Prints</a>
+        <a href="#settings"><span class="mi mi-settings"></span> Settings</a>
+        <a href="#backup"><span class="mi mi-backup"></span> Backup & Recovery</a>
 
         <div class="section-label">Other Portals</div>
-        <a href="#teacher-portal"><span class="material-icons">cast_for_education</span> Teacher Portal</a>
-        <a href="#parent-portal"><span class="material-icons">person</span> Parent Portal</a>
-        <a href="#superadmin"><span class="material-icons">admin_panel_settings</span> Super Admin</a>
+        <a href="#teacher-portal"><span class="mi mi-cast_for_education"></span> Teacher Portal</a>
+        <a href="#parent-portal"><span class="mi mi-person"></span> Parent Portal</a>
+        <a href="#superadmin"><span class="mi mi-admin_panel_settings"></span> Super Admin</a>
 
         <div class="section-label">Technical</div>
-        <a href="#pwa"><span class="material-icons">install_mobile</span> PWA & Mobile</a>
-        <a href="#security"><span class="material-icons">security</span> Security</a>
-        <a href="#troubleshoot"><span class="material-icons">build</span> Troubleshooting</a>
+        <a href="#pwa"><span class="mi mi-install_mobile"></span> PWA & Mobile</a>
+        <a href="#security"><span class="mi mi-security"></span> Security</a>
+        <a href="#troubleshoot"><span class="mi mi-build"></span> Troubleshooting</a>
 
         <div style="padding:16px 20px;margin-top:8px;">
             <a href="super_admin_dashboard.php" style="display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.15);padding:10px 14px;border-radius:6px;color:white;text-decoration:none;font-size:13px;">
-                <span class="material-icons" style="font-size:18px;">arrow_back</span> Back to Dashboard
+                <span class="mi mi-arrow_back" style="font-size:18px;"></span> Back to Dashboard
             </a>
-            <button onclick="window.print()" style="width:100%;margin-top:8px;display:flex;align-items:center;gap:8px;justify-content:center;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);padding:10px 14px;border-radius:6px;color:white;font-size:13px;cursor:pointer;font-family:'Roboto',sans-serif;">
-                <span class="material-icons" style="font-size:18px;">print</span> Print Docs
+            <button onclick="window.print()" style="width:100%;margin-top:8px;display:flex;align-items:center;gap:8px;justify-content:center;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);padding:10px 14px;border-radius:6px;color:white;font-size:13px;cursor:pointer;font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;">
+                <span class="mi mi-print" style="font-size:18px;"></span> Print Docs
             </button>
         </div>
     </nav>
@@ -251,16 +251,16 @@ $total_parents  = $db->query("SELECT COUNT(*) FROM users WHERE role='parent'  AN
 
 <!-- Hero -->
 <div class="doc-hero">
-    <span class="material-icons doc-hero-icon">menu_book</span>
+    <span class="mi doc-hero-icon mi-menu_book"></span>
     <div style="flex:1;">
         <h1>School Management System — User Guide</h1>
         <p>Complete documentation covering all modules, portals, and features of the system.<br>
            School: <strong><?php echo htmlspecialchars($school['school_name'] ?? 'Your School'); ?></strong></p>
         <div class="doc-hero-meta">
-            <span><span class="material-icons" style="font-size:14px;">groups</span> <?php echo number_format($total_students); ?> Students</span>
-            <span><span class="material-icons" style="font-size:14px;">school</span> <?php echo number_format($total_teachers); ?> Teachers</span>
-            <span><span class="material-icons" style="font-size:14px;">family_restroom</span> <?php echo number_format($total_parents); ?> Parents</span>
-            <span><span class="material-icons" style="font-size:14px;">event</span> <?php echo date('F Y'); ?></span>
+            <span><span class="mi mi-groups" style="font-size:14px;"></span> <?php echo number_format($total_students); ?> Students</span>
+            <span><span class="mi mi-school" style="font-size:14px;"></span> <?php echo number_format($total_teachers); ?> Teachers</span>
+            <span><span class="mi mi-family_restroom" style="font-size:14px;"></span> <?php echo number_format($total_parents); ?> Parents</span>
+            <span><span class="mi mi-event" style="font-size:14px;"></span> <?php echo date('F Y'); ?></span>
         </div>
     </div>
 </div>
@@ -269,7 +269,7 @@ $total_parents  = $db->query("SELECT COUNT(*) FROM users WHERE role='parent'  AN
      SECTION 1 — OVERVIEW
      ═══════════════════════════════════════════════════════════════════════ -->
 <div class="doc-section" id="overview">
-    <h2 class="doc-h1"><span class="material-icons" style="color:#0d47a1;">info</span> 1. System Overview</h2>
+    <h2 class="doc-h1"><span class="mi mi-info" style="color:#0d47a1;"></span> 1. System Overview</h2>
 
     <p class="doc-p">
         The <strong>School Management System (SMS)</strong> is a comprehensive web-based platform built on PHP and MySQL,
@@ -279,35 +279,35 @@ $total_parents  = $db->query("SELECT COUNT(*) FROM users WHERE role='parent'  AN
 
     <div class="feat-grid">
         <div class="feat-card">
-            <span class="material-icons" style="color:#1976d2;">groups</span>
+            <span class="mi mi-groups" style="color:#1976d2;"></span>
             <div><h4>Student Management</h4><p>Enrollment, profiles, academic records, attendance tracking, and promotion</p></div>
         </div>
         <div class="feat-card">
-            <span class="material-icons" style="color:#2e7d32;">school</span>
+            <span class="mi mi-school" style="color:#2e7d32;"></span>
             <div><h4>Teacher Portal</h4><p>Class management, attendance marking, grade entry, homework, and parent chat</p></div>
         </div>
         <div class="feat-card">
-            <span class="material-icons" style="color:#f57c00;">family_restroom</span>
+            <span class="mi mi-family_restroom" style="color:#f57c00;"></span>
             <div><h4>Parent Portal</h4><p>View children's results, attendance, fee balances, assignments, and communicate with teachers</p></div>
         </div>
         <div class="feat-card">
-            <span class="material-icons" style="color:#6a1b9a;">quiz</span>
+            <span class="mi mi-quiz" style="color:#6a1b9a;"></span>
             <div><h4>Exams & Results</h4><p>Create exams, enter marks, publish results, generate report cards and merit lists</p></div>
         </div>
         <div class="feat-card">
-            <span class="material-icons" style="color:#00695c;">account_balance_wallet</span>
+            <span class="mi mi-account_balance_wallet" style="color:#00695c;"></span>
             <div><h4>Finance</h4><p>Fee structures, payment tracking, M-Pesa integration, statements, and receipts</p></div>
         </div>
         <div class="feat-card">
-            <span class="material-icons" style="color:#c62828;">sms</span>
+            <span class="mi mi-sms" style="color:#c62828;"></span>
             <div><h4>SMS Communication</h4><p>Bulk SMS to parents/teachers, fee reminders, exam results, and daily backup reminders</p></div>
         </div>
         <div class="feat-card">
-            <span class="material-icons" style="color:#283593;">assessment</span>
+            <span class="mi mi-assessment" style="color:#283593;"></span>
             <div><h4>Reports & Analytics</h4><p>Report cards, transcripts, merit lists, subject analysis, fee statements, and attendance reports</p></div>
         </div>
         <div class="feat-card">
-            <span class="material-icons" style="color:#37474f;">backup</span>
+            <span class="mi mi-backup" style="color:#37474f;"></span>
             <div><h4>Backup & Security</h4><p>One-click database backup, daily SMS reminder, role-based access control, and finance access key</p></div>
         </div>
     </div>
@@ -317,27 +317,27 @@ $total_parents  = $db->query("SELECT COUNT(*) FROM users WHERE role='parent'  AN
      SECTION 2 — PORTALS
      ═══════════════════════════════════════════════════════════════════════ -->
 <div class="doc-section" id="portals">
-    <h2 class="doc-h1"><span class="material-icons" style="color:#0d47a1;">account_circle</span> 2. User Portals & Roles</h2>
+    <h2 class="doc-h1"><span class="mi mi-account_circle" style="color:#0d47a1;"></span> 2. User Portals & Roles</h2>
 
     <p class="doc-p">The system has four distinct portals, each for a different user type:</p>
 
     <div class="doc-card" style="border-left-color:#1976d2;">
-        <h3 class="doc-h3"><span class="material-icons" style="color:#1976d2;">admin_panel_settings</span> Super Admin</h3>
+        <h3 class="doc-h3"><span class="mi mi-admin_panel_settings" style="color:#1976d2;"></span> Super Admin</h3>
         <p class="doc-p">The highest level of access. Manages everything in the school including students, teachers, finance, exams, settings, and system configuration. Only one or few users should have this role.</p>
     </div>
 
     <div class="doc-card green">
-        <h3 class="doc-h3"><span class="material-icons" style="color:#2e7d32;">cast_for_education</span> Teacher</h3>
+        <h3 class="doc-h3"><span class="mi mi-cast_for_education" style="color:#2e7d32;"></span> Teacher</h3>
         <p class="doc-p">Accesses their own dashboard showing assigned classes, students, and subjects. Can mark attendance, enter exam marks, assign homework, view their timetable, and chat with parents.</p>
     </div>
 
     <div class="doc-card orange">
-        <h3 class="doc-h3"><span class="material-icons" style="color:#f57c00;">family_restroom</span> Parent / Guardian</h3>
+        <h3 class="doc-h3"><span class="mi mi-family_restroom" style="color:#f57c00;"></span> Parent / Guardian</h3>
         <p class="doc-p">Accesses the parent portal to monitor their children's performance. Can view results, attendance, fee balances, assignments, and communicate with teachers via chat.</p>
     </div>
 
     <div class="doc-card purple">
-        <h3 class="doc-h3"><span class="material-icons" style="color:#6a1b9a;">security</span> System Admin (superadmin portal)</h3>
+        <h3 class="doc-h3"><span class="mi mi-security" style="color:#6a1b9a;"></span> System Admin (superadmin portal)</h3>
         <p class="doc-p">A separate portal at <code class="url-code">/superadmin/</code> for managing multiple schools, SMS API credentials, payment API, and SMS credit recharging across all schools.</p>
     </div>
 </div>
@@ -346,10 +346,10 @@ $total_parents  = $db->query("SELECT COUNT(*) FROM users WHERE role='parent'  AN
      SECTION 3 — LOGIN URLS
      ═══════════════════════════════════════════════════════════════════════ -->
 <div class="doc-section" id="urls">
-    <h2 class="doc-h1"><span class="material-icons" style="color:#0d47a1;">link</span> 3. Login URLs</h2>
+    <h2 class="doc-h1"><span class="mi mi-link" style="color:#0d47a1;"></span> 3. Login URLs</h2>
 
     <div class="doc-note info">
-        <span class="material-icons">info</span>
+        <span class="mi mi-info"></span>
         Replace <code>localhost/schoolmanagementsystem</code> with your actual domain when deployed online.
     </div>
 
@@ -399,12 +399,12 @@ $total_parents  = $db->query("SELECT COUNT(*) FROM users WHERE role='parent'  AN
      SECTION 4 — DASHBOARD
      ═══════════════════════════════════════════════════════════════════════ -->
 <div class="doc-section" id="dashboard">
-    <h2 class="doc-h1"><span class="material-icons" style="color:#0d47a1;">dashboard</span> 4. Admin Dashboard</h2>
+    <h2 class="doc-h1"><span class="mi mi-dashboard" style="color:#0d47a1;"></span> 4. Admin Dashboard</h2>
 
     <p class="doc-p">The admin dashboard (<code class="url-code">super_admin_dashboard.php</code>) is the main control centre for the super admin. It provides a real-time overview of the school.</p>
 
     <div class="doc-card">
-        <h3 class="doc-h3"><span class="material-icons" style="color:#1976d2;">bar_chart</span> Statistics Cards</h3>
+        <h3 class="doc-h3"><span class="mi mi-bar_chart" style="color:#1976d2;"></span> Statistics Cards</h3>
         <ul>
             <li class="doc-li"><strong>Total Users</strong> — all active user accounts</li>
             <li class="doc-li"><strong>Teachers</strong> — active teaching staff count</li>
@@ -415,22 +415,22 @@ $total_parents  = $db->query("SELECT COUNT(*) FROM users WHERE role='parent'  AN
     </div>
 
     <div class="doc-card green">
-        <h3 class="doc-h3"><span class="material-icons" style="color:#2e7d32;">speed</span> Quick Action Cards</h3>
+        <h3 class="doc-h3"><span class="mi mi-speed" style="color:#2e7d32;"></span> Quick Action Cards</h3>
         <p class="doc-p">Shortcut cards for the most-used areas: Manage Students, Teachers, Classes, Finance, Reports, Timetable, Payment Settings, School Resources.</p>
     </div>
 
     <div class="doc-card orange">
-        <h3 class="doc-h3"><span class="material-icons" style="color:#f57c00;">warning</span> Daily Backup Banner</h3>
+        <h3 class="doc-h3"><span class="mi mi-warning" style="color:#f57c00;"></span> Daily Backup Banner</h3>
         <p class="doc-p">If no backup has been created today, an orange banner appears at the top of the dashboard with a direct "Backup Now" link. This disappears once a backup is made.</p>
     </div>
 
     <div class="doc-card purple">
-        <h3 class="doc-h3"><span class="material-icons" style="color:#6a1b9a;">analytics</span> Analytics Charts</h3>
+        <h3 class="doc-h3"><span class="mi mi-analytics" style="color:#6a1b9a;"></span> Analytics Charts</h3>
         <p class="doc-p">Six charts show: user distribution by role (pie), status distribution (doughnut), students per class (bar), user registration trend (line), student enrollment trend (area), and user growth by role (stacked bar).</p>
     </div>
 
     <div class="doc-card teal">
-        <h3 class="doc-h3"><span class="material-icons" style="color:#00695c;">install_mobile</span> Install App Button (PWA)</h3>
+        <h3 class="doc-h3"><span class="mi mi-install_mobile" style="color:#00695c;"></span> Install App Button (PWA)</h3>
         <p class="doc-p">The dashboard shows an "Install App" button when the browser supports installation. Click it to add the system to your home screen for app-like access on any device.</p>
     </div>
 </div>
@@ -439,12 +439,12 @@ $total_parents  = $db->query("SELECT COUNT(*) FROM users WHERE role='parent'  AN
      SECTION 5 — STUDENTS
      ═══════════════════════════════════════════════════════════════════════ -->
 <div class="doc-section" id="students">
-    <h2 class="doc-h1"><span class="material-icons" style="color:#0d47a1;">groups</span> 5. Student Management</h2>
+    <h2 class="doc-h1"><span class="mi mi-groups" style="color:#0d47a1;"></span> 5. Student Management</h2>
 
     <p class="doc-p">Access via <strong>Sidebar → Students</strong> or <code class="url-code">students.php</code></p>
 
     <div class="doc-card">
-        <h3 class="doc-h3"><span class="material-icons" style="color:#1976d2;">person_add</span> Adding a Student</h3>
+        <h3 class="doc-h3"><span class="mi mi-person_add" style="color:#1976d2;"></span> Adding a Student</h3>
         <div class="steps">
             <div class="step"><div class="step-body"><h4>Go to Students page</h4><p>Navigate to Students from the sidebar or dashboard quick action.</p></div></div>
             <div class="step"><div class="step-body"><h4>Click "Add Student"</h4><p>Fill in first name, last name, date of birth, gender, admission number, class, and status.</p></div></div>
@@ -454,7 +454,7 @@ $total_parents  = $db->query("SELECT COUNT(*) FROM users WHERE role='parent'  AN
     </div>
 
     <div class="doc-card green">
-        <h3 class="doc-h3"><span class="material-icons" style="color:#2e7d32;">manage_accounts</span> Student Actions</h3>
+        <h3 class="doc-h3"><span class="mi mi-manage_accounts" style="color:#2e7d32;"></span> Student Actions</h3>
         <ul>
             <li class="doc-li"><strong>View Profile</strong> — Full student details, admission info, linked parents</li>
             <li class="doc-li"><strong>Edit</strong> — Update personal details, class assignment, status</li>
@@ -467,10 +467,10 @@ $total_parents  = $db->query("SELECT COUNT(*) FROM users WHERE role='parent'  AN
     </div>
 
     <div class="doc-card orange">
-        <h3 class="doc-h3"><span class="material-icons" style="color:#f57c00;">trending_up</span> Student Promotion</h3>
+        <h3 class="doc-h3"><span class="mi mi-trending_up" style="color:#f57c00;"></span> Student Promotion</h3>
         <p class="doc-p">Found under <strong>Classes → Student Promotion tab</strong>. Select a grade and academic year, then click "Promote Students". Students move to the next grade. Graduation only occurs when the selected grade is the highest grade in the system (no higher grade exists in the database).</p>
         <div class="doc-note warning">
-            <span class="material-icons">warning</span>
+            <span class="mi mi-warning"></span>
             Promotion cannot be easily undone. Always create a database backup before running bulk promotions.
         </div>
     </div>
@@ -480,12 +480,12 @@ $total_parents  = $db->query("SELECT COUNT(*) FROM users WHERE role='parent'  AN
      SECTION 6 — TEACHERS & STAFF
      ═══════════════════════════════════════════════════════════════════════ -->
 <div class="doc-section" id="teachers">
-    <h2 class="doc-h1"><span class="material-icons" style="color:#0d47a1;">school</span> 6. Teachers & Staff</h2>
+    <h2 class="doc-h1"><span class="mi mi-school" style="color:#0d47a1;"></span> 6. Teachers & Staff</h2>
 
     <p class="doc-p">Manage teaching staff via <code class="url-code">teachers.php</code> and general staff via <code class="url-code">staff.php</code>.</p>
 
     <div class="doc-card">
-        <h3 class="doc-h3"><span class="material-icons" style="color:#1976d2;">person_add</span> Adding a Teacher</h3>
+        <h3 class="doc-h3"><span class="mi mi-person_add" style="color:#1976d2;"></span> Adding a Teacher</h3>
         <div class="steps">
             <div class="step"><div class="step-body"><h4>Teachers → Add Teacher</h4><p>Enter full name, email, phone, national ID, and employee ID.</p></div></div>
             <div class="step"><div class="step-body"><h4>Create User Account</h4><p>A user account is created automatically with the teacher role, allowing portal login.</p></div></div>
@@ -494,7 +494,7 @@ $total_parents  = $db->query("SELECT COUNT(*) FROM users WHERE role='parent'  AN
     </div>
 
     <div class="doc-card green">
-        <h3 class="doc-h3"><span class="material-icons" style="color:#2e7d32;">assignment</span> Teacher Subject Assignments</h3>
+        <h3 class="doc-h3"><span class="mi mi-assignment" style="color:#2e7d32;"></span> Teacher Subject Assignments</h3>
         <p class="doc-p">Use <code class="url-code">assign_teachers_quick.php</code> for quick bulk assignment. Each teacher can be assigned to multiple classes and subjects. The teacher portal then only shows classes and students they are assigned to.</p>
     </div>
 </div>
@@ -503,24 +503,24 @@ $total_parents  = $db->query("SELECT COUNT(*) FROM users WHERE role='parent'  AN
      SECTION 7 — PARENTS
      ═══════════════════════════════════════════════════════════════════════ -->
 <div class="doc-section" id="parents">
-    <h2 class="doc-h1"><span class="material-icons" style="color:#0d47a1;">family_restroom</span> 7. Parent Management</h2>
+    <h2 class="doc-h1"><span class="mi mi-family_restroom" style="color:#0d47a1;"></span> 7. Parent Management</h2>
 
     <p class="doc-p">Manage parents via <code class="url-code">parents.php</code>. Parents are linked to students through the student_parents table.</p>
 
     <div class="doc-card">
-        <h3 class="doc-h3"><span class="material-icons" style="color:#1976d2;">send</span> Sending SMS to Parents</h3>
+        <h3 class="doc-h3"><span class="mi mi-send" style="color:#1976d2;"></span> Sending SMS to Parents</h3>
         <ul>
             <li class="doc-li"><strong>General Message</strong> — Select parents, type a message, click Send SMS</li>
             <li class="doc-li"><strong>Fee Reminder</strong> — Automatically generates a message with outstanding balance</li>
             <li class="doc-li"><strong>Exam Report</strong> — Sends exam scores summary per child</li>
         </ul>
-        <div class="doc-note info"><span class="material-icons">info</span>
+        <div class="doc-note info"><span class="mi mi-info"></span>
             The system checks SMS credits before sending. If balance is 0, sending is blocked. Recharge via Superadmin → SMS Management.
         </div>
     </div>
 
     <div class="doc-card green">
-        <h3 class="doc-h3"><span class="material-icons" style="color:#2e7d32;">visibility</span> What Parents Can See</h3>
+        <h3 class="doc-h3"><span class="mi mi-visibility" style="color:#2e7d32;"></span> What Parents Can See</h3>
         <ul>
             <li class="doc-li">Children's exam results and report cards</li>
             <li class="doc-li">Attendance records per child</li>
@@ -537,12 +537,12 @@ $total_parents  = $db->query("SELECT COUNT(*) FROM users WHERE role='parent'  AN
      SECTION 8 — CLASSES & GRADES
      ═══════════════════════════════════════════════════════════════════════ -->
 <div class="doc-section" id="classes">
-    <h2 class="doc-h1"><span class="material-icons" style="color:#0d47a1;">class</span> 8. Classes & Grades (CBC)</h2>
+    <h2 class="doc-h1"><span class="mi mi-class" style="color:#0d47a1;"></span> 8. Classes & Grades (CBC)</h2>
 
     <p class="doc-p">Access via <code class="url-code">classes.php</code>. The system is built around the CBC curriculum structure.</p>
 
     <div class="doc-card">
-        <h3 class="doc-h3"><span class="material-icons" style="color:#1976d2;">table_chart</span> CBC Grade Structure</h3>
+        <h3 class="doc-h3"><span class="mi mi-table_chart" style="color:#1976d2;"></span> CBC Grade Structure</h3>
         <ul>
             <li class="doc-li"><strong>Pre-Primary:</strong> PP1, PP2</li>
             <li class="doc-li"><strong>Lower Primary:</strong> Grade 1, 2, 3</li>
@@ -553,7 +553,7 @@ $total_parents  = $db->query("SELECT COUNT(*) FROM users WHERE role='parent'  AN
     </div>
 
     <div class="doc-card green">
-        <h3 class="doc-h3"><span class="material-icons" style="color:#2e7d32;">account_tree</span> Tabs in Classes Management</h3>
+        <h3 class="doc-h3"><span class="mi mi-account_tree" style="color:#2e7d32;"></span> Tabs in Classes Management</h3>
         <ul>
             <li class="doc-li"><strong>Grades Management</strong> — Add/edit CBC grade levels</li>
             <li class="doc-li"><strong>Streams Management</strong> — Add streams (e.g., East, West, North)</li>
@@ -567,10 +567,10 @@ $total_parents  = $db->query("SELECT COUNT(*) FROM users WHERE role='parent'  AN
      SECTION 9 — EXAMS & RESULTS
      ═══════════════════════════════════════════════════════════════════════ -->
 <div class="doc-section" id="exams">
-    <h2 class="doc-h1"><span class="material-icons" style="color:#0d47a1;">quiz</span> 9. Exams & Results</h2>
+    <h2 class="doc-h1"><span class="mi mi-quiz" style="color:#0d47a1;"></span> 9. Exams & Results</h2>
 
     <div class="doc-card">
-        <h3 class="doc-h3"><span class="material-icons" style="color:#1976d2;">add_circle</span> Creating an Exam</h3>
+        <h3 class="doc-h3"><span class="mi mi-add_circle" style="color:#1976d2;"></span> Creating an Exam</h3>
         <div class="steps">
             <div class="step"><div class="step-body"><h4>Go to Exams</h4><p>Navigate to <code class="url-code">new_exams.php</code> or <code class="url-code">exams.php</code>.</p></div></div>
             <div class="step"><div class="step-body"><h4>Create Exam</h4><p>Set exam name (e.g., Term 1 Exam 2026), type (CAT, End Term, Mid Term), academic year, and term.</p></div></div>
@@ -581,7 +581,7 @@ $total_parents  = $db->query("SELECT COUNT(*) FROM users WHERE role='parent'  AN
     </div>
 
     <div class="doc-card green">
-        <h3 class="doc-h3"><span class="material-icons" style="color:#2e7d32;">print</span> Result Reports & Printouts</h3>
+        <h3 class="doc-h3"><span class="mi mi-print" style="color:#2e7d32;"></span> Result Reports & Printouts</h3>
         <table class="url-table" style="margin-top:8px;">
             <thead><tr><th>Report</th><th>File</th></tr></thead>
             <tbody>
@@ -599,7 +599,7 @@ $total_parents  = $db->query("SELECT COUNT(*) FROM users WHERE role='parent'  AN
     </div>
 
     <div class="doc-card orange">
-        <h3 class="doc-h3"><span class="material-icons" style="color:#f57c00;">analytics</span> Exam Analytics</h3>
+        <h3 class="doc-h3"><span class="mi mi-analytics" style="color:#f57c00;"></span> Exam Analytics</h3>
         <p class="doc-p"><code class="url-code">exam_analytics.php</code> — Shows class-wide performance charts, subject pass rates, top performers, and grade distribution. Useful for identifying students who need extra support.</p>
     </div>
 </div>
@@ -608,15 +608,15 @@ $total_parents  = $db->query("SELECT COUNT(*) FROM users WHERE role='parent'  AN
      SECTION 10 — FINANCE
      ═══════════════════════════════════════════════════════════════════════ -->
 <div class="doc-section" id="finance">
-    <h2 class="doc-h1"><span class="material-icons" style="color:#0d47a1;">account_balance_wallet</span> 10. Finance & Fee Management</h2>
+    <h2 class="doc-h1"><span class="mi mi-account_balance_wallet" style="color:#0d47a1;"></span> 10. Finance & Fee Management</h2>
 
     <div class="doc-note warning">
-        <span class="material-icons">lock</span>
+        <span class="mi mi-lock"></span>
         The Finance module is protected by an access key. Default key: <strong>FINANCE2026</strong>. Change this in <code class="url-code">config/finance_config.php</code>.
     </div>
 
     <div class="doc-card">
-        <h3 class="doc-h3"><span class="material-icons" style="color:#1976d2;">list_alt</span> Fee Structure Setup</h3>
+        <h3 class="doc-h3"><span class="mi mi-list_alt" style="color:#1976d2;"></span> Fee Structure Setup</h3>
         <div class="steps">
             <div class="step"><div class="step-body"><h4>Define Fee Components</h4><p>Go to <code class="url-code">manage_fee_components.php</code> — add items like Tuition, Activity Fee, Meals, etc.</p></div></div>
             <div class="step"><div class="step-body"><h4>Set Amounts per Grade</h4><p>Use <code class="url-code">finance.php</code> to assign fee amounts per class/grade per term.</p></div></div>
@@ -625,7 +625,7 @@ $total_parents  = $db->query("SELECT COUNT(*) FROM users WHERE role='parent'  AN
     </div>
 
     <div class="doc-card green">
-        <h3 class="doc-h3"><span class="material-icons" style="color:#2e7d32;">payment</span> Fee Collection & Payments</h3>
+        <h3 class="doc-h3"><span class="mi mi-payment" style="color:#2e7d32;"></span> Fee Collection & Payments</h3>
         <ul>
             <li class="doc-li"><strong>Record Payment</strong> — Enter cash/bank payments against a student's account</li>
             <li class="doc-li"><strong>M-Pesa Integration</strong> — Online payment via PayHero gateway (<code class="url-code">process_payment.php</code>)</li>
@@ -637,7 +637,7 @@ $total_parents  = $db->query("SELECT COUNT(*) FROM users WHERE role='parent'  AN
     </div>
 
     <div class="doc-card orange">
-        <h3 class="doc-h3"><span class="material-icons" style="color:#f57c00;">forward</span> Balance Carry-Forward</h3>
+        <h3 class="doc-h3"><span class="mi mi-forward" style="color:#f57c00;"></span> Balance Carry-Forward</h3>
         <p class="doc-p">At the end of each term, outstanding balances can be carried forward to the next term using <code class="url-code">carry_forward_balances.php</code>. This ensures unpaid amounts roll over automatically.</p>
     </div>
 </div>
@@ -646,22 +646,22 @@ $total_parents  = $db->query("SELECT COUNT(*) FROM users WHERE role='parent'  AN
      SECTION 11 — ATTENDANCE
      ═══════════════════════════════════════════════════════════════════════ -->
 <div class="doc-section" id="attendance">
-    <h2 class="doc-h1"><span class="material-icons" style="color:#0d47a1;">how_to_reg</span> 11. Attendance</h2>
+    <h2 class="doc-h1"><span class="mi mi-how_to_reg" style="color:#0d47a1;"></span> 11. Attendance</h2>
 
     <div class="doc-card">
-        <h3 class="doc-h3"><span class="material-icons" style="color:#1976d2;">edit</span> Marking Attendance (Teacher)</h3>
+        <h3 class="doc-h3"><span class="mi mi-edit" style="color:#1976d2;"></span> Marking Attendance (Teacher)</h3>
         <p class="doc-p">Teachers mark daily attendance via <code class="url-code">mark_attendance.php</code> in their portal. They select a class, then mark each student as Present, Absent, or Late. Attendance is recorded with the date automatically.</p>
     </div>
 
     <div class="doc-card green">
-        <h3 class="doc-h3"><span class="material-icons" style="color:#2e7d32;">bar_chart</span> Attendance Reports</h3>
+        <h3 class="doc-h3"><span class="mi mi-bar_chart" style="color:#2e7d32;"></span> Attendance Reports</h3>
         <ul>
             <li class="doc-li"><code class="url-code">all_attendance.php</code> — Admin view of all attendance records with filters</li>
             <li class="doc-li"><code class="url-code">student_attendance.php</code> — Per-student detailed attendance history</li>
             <li class="doc-li"><code class="url-code">print_attendance.php</code> — Printable attendance register per class</li>
             <li class="doc-li"><code class="url-code">print_class_register.php</code> — Class register printout</li>
         </ul>
-        <div class="doc-note info"><span class="material-icons">info</span>Parents can view their child's attendance in the Parent Portal under the Attendance section.</div>
+        <div class="doc-note info"><span class="mi mi-info"></span>Parents can view their child's attendance in the Parent Portal under the Attendance section.</div>
     </div>
 </div>
 
@@ -669,10 +669,10 @@ $total_parents  = $db->query("SELECT COUNT(*) FROM users WHERE role='parent'  AN
      SECTION 12 — TIMETABLE
      ═══════════════════════════════════════════════════════════════════════ -->
 <div class="doc-section" id="timetable">
-    <h2 class="doc-h1"><span class="material-icons" style="color:#0d47a1;">schedule</span> 12. Timetable</h2>
+    <h2 class="doc-h1"><span class="mi mi-schedule" style="color:#0d47a1;"></span> 12. Timetable</h2>
 
     <div class="doc-card">
-        <h3 class="doc-h3"><span class="material-icons" style="color:#1976d2;">table_view</span> Creating a Timetable</h3>
+        <h3 class="doc-h3"><span class="mi mi-table_view" style="color:#1976d2;"></span> Creating a Timetable</h3>
         <p class="doc-p">Go to <code class="url-code">timetable.php</code>. Select a class, then assign subjects to time slots for each day of the week. The timetable is visible to teachers in their portal and can be printed.</p>
         <ul>
             <li class="doc-li"><code class="url-code">print_timetable.php</code> — Print a class timetable</li>
@@ -686,12 +686,12 @@ $total_parents  = $db->query("SELECT COUNT(*) FROM users WHERE role='parent'  AN
      SECTION 13 — SMS & COMMUNICATION
      ═══════════════════════════════════════════════════════════════════════ -->
 <div class="doc-section" id="sms">
-    <h2 class="doc-h1"><span class="material-icons" style="color:#0d47a1;">sms</span> 13. SMS & Communication</h2>
+    <h2 class="doc-h1"><span class="mi mi-sms" style="color:#0d47a1;"></span> 13. SMS & Communication</h2>
 
     <p class="doc-p">The system uses <strong>BlessedTexts</strong> as the SMS provider. Credits are purchased centrally by the system administrator and distributed to schools.</p>
 
     <div class="doc-card">
-        <h3 class="doc-h3"><span class="material-icons" style="color:#1976d2;">send</span> Bulk SMS (<code class="url-code">sms.php</code>)</h3>
+        <h3 class="doc-h3"><span class="mi mi-send" style="color:#1976d2;"></span> Bulk SMS (<code class="url-code">sms.php</code>)</h3>
         <ul>
             <li class="doc-li"><strong>Manual Numbers</strong> — Paste comma-separated phone numbers</li>
             <li class="doc-li"><strong>All Teachers</strong> — Send to entire teaching staff</li>
@@ -702,7 +702,7 @@ $total_parents  = $db->query("SELECT COUNT(*) FROM users WHERE role='parent'  AN
     </div>
 
     <div class="doc-card green">
-        <h3 class="doc-h3"><span class="material-icons" style="color:#2e7d32;">account_balance_wallet</span> SMS Credits</h3>
+        <h3 class="doc-h3"><span class="mi mi-account_balance_wallet" style="color:#2e7d32;"></span> SMS Credits</h3>
         <ul>
             <li class="doc-li">Credits are stored in <code>school_settings.school_sms_balance</code></li>
             <li class="doc-li">1 credit = 1 SMS to 1 recipient</li>
@@ -713,12 +713,12 @@ $total_parents  = $db->query("SELECT COUNT(*) FROM users WHERE role='parent'  AN
     </div>
 
     <div class="doc-card orange">
-        <h3 class="doc-h3"><span class="material-icons" style="color:#f57c00;">notifications_active</span> Daily Backup Reminder SMS</h3>
+        <h3 class="doc-h3"><span class="mi mi-notifications_active" style="color:#f57c00;"></span> Daily Backup Reminder SMS</h3>
         <p class="doc-p">Configure in <code class="url-code">backup_settings.php</code>. Enable the toggle, enter your phone number, set the morning send time. Every morning at the configured time, an SMS is sent reminding the admin to create a backup.</p>
     </div>
 
     <div class="doc-card teal">
-        <h3 class="doc-h3"><span class="material-icons" style="color:#00695c;">chat</span> Teacher–Parent Chat</h3>
+        <h3 class="doc-h3"><span class="mi mi-chat" style="color:#00695c;"></span> Teacher–Parent Chat</h3>
         <p class="doc-p">Teachers and parents can exchange messages via the in-app chat (<code class="url-code">teacher_parent_chat.php</code> / <code class="url-code">parent_chat.php</code>). This is separate from SMS and uses no credits.</p>
     </div>
 </div>
@@ -727,12 +727,12 @@ $total_parents  = $db->query("SELECT COUNT(*) FROM users WHERE role='parent'  AN
      SECTION 14 — REPORTS
      ═══════════════════════════════════════════════════════════════════════ -->
 <div class="doc-section" id="reports">
-    <h2 class="doc-h1"><span class="material-icons" style="color:#0d47a1;">assessment</span> 14. Reports & Printouts</h2>
+    <h2 class="doc-h1"><span class="mi mi-assessment" style="color:#0d47a1;"></span> 14. Reports & Printouts</h2>
 
     <p class="doc-p">All printout files open a print-optimised page. Use browser Print (Ctrl+P) or Save as PDF.</p>
 
     <div class="doc-card">
-        <h3 class="doc-h3"><span class="material-icons" style="color:#1976d2;">school</span> Academic Reports</h3>
+        <h3 class="doc-h3"><span class="mi mi-school" style="color:#1976d2;"></span> Academic Reports</h3>
         <table class="url-table">
             <thead><tr><th>Report</th><th>Description</th></tr></thead>
             <tbody>
@@ -747,7 +747,7 @@ $total_parents  = $db->query("SELECT COUNT(*) FROM users WHERE role='parent'  AN
     </div>
 
     <div class="doc-card green">
-        <h3 class="doc-h3"><span class="material-icons" style="color:#2e7d32;">account_balance_wallet</span> Finance Reports</h3>
+        <h3 class="doc-h3"><span class="mi mi-account_balance_wallet" style="color:#2e7d32;"></span> Finance Reports</h3>
         <table class="url-table">
             <thead><tr><th>Report</th><th>Description</th></tr></thead>
             <tbody>
@@ -761,7 +761,7 @@ $total_parents  = $db->query("SELECT COUNT(*) FROM users WHERE role='parent'  AN
     </div>
 
     <div class="doc-card orange">
-        <h3 class="doc-h3"><span class="material-icons" style="color:#f57c00;">how_to_reg</span> Attendance Reports</h3>
+        <h3 class="doc-h3"><span class="mi mi-how_to_reg" style="color:#f57c00;"></span> Attendance Reports</h3>
         <table class="url-table">
             <thead><tr><th>Report</th><th>Description</th></tr></thead>
             <tbody>
@@ -777,10 +777,10 @@ $total_parents  = $db->query("SELECT COUNT(*) FROM users WHERE role='parent'  AN
      SECTION 15 — SETTINGS
      ═══════════════════════════════════════════════════════════════════════ -->
 <div class="doc-section" id="settings">
-    <h2 class="doc-h1"><span class="material-icons" style="color:#0d47a1;">settings</span> 15. Settings & Configuration</h2>
+    <h2 class="doc-h1"><span class="mi mi-settings" style="color:#0d47a1;"></span> 15. Settings & Configuration</h2>
 
     <div class="doc-card">
-        <h3 class="doc-h3"><span class="material-icons" style="color:#1976d2;">business</span> School Settings (<code class="url-code">settings.php</code>)</h3>
+        <h3 class="doc-h3"><span class="mi mi-business" style="color:#1976d2;"></span> School Settings (<code class="url-code">settings.php</code>)</h3>
         <ul>
             <li class="doc-li">School name, motto, email, phone, address</li>
             <li class="doc-li">School logo and principal signature (used on report cards)</li>
@@ -790,17 +790,17 @@ $total_parents  = $db->query("SELECT COUNT(*) FROM users WHERE role='parent'  AN
     </div>
 
     <div class="doc-card green">
-        <h3 class="doc-h3"><span class="material-icons" style="color:#2e7d32;">date_range</span> Academic Configuration (<code class="url-code">academic_configuration.php</code>)</h3>
+        <h3 class="doc-h3"><span class="mi mi-date_range" style="color:#2e7d32;"></span> Academic Configuration (<code class="url-code">academic_configuration.php</code>)</h3>
         <p class="doc-p">Set up academic years, terms, and their start/end dates. The system uses this to associate exams, fees, and attendance with the correct period.</p>
     </div>
 
     <div class="doc-card orange">
-        <h3 class="doc-h3"><span class="material-icons" style="color:#f57c00;">payment</span> Payment Settings (<code class="url-code">payment_settings.php</code>)</h3>
+        <h3 class="doc-h3"><span class="mi mi-payment" style="color:#f57c00;"></span> Payment Settings (<code class="url-code">payment_settings.php</code>)</h3>
         <p class="doc-p">Configure M-Pesa Paybill number, account number format, and PayHero API credentials for online fee payment processing.</p>
     </div>
 
     <div class="doc-card purple">
-        <h3 class="doc-h3"><span class="material-icons" style="color:#6a1b9a;">lock</span> Finance Access Key</h3>
+        <h3 class="doc-h3"><span class="mi mi-lock" style="color:#6a1b9a;"></span> Finance Access Key</h3>
         <p class="doc-p">The finance module requires a separate access key for security. Default: <strong>FINANCE2026</strong>. To change it, edit <code class="url-code">config/finance_config.php</code> and update the <code>FINANCE_ACCESS_KEY</code> constant. Access expires after 1 hour of inactivity.</p>
     </div>
 </div>
@@ -809,15 +809,15 @@ $total_parents  = $db->query("SELECT COUNT(*) FROM users WHERE role='parent'  AN
      SECTION 16 — BACKUP
      ═══════════════════════════════════════════════════════════════════════ -->
 <div class="doc-section" id="backup">
-    <h2 class="doc-h1"><span class="material-icons" style="color:#0d47a1;">backup</span> 16. Backup & Recovery</h2>
+    <h2 class="doc-h1"><span class="mi mi-backup" style="color:#0d47a1;"></span> 16. Backup & Recovery</h2>
 
     <div class="doc-note danger">
-        <span class="material-icons">warning</span>
+        <span class="mi mi-warning"></span>
         Always back up before: student promotions, bulk fee changes, restoring a backup, or system updates.
     </div>
 
     <div class="doc-card">
-        <h3 class="doc-h3"><span class="material-icons" style="color:#1976d2;">save</span> Creating a Backup</h3>
+        <h3 class="doc-h3"><span class="mi mi-save" style="color:#1976d2;"></span> Creating a Backup</h3>
         <div class="steps">
             <div class="step"><div class="step-body"><h4>Go to Backup Settings</h4><p>Sidebar → Backup Settings, or click "Backup Now" on the dashboard orange banner.</p></div></div>
             <div class="step"><div class="step-body"><h4>Click "Create Backup Now"</h4><p>A full SQL dump is generated including all tables, data, routines, and triggers.</p></div></div>
@@ -827,12 +827,12 @@ $total_parents  = $db->query("SELECT COUNT(*) FROM users WHERE role='parent'  AN
     </div>
 
     <div class="doc-card green">
-        <h3 class="doc-h3"><span class="material-icons" style="color:#2e7d32;">restore</span> Restoring a Backup</h3>
+        <h3 class="doc-h3"><span class="mi mi-restore" style="color:#2e7d32;"></span> Restoring a Backup</h3>
         <p class="doc-p">Go to <code class="url-code">backup.php</code>, find the backup in the list, and click Restore. You must confirm twice. Restoring replaces ALL current data — this cannot be undone.</p>
     </div>
 
     <div class="doc-card orange">
-        <h3 class="doc-h3"><span class="material-icons" style="color:#f57c00;">alarm</span> Automatic Daily Reminder</h3>
+        <h3 class="doc-h3"><span class="mi mi-alarm" style="color:#f57c00;"></span> Automatic Daily Reminder</h3>
         <p class="doc-p">Configure in <code class="url-code">backup_settings.php</code>:</p>
         <ul>
             <li class="doc-li">Enable the SMS toggle</li>
@@ -852,49 +852,49 @@ $total_parents  = $db->query("SELECT COUNT(*) FROM users WHERE role='parent'  AN
      SECTION 17 — TEACHER PORTAL
      ═══════════════════════════════════════════════════════════════════════ -->
 <div class="doc-section" id="teacher-portal">
-    <h2 class="doc-h1"><span class="material-icons" style="color:#6a1b9a;">cast_for_education</span> 17. Teacher Portal</h2>
+    <h2 class="doc-h1"><span class="mi mi-cast_for_education" style="color:#6a1b9a;"></span> 17. Teacher Portal</h2>
 
     <p class="doc-p">Teachers log in at <code class="url-code">teacher_login.php</code>. The portal is mobile-optimised with a bottom navigation bar.</p>
 
     <div class="feat-grid">
         <div class="feat-card">
-            <span class="material-icons" style="color:#673ab7;">dashboard</span>
+            <span class="mi mi-dashboard" style="color:#673ab7;"></span>
             <div><h4>Dashboard</h4><p>Overview of assigned classes, students, subjects, and recent activity</p></div>
         </div>
         <div class="feat-card">
-            <span class="material-icons" style="color:#673ab7;">class</span>
+            <span class="mi mi-class" style="color:#673ab7;"></span>
             <div><h4>My Classes</h4><p>All classes assigned to this teacher with student counts</p></div>
         </div>
         <div class="feat-card">
-            <span class="material-icons" style="color:#673ab7;">groups</span>
+            <span class="mi mi-groups" style="color:#673ab7;"></span>
             <div><h4>My Students</h4><p>Students across all assigned classes</p></div>
         </div>
         <div class="feat-card">
-            <span class="material-icons" style="color:#673ab7;">how_to_reg</span>
+            <span class="mi mi-how_to_reg" style="color:#673ab7;"></span>
             <div><h4>Mark Attendance</h4><p>Select a class and mark daily attendance</p></div>
         </div>
         <div class="feat-card">
-            <span class="material-icons" style="color:#673ab7;">star</span>
+            <span class="mi mi-star" style="color:#673ab7;"></span>
             <div><h4>Enter Grades</h4><p>Enter exam marks for students in assigned subjects</p></div>
         </div>
         <div class="feat-card">
-            <span class="material-icons" style="color:#673ab7;">assignment</span>
+            <span class="mi mi-assignment" style="color:#673ab7;"></span>
             <div><h4>Homework</h4><p>Create and manage homework assignments</p></div>
         </div>
         <div class="feat-card">
-            <span class="material-icons" style="color:#673ab7;">schedule</span>
+            <span class="mi mi-schedule" style="color:#673ab7;"></span>
             <div><h4>My Timetable</h4><p>View personal teaching schedule</p></div>
         </div>
         <div class="feat-card">
-            <span class="material-icons" style="color:#673ab7;">chat</span>
+            <span class="mi mi-chat" style="color:#673ab7;"></span>
             <div><h4>Parent Chat</h4><p>Direct messaging with parents of students</p></div>
         </div>
         <div class="feat-card">
-            <span class="material-icons" style="color:#673ab7;">campaign</span>
+            <span class="mi mi-campaign" style="color:#673ab7;"></span>
             <div><h4>Post Notification</h4><p>Send class announcements to parents</p></div>
         </div>
         <div class="feat-card">
-            <span class="material-icons" style="color:#673ab7;">analytics</span>
+            <span class="mi mi-analytics" style="color:#673ab7;"></span>
             <div><h4>Teacher Analytics</h4><p>View class performance statistics and trends</p></div>
         </div>
     </div>
@@ -904,41 +904,41 @@ $total_parents  = $db->query("SELECT COUNT(*) FROM users WHERE role='parent'  AN
      SECTION 18 — PARENT PORTAL
      ═══════════════════════════════════════════════════════════════════════ -->
 <div class="doc-section" id="parent-portal">
-    <h2 class="doc-h1"><span class="material-icons" style="color:#f57c00;">person</span> 18. Parent Portal</h2>
+    <h2 class="doc-h1"><span class="mi mi-person" style="color:#f57c00;"></span> 18. Parent Portal</h2>
 
     <p class="doc-p">Parents log in at <code class="url-code">parent_login.php</code>. The portal is mobile-first with a bottom navigation bar.</p>
 
     <div class="feat-grid">
         <div class="feat-card">
-            <span class="material-icons" style="color:#ff9800;">home</span>
+            <span class="mi mi-home" style="color:#ff9800;"></span>
             <div><h4>Dashboard</h4><p>Children overview, recent activities, quick stats</p></div>
         </div>
         <div class="feat-card">
-            <span class="material-icons" style="color:#ff9800;">groups</span>
+            <span class="mi mi-groups" style="color:#ff9800;"></span>
             <div><h4>My Children</h4><p>Profile cards for all linked children</p></div>
         </div>
         <div class="feat-card">
-            <span class="material-icons" style="color:#ff9800;">assessment</span>
+            <span class="mi mi-assessment" style="color:#ff9800;"></span>
             <div><h4>Exam Results</h4><p>View published exam results and report cards for each child</p></div>
         </div>
         <div class="feat-card">
-            <span class="material-icons" style="color:#ff9800;">how_to_reg</span>
+            <span class="mi mi-how_to_reg" style="color:#ff9800;"></span>
             <div><h4>Attendance</h4><p>Attendance history, present/absent days per month</p></div>
         </div>
         <div class="feat-card">
-            <span class="material-icons" style="color:#ff9800;">account_balance_wallet</span>
+            <span class="mi mi-account_balance_wallet" style="color:#ff9800;"></span>
             <div><h4>Fee Statements</h4><p>Outstanding balance, payment history, make payment via M-Pesa</p></div>
         </div>
         <div class="feat-card">
-            <span class="material-icons" style="color:#ff9800;">assignment</span>
+            <span class="mi mi-assignment" style="color:#ff9800;"></span>
             <div><h4>Assignments</h4><p>Homework assigned by teachers for each child</p></div>
         </div>
         <div class="feat-card">
-            <span class="material-icons" style="color:#ff9800;">chat</span>
+            <span class="mi mi-chat" style="color:#ff9800;"></span>
             <div><h4>Chat with Teacher</h4><p>Message the class teacher directly in-app</p></div>
         </div>
         <div class="feat-card">
-            <span class="material-icons" style="color:#ff9800;">campaign</span>
+            <span class="mi mi-campaign" style="color:#ff9800;"></span>
             <div><h4>Announcements</h4><p>School notices and class-specific announcements</p></div>
         </div>
     </div>
@@ -948,12 +948,12 @@ $total_parents  = $db->query("SELECT COUNT(*) FROM users WHERE role='parent'  AN
      SECTION 19 — SUPER ADMIN PANEL
      ═══════════════════════════════════════════════════════════════════════ -->
 <div class="doc-section" id="superadmin">
-    <h2 class="doc-h1"><span class="material-icons" style="color:#0d47a1;">admin_panel_settings</span> 19. Super Admin Panel</h2>
+    <h2 class="doc-h1"><span class="mi mi-admin_panel_settings" style="color:#0d47a1;"></span> 19. Super Admin Panel</h2>
 
     <p class="doc-p">The superadmin panel (<code class="url-code">/superadmin/</code>) is a separate portal for managing the entire platform across all schools.</p>
 
     <div class="doc-card">
-        <h3 class="doc-h3"><span class="material-icons" style="color:#1976d2;">business</span> School Management</h3>
+        <h3 class="doc-h3"><span class="mi mi-business" style="color:#1976d2;"></span> School Management</h3>
         <ul>
             <li class="doc-li"><strong>All Schools</strong> — List of all registered schools with status</li>
             <li class="doc-li"><strong>Register School</strong> — Add a new school, generate activation key</li>
@@ -962,7 +962,7 @@ $total_parents  = $db->query("SELECT COUNT(*) FROM users WHERE role='parent'  AN
     </div>
 
     <div class="doc-card green">
-        <h3 class="doc-h3"><span class="material-icons" style="color:#2e7d32;">account_balance_wallet</span> SMS Management</h3>
+        <h3 class="doc-h3"><span class="mi mi-account_balance_wallet" style="color:#2e7d32;"></span> SMS Management</h3>
         <ul>
             <li class="doc-li"><strong>View Balances</strong> — See SMS credits for each school</li>
             <li class="doc-li"><strong>Recharge</strong> — Add credits to any school's balance</li>
@@ -972,7 +972,7 @@ $total_parents  = $db->query("SELECT COUNT(*) FROM users WHERE role='parent'  AN
     </div>
 
     <div class="doc-card orange">
-        <h3 class="doc-h3"><span class="material-icons" style="color:#f57c00;">api</span> API Configuration</h3>
+        <h3 class="doc-h3"><span class="mi mi-api" style="color:#f57c00;"></span> API Configuration</h3>
         <ul>
             <li class="doc-li"><strong>SMS API</strong> — BlessedTexts API key and sender ID</li>
             <li class="doc-li"><strong>Payment API</strong> — PayHero credentials for M-Pesa</li>
@@ -984,12 +984,12 @@ $total_parents  = $db->query("SELECT COUNT(*) FROM users WHERE role='parent'  AN
      SECTION 20 — PWA
      ═══════════════════════════════════════════════════════════════════════ -->
 <div class="doc-section" id="pwa">
-    <h2 class="doc-h1"><span class="material-icons" style="color:#0d47a1;">install_mobile</span> 20. PWA — Install on Any Device</h2>
+    <h2 class="doc-h1"><span class="mi mi-install_mobile" style="color:#0d47a1;"></span> 20. PWA — Install on Any Device</h2>
 
     <p class="doc-p">All three portals (Admin, Teacher, Parent) are <strong>Progressive Web Apps</strong>. They can be installed on any device for an app-like experience — no App Store needed.</p>
 
     <div class="doc-card">
-        <h3 class="doc-h3"><span class="material-icons" style="color:#1976d2;">android</span> Install on Android</h3>
+        <h3 class="doc-h3"><span class="mi mi-android" style="color:#1976d2;"></span> Install on Android</h3>
         <div class="steps">
             <div class="step"><div class="step-body"><h4>Open in Chrome</h4><p>Visit the portal URL in Chrome on your Android phone.</p></div></div>
             <div class="step"><div class="step-body"><h4>Tap the Install banner</h4><p>An "Install App" banner appears at the bottom — tap Install.</p></div></div>
@@ -998,7 +998,7 @@ $total_parents  = $db->query("SELECT COUNT(*) FROM users WHERE role='parent'  AN
     </div>
 
     <div class="doc-card green">
-        <h3 class="doc-h3"><span class="material-icons" style="color:#2e7d32;">apple</span> Install on iPhone (iOS)</h3>
+        <h3 class="doc-h3"><span class="mi mi-apple" style="color:#2e7d32;"></span> Install on iPhone (iOS)</h3>
         <div class="steps">
             <div class="step"><div class="step-body"><h4>Open in Safari</h4><p>Visit the portal URL in Safari (must use Safari on iOS).</p></div></div>
             <div class="step"><div class="step-body"><h4>Tap Share → Add to Home Screen</h4><p>Tap the share icon at the bottom, then "Add to Home Screen".</p></div></div>
@@ -1007,7 +1007,7 @@ $total_parents  = $db->query("SELECT COUNT(*) FROM users WHERE role='parent'  AN
     </div>
 
     <div class="doc-card orange">
-        <h3 class="doc-h3"><span class="material-icons" style="color:#f57c00;">computer</span> Install on Desktop (Windows/Mac)</h3>
+        <h3 class="doc-h3"><span class="mi mi-computer" style="color:#f57c00;"></span> Install on Desktop (Windows/Mac)</h3>
         <p class="doc-p">In Chrome or Edge, look for the install icon (⊕) in the address bar, or click the "Install App" button on the dashboard. The app opens in its own window without the browser chrome.</p>
     </div>
 </div>
@@ -1016,10 +1016,10 @@ $total_parents  = $db->query("SELECT COUNT(*) FROM users WHERE role='parent'  AN
      SECTION 21 — SECURITY
      ═══════════════════════════════════════════════════════════════════════ -->
 <div class="doc-section" id="security">
-    <h2 class="doc-h1"><span class="material-icons" style="color:#0d47a1;">security</span> 21. Security</h2>
+    <h2 class="doc-h1"><span class="mi mi-security" style="color:#0d47a1;"></span> 21. Security</h2>
 
     <div class="doc-card">
-        <h3 class="doc-h3"><span class="material-icons" style="color:#1976d2;">lock</span> Access Control</h3>
+        <h3 class="doc-h3"><span class="mi mi-lock" style="color:#1976d2;"></span> Access Control</h3>
         <ul>
             <li class="doc-li">Every page checks session role before loading — unauthorised access redirects to login</li>
             <li class="doc-li">Finance module requires a separate access key (valid 1 hour)</li>
@@ -1029,7 +1029,7 @@ $total_parents  = $db->query("SELECT COUNT(*) FROM users WHERE role='parent'  AN
     </div>
 
     <div class="doc-card orange">
-        <h3 class="doc-h3"><span class="material-icons" style="color:#f57c00;">vpn_key</span> Changing the Finance Key</h3>
+        <h3 class="doc-h3"><span class="mi mi-vpn_key" style="color:#f57c00;"></span> Changing the Finance Key</h3>
         <p class="doc-p">Edit <code class="url-code">config/finance_config.php</code> and change the line:</p>
         <code style="display:block;background:#263238;color:#80cbc4;padding:10px 14px;border-radius:4px;font-size:12px;margin-top:6px;">
             define('FINANCE_ACCESS_KEY', 'YOUR_NEW_KEY_HERE');
@@ -1037,7 +1037,7 @@ $total_parents  = $db->query("SELECT COUNT(*) FROM users WHERE role='parent'  AN
     </div>
 
     <div class="doc-card red">
-        <h3 class="doc-h3"><span class="material-icons" style="color:#c62828;">warning</span> Security Best Practices</h3>
+        <h3 class="doc-h3"><span class="mi mi-warning" style="color:#c62828;"></span> Security Best Practices</h3>
         <ul>
             <li class="doc-li">Delete all <code>add_*.php</code>, <code>fix_*.php</code>, <code>setup_*.php</code>, and migration scripts after running them</li>
             <li class="doc-li">Delete <code>add_backup_settings_columns.php</code> after running it</li>
@@ -1052,7 +1052,7 @@ $total_parents  = $db->query("SELECT COUNT(*) FROM users WHERE role='parent'  AN
      SECTION 22 — TROUBLESHOOTING
      ═══════════════════════════════════════════════════════════════════════ -->
 <div class="doc-section" id="troubleshoot">
-    <h2 class="doc-h1"><span class="material-icons" style="color:#0d47a1;">build</span> 22. Troubleshooting</h2>
+    <h2 class="doc-h1"><span class="mi mi-build" style="color:#0d47a1;"></span> 22. Troubleshooting</h2>
 
     <table class="url-table">
         <thead><tr><th>Problem</th><th>Solution</th></tr></thead>
@@ -1097,11 +1097,11 @@ $total_parents  = $db->query("SELECT COUNT(*) FROM users WHERE role='parent'  AN
     </table>
 
     <div class="doc-note success" style="margin-top:20px;">
-        <span class="material-icons">support_agent</span>
+        <span class="mi mi-support_agent"></span>
         <div>
             <strong>Need support?</strong> Contact the system administrator:<br>
-            📞 <?php echo htmlspecialchars($school['school_phone'] ?? ''); ?>
-            &nbsp;&nbsp;✉️ <?php echo htmlspecialchars($school['school_email'] ?? ''); ?>
+            <?php echo htmlspecialchars($school['school_phone'] ?? ''); ?>
+            &nbsp;&nbsp;<?php echo htmlspecialchars($school['school_email'] ?? ''); ?>
         </div>
     </div>
 </div>

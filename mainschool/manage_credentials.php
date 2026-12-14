@@ -202,7 +202,7 @@ include 'includes/header.php';
     margin-bottom: 16px;
 }
 
-.info-card-header .material-icons {
+.info-card-header .mi {
     color: #2196f3;
     font-size: 24px;
 }
@@ -252,7 +252,7 @@ include 'includes/header.php';
     box-shadow: 0 2px 4px rgba(25, 118, 210, 0.2);
 }
 
-.nav-item .material-icons {
+.nav-item .mi {
     font-size: 24px;
 }
 
@@ -321,7 +321,7 @@ include 'includes/header.php';
     box-shadow: 0 0 0 2px rgba(25, 118, 210, 0.2);
 }
 
-.search-box .material-icons {
+.search-box .mi {
     position: absolute;
     left: 16px;
     top: 50%;
@@ -481,7 +481,7 @@ include 'includes/header.php';
     color: white;
 }
 
-.btn .material-icons {
+.btn .mi {
     font-size: 16px;
 }
 
@@ -535,7 +535,7 @@ include 'includes/header.php';
     border-bottom: 1px solid #e0e0e0;
 }
 
-.modal-header .material-icons {
+.modal-header .mi {
     color: #1976d2;
     font-size: 28px;
 }
@@ -637,7 +637,7 @@ include 'includes/header.php';
     color: #9aa0a6;
 }
 
-.empty-state .material-icons {
+.empty-state .mi {
     font-size: 64px;
     margin-bottom: 16px;
     opacity: 0.5;
@@ -681,14 +681,14 @@ include 'includes/header.php';
 <div class="credentials-container">
     <?php if ($message): ?>
     <div class="alert alert-<?php echo $message_type; ?>">
-        <span class="material-icons"><?php echo $message_type == 'success' ? 'check_circle' : 'error'; ?></span>
+        <span class="mi <?php echo 'mi-' . ($message_type == 'success' ? 'check_circle' : 'error'); ?>"></span>
         <span><?php echo $message; ?></span>
     </div>
     <?php endif; ?>
 
     <div class="page-header">
         <h1>
-            <span class="material-icons">admin_panel_settings</span>
+            <span class="mi mi-admin_panel_settings"></span>
             Manage Login Credentials
         </h1>
         <p>Manage and reset login credentials for teachers and parents</p>
@@ -696,13 +696,13 @@ include 'includes/header.php';
 
     <div class="info-card">
         <div class="info-card-header">
-            <span class="material-icons">info</span>
+            <span class="mi mi-info"></span>
             <div class="info-card-title">Default Credentials Information</div>
         </div>
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
             <div>
                 <h4 style="color: #1976d2; margin-bottom: 8px; display: flex; align-items: center; gap: 8px;">
-                    <span class="material-icons" style="font-size: 20px;">people</span>
+                    <span class="mi mi-people" style="font-size: 20px;"></span>
                     Teachers
                 </h4>
                 <p style="color: #5f6368; margin-bottom: 4px;"><strong>Username:</strong> Teacher ID</p>
@@ -710,7 +710,7 @@ include 'includes/header.php';
             </div>
             <div>
                 <h4 style="color: #1976d2; margin-bottom: 8px; display: flex; align-items: center; gap: 8px;">
-                    <span class="material-icons" style="font-size: 20px;">family_restroom</span>
+                    <span class="mi mi-family_restroom" style="font-size: 20px;"></span>
                     Parents
                 </h4>
                 <p style="color: #5f6368; margin-bottom: 4px;"><strong>Username:</strong> Student Admission Number</p>
@@ -722,12 +722,12 @@ include 'includes/header.php';
     <div class="credentials-grid">
         <div class="sidebar-nav">
             <div class="nav-item <?php echo $activeTab == 'teachers' ? 'active' : ''; ?>" onclick="switchTab('teachers')">
-                <span class="material-icons">people</span>
+                <span class="mi mi-people"></span>
                 <div class="nav-text">Teachers</div>
                 <div class="nav-count"><?php echo count($teachers); ?></div>
             </div>
             <div class="nav-item <?php echo $activeTab == 'parents' ? 'active' : ''; ?>" onclick="switchTab('parents')">
-                <span class="material-icons">family_restroom</span>
+                <span class="mi mi-family_restroom"></span>
                 <div class="nav-text">Parents</div>
                 <div class="nav-count"><?php echo count($parents); ?></div>
             </div>
@@ -738,11 +738,11 @@ include 'includes/header.php';
             <div id="teachers-tab" class="tab-content <?php echo $activeTab == 'teachers' ? 'active' : ''; ?>">
                 <div class="content-header">
                     <div class="content-title">
-                        <span class="material-icons">people</span>
+                        <span class="mi mi-people"></span>
                         Teacher Credentials
                     </div>
                     <div class="search-box">
-                        <span class="material-icons">search</span>
+                        <span class="mi mi-search"></span>
                         <input type="text" placeholder="Search teachers..." id="teacherSearch" onkeyup="filterTable('teachersTable', this.value)">
                     </div>
                 </div>
@@ -750,7 +750,7 @@ include 'includes/header.php';
                 <div class="table-container">
                     <?php if (empty($teachers)): ?>
                         <div class="empty-state">
-                            <span class="material-icons">people_outline</span>
+                            <span class="mi mi-people_outline"></span>
                             <h3>No Teachers Found</h3>
                             <p>No teachers have been added to the system yet.</p>
                         </div>
@@ -793,20 +793,18 @@ include 'includes/header.php';
                                     <td><?php echo htmlspecialchars($teacher['phone']); ?></td>
                                     <td>
                                         <span class="status-badge status-<?php echo $teacher['status']; ?>">
-                                            <span class="material-icons" style="font-size: 12px;">
-                                                <?php echo $teacher['status'] == 'active' ? 'check_circle' : 'cancel'; ?>
-                                            </span>
+                                            <span class="mi <?php echo 'mi-' . ($teacher['status'] == 'active' ? 'check_circle' : 'cancel'); ?>" style="font-size: 12px;"></span>
                                             <?php echo ucfirst($teacher['status']); ?>
                                         </span>
                                     </td>
                                     <td>
                                         <div class="action-buttons">
                                             <button onclick='editTeacherCredentials(<?php echo json_encode($teacher); ?>)' class="btn btn-primary">
-                                                <span class="material-icons">edit</span>
+                                                <span class="mi mi-edit"></span>
                                                 Edit
                                             </button>
                                             <button onclick='resetTeacherPassword(<?php echo json_encode($teacher); ?>)' class="btn btn-warning">
-                                                <span class="material-icons">refresh</span>
+                                                <span class="mi mi-refresh"></span>
                                                 Reset
                                             </button>
                                         </div>
@@ -823,11 +821,11 @@ include 'includes/header.php';
             <div id="parents-tab" class="tab-content <?php echo $activeTab == 'parents' ? 'active' : ''; ?>">
                 <div class="content-header">
                     <div class="content-title">
-                        <span class="material-icons">family_restroom</span>
+                        <span class="mi mi-family_restroom"></span>
                         Parent Credentials
                     </div>
                     <div class="search-box">
-                        <span class="material-icons">search</span>
+                        <span class="mi mi-search"></span>
                         <input type="text" placeholder="Search parents..." id="parentSearch" onkeyup="filterTable('parentsTable', this.value)">
                     </div>
                 </div>
@@ -835,7 +833,7 @@ include 'includes/header.php';
                 <div class="table-container">
                     <?php if (empty($parents)): ?>
                         <div class="empty-state">
-                            <span class="material-icons">family_restroom</span>
+                            <span class="mi mi-family_restroom"></span>
                             <h3>No Parents Found</h3>
                             <p>No parents have been added to the system yet.</p>
                         </div>
@@ -878,20 +876,18 @@ include 'includes/header.php';
                                     </td>
                                     <td>
                                         <span class="status-badge status-<?php echo $parent['status']; ?>">
-                                            <span class="material-icons" style="font-size: 12px;">
-                                                <?php echo $parent['status'] == 'active' ? 'check_circle' : 'cancel'; ?>
-                                            </span>
+                                            <span class="mi <?php echo 'mi-' . ($parent['status'] == 'active' ? 'check_circle' : 'cancel'); ?>" style="font-size: 12px;"></span>
                                             <?php echo ucfirst($parent['status']); ?>
                                         </span>
                                     </td>
                                     <td>
                                         <div class="action-buttons">
                                             <button onclick='editParentCredentials(<?php echo json_encode($parent); ?>)' class="btn btn-primary">
-                                                <span class="material-icons">edit</span>
+                                                <span class="mi mi-edit"></span>
                                                 Edit
                                             </button>
                                             <button onclick='resetParentPassword(<?php echo json_encode($parent); ?>)' class="btn btn-warning">
-                                                <span class="material-icons">refresh</span>
+                                                <span class="mi mi-refresh"></span>
                                                 Reset
                                             </button>
                                         </div>
@@ -911,7 +907,7 @@ include 'includes/header.php';
 <div id="editTeacherModal" class="modal">
     <div class="modal-content">
         <div class="modal-header">
-            <span class="material-icons">edit</span>
+            <span class="mi mi-edit"></span>
             <h3>Edit Teacher Credentials</h3>
         </div>
         
@@ -943,11 +939,11 @@ include 'includes/header.php';
             
             <div class="modal-actions">
                 <button type="button" onclick="closeEditTeacherModal()" class="btn btn-secondary">
-                    <span class="material-icons">close</span>
+                    <span class="mi mi-close"></span>
                     Cancel
                 </button>
                 <button type="submit" class="btn btn-primary">
-                    <span class="material-icons">save</span>
+                    <span class="mi mi-save"></span>
                     Update Credentials
                 </button>
             </div>
@@ -959,7 +955,7 @@ include 'includes/header.php';
 <div id="resetTeacherModal" class="modal">
     <div class="modal-content">
         <div class="modal-header">
-            <span class="material-icons">refresh</span>
+            <span class="mi mi-refresh"></span>
             <h3>Reset Teacher Password</h3>
         </div>
         
@@ -977,11 +973,11 @@ include 'includes/header.php';
             
             <div class="modal-actions">
                 <button type="button" onclick="closeResetTeacherModal()" class="btn btn-secondary">
-                    <span class="material-icons">close</span>
+                    <span class="mi mi-close"></span>
                     Cancel
                 </button>
                 <button type="submit" class="btn btn-warning">
-                    <span class="material-icons">refresh</span>
+                    <span class="mi mi-refresh"></span>
                     Reset Password
                 </button>
             </div>
@@ -993,7 +989,7 @@ include 'includes/header.php';
 <div id="editParentModal" class="modal">
     <div class="modal-content">
         <div class="modal-header">
-            <span class="material-icons">edit</span>
+            <span class="mi mi-edit"></span>
             <h3>Edit Parent Credentials</h3>
         </div>
         
@@ -1025,11 +1021,11 @@ include 'includes/header.php';
             
             <div class="modal-actions">
                 <button type="button" onclick="closeEditParentModal()" class="btn btn-secondary">
-                    <span class="material-icons">close</span>
+                    <span class="mi mi-close"></span>
                     Cancel
                 </button>
                 <button type="submit" class="btn btn-primary">
-                    <span class="material-icons">save</span>
+                    <span class="mi mi-save"></span>
                     Update Credentials
                 </button>
             </div>
@@ -1041,7 +1037,7 @@ include 'includes/header.php';
 <div id="resetParentModal" class="modal">
     <div class="modal-content">
         <div class="modal-header">
-            <span class="material-icons">refresh</span>
+            <span class="mi mi-refresh"></span>
             <h3>Reset Parent Password</h3>
         </div>
         
@@ -1059,11 +1055,11 @@ include 'includes/header.php';
             
             <div class="modal-actions">
                 <button type="button" onclick="closeResetParentModal()" class="btn btn-secondary">
-                    <span class="material-icons">close</span>
+                    <span class="mi mi-close"></span>
                     Cancel
                 </button>
                 <button type="submit" class="btn btn-warning">
-                    <span class="material-icons">refresh</span>
+                    <span class="mi mi-refresh"></span>
                     Reset Password
                 </button>
             </div>

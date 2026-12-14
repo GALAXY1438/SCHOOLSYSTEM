@@ -34,7 +34,7 @@
         color: #4caf50;
     }
     
-    .parent-bottom-nav .nav-item .material-icons {
+    .parent-bottom-nav .nav-item .mi {
         font-size: 24px;
     }
     
@@ -72,23 +72,23 @@ if (isset($children) && !empty($children)) {
 
 <div class="parent-bottom-nav">
     <a href="parent_dashboard.php" class="nav-item <?php echo ($current_page == 'parent_dashboard.php') ? 'active' : ''; ?>">
-        <span class="material-icons">home</span>
+        <span class="mi mi-home"></span>
         <span>Home</span>
     </a>
     <a href="my_children.php" class="nav-item <?php echo ($current_page == 'my_children.php') ? 'active' : ''; ?>">
-        <span class="material-icons">groups</span>
+        <span class="mi mi-groups"></span>
         <span>Children</span>
     </a>
     <a href="parent_view_results.php<?php echo $first_child_id ? '?student_id='.$first_child_id : ''; ?>" class="nav-item <?php echo ($current_page == 'parent_view_results.php') ? 'active' : ''; ?>">
-        <span class="material-icons">assessment</span>
+        <span class="mi mi-assessment"></span>
         <span>Results</span>
     </a>
     <a href="parent_assignments.php" class="nav-item <?php echo ($current_page == 'parent_assignments.php') ? 'active' : ''; ?>">
-        <span class="material-icons">assignment</span>
+        <span class="mi mi-assignment"></span>
         <span>Homework</span>
     </a>
     <a href="profile.php" class="nav-item <?php echo ($current_page == 'profile.php') ? 'active' : ''; ?>">
-        <span class="material-icons">person</span>
+        <span class="mi mi-person"></span>
         <span>Profile</span>
     </a>
 </div>

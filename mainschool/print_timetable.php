@@ -212,7 +212,7 @@ $periods = [
     </style>
 </head>
 <body>
-    <button class="print-btn no-print" onclick="window.print()">🖨️ Print</button>
+    <button class="print-btn no-print" onclick="window.print()">Print</button>
     
     <div class="timetable-container">
         <div class="header">

@@ -2,7 +2,7 @@
 <html>
 <head>
     <title>Test SMS Button</title>
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link href="assets/css/icons.css?v=1" rel="stylesheet">
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -33,7 +33,7 @@
             data-student-name="John Doe"
             data-amount="5000"
             style="background: #2e7d32; color: white;">
-        <span class="material-icons">sms</span>
+        <span class="mi mi-sms"></span>
         Send SMS
     </button>
     
@@ -45,7 +45,7 @@
             data-amount="3000"
             style="background: #2e7d32; color: white;"
             disabled>
-        <span class="material-icons">sms</span>
+        <span class="mi mi-sms"></span>
         Send SMS
     </button>
     
@@ -68,7 +68,7 @@
             const btn = event.target.closest('button');
             const originalHTML = btn.innerHTML;
             btn.disabled = true;
-            btn.innerHTML = '<span class="material-icons">hourglass_empty</span>';
+            btn.innerHTML = '<span class="mi mi-hourglass_empty"></span>';
             
             // Show result
             const resultDiv = document.getElementById('result');

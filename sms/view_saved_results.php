@@ -43,11 +43,11 @@ include 'includes/header.php';
 
     <?php if (empty($results)): ?>
         <div style="text-align: center; padding: 40px; background: #f8f9fa; border-radius: 8px; margin: 20px 0;">
-            <span class="material-icons" style="font-size: 64px; color: #e0e0e0;">assignment</span>
+            <span class="mi mi-assignment" style="font-size: 64px; color: #e0e0e0;"></span>
             <h3>No Results Saved Yet</h3>
             <p>No exam results have been saved in the system.</p>
             <a href="new_exams.php" class="material-btn" style="background: #1976d2; color: white; text-decoration: none;">
-                <span class="material-icons">edit</span>
+                <span class="mi mi-edit"></span>
                 Go to Key Results
             </a>
         </div>
@@ -118,7 +118,7 @@ include 'includes/header.php';
 
         <div style="margin-top: 20px; text-align: center;">
             <a href="new_exams.php" class="material-btn" style="background: #1976d2; color: white; text-decoration: none;">
-                <span class="material-icons">arrow_back</span>
+                <span class="mi mi-arrow_back"></span>
                 Back to Exams
             </a>
         </div>

@@ -239,7 +239,7 @@ include 'includes/header.php';
     background: none;
     font-size: 14px;
     font-weight: 500;
-    font-family: 'Roboto', sans-serif;
+    font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;
     cursor: pointer;
     color: #5f6368;
     border-bottom: 3px solid transparent;
@@ -274,7 +274,7 @@ include 'includes/header.php';
     border: 1px solid #dadce0;
     border-radius: 4px;
     font-size: 14px;
-    font-family: 'Roboto', sans-serif;
+    font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;
     transition: border-color 0.2s;
     background: #fafafa;
     box-sizing: border-box;
@@ -302,7 +302,7 @@ include 'includes/header.php';
     border-radius: 4px;
     font-size: 14px;
     font-weight: 500;
-    font-family: 'Roboto', sans-serif;
+    font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;
     cursor: pointer;
     transition: all 0.2s;
     display: inline-flex;
@@ -373,7 +373,7 @@ include 'includes/header.php';
 
 <?php if ($message): ?>
 <div class="alert <?php echo $message_type; ?>">
-    <span class="material-icons" style="font-size:20px;flex-shrink:0;"><?php echo $message_type === 'success' ? 'check_circle' : 'error'; ?></span>
+    <span class="mi <?php echo $message_type === 'success' ? 'mi-check_circle' : 'mi-error'; ?>" style="font-size:20px;flex-shrink:0;"></span>
     <span><?php echo $message; ?></span>
 </div>
 <?php endif; ?>
@@ -382,11 +382,11 @@ include 'includes/header.php';
 <div class="card">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
         <h2 class="card-title" style="margin:0;">
-            <span class="material-icons">account_balance_wallet</span>
+            <span class="mi mi-account_balance_wallet"></span>
             School SMS Balances
         </h2>
         <a href="sms_payment_settings.php" class="btn btn-secondary">
-            <span class="material-icons" style="font-size:18px;">settings</span>
+            <span class="mi mi-settings" style="font-size:18px;"></span>
             Payment Settings
         </a>
     </div>
@@ -397,7 +397,7 @@ include 'includes/header.php';
             <div class="school-name"><?php echo htmlspecialchars($school['school_name']); ?></div>
             <div class="school-db"><?php echo htmlspecialchars($school['database_name']); ?></div>
             <div class="balance-num <?php echo $bal == 0 ? 'balance-zero' : ''; ?>">
-                <span class="material-icons" style="font-size:22px;">sms</span>
+                <span class="mi mi-sms" style="font-size:22px;"></span>
                 <?php echo number_format($bal); ?>
             </div>
             <div class="balance-label">SMS Credits Available</div>
@@ -409,22 +409,22 @@ include 'includes/header.php';
 <!-- ── Manage Credits (Tabbed) ── -->
 <div class="card">
     <h2 class="card-title">
-        <span class="material-icons">manage_accounts</span>
+        <span class="mi mi-manage_accounts"></span>
         Manage SMS Credits
     </h2>
 
     <!-- Tabs -->
     <div class="tabs">
         <button class="tab-btn active" onclick="switchTab('recharge', this)">
-            <span class="material-icons" style="font-size:18px;">add_card</span>
+            <span class="mi mi-add_card" style="font-size:18px;"></span>
             Recharge
         </button>
         <button class="tab-btn tab-deduct" onclick="switchTab('deduct', this)">
-            <span class="material-icons" style="font-size:18px;">remove_circle_outline</span>
+            <span class="mi mi-remove_circle_outline" style="font-size:18px;"></span>
             Deduct
         </button>
         <button class="tab-btn tab-reset" onclick="switchTab('reset', this)">
-            <span class="material-icons" style="font-size:18px;">restart_alt</span>
+            <span class="mi mi-restart_alt" style="font-size:18px;"></span>
             Reset to Zero
         </button>
     </div>
@@ -456,7 +456,7 @@ include 'includes/header.php';
                 <textarea name="notes" class="form-control" rows="2" placeholder="Payment reference, reason, etc."></textarea>
             </div>
             <button type="submit" class="btn btn-primary">
-                <span class="material-icons">add</span>
+                <span class="mi mi-add"></span>
                 Recharge SMS Credits
             </button>
         </form>
@@ -490,7 +490,7 @@ include 'includes/header.php';
             </div>
             <button type="submit" class="btn btn-warning"
                 onclick="return confirm('Are you sure you want to DEDUCT credits from this school?')">
-                <span class="material-icons">remove_circle_outline</span>
+                <span class="mi mi-remove_circle_outline"></span>
                 Deduct SMS Credits
             </button>
         </form>
@@ -499,7 +499,7 @@ include 'includes/header.php';
     <!-- ── TAB: RESET ── -->
     <div id="tab-reset" class="tab-panel">
         <div class="reset-warning">
-            <span class="material-icons" style="font-size:22px;flex-shrink:0;">warning</span>
+            <span class="mi mi-warning" style="font-size:22px;flex-shrink:0;"></span>
             <div>
                 <strong>This action sets the school's SMS balance to exactly 0.</strong><br>
                 It cannot be undone. To confirm, select a school, type <code style="background:#ffe0b2;padding:1px 5px;border-radius:3px;">RESET</code> in the confirmation field below, then click the button.
@@ -532,7 +532,7 @@ include 'includes/header.php';
                 <textarea name="notes" class="form-control reset-ctrl" rows="2" placeholder="Reason for reset…"></textarea>
             </div>
             <button type="submit" class="btn btn-danger">
-                <span class="material-icons">restart_alt</span>
+                <span class="mi mi-restart_alt"></span>
                 Reset Balance to Zero
             </button>
         </form>

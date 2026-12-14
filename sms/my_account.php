@@ -468,7 +468,7 @@ input:checked + .slider:before {
 <div class="account-container">
     <?php if ($message): ?>
     <div class="alert alert-<?php echo $message_type; ?>">
-        <span class="material-icons"><?php echo $message_type == 'success' ? 'check_circle' : 'error'; ?></span>
+        <span class="mi <?php echo 'mi-' . ($message_type == 'success' ? 'check_circle' : 'error'); ?>"></span>
         <span><?php echo htmlspecialchars($message); ?></span>
     </div>
     <?php endif; ?>
@@ -497,15 +497,15 @@ input:checked + .slider:before {
 
     <div class="account-tabs">
         <button class="tab-button <?php echo $activeTab == 'profile' ? 'active' : ''; ?>" onclick="switchTab('profile')">
-            <span class="material-icons">person</span>
+            <span class="mi mi-person"></span>
             <span>Profile</span>
         </button>
         <button class="tab-button <?php echo $activeTab == 'security' ? 'active' : ''; ?>" onclick="switchTab('security')">
-            <span class="material-icons">security</span>
+            <span class="mi mi-security"></span>
             <span>Security</span>
         </button>
         <button class="tab-button <?php echo $activeTab == '2fa' ? 'active' : ''; ?>" onclick="switchTab('2fa')">
-            <span class="material-icons">verified_user</span>
+            <span class="mi mi-verified_user"></span>
             <span>Two-Factor Auth</span>
         </button>
     </div>
@@ -517,7 +517,7 @@ input:checked + .slider:before {
         <!-- Profile Image Upload -->
         <div class="account-card">
             <h3 style="margin: 0 0 20px 0; display: flex; align-items: center; gap: 8px;">
-                <span class="material-icons" style="color: #1976d2;">photo_camera</span>
+                <span class="mi mi-photo_camera" style="color: #1976d2;"></span>
                 Profile Image
             </h3>
             
@@ -525,14 +525,14 @@ input:checked + .slider:before {
                 <input type="hidden" name="tab" value="upload_avatar">
                 
                 <div class="upload-area">
-                    <span class="material-icons" style="font-size: 48px; color: #5f6368;">cloud_upload</span>
+                    <span class="mi mi-cloud_upload" style="font-size: 48px; color: #5f6368;"></span>
                     <p style="margin: 12px 0 8px 0; font-weight: 500;">Upload Profile Image</p>
                     <p style="margin: 0; font-size: 13px; color: #5f6368;">Recommended: Square image, 200x200px minimum</p>
                     <input type="file" name="profile_image" accept="image/*" class="form-control" style="margin-top: 16px; max-width: 400px; margin-left: auto; margin-right: auto;" required>
                 </div>
                 
                 <button type="submit" class="btn-primary" style="margin-top: 16px;">
-                    <span class="material-icons">upload</span>
+                    <span class="mi mi-upload"></span>
                     Upload Image
                 </button>
             </form>
@@ -541,7 +541,7 @@ input:checked + .slider:before {
         <!-- Profile Information -->
         <div class="account-card">
             <h3 style="margin: 0 0 20px 0; display: flex; align-items: center; gap: 8px;">
-                <span class="material-icons" style="color: #1976d2;">edit</span>
+                <span class="mi mi-edit" style="color: #1976d2;"></span>
                 Profile Information
             </h3>
             
@@ -577,7 +577,7 @@ input:checked + .slider:before {
                 </div>
                 
                 <button type="submit" class="btn-primary">
-                    <span class="material-icons">save</span>
+                    <span class="mi mi-save"></span>
                     Save Changes
                 </button>
             </form>
@@ -591,7 +591,7 @@ input:checked + .slider:before {
         <!-- Change Email -->
         <div class="account-card">
             <h3 style="margin: 0 0 20px 0; display: flex; align-items: center; gap: 8px;">
-                <span class="material-icons" style="color: #1976d2;">email</span>
+                <span class="mi mi-email" style="color: #1976d2;"></span>
                 Change Email Address
             </h3>
             
@@ -615,7 +615,7 @@ input:checked + .slider:before {
                 </div>
                 
                 <button type="submit" class="btn-primary">
-                    <span class="material-icons">save</span>
+                    <span class="mi mi-save"></span>
                     Update Email
                 </button>
             </form>
@@ -624,7 +624,7 @@ input:checked + .slider:before {
         <!-- Change Password -->
         <div class="account-card">
             <h3 style="margin: 0 0 20px 0; display: flex; align-items: center; gap: 8px;">
-                <span class="material-icons" style="color: #1976d2;">lock</span>
+                <span class="mi mi-lock" style="color: #1976d2;"></span>
                 Change Password
             </h3>
             
@@ -650,7 +650,7 @@ input:checked + .slider:before {
                 </div>
                 
                 <button type="submit" class="btn-primary">
-                    <span class="material-icons">save</span>
+                    <span class="mi mi-save"></span>
                     Change Password
                 </button>
             </form>
@@ -663,13 +663,13 @@ input:checked + .slider:before {
         
         <div class="account-card">
             <h3 style="margin: 0 0 20px 0; display: flex; align-items: center; gap: 8px;">
-                <span class="material-icons" style="color: #1976d2;">verified_user</span>
+                <span class="mi mi-verified_user" style="color: #1976d2;"></span>
                 Two-Factor Authentication (2FA)
             </h3>
             
             <div class="info-box">
                 <p style="margin: 0 0 8px 0; font-size: 14px; color: #1565c0; font-weight: 500;">
-                    <span class="material-icons" style="vertical-align: middle; margin-right: 8px;">info</span>
+                    <span class="mi mi-info" style="vertical-align: middle; margin-right: 8px;"></span>
                     What is Two-Factor Authentication?
                 </p>
                 <p style="margin: 0; font-size: 13px; color: #424242; line-height: 1.6;">

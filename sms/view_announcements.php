@@ -74,7 +74,7 @@ $theme_light = $user_role === 'teacher' ? '#4caf50' : '#ffb74d';
     text-align: center;
 }
 
-.page-header .material-icons {
+.page-header .mi {
     font-size: 56px;
     color: white;
     margin-bottom: 12px;
@@ -237,7 +237,7 @@ $theme_light = $user_role === 'teacher' ? '#4caf50' : '#ffb74d';
     border-top: 1px solid #e0e0e0;
 }
 
-.announcement-footer .material-icons {
+.announcement-footer .mi {
     font-size: 16px;
 }
 
@@ -247,7 +247,7 @@ $theme_light = $user_role === 'teacher' ? '#4caf50' : '#ffb74d';
     color: #5f6368;
 }
 
-.empty-state .material-icons {
+.empty-state .mi {
     font-size: 80px;
     color: #dadce0;
     margin-bottom: 16px;
@@ -264,7 +264,7 @@ $theme_light = $user_role === 'teacher' ? '#4caf50' : '#ffb74d';
     <!-- Gradient Header Section -->
     <div class="page-header-section">
         <div class="page-header">
-            <span class="material-icons">campaign</span>
+            <span class="mi mi-campaign"></span>
             <h1>School Announcements</h1>
             <p class="page-subtitle">Stay updated with the latest school news and information</p>
         </div>
@@ -272,7 +272,7 @@ $theme_light = $user_role === 'teacher' ? '#4caf50' : '#ffb74d';
     
     <?php if (empty($announcements)): ?>
     <div class="empty-state">
-        <span class="material-icons">campaign</span>
+        <span class="mi mi-campaign"></span>
         <h3>No Announcements</h3>
         <p>There are no active announcements at this time</p>
     </div>
@@ -285,13 +285,9 @@ $theme_light = $user_role === 'teacher' ? '#4caf50' : '#ffb74d';
                     <h3 class="announcement-title"><?php echo htmlspecialchars($announcement['title']); ?></h3>
                     <div class="announcement-meta">
                         <span class="meta-badge target-<?php echo $announcement['target_audience']; ?>">
-                            <span class="material-icons" style="font-size: 14px;">
-                                <?php 
-                                echo $announcement['target_audience'] === 'all' ? 'public' : 
+                            <span class="mi <?php echo 'mi-' . ($announcement['target_audience'] === 'all' ? 'public' : 
                                      ($announcement['target_audience'] === 'teachers' ? 'school' : 
-                                     ($announcement['target_audience'] === 'parents' ? 'family_restroom' : 'groups'));
-                                ?>
-                            </span>
+                                     ($announcement['target_audience'] === 'parents' ? 'family_restroom' : 'groups'))); ?>" style="font-size: 14px;"></span>
                             <?php echo ucfirst($announcement['target_audience']); ?>
                         </span>
                         <span class="priority-badge priority-<?php echo $announcement['priority']; ?>">
@@ -306,14 +302,14 @@ $theme_light = $user_role === 'teacher' ? '#4caf50' : '#ffb74d';
             </div>
             
             <div class="announcement-footer">
-                <span class="material-icons">person</span>
+                <span class="mi mi-person"></span>
                 <span>Posted by <?php echo htmlspecialchars($announcement['created_by_name']); ?></span>
                 <span style="margin: 0 8px;">•</span>
-                <span class="material-icons">schedule</span>
+                <span class="mi mi-schedule"></span>
                 <span><?php echo date('M j, Y g:i A', strtotime($announcement['created_at'])); ?></span>
                 <?php if ($announcement['expires_at']): ?>
                 <span style="margin: 0 8px;">•</span>
-                <span class="material-icons">event</span>
+                <span class="mi mi-event"></span>
                 <span>Expires: <?php echo date('M j, Y', strtotime($announcement['expires_at'])); ?></span>
                 <?php endif; ?>
             </div>

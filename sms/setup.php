@@ -252,8 +252,7 @@ $stepLabels = [1 => 'School', 2 => 'Academic calendar', 3 => 'Payments', 4 => 'A
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Setup - School Management System</title>
-    <link rel="preload" href="assets/fonts/MaterialIcons-Regular.woff2" as="font" type="font/woff2" crossorigin>
-    <link href="assets/css/material-icons.css?v=1" rel="stylesheet">
+    <link href="assets/css/icons.css?v=1" rel="stylesheet">
     <style>
         :root {
             --bg: #f4f4f4;
@@ -311,7 +310,7 @@ $stepLabels = [1 => 'School', 2 => 'Academic calendar', 3 => 'Payments', 4 => 'A
             align-items: center;
             justify-content: center;
         }
-        .brand-icon .material-icons { font-size: 20px; }
+        .brand-icon .mi { font-size: 20px; }
         .brand-name { font-size: 14px; font-weight: 600; letter-spacing: .2px; }
         .brand-sub { font-size: 11.5px; color: var(--muted); margin-top: 1px; }
         .steps {
@@ -387,7 +386,7 @@ $stepLabels = [1 => 'School', 2 => 'Academic calendar', 3 => 'Payments', 4 => 'A
             cursor: pointer;
             text-decoration: none;
         }
-        .btn .material-icons { font-size: 17px; }
+        .btn .mi { font-size: 17px; }
         .btn.primary { background: var(--text); color: var(--surface); }
         .btn.ghost { background: transparent; color: var(--text); }
         .btn.ghost:hover { background: var(--surface-2); }
@@ -413,14 +412,14 @@ $stepLabels = [1 => 'School', 2 => 'Academic calendar', 3 => 'Payments', 4 => 'A
         .summary-row span:last-child { text-align: right; font-weight: 500; }
         .check-list { margin: 0 0 16px; padding: 0; list-style: none; }
         .check-list li { display: flex; gap: 8px; align-items: flex-start; font-size: 12.5px; color: var(--text-2); padding: 4px 0; }
-        .check-list .material-icons { font-size: 16px; color: var(--muted); }
+        .check-list .mi { font-size: 16px; color: var(--muted); }
         .success-mark {
             width: 54px; height: 54px; border-radius: 50%;
             background: var(--text); color: var(--surface);
             display: flex; align-items: center; justify-content: center;
             margin-bottom: 16px;
         }
-        .success-mark .material-icons { font-size: 28px; }
+        .success-mark .mi { font-size: 28px; }
         @media (max-width: 520px) {
             .grid-2 { grid-template-columns: 1fr; }
             .card { padding: 18px 14px; }
@@ -430,7 +429,7 @@ $stepLabels = [1 => 'School', 2 => 'Academic calendar', 3 => 'Payments', 4 => 'A
 <body>
 <div class="wrap">
     <div class="brand">
-        <div class="brand-icon"><span class="material-icons">school</span></div>
+        <div class="brand-icon"><span class="mi mi-school"></span></div>
         <div>
             <div class="brand-name">School Management System</div>
             <div class="brand-sub">First-run setup</div>
@@ -447,7 +446,7 @@ $stepLabels = [1 => 'School', 2 => 'Academic calendar', 3 => 'Payments', 4 => 'A
     </div>
 <?php elseif ($done): ?>
     <div class="card">
-        <div class="success-mark"><span class="material-icons">check</span></div>
+        <div class="success-mark"><span class="mi mi-check"></span></div>
         <h1>Setup complete</h1>
         <?php if ($notice !== ''): ?>
             <div class="alert"><?php echo e($notice); ?></div>
@@ -458,9 +457,9 @@ $stepLabels = [1 => 'School', 2 => 'Academic calendar', 3 => 'Payments', 4 => 'A
             the <?php echo e($doneInfo['academic']['year']); ?> academic calendar and your administrator account.
         </p>
         <ul class="check-list">
-            <li><span class="material-icons">check</span><span>Sign in with username <strong><?php echo e($doneInfo['admin']['username']); ?></strong></span></li>
-            <li><span class="material-icons">info</span><span>The dashboard asks for a license activation key until activation is completed.</span></li>
-            <li><span class="material-icons">info</span><span>Next steps inside the app: classes, subjects, teachers, fee structure, then students.</span></li>
+            <li><span class="mi mi-check"></span><span>Sign in with username <strong><?php echo e($doneInfo['admin']['username']); ?></strong></span></li>
+            <li><span class="mi mi-info"></span><span>The dashboard asks for a license activation key until activation is completed.</span></li>
+            <li><span class="mi mi-info"></span><span>Next steps inside the app: classes, subjects, teachers, fee structure, then students.</span></li>
         </ul>
         <div class="actions">
             <a class="btn ghost" href="activate_school.php">Activate license</a>
@@ -717,10 +716,10 @@ $stepLabels = [1 => 'School', 2 => 'Academic calendar', 3 => 'Payments', 4 => 'A
                 <div class="summary-row"><span>Database</span><span><?php echo e($cfg['name']); ?> @ <?php echo e($cfg['host']); ?></span></div>
             </div>
             <ul class="check-list">
-                <li><span class="material-icons">check</span><span><?php echo (int)$tableCount; ?> tables (students, parents, staff, finance, exams, reports)</span></li>
-                <li><span class="material-icons">check</span><span>Permission set, CBC grade scale and fee component types</span></li>
-                <li><span class="material-icons">check</span><span>Academic year and three terms</span></li>
-                <li><span class="material-icons">check</span><span>First administrator account</span></li>
+                <li><span class="mi mi-check"></span><span><?php echo (int)$tableCount; ?> tables (students, parents, staff, finance, exams, reports)</span></li>
+                <li><span class="mi mi-check"></span><span>Permission set, CBC grade scale and fee component types</span></li>
+                <li><span class="mi mi-check"></span><span>Academic year and three terms</span></li>
+                <li><span class="mi mi-check"></span><span>First administrator account</span></li>
             </ul>
             <p class="hint">No existing data is changed. This database is empty; the install runs in a single transaction.</p>
             <form method="post">
@@ -729,7 +728,7 @@ $stepLabels = [1 => 'School', 2 => 'Academic calendar', 3 => 'Payments', 4 => 'A
                 <input type="hidden" name="action" value="install">
                 <div class="actions">
                     <a class="btn ghost" href="setup.php?step=4">Back</a>
-                    <button class="btn primary" type="submit"><span class="material-icons">bolt</span>Install now</button>
+                    <button class="btn primary" type="submit"><span class="mi mi-bolt"></span>Install now</button>
                 </div>
             </form>
         <?php endif; ?>

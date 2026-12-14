@@ -1,0 +1,9 @@
+# ============================================================
+#  Release packaging rules (used by `git archive` and by GitHub's
+#  "Download source" archives for releases/tags).
+# ============================================================
+
+# The SuperAdmin portal is for the OWNER only. It must never be
+# included in the package that is downloaded and installed by schools.
+/superadmin export-ignore
+/superadmin/** export-ignore

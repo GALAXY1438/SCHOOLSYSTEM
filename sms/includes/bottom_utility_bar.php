@@ -12,10 +12,10 @@ $bu_on_home = ($bu_current === $bu_home);
 <nav class="bottom-utility-bar no-print" aria-label="Page navigation">
     <div class="bu-inner">
         <a class="bu-btn<?php echo $bu_on_home ? ' is-current' : ''; ?>" href="<?php echo htmlspecialchars($bu_home); ?>"<?php echo $bu_on_home ? ' aria-current="page"' : ''; ?>>
-            <span class="material-icons">home</span><span>Home</span>
+            <span class="mi mi-home"></span><span>Home</span>
         </a>
         <button type="button" class="bu-btn" id="bu-back" data-home="<?php echo htmlspecialchars($bu_home); ?>">
-            <span class="material-icons">arrow_back</span><span>Back</span>
+            <span class="mi mi-arrow_back"></span><span>Back</span>
         </button>
     </div>
 </nav>
@@ -65,7 +65,7 @@ $bu_on_home = ($bu_current === $bu_home);
         border-color: var(--mono-border-strong, #111);
         color: var(--mono-on-solid, #fff);
     }
-    .bu-btn .material-icons { font-size: 16px; }
+    .bu-btn .mi { font-size: 16px; }
     body { padding-bottom: 56px; }
     body.bu-raised { padding-bottom: 136px !important; }
     .bottom-utility-bar.bu-raised { bottom: 78px; }

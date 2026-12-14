@@ -53,11 +53,10 @@ $top_students = $stmt->fetchAll(PDO::FETCH_ASSOC);
 <head>
     <meta charset="UTF-8">
     <title>Merit List - <?php echo htmlspecialchars($exam['exam_name']); ?></title>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link href="assets/css/icons.css?v=1" rel="stylesheet">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Roboto', Arial, sans-serif; font-size: 12px; padding: 20mm; }
+        body { font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif; font-size: 12px; padding: 20mm; }
         @media print { .no-print { display: none !important; } }
         .header { text-align: center; border-bottom: 3px solid #2e7d32; padding-bottom: 15px; margin-bottom: 20px; }
         .school-logo { width: 70px; height: 70px; object-fit: contain; }
@@ -77,7 +76,7 @@ $top_students = $stmt->fetchAll(PDO::FETCH_ASSOC);
     </style>
 </head>
 <body>
-    <button class="print-btn no-print" onclick="window.print()">🖨️ Print Merit List</button>
+    <button class="print-btn no-print" onclick="window.print()">Print Merit List</button>
     
     <div class="header">
         <?php if (!empty($school['school_logo']) && file_exists($school['school_logo'])): ?>
@@ -87,7 +86,7 @@ $top_students = $stmt->fetchAll(PDO::FETCH_ASSOC);
     </div>
     
     <div class="document-title">
-        🏆 MERIT LIST - TOP <?php echo $top_count; ?> PERFORMERS 🏆<br>
+        MERIT LIST - TOP <?php echo $top_count; ?> PERFORMERS <br>
         <span style="font-size: 14px; font-weight: normal;"><?php echo htmlspecialchars($exam['exam_name']); ?> - <?php echo htmlspecialchars($exam['term_name']); ?></span>
     </div>
     
@@ -141,7 +140,7 @@ $top_students = $stmt->fetchAll(PDO::FETCH_ASSOC);
     </table>
     
     <div style="margin-top: 40px; text-align: center; padding: 20px; background: #e8f5e9; border-radius: 8px;">
-        <p style="font-size: 16px; font-weight: 600; color: #2e7d32; margin-bottom: 10px;">🎉 Congratulations to all top performers! 🎉</p>
+        <p style="font-size: 16px; font-weight: 600; color: #2e7d32; margin-bottom: 10px;">Congratulations to all top performers! </p>
         <p style="font-style: italic; color: #666;">"Success is not final, failure is not fatal: it is the courage to continue that counts."</p>
     </div>
     

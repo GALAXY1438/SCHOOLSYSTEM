@@ -330,7 +330,7 @@ include 'includes/header.php';
     font-size: 14px;
 }
 
-.search-box .material-icons {
+.search-box .mi {
     position: absolute;
     left: 12px;
     top: 50%;
@@ -504,7 +504,7 @@ include 'includes/header.php';
 
 <?php if ($message): ?>
 <div class="alert alert-<?php echo $message_type; ?>">
-    <span class="material-icons"><?php echo $message_type == 'success' ? 'check_circle' : 'error'; ?></span>
+    <span class="mi <?php echo 'mi-' . ($message_type == 'success' ? 'check_circle' : 'error'); ?>"></span>
     <span><?php echo htmlspecialchars($message); ?></span>
 </div>
 <?php endif; ?>
@@ -515,7 +515,7 @@ include 'includes/header.php';
         <p style="margin: 0; color: #5f6368;">View and manage all teaching staff and administrative staff members</p>
     </div>
     <button onclick="openAddModal()" class="btn-primary">
-        <span class="material-icons">add</span>
+        <span class="mi mi-add"></span>
         Add Staff Member
     </button>
 </div>
@@ -539,7 +539,7 @@ include 'includes/header.php';
     <div class="table-header">
         <h3 style="margin: 0;">All Staff Members</h3>
         <div class="search-box">
-            <span class="material-icons">search</span>
+            <span class="mi mi-search"></span>
             <input type="text" id="searchInput" placeholder="Search staff..." onkeyup="searchStaff()">
         </div>
     </div>
@@ -573,15 +573,15 @@ include 'includes/header.php';
                 </td>
                 <td>
                     <button onclick='viewStaff(<?php echo json_encode($staff); ?>)' class="action-btn" style="background: #e3f2fd; color: #1976d2;">
-                        <span class="material-icons" style="font-size: 16px;">visibility</span>
+                        <span class="mi mi-visibility" style="font-size: 16px;"></span>
                         View
                     </button>
                     <button onclick='editStaff(<?php echo json_encode($staff); ?>)' class="action-btn btn-edit">
-                        <span class="material-icons" style="font-size: 16px;">edit</span>
+                        <span class="mi mi-edit" style="font-size: 16px;"></span>
                         Edit
                     </button>
                     <button onclick="deleteStaff(<?php echo $staff['id']; ?>, '<?php echo htmlspecialchars($staff['full_name']); ?>', '<?php echo $staff['staff_type']; ?>')" class="action-btn btn-delete">
-                        <span class="material-icons" style="font-size: 16px;">delete</span>
+                        <span class="mi mi-delete" style="font-size: 16px;"></span>
                         Delete
                     </button>
                 </td>

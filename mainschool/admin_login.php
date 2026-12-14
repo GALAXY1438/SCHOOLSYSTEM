@@ -108,16 +108,13 @@ $csrf_token = Security::generateCSRFToken();
         }
     </script>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
     <style>
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: 'Roboto', sans-serif;
+            font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;
         }
         
         body {
@@ -210,7 +207,7 @@ $csrf_token = Security::generateCSRFToken();
             border: 1px solid #dadce0;
             border-radius: 4px;
             font-size: 14px;
-            font-family: 'Roboto', sans-serif;
+            font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;
             color: #202124;
             transition: all 0.2s;
             background: #ffffff;
@@ -256,7 +253,7 @@ $csrf_token = Security::generateCSRFToken();
             border-radius: 4px;
             font-size: 14px;
             font-weight: 500;
-            font-family: 'Roboto', sans-serif;
+            font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;
             cursor: pointer;
             transition: all 0.2s;
             margin-top: 8px;

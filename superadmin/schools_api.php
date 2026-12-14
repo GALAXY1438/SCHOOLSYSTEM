@@ -1,6 +1,7 @@
 <?php
 require_once 'config/database.php';
 require_once 'config/session.php';
+require_once 'config/license.php';
 
 requireSuperAdminLogin();
 
@@ -21,17 +22,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             $phone = trim($_POST['phone']);
             $address = trim($_POST['address']);
             
-            // Generate activation key in format XXXX-XXXX-XXXX-XXXX
-            $activation_key = strtoupper(sprintf(
-                '%04X-%04X-%04X-%04X',
-                mt_rand(0, 0xFFFF),
-                mt_rand(0, 0xFFFF),
-                mt_rand(0, 0xFFFF),
-                mt_rand(0, 0xFFFF)
-            ));
-            
-            // Set activation expiry (1 year from now by default)
-            $activation_expiry = date('Y-m-d', strtotime('+365 days'));
+            // Generate a signed, school-bound license key (offline validation).
+            $license = generateLicenseKey($school_name, null, 12);
+            $activation_key = $license['key'];
+            $activation_expiry = $license['expiry'];
             
             // Insert school
             $stmt = $db->prepare("
@@ -155,7 +149,7 @@ include 'includes/header.php';
     background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%);
 }
 
-.stat-icon .material-icons {
+.stat-icon .mi {
     font-size: 32px;
     color: white;
 }
@@ -200,7 +194,7 @@ include 'includes/header.php';
     border: 1px solid #dadce0;
     border-radius: 4px;
     font-size: 15px;
-    font-family: 'Roboto', sans-serif;
+    font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;
     transition: all 0.2s ease;
     background: #fafafa;
 }
@@ -349,7 +343,7 @@ td {
 
     <?php if ($message): ?>
         <div class="alert alert-<?php echo $message_type; ?>">
-            <span class="material-icons"><?php echo $message_type === 'success' ? 'check_circle' : 'error'; ?></span>
+            <span class="mi <?php echo $message_type === 'success' ? 'mi-check_circle' : 'mi-error'; ?>"></span>
             <?php echo htmlspecialchars($message); ?>
         </div>
     <?php endif; ?>
@@ -358,7 +352,7 @@ td {
     <div class="stats-grid">
         <div class="stat-card">
             <div class="stat-icon total">
-                <span class="material-icons">school</span>
+                <span class="mi mi-school"></span>
             </div>
             <div class="stat-content">
                 <h3><?php echo $total_schools; ?></h3>
@@ -368,7 +362,7 @@ td {
         
         <div class="stat-card">
             <div class="stat-icon active">
-                <span class="material-icons">check_circle</span>
+                <span class="mi mi-check_circle"></span>
             </div>
             <div class="stat-content">
                 <h3><?php echo $active_schools; ?></h3>
@@ -378,7 +372,7 @@ td {
         
         <div class="stat-card">
             <div class="stat-icon inactive">
-                <span class="material-icons">cancel</span>
+                <span class="mi mi-cancel"></span>
             </div>
             <div class="stat-content">
                 <h3><?php echo $inactive_schools; ?></h3>
@@ -451,7 +445,7 @@ td {
             </div>
 
             <button type="submit" class="btn btn-primary">
-                <span class="material-icons">add_circle</span>
+                <span class="mi mi-add_circle"></span>
                 Register School
             </button>
         </form>
@@ -507,9 +501,9 @@ td {
                         </td>
                         <td>
                             <span class="status-badge <?php echo ($school['is_activated'] ?? 0) ? 'status-active' : 'status-inactive'; ?>">
-                                <span class="material-icons" style="font-size: 14px;">
-                                    <?php echo ($school['is_activated'] ?? 0) ? 'check_circle' : 'cancel'; ?>
-                                </span>
+                                <span class="mi 
+                                    <?php echo ($school['is_activated'] ?? 0) ? 'mi-check_circle' : 'mi-cancel'; ?>
+                                " style="font-size: 14px;"></span>
                                 <?php echo ($school['is_activated'] ?? 0) ? 'Activated' : 'Pending'; ?>
                             </span>
                         </td>
@@ -523,15 +517,15 @@ td {
                                     <input type="hidden" name="school_id" value="<?php echo $school['id']; ?>">
                                     <input type="hidden" name="new_status" value="<?php echo $school['is_active'] ? 0 : 1; ?>">
                                     <button type="submit" class="btn <?php echo $school['is_active'] ? 'btn-danger' : 'btn-success'; ?>">
-                                        <span class="material-icons" style="font-size: 16px;">
-                                            <?php echo $school['is_active'] ? 'block' : 'check_circle'; ?>
-                                        </span>
+                                        <span class="mi 
+                                            <?php echo $school['is_active'] ? 'mi-block' : 'mi-check_circle'; ?>
+                                        " style="font-size: 16px;"></span>
                                         <?php echo $school['is_active'] ? 'Deactivate' : 'Activate'; ?>
                                     </button>
                                 </form>
                                 
                                 <button onclick='viewDetails(<?php echo json_encode($school); ?>)' class="btn btn-primary">
-                                    <span class="material-icons" style="font-size: 16px;">visibility</span>
+                                    <span class="mi mi-visibility" style="font-size: 16px;"></span>
                                     View
                                 </button>
                             </div>
@@ -551,7 +545,7 @@ td {
         <div style="padding: 24px; border-bottom: 1px solid #e0e0e0; display: flex; justify-content: space-between; align-items: center;">
             <h3 style="margin: 0; font-size: 20px; font-weight: 500; color: #202124;">School Details</h3>
             <button onclick="closeDetailsModal()" style="background: none; border: none; cursor: pointer; padding: 8px;">
-                <span class="material-icons" style="color: #5f6368;">close</span>
+                <span class="mi mi-close" style="color: #5f6368;"></span>
             </button>
         </div>
         

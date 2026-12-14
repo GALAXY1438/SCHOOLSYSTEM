@@ -248,7 +248,7 @@ include 'includes/header.php';
     border-bottom: none;
 }
 
-.package-features .material-icons {
+.package-features .mi {
     color: #4caf50;
     font-size: 20px;
 }
@@ -672,7 +672,7 @@ include 'includes/header.php';
 <div class="recharge-page">
     <?php if ($message): ?>
     <div class="alert alert-<?php echo $message_type; ?>">
-        <span class="material-icons"><?php echo $message_type == 'success' ? 'check_circle' : 'info'; ?></span>
+        <span class="mi <?php echo 'mi-' . ($message_type == 'success' ? 'check_circle' : 'info'); ?>"></span>
         <span><?php echo htmlspecialchars($message); ?></span>
     </div>
     <?php endif; ?>
@@ -688,7 +688,7 @@ include 'includes/header.php';
             <span class="package-badge">Starter</span>
             
             <div class="package-icon">
-                <span class="material-icons" style="font-size: 40px;">workspace_premium</span>
+                <span class="mi mi-workspace_premium" style="font-size: 40px;"></span>
             </div>
             
             <h2 class="package-name">Bronze</h2>
@@ -708,29 +708,29 @@ include 'includes/header.php';
             
             <ul class="package-features">
                 <li>
-                    <span class="material-icons">check_circle</span>
+                    <span class="mi mi-check_circle"></span>
                     <span>1,000 SMS messages</span>
                 </li>
                 <li>
-                    <span class="material-icons">check_circle</span>
+                    <span class="mi mi-check_circle"></span>
                     <span>Bulk messaging support</span>
                 </li>
                 <li>
-                    <span class="material-icons">check_circle</span>
+                    <span class="mi mi-check_circle"></span>
                     <span>Basic delivery reports</span>
                 </li>
                 <li>
-                    <span class="material-icons">check_circle</span>
+                    <span class="mi mi-check_circle"></span>
                     <span>Email support</span>
                 </li>
                 <li>
-                    <span class="material-icons">check_circle</span>
+                    <span class="mi mi-check_circle"></span>
                     <span>Valid for 6 months</span>
                 </li>
             </ul>
             
             <button type="button" onclick="openPaymentModal('bronze', 1000, 1000)" class="select-btn">
-                <span class="material-icons">shopping_cart</span>
+                <span class="mi mi-shopping_cart"></span>
                 Select Bronze
             </button>
         </div>
@@ -740,7 +740,7 @@ include 'includes/header.php';
             <span class="package-badge">Popular</span>
             
             <div class="package-icon">
-                <span class="material-icons" style="font-size: 40px;">stars</span>
+                <span class="mi mi-stars" style="font-size: 40px;"></span>
             </div>
             
             <h2 class="package-name">Silver</h2>
@@ -760,33 +760,33 @@ include 'includes/header.php';
             
             <ul class="package-features">
                 <li>
-                    <span class="material-icons">check_circle</span>
+                    <span class="mi mi-check_circle"></span>
                     <span>2,500 SMS messages</span>
                 </li>
                 <li>
-                    <span class="material-icons">check_circle</span>
+                    <span class="mi mi-check_circle"></span>
                     <span>Bulk messaging support</span>
                 </li>
                 <li>
-                    <span class="material-icons">check_circle</span>
+                    <span class="mi mi-check_circle"></span>
                     <span>Advanced delivery reports</span>
                 </li>
                 <li>
-                    <span class="material-icons">check_circle</span>
+                    <span class="mi mi-check_circle"></span>
                     <span>Priority email support</span>
                 </li>
                 <li>
-                    <span class="material-icons">check_circle</span>
+                    <span class="mi mi-check_circle"></span>
                     <span>Scheduled messaging</span>
                 </li>
                 <li>
-                    <span class="material-icons">check_circle</span>
+                    <span class="mi mi-check_circle"></span>
                     <span>Valid for 12 months</span>
                 </li>
             </ul>
             
             <button type="button" onclick="openPaymentModal('silver', 2500, 2500)" class="select-btn">
-                <span class="material-icons">shopping_cart</span>
+                <span class="mi mi-shopping_cart"></span>
                 Select Silver
             </button>
         </div>
@@ -796,7 +796,7 @@ include 'includes/header.php';
             <span class="package-badge">Best Value</span>
             
             <div class="package-icon">
-                <span class="material-icons" style="font-size: 40px;">emoji_events</span>
+                <span class="mi mi-emoji_events" style="font-size: 40px;"></span>
             </div>
             
             <h2 class="package-name">Gold</h2>
@@ -816,41 +816,41 @@ include 'includes/header.php';
             
             <ul class="package-features">
                 <li>
-                    <span class="material-icons">check_circle</span>
+                    <span class="mi mi-check_circle"></span>
                     <span>5,000 SMS messages</span>
                 </li>
                 <li>
-                    <span class="material-icons">check_circle</span>
+                    <span class="mi mi-check_circle"></span>
                     <span>Unlimited bulk messaging</span>
                 </li>
                 <li>
-                    <span class="material-icons">check_circle</span>
+                    <span class="mi mi-check_circle"></span>
                     <span>Premium delivery reports</span>
                 </li>
                 <li>
-                    <span class="material-icons">check_circle</span>
+                    <span class="mi mi-check_circle"></span>
                     <span>24/7 priority support</span>
                 </li>
                 <li>
-                    <span class="material-icons">check_circle</span>
+                    <span class="mi mi-check_circle"></span>
                     <span>Advanced scheduling</span>
                 </li>
                 <li>
-                    <span class="material-icons">check_circle</span>
+                    <span class="mi mi-check_circle"></span>
                     <span>API access</span>
                 </li>
                 <li>
-                    <span class="material-icons">check_circle</span>
+                    <span class="mi mi-check_circle"></span>
                     <span>Valid for 12 months</span>
                 </li>
                 <li>
-                    <span class="material-icons">check_circle</span>
+                    <span class="mi mi-check_circle"></span>
                     <span>Dedicated account manager</span>
                 </li>
             </ul>
             
             <button type="button" onclick="openPaymentModal('gold', 5000, 5000)" class="select-btn">
-                <span class="material-icons">shopping_cart</span>
+                <span class="mi mi-shopping_cart"></span>
                 Select Gold
             </button>
         </div>
@@ -863,7 +863,7 @@ include 'includes/header.php';
         <div class="payment-modal-header">
             <h3 class="payment-modal-title">Complete Payment</h3>
             <button onclick="closePaymentModal()" class="close-modal">
-                <span class="material-icons">close</span>
+                <span class="mi mi-close"></span>
             </button>
         </div>
         
@@ -898,7 +898,7 @@ include 'includes/header.php';
                             <div class="payment-method-name">M-Pesa STK Push</div>
                             <div class="payment-method-desc">Pay instantly via M-Pesa on your phone</div>
                         </div>
-                        <span class="material-icons" style="color: #4caf50;">phone_android</span>
+                        <span class="mi mi-phone_android" style="color: #4caf50;"></span>
                     </label>
                     
                     <div id="phoneInputGroup" class="phone-input-group">
@@ -916,7 +916,7 @@ include 'includes/header.php';
                             <div class="payment-method-name">M-Pesa Paybill</div>
                             <div class="payment-method-desc">Pay manually via M-Pesa Paybill</div>
                         </div>
-                        <span class="material-icons" style="color: #2196f3;">account_balance</span>
+                        <span class="mi mi-account_balance" style="color: #2196f3;"></span>
                     </label>
                     
                     <div id="paybillInfo" class="paybill-info">
@@ -952,7 +952,7 @@ include 'includes/header.php';
                 <div class="payment-actions">
                     <button type="button" onclick="closePaymentModal()" class="btn-cancel">Cancel</button>
                     <button type="submit" class="btn-pay" id="payButton">
-                        <span class="material-icons">payment</span>
+                        <span class="mi mi-payment"></span>
                         <span id="payButtonText">Proceed to Pay</span>
                     </button>
                 </div>

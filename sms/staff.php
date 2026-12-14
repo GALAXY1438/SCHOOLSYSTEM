@@ -334,7 +334,7 @@ include 'includes/header.php';
     font-size: 14px;
 }
 
-.search-box .material-icons {
+.search-box .mi {
     position: absolute;
     left: 12px;
     top: 50%;
@@ -521,7 +521,7 @@ body .card { background: var(--mono-surface) !important; border: 1px solid var(-
 .search-box { position: relative; width: 260px; max-width: 100%; }
 .search-box input { width: 100%; height: 30px; padding: 0 10px 0 32px; border: 1px solid var(--mono-border); border-radius: 6px; background: var(--mono-surface); color: var(--mono-text); font-family: inherit; font-size: 12px; box-sizing: border-box; }
 .search-box input:focus { outline: none; border-color: var(--mono-border-strong); box-shadow: 0 0 0 2px var(--mono-ring); }
-.search-box .material-icons { position: absolute; left: 9px; top: 50%; transform: translateY(-50%); color: var(--mono-muted); font-size: 16px; }
+.search-box .mi { position: absolute; left: 9px; top: 50%; transform: translateY(-50%); color: var(--mono-muted); font-size: 16px; }
 
 .table-container { overflow-x: auto; }
 body .staff-table { width: 100%; border-collapse: collapse; }
@@ -536,13 +536,13 @@ body .status-badge.status-inactive { border-style: dashed !important; }
 
 body .material-btn, body .mbtn { height: 30px; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-family: inherit; font-size: 12px; font-weight: 500; border-radius: 6px; background: transparent; color: var(--mono-text); border: 1px solid var(--mono-border-strong); cursor: pointer; text-decoration: none; }
 body .material-btn:hover, body .mbtn:hover { background: var(--mono-hover); }
-body .material-btn .material-icons, body .mbtn .material-icons { font-size: 16px; }
+body .material-btn .mi, body .mbtn .mi { font-size: 16px; }
 body .material-btn.primary, body .mbtn.primary { background: var(--mono-solid) !important; color: var(--mono-on-solid) !important; border-color: var(--mono-solid) !important; }
 body .mbtn.ghost { border-color: var(--mono-border) !important; }
 
 body .action-btn { height: 28px; width: 28px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--mono-border) !important; border-radius: 6px; background: var(--mono-surface) !important; color: var(--mono-text-2) !important; margin-right: 4px; cursor: pointer; }
 body .action-btn:hover { background: var(--mono-hover) !important; color: var(--mono-text) !important; border-color: var(--mono-border-strong) !important; }
-body .action-btn .material-icons { font-size: 16px; }
+body .action-btn .mi { font-size: 16px; }
 
 .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, .45); z-index: 1000; align-items: center; justify-content: center; padding: 16px; }
 .modal.show { display: flex; }
@@ -554,7 +554,7 @@ body .modal-content { background: var(--mono-surface) !important; border: 1px so
 .modal-footer { padding: 10px 14px; border-top: 1px solid var(--mono-border); display: flex; justify-content: flex-end; gap: 8px; }
 .close-btn { display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; padding: 0; background: none; border: none; border-radius: 6px; color: var(--mono-text-2); cursor: pointer; }
 .close-btn:hover { background: var(--mono-hover); }
-.close-btn .material-icons { font-size: 17px; }
+.close-btn .mi { font-size: 17px; }
 
 .form-group { margin-bottom: 10px; }
 .form-group label { display: block; margin-bottom: 4px; font-weight: 600; font-size: 10.5px; letter-spacing: .4px; text-transform: uppercase; color: var(--mono-muted); }
@@ -564,7 +564,7 @@ body .modal-content { background: var(--mono-surface) !important; border: 1px so
 .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
 
 .alert { padding: 10px 12px; border-radius: 8px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; font-size: 12.5px; background: var(--mono-surface-2) !important; color: var(--mono-text) !important; border: 1px solid var(--mono-border) !important; border-left: 3px solid var(--mono-border-strong) !important; }
-.alert .material-icons { font-size: 16px; }
+.alert .mi { font-size: 16px; }
 
 .st-detail { display: grid; gap: 0; border: 1px solid var(--mono-border); border-radius: 8px; overflow: hidden; }
 .st-detail .row { display: grid; grid-template-columns: 130px 1fr; gap: 10px; padding: 8px 12px; border-bottom: 1px solid var(--mono-border); font-size: 12.5px; }
@@ -579,7 +579,7 @@ body .modal-content { background: var(--mono-surface) !important; border: 1px so
 
 <?php if ($message): ?>
 <div class="alert alert-<?php echo $message_type; ?>">
-    <span class="material-icons"><?php echo $message_type == 'success' ? 'check_circle' : 'error'; ?></span>
+    <span class="mi <?php echo 'mi-' . ($message_type == 'success' ? 'check_circle' : 'error'); ?>"></span>
     <span><?php echo htmlspecialchars($message); ?></span>
 </div>
 <?php endif; ?>
@@ -594,7 +594,7 @@ body .modal-content { background: var(--mono-surface) !important; border: 1px so
         <div class="st-stat"><b><?php echo $active_staff; ?></b><span>Active</span></div>
         <div class="st-stat"><b><?php echo $total_subjects; ?></b><span>Subjects</span></div>
         <button onclick="openAddModal()" class="material-btn primary">
-            <span class="material-icons">add</span> Add Staff
+            <span class="mi mi-add"></span> Add Staff
         </button>
     </div>
 </div>
@@ -603,7 +603,7 @@ body .modal-content { background: var(--mono-surface) !important; border: 1px so
     <div class="card-header">
         <h3 class="card-title">All Staff Members</h3>
         <div class="search-box">
-            <span class="material-icons">search</span>
+            <span class="mi mi-search"></span>
             <input type="text" id="searchInput" placeholder="Search staff..." onkeyup="searchStaff()">
         </div>
     </div>
@@ -640,13 +640,13 @@ body .modal-content { background: var(--mono-surface) !important; border: 1px so
                     </td>
                     <td>
                         <button onclick='viewStaff(<?php echo json_encode($staff); ?>)' class="action-btn" title="View">
-                            <span class="material-icons">visibility</span>
+                            <span class="mi mi-visibility"></span>
                         </button>
                         <button onclick='editStaff(<?php echo json_encode($staff); ?>)' class="action-btn" title="Edit">
-                            <span class="material-icons">edit</span>
+                            <span class="mi mi-edit"></span>
                         </button>
                         <button onclick="deleteStaff(<?php echo $staff['id']; ?>, '<?php echo htmlspecialchars($staff['full_name']); ?>', '<?php echo $staff['staff_type']; ?>')" class="action-btn" title="Delete">
-                            <span class="material-icons">delete</span>
+                            <span class="mi mi-delete"></span>
                         </button>
                     </td>
                 </tr>
@@ -661,7 +661,7 @@ body .modal-content { background: var(--mono-surface) !important; border: 1px so
     <div class="modal-content">
         <div class="modal-header">
             <h3 class="modal-title">Add Staff</h3>
-            <button type="button" class="close-btn" onclick="closeAddModal()"><span class="material-icons">close</span></button>
+            <button type="button" class="close-btn" onclick="closeAddModal()"><span class="mi mi-close"></span></button>
         </div>
         
         <form method="POST">
@@ -804,7 +804,7 @@ body .modal-content { background: var(--mono-surface) !important; border: 1px so
     <div class="modal-content" style="max-width: 480px;">
         <div class="modal-header">
             <h3 class="modal-title">Staff Details</h3>
-            <button type="button" class="close-btn" onclick="closeViewModal()"><span class="material-icons">close</span></button>
+            <button type="button" class="close-btn" onclick="closeViewModal()"><span class="mi mi-close"></span></button>
         </div>
         <div class="modal-body">
             <div class="st-detail">
@@ -830,7 +830,7 @@ body .modal-content { background: var(--mono-surface) !important; border: 1px so
     <div class="modal-content">
         <div class="modal-header">
             <h3 class="modal-title">Edit Staff</h3>
-            <button type="button" class="close-btn" onclick="closeEditModal()"><span class="material-icons">close</span></button>
+            <button type="button" class="close-btn" onclick="closeEditModal()"><span class="mi mi-close"></span></button>
         </div>
         
         <form method="POST" id="editForm">
@@ -880,7 +880,7 @@ body .modal-content { background: var(--mono-surface) !important; border: 1px so
     <div class="modal-content" style="max-width: 400px;">
         <div class="modal-header">
             <h3 class="modal-title">Delete Staff</h3>
-            <button type="button" class="close-btn" onclick="closeDeleteModal()"><span class="material-icons">close</span></button>
+            <button type="button" class="close-btn" onclick="closeDeleteModal()"><span class="mi mi-close"></span></button>
         </div>
         <div class="modal-body">
             <p>Remove <strong id="delete_staff_name"></strong> and their login account? This cannot be undone.</p>

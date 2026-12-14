@@ -259,7 +259,7 @@ try {
 
 <style>
 body {
-    font-family: 'Roboto', Arial, sans-serif;
+    font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;
     padding: 20px;
     background: #f5f5f5;
 }

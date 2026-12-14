@@ -328,7 +328,7 @@ include 'includes/header.php';
     <?php if (count($streams) > 1): ?>
     <div class="filter-section">
         <label for="stream_filter">
-            <span class="material-icons" style="vertical-align: middle; font-size: 18px;">filter_list</span>
+            <span class="mi mi-filter_list" style="vertical-align: middle; font-size: 18px;"></span>
             Filter by Stream:
         </label>
         <select id="stream_filter" onchange="filterByStream(this.value)">
@@ -361,26 +361,26 @@ include 'includes/header.php';
 
     <div class="action-buttons">
         <a href="new_exams.php" class="btn btn-primary">
-            <span class="material-icons">arrow_back</span>
+            <span class="mi mi-arrow_back"></span>
             Back to Exams
         </a>
         <a href="new_exams.php?edit_results=<?php echo $exam_id; ?>" class="btn" style="background: #f57c00; color: white;">
-            <span class="material-icons">edit</span>
+            <span class="mi mi-edit"></span>
             Edit Results
         </a>
         <button onclick="printExamPage()" class="btn btn-success">
-            <span class="material-icons">print</span>W
+            <span class="mi mi-print"></span>W
             Print Results
         </button>
         <button onclick="exportViewToExcel()" class="btn" style="background: #1e7e34; color: white;">
-            <span class="material-icons">download</span>
+            <span class="mi mi-download"></span>
             Export Excel
         </button>
     </div>
 
     <?php if (empty($students)): ?>
         <div style="text-align: center; padding: 60px 20px; color: #5f6368;">
-            <span class="material-icons" style="font-size: 64px; color: #e0e0e0;">assignment</span>
+            <span class="mi mi-assignment" style="font-size: 64px; color: #e0e0e0;"></span>
             <h3>No Results Found</h3>
             <p>No results have been saved for this exam yet.</p>
         </div>
@@ -657,11 +657,11 @@ function doExportWithCols(selected) {
 
         <!-- Header -->
         <div style="padding:16px 20px; border-bottom:1px solid #e0e0e0; display:flex; align-items:center; gap:10px;">
-            <span class="material-icons" style="color:#1976d2;">tune</span>
+            <span class="mi mi-tune" style="color:#1976d2;"></span>
             <strong id="colModalTitle" style="font-size:16px; flex:1;">Choose Columns</strong>
             <button onclick="closeColumnModal()"
                 style="background:none;border:none;cursor:pointer;padding:4px;border-radius:4px;">
-                <span class="material-icons" style="font-size:20px;color:#757575;">close</span>
+                <span class="mi mi-close" style="font-size:20px;color:#757575;"></span>
             </button>
         </div>
 

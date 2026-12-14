@@ -1756,7 +1756,7 @@ CREATE TABLE public.school_settings (
     subscription_expiry date,
     subscription_plan character varying(50) DEFAULT 'termly'::character varying,
     sms_balance integer DEFAULT 0,
-    activation_key character varying(50),
+    activation_key character varying(255),
     activation_expiry date,
     is_activated smallint DEFAULT 0,
     activated_at timestamp without time zone,

@@ -783,7 +783,7 @@ $graph_exams = array_slice($graph_exams, -6);
         <?php endfor; ?>
     </div>
     
-    <button class="print-btn no-print" onclick="window.print()">🖨️ Print</button>
+    <button class="print-btn no-print" onclick="window.print()">Print</button>
     
     <div class="transcript-container">
         <!-- Header -->

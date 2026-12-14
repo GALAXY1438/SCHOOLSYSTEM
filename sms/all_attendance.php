@@ -245,7 +245,7 @@ body {
     color: #5f6368;
 }
 
-.no-records .material-icons {
+.no-records .mi {
     font-size: 64px;
     color: #dadce0;
     margin-bottom: 16px;
@@ -285,7 +285,7 @@ body {
     color: #ff9800;
 }
 
-.mobile-nav-item .material-icons {
+.mobile-nav-item .mi {
     font-size: 24px;
 }
 
@@ -310,7 +310,7 @@ body {
 
 <div class="attendance-container">
     <a href="parent_dashboard.php" class="back-btn">
-        <span class="material-icons">arrow_back</span>
+        <span class="mi mi-arrow_back"></span>
         Back to Dashboard
     </a>
     
@@ -356,7 +356,7 @@ body {
             
             <?php if (empty($attendance_records)): ?>
                 <div class="no-records">
-                    <span class="material-icons">event_busy</span>
+                    <span class="mi mi-event_busy"></span>
                     <h3>No Attendance Records</h3>
                     <p>Attendance records will appear here once they are recorded.</p>
                 </div>
@@ -364,7 +364,7 @@ body {
                 <?php foreach ($attendance_records as $record): ?>
                     <div class="attendance-item">
                         <div class="attendance-icon <?php echo strtolower($record['status']); ?>">
-                            <span class="material-icons">
+                            <span class="mi">
                                 <?php
                                 $icons = [
                                     'Present' => 'check_circle',
@@ -394,7 +394,7 @@ body {
     <?php else: ?>
         <div class="attendance-list">
             <div class="no-records">
-                <span class="material-icons">family_restroom</span>
+                <span class="mi mi-family_restroom"></span>
                 <h3>No Children Found</h3>
                 <p>Please contact the school to link your children to your account.</p>
             </div>
@@ -406,23 +406,23 @@ body {
 <div class="mobile-bottom-nav">
     <div class="mobile-nav-items">
         <a href="parent_dashboard.php" class="mobile-nav-item">
-            <span class="material-icons">home</span>
+            <span class="mi mi-home"></span>
             <span>Home</span>
         </a>
         <a href="parent_view_results.php?student_id=<?php echo $selected_student_id; ?>" class="mobile-nav-item">
-            <span class="material-icons">assessment</span>
+            <span class="mi mi-assessment"></span>
             <span>Results</span>
         </a>
         <a href="all_attendance.php" class="mobile-nav-item active">
-            <span class="material-icons">how_to_reg</span>
+            <span class="mi mi-how_to_reg"></span>
             <span>Attendance</span>
         </a>
         <a href="fee_statements.php" class="mobile-nav-item">
-            <span class="material-icons">receipt</span>
+            <span class="mi mi-receipt"></span>
             <span>Fees</span>
         </a>
         <a href="profile.php" class="mobile-nav-item">
-            <span class="material-icons">person</span>
+            <span class="mi mi-person"></span>
             <span>Profile</span>
         </a>
     </div>

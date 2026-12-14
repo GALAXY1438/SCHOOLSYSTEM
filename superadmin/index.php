@@ -42,7 +42,7 @@ include 'includes/header.php';
     margin-bottom: 16px;
 }
 
-.stat-icon .material-icons {
+.stat-icon .mi {
     font-size: 32px;
     color: white;
 }
@@ -158,7 +158,7 @@ include 'includes/header.php';
     box-shadow: 0 2px 4px rgba(0,0,0,0.2);
 }
 
-.btn .material-icons {
+.btn .mi {
     font-size: 16px;
 }
 </style>
@@ -166,7 +166,7 @@ include 'includes/header.php';
 <div style="padding: 24px;">
     <div style="margin-bottom: 32px;">
         <h1 style="font-size: 28px; font-weight: 600; color: #202124; margin-bottom: 8px;">
-            Welcome back, <?php echo htmlspecialchars(getSuperAdminName()); ?>! 👋
+            Welcome back, <?php echo htmlspecialchars(getSuperAdminName()); ?>!
         </h1>
         <p style="color: #5f6368; font-size: 15px;">Manage your API integrations and system settings</p>
     </div>
@@ -175,7 +175,7 @@ include 'includes/header.php';
     <div class="stats-grid">
         <a href="payment_api.php" class="stat-card" style="text-decoration: none; cursor: pointer;">
             <div class="stat-icon icon-blue">
-                <span class="material-icons">payment</span>
+                <span class="mi mi-payment"></span>
             </div>
             <div class="stat-label" style="font-size: 16px; font-weight: 500; color: #202124;">Payment API</div>
             <p style="color: #5f6368; font-size: 13px; margin-top: 8px;">Configure payment integrations</p>
@@ -183,7 +183,7 @@ include 'includes/header.php';
 
         <a href="sms_api.php" class="stat-card" style="text-decoration: none; cursor: pointer;">
             <div class="stat-icon icon-green">
-                <span class="material-icons">sms</span>
+                <span class="mi mi-sms"></span>
             </div>
             <div class="stat-label" style="font-size: 16px; font-weight: 500; color: #202124;">SMS API</div>
             <p style="color: #5f6368; font-size: 13px; margin-top: 8px;">Manage SMS service providers</p>
@@ -191,7 +191,7 @@ include 'includes/header.php';
 
         <a href="sms_management.php" class="stat-card" style="text-decoration: none; cursor: pointer;">
             <div class="stat-icon icon-orange">
-                <span class="material-icons">account_balance_wallet</span>
+                <span class="mi mi-account_balance_wallet"></span>
             </div>
             <div class="stat-label" style="font-size: 16px; font-weight: 500; color: #202124;">SMS Management</div>
             <p style="color: #5f6368; font-size: 13px; margin-top: 8px;">Recharge school SMS credits</p>
@@ -199,7 +199,7 @@ include 'includes/header.php';
 
         <a href="schools_api.php" class="stat-card" style="text-decoration: none; cursor: pointer;">
             <div class="stat-icon icon-red">
-                <span class="material-icons">api</span>
+                <span class="mi mi-api"></span>
             </div>
             <div class="stat-label" style="font-size: 16px; font-weight: 500; color: #202124;">Schools API</div>
             <p style="color: #5f6368; font-size: 13px; margin-top: 8px;">School management endpoints</p>
@@ -207,7 +207,7 @@ include 'includes/header.php';
 
         <a href="settings.php" class="stat-card" style="text-decoration: none; cursor: pointer;">
             <div class="stat-icon icon-purple">
-                <span class="material-icons">settings</span>
+                <span class="mi mi-settings"></span>
             </div>
             <div class="stat-label" style="font-size: 16px; font-weight: 500; color: #202124;">System Settings</div>
             <p style="color: #5f6368; font-size: 13px; margin-top: 8px;">Configure system preferences</p>

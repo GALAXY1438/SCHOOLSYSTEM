@@ -249,7 +249,7 @@ body {
     color: #212121;
 }
 
-.card-title .material-icons {
+.card-title .mi {
     color: #1976d2;
     font-size: 28px;
 }
@@ -461,7 +461,7 @@ textarea.form-control:focus {
     background: rgba(0,0,0,0.04);
 }
 
-.icon-btn .material-icons {
+.icon-btn .mi {
     font-size: 20px;
 }
 
@@ -486,7 +486,7 @@ textarea.form-control:focus {
     padding: 80px 40px;
 }
 
-.empty-state .material-icons {
+.empty-state .mi {
     font-size: 96px;
     color: #e0e0e0;
     margin-bottom: 16px;
@@ -550,7 +550,7 @@ textarea.form-control:focus {
 .card-header { padding: 12px 16px !important; border-bottom: 1px solid var(--mono-border) !important; }
 .card-title { gap: 8px !important; }
 .card-title h3 { font-size: 14px !important; font-weight: 600 !important; color: var(--mono-text) !important; }
-.card-title .material-icons { font-size: 18px !important; color: var(--mono-muted) !important; }
+.card-title .mi { font-size: 18px !important; color: var(--mono-muted) !important; }
 .card-body { padding: 16px !important; }
 .form-row { gap: 12px !important; margin-bottom: 12px !important; }
 .order-badge {
@@ -575,7 +575,7 @@ textarea.form-control:focus {
         </div>
         <div class="header-actions">
             <a href="finance.php?tab=components" class="btn btn-white">
-                <span class="material-icons">arrow_back</span>
+                <span class="mi mi-arrow_back"></span>
                 Back to Finance
             </a>
         </div>
@@ -584,14 +584,14 @@ textarea.form-control:focus {
     <div class="content-wrapper">
         <?php if (isset($_GET['success'])): ?>
             <div class="alert alert-success">
-                <span class="material-icons">check_circle</span>
+                <span class="mi mi-check_circle"></span>
                 <?php echo htmlspecialchars($_GET['success']); ?>
             </div>
         <?php endif; ?>
 
         <?php if ($message): ?>
             <div class="alert alert-<?php echo $message_type; ?>">
-                <span class="material-icons"><?php echo $message_type == 'success' ? 'check_circle' : 'error'; ?></span>
+                <span class="mi <?php echo 'mi-' . ($message_type == 'success' ? 'check_circle' : 'error'); ?>"></span>
                 <?php echo htmlspecialchars($message); ?>
             </div>
         <?php endif; ?>
@@ -600,7 +600,7 @@ textarea.form-control:focus {
         <div class="material-card">
             <div class="card-header">
                 <div class="card-title">
-                    <span class="material-icons">add_circle</span>
+                    <span class="mi mi-add_circle"></span>
                     <h3>Add New Fee Component Type</h3>
                 </div>
             </div>
@@ -640,7 +640,7 @@ textarea.form-control:focus {
                     </div>
                     
                     <button type="submit" class="btn btn-primary">
-                        <span class="material-icons">add</span>
+                        <span class="mi mi-add"></span>
                         Add Component Type
                     </button>
                 </form>
@@ -651,7 +651,7 @@ textarea.form-control:focus {
         <div class="material-card">
             <div class="card-header">
                 <div class="card-title">
-                    <span class="material-icons">list</span>
+                    <span class="mi mi-list"></span>
                     <h3>Existing Fee Component Types</h3>
                 </div>
                 <span class="count-badge"><?php echo count($components); ?></span>
@@ -660,7 +660,7 @@ textarea.form-control:focus {
             <div class="components-list">
                 <?php if (empty($components)): ?>
                     <div class="empty-state">
-                        <span class="material-icons">category</span>
+                        <span class="mi mi-category"></span>
                         <p>No fee component types created yet</p>
                     </div>
                 <?php else: ?>
@@ -690,7 +690,7 @@ textarea.form-control:focus {
                                 <button onclick="editComponent(<?php echo $component['id']; ?>)" 
                                         class="icon-btn icon-btn-edit"
                                         title="Edit component">
-                                    <span class="material-icons">edit</span>
+                                    <span class="mi mi-edit"></span>
                                 </button>
                                 
                                 <form method="POST" style="display: inline;" onsubmit="return confirm('Toggle status for this component?');">
@@ -700,14 +700,14 @@ textarea.form-control:focus {
                                     <button type="submit" 
                                             class="icon-btn icon-btn-toggle <?php echo $component['is_active'] ? '' : 'inactive'; ?>"
                                             title="<?php echo $component['is_active'] ? 'Deactivate' : 'Activate'; ?> component">
-                                        <span class="material-icons"><?php echo $component['is_active'] ? 'visibility' : 'visibility_off'; ?></span>
+                                        <span class="mi <?php echo 'mi-' . ($component['is_active'] ? 'visibility' : 'visibility_off'); ?>"></span>
                                     </button>
                                 </form>
                                 
                                 <button onclick="deleteComponent(<?php echo $component['id']; ?>)" 
                                         class="icon-btn icon-btn-delete"
                                         title="Delete component">
-                                    <span class="material-icons">delete</span>
+                                    <span class="mi mi-delete"></span>
                                 </button>
                             </div>
                         </div>
@@ -753,7 +753,7 @@ function editComponent(componentId) {
     
     // Change button text
     const submitBtn = form.querySelector('button[type="submit"]');
-    submitBtn.innerHTML = '<span class="material-icons">save</span> Update Component Type';
+    submitBtn.innerHTML = '<span class="mi mi-save"></span> Update Component Type';
     submitBtn.style.background = '#f57c00';
     
     // Add cancel button if it doesn't exist
@@ -762,7 +762,7 @@ function editComponent(componentId) {
         cancelBtn = document.createElement('button');
         cancelBtn.type = 'button';
         cancelBtn.className = 'btn btn-cancel';
-        cancelBtn.innerHTML = '<span class="material-icons">close</span> Cancel';
+        cancelBtn.innerHTML = '<span class="mi mi-close"></span> Cancel';
         cancelBtn.style.background = '#757575';
         cancelBtn.style.color = 'white';
         cancelBtn.style.marginLeft = '10px';
@@ -796,7 +796,7 @@ function resetForm() {
     
     // Reset button
     const submitBtn = form.querySelector('button[type="submit"]');
-    submitBtn.innerHTML = '<span class="material-icons">add</span> Add Component Type';
+    submitBtn.innerHTML = '<span class="mi mi-add"></span> Add Component Type';
     submitBtn.style.background = '';
     
     // Remove cancel button

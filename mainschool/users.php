@@ -163,7 +163,7 @@ require_once 'includes/header.php';
 .stat-card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
 .stat-card .stat-value { font-size: 32px; font-weight: 700; color: #1976d2; margin: 8px 0; }
 .stat-card .stat-label { font-size: 14px; color: #5f6368; }
-.stat-card .material-icons { font-size: 40px; color: #1976d2; opacity: 0.3; }
+.stat-card .mi { font-size: 40px; color: #1976d2; opacity: 0.3; }
 .card { background: white; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 24px; }
 .card-header { padding: 20px 24px; border-bottom: 1px solid #e0e0e0; display: flex; justify-content: space-between; align-items: center; }
 .card-title { font-size: 18px; font-weight: 500; margin: 0; }
@@ -208,34 +208,34 @@ tr:hover { background: #f8f9fa; }
 
 <?php if ($message): ?>
 <div class="alert <?php echo $message_type; ?>">
-    <span class="material-icons"><?php echo $message_type == 'success' ? 'check_circle' : 'error'; ?></span>
+    <span class="mi <?php echo 'mi-' . ($message_type == 'success' ? 'check_circle' : 'error'); ?>"></span>
     <span><?php echo htmlspecialchars($message); ?></span>
 </div>
 <?php endif; ?>
 
 <div class="stats-grid">
     <div class="stat-card">
-        <span class="material-icons">people</span>
+        <span class="mi mi-people"></span>
         <div class="stat-value"><?php echo $total_users; ?></div>
         <div class="stat-label">Total Users</div>
     </div>
     <div class="stat-card">
-        <span class="material-icons">check_circle</span>
+        <span class="mi mi-check_circle"></span>
         <div class="stat-value"><?php echo $active_users; ?></div>
         <div class="stat-label">Active Users</div>
     </div>
     <div class="stat-card">
-        <span class="material-icons">admin_panel_settings</span>
+        <span class="mi mi-admin_panel_settings"></span>
         <div class="stat-value"><?php echo $admin_count; ?></div>
         <div class="stat-label">Administrators</div>
     </div>
     <div class="stat-card">
-        <span class="material-icons">school</span>
+        <span class="mi mi-school"></span>
         <div class="stat-value"><?php echo $teacher_count; ?></div>
         <div class="stat-label">Teachers</div>
     </div>
     <div class="stat-card">
-        <span class="material-icons">family_restroom</span>
+        <span class="mi mi-family_restroom"></span>
         <div class="stat-value"><?php echo $parent_count; ?></div>
         <div class="stat-label">Parents</div>
     </div>
@@ -245,7 +245,7 @@ tr:hover { background: #f8f9fa; }
     <div class="card-header">
         <h2 class="card-title">All Users</h2>
         <button class="material-btn" onclick="openAddModal()" style="background: #2e7d32; color: white;">
-            <span class="material-icons">add</span>
+            <span class="mi mi-add"></span>
             <span>Add User</span>
         </button>
     </div>
@@ -265,11 +265,11 @@ tr:hover { background: #f8f9fa; }
                 <option value="suspended" <?php echo $status_filter == 'suspended' ? 'selected' : ''; ?>>Suspended</option>
             </select>
             <button type="submit" class="material-btn" style="background: #1976d2; color: white;">
-                <span class="material-icons">search</span>
+                <span class="mi mi-search"></span>
                 <span>Filter</span>
             </button>
             <a href="users.php" class="material-btn outlined">
-                <span class="material-icons">clear</span>
+                <span class="mi mi-clear"></span>
                 <span>Clear</span>
             </a>
         </form>
@@ -291,7 +291,7 @@ tr:hover { background: #f8f9fa; }
                     <?php if (empty($users)): ?>
                     <tr>
                         <td colspan="7" style="text-align: center; padding: 40px; color: #9aa0a6;">
-                            <span class="material-icons" style="font-size: 48px; display: block; margin-bottom: 8px;">people_outline</span>
+                            <span class="mi mi-people_outline" style="font-size: 48px; display: block; margin-bottom: 8px;"></span>
                             No users found
                         </td>
                     </tr>
@@ -316,14 +316,14 @@ tr:hover { background: #f8f9fa; }
                             <td><?php echo date('M d, Y', strtotime($user['created_at'])); ?></td>
                             <td>
                                 <button class="action-btn edit" onclick='openEditModal(<?php echo json_encode($user); ?>)'>
-                                    <span class="material-icons" style="font-size: 16px;">edit</span>
+                                    <span class="mi mi-edit" style="font-size: 16px;"></span>
                                 </button>
                                 <button class="action-btn reset" onclick="openResetModal(<?php echo $user['id']; ?>, '<?php echo htmlspecialchars($user['full_name']); ?>')">
-                                    <span class="material-icons" style="font-size: 16px;">lock_reset</span>
+                                    <span class="mi mi-lock_reset" style="font-size: 16px;"></span>
                                 </button>
                                 <?php if ($user['id'] != $_SESSION['user_id']): ?>
                                 <button class="action-btn delete" onclick="confirmDelete(<?php echo $user['id']; ?>, '<?php echo htmlspecialchars($user['full_name']); ?>')">
-                                    <span class="material-icons" style="font-size: 16px;">delete</span>
+                                    <span class="mi mi-delete" style="font-size: 16px;"></span>
                                 </button>
                                 <?php endif; ?>
                             </td>
@@ -342,7 +342,7 @@ tr:hover { background: #f8f9fa; }
         <div class="modal-header">
             <h3 class="modal-title">Add New User</h3>
             <button onclick="closeModal('addModal')" style="background: none; border: none; cursor: pointer;">
-                <span class="material-icons">close</span>
+                <span class="mi mi-close"></span>
             </button>
         </div>
         <form method="POST">
@@ -381,7 +381,7 @@ tr:hover { background: #f8f9fa; }
             <div class="modal-footer">
                 <button type="button" class="material-btn outlined" onclick="closeModal('addModal')">Cancel</button>
                 <button type="submit" class="material-btn" style="background: #2e7d32; color: white;">
-                    <span class="material-icons">add</span>
+                    <span class="mi mi-add"></span>
                     <span>Add User</span>
                 </button>
             </div>
@@ -395,7 +395,7 @@ tr:hover { background: #f8f9fa; }
         <div class="modal-header">
             <h3 class="modal-title">Edit User</h3>
             <button onclick="closeModal('editModal')" style="background: none; border: none; cursor: pointer;">
-                <span class="material-icons">close</span>
+                <span class="mi mi-close"></span>
             </button>
         </div>
         <form method="POST">
@@ -438,7 +438,7 @@ tr:hover { background: #f8f9fa; }
             <div class="modal-footer">
                 <button type="button" class="material-btn outlined" onclick="closeModal('editModal')">Cancel</button>
                 <button type="submit" class="material-btn" style="background: #1976d2; color: white;">
-                    <span class="material-icons">save</span>
+                    <span class="mi mi-save"></span>
                     <span>Save Changes</span>
                 </button>
             </div>
@@ -452,7 +452,7 @@ tr:hover { background: #f8f9fa; }
         <div class="modal-header">
             <h3 class="modal-title">Reset Password</h3>
             <button onclick="closeModal('resetModal')" style="background: none; border: none; cursor: pointer;">
-                <span class="material-icons">close</span>
+                <span class="mi mi-close"></span>
             </button>
         </div>
         <form method="POST">
@@ -468,7 +468,7 @@ tr:hover { background: #f8f9fa; }
             <div class="modal-footer">
                 <button type="button" class="material-btn outlined" onclick="closeModal('resetModal')">Cancel</button>
                 <button type="submit" class="material-btn" style="background: #f57c00; color: white;">
-                    <span class="material-icons">lock_reset</span>
+                    <span class="mi mi-lock_reset"></span>
                     <span>Reset Password</span>
                 </button>
             </div>

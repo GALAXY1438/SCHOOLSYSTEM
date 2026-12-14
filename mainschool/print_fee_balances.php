@@ -340,11 +340,11 @@ include 'includes/header.php';
         </div>
         <div style="display: flex; gap: 12px;">
             <button onclick="window.print()" class="btn btn-success">
-                <span class="material-icons">print</span>
+                <span class="mi mi-print"></span>
                 Print Report
             </button>
             <a href="finance.php" class="btn btn-primary">
-                <span class="material-icons">arrow_back</span>
+                <span class="mi mi-arrow_back"></span>
                 Back to Finance
             </a>
         </div>
@@ -379,7 +379,7 @@ include 'includes/header.php';
                 </div>
                 
                 <button type="submit" class="btn btn-primary">
-                    <span class="material-icons">filter_list</span>
+                    <span class="mi mi-filter_list"></span>
                     Apply Filter
                 </button>
             </div>

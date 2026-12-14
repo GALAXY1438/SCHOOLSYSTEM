@@ -44,8 +44,8 @@ if (!defined('SMS_THEME_INJECT')) {
         $js   = htmlspecialchars($base . '/assets/js/theme.js?v=1', ENT_QUOTES, 'UTF-8');
 
         $fonts = '';
-        if (stripos($html, 'material-icons.css') === false) {
-            $fonts = "    <link rel=\"stylesheet\" href=\"{$base}/assets/css/material-icons.css?v=1\">\n";
+        if (stripos($html, 'icons.css') === false) {
+            $fonts = "    <link rel=\"stylesheet\" href=\"{$base}/assets/css/icons.css?v=1\">\n";
         }
 
         $head = $fonts
@@ -64,7 +64,7 @@ if (!defined('SMS_THEME_INJECT')) {
 
         $toggle = '<button class="mono-theme-toggle" onclick="toggleTheme()" id="themeToggleBtn" '
                 . 'title="Switch theme" aria-label="Switch theme">'
-                . '<span class="material-icons" id="themeIcon">dark_mode</span></button>';
+                . '<span class="mi mi-dark_mode" id="themeIcon"></span></button>';
 
         $html = preg_replace_callback(
             '/<body([^>]*)>/i',

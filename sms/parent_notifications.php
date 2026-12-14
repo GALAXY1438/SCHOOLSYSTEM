@@ -66,7 +66,7 @@ $page_title = "Notifications";
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo $page_title; ?> - SMS</title>
-    <link href="assets/css/material-icons.css?v=1" rel="stylesheet">
+    <link href="assets/css/icons.css?v=1" rel="stylesheet">
 </head>
 <body>
 
@@ -103,7 +103,7 @@ body {
     gap: 12px;
 }
 
-.page-header h2 .material-icons {
+.page-header h2 .mi {
     font-size: 28px;
 }
 
@@ -139,7 +139,7 @@ body {
     gap: 4px;
 }
 
-.notification-teacher .material-icons {
+.notification-teacher .mi {
     font-size: 16px;
 }
 
@@ -171,7 +171,7 @@ body {
     border-radius: 12px;
 }
 
-.notification-target .material-icons {
+.notification-target .mi {
     font-size: 16px;
 }
 
@@ -188,7 +188,7 @@ body {
     box-shadow: 0 2px 4px rgba(0,0,0,0.1);
 }
 
-.empty-state .material-icons {
+.empty-state .mi {
     font-size: 64px;
     color: #e0e0e0;
     margin-bottom: 16px;
@@ -240,14 +240,14 @@ body {
 <div class="notifications-container">
     <div class="page-header">
         <h2>
-            <span class="material-icons">notifications</span>
+            <span class="mi mi-notifications"></span>
             Notifications
         </h2>
     </div>
     
     <?php if (empty($notifications)): ?>
     <div class="empty-state">
-        <span class="material-icons">notifications_none</span>
+        <span class="mi mi-notifications_none"></span>
         <h3>No Notifications</h3>
         <p>You don't have any notifications yet</p>
     </div>
@@ -258,7 +258,7 @@ body {
                 <div style="flex: 1;">
                     <div class="notification-title"><?php echo htmlspecialchars($notif['title']); ?></div>
                     <div class="notification-teacher">
-                        <span class="material-icons">person</span>
+                        <span class="mi mi-person"></span>
                         <?php echo htmlspecialchars($notif['teacher_name']); ?>
                     </div>
                 </div>
@@ -270,7 +270,7 @@ body {
             
             <div class="notification-footer">
                 <div class="notification-target">
-                    <span class="material-icons">
+                    <span class="mi">
                         <?php 
                         if ($notif['target_type'] === 'all_classes') echo 'school';
                         elseif ($notif['target_type'] === 'specific_class') echo 'class';

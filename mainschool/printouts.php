@@ -81,7 +81,7 @@ include 'includes/header.php';
     margin-bottom: 16px;
 }
 
-.report-icon .material-icons {
+.report-icon .mi {
     font-size: 32px;
     color: #2e7d32;
 }
@@ -194,7 +194,7 @@ include 'includes/header.php';
         <!-- Class Register -->
         <div class="report-card" onclick="openModal('classRegisterModal')">
             <div class="report-icon">
-                <span class="material-icons">list_alt</span>
+                <span class="mi mi-list_alt"></span>
             </div>
             <h3 class="report-title">Class Register</h3>
             <p class="report-description">Print class register for specific grade and stream</p>
@@ -203,7 +203,7 @@ include 'includes/header.php';
         <!-- Student Transcript -->
         <div class="report-card" onclick="openModal('transcriptModal')">
             <div class="report-icon">
-                <span class="material-icons">description</span>
+                <span class="mi mi-description"></span>
             </div>
             <h3 class="report-title">Student Transcript</h3>
             <p class="report-description">Generate academic transcript for individual student</p>
@@ -218,7 +218,7 @@ include 'includes/header.php';
         <!-- Grade Report -->
         <div class="report-card" onclick="openModal('gradeReportModal')">
             <div class="report-icon">
-                <span class="material-icons">school</span>
+                <span class="mi mi-school"></span>
             </div>
             <h3 class="report-title">Grade Report</h3>
             <p class="report-description">Print exam results for entire grade</p>
@@ -227,7 +227,7 @@ include 'includes/header.php';
         <!-- Subject Analysis -->
         <div class="report-card" onclick="openModal('subjectAnalysisModal')">
             <div class="report-icon">
-                <span class="material-icons">analytics</span>
+                <span class="mi mi-analytics"></span>
             </div>
             <h3 class="report-title">Subject Analysis</h3>
             <p class="report-description">Analyze performance by subject across grades</p>
@@ -236,7 +236,7 @@ include 'includes/header.php';
         <!-- Merit List -->
         <div class="report-card" onclick="openModal('meritListModal')">
             <div class="report-icon">
-                <span class="material-icons">emoji_events</span>
+                <span class="mi mi-emoji_events"></span>
             </div>
             <h3 class="report-title">Merit List</h3>
             <p class="report-description">Print top performers for specific exam</p>
@@ -245,7 +245,7 @@ include 'includes/header.php';
         <!-- Attendance Report -->
         <div class="report-card" onclick="openModal('attendanceModal')">
             <div class="report-icon">
-                <span class="material-icons">how_to_reg</span>
+                <span class="mi mi-how_to_reg"></span>
             </div>
             <h3 class="report-title">Attendance Report</h3>
             <p class="report-description">Print attendance summary for grade/class</p>
@@ -254,7 +254,7 @@ include 'includes/header.php';
         <!-- Progress Report -->
         <div class="report-card" onclick="openModal('progressModal')">
             <div class="report-icon">
-                <span class="material-icons">trending_up</span>
+                <span class="mi mi-trending_up"></span>
             </div>
             <h3 class="report-title">Progress Report</h3>
             <p class="report-description">Track student progress across terms</p>
@@ -293,7 +293,7 @@ include 'includes/header.php';
             <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 24px;">
                 <button type="button" onclick="closeModal('classRegisterModal')" class="btn btn-secondary">Cancel</button>
                 <button type="submit" class="btn btn-primary">
-                    <span class="material-icons">print</span>
+                    <span class="mi mi-print"></span>
                     Generate
                 </button>
             </div>
@@ -350,7 +350,7 @@ include 'includes/header.php';
             <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 24px;">
                 <button type="button" onclick="closeModal('transcriptModal')" class="btn btn-secondary">Cancel</button>
                 <button type="submit" class="btn btn-primary">
-                    <span class="material-icons">print</span>
+                    <span class="mi mi-print"></span>
                     Generate
                 </button>
             </div>
@@ -401,7 +401,7 @@ include 'includes/header.php';
             <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 24px;">
                 <button type="button" onclick="closeModal('reportCardModal')" class="btn btn-secondary">Cancel</button>
                 <button type="button" onclick="generateReportCards()" class="btn btn-primary">
-                    <span class="material-icons">print</span>
+                    <span class="mi mi-print"></span>
                     Generate
                 </button>
             </div>
@@ -442,7 +442,7 @@ include 'includes/header.php';
             <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 24px;">
                 <button type="button" onclick="closeModal('gradeReportModal')" class="btn btn-secondary">Cancel</button>
                 <button type="submit" class="btn btn-primary">
-                    <span class="material-icons">print</span>
+                    <span class="mi mi-print"></span>
                     Generate
                 </button>
             </div>
@@ -471,7 +471,7 @@ include 'includes/header.php';
             <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 24px;">
                 <button type="button" onclick="closeModal('subjectAnalysisModal')" class="btn btn-secondary">Cancel</button>
                 <button type="submit" class="btn btn-primary">
-                    <span class="material-icons">print</span>
+                    <span class="mi mi-print"></span>
                     Generate
                 </button>
             </div>
@@ -505,7 +505,7 @@ include 'includes/header.php';
             <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 24px;">
                 <button type="button" onclick="closeModal('meritListModal')" class="btn btn-secondary">Cancel</button>
                 <button type="submit" class="btn btn-primary">
-                    <span class="material-icons">print</span>
+                    <span class="mi mi-print"></span>
                     Generate
                 </button>
             </div>
@@ -538,7 +538,7 @@ include 'includes/header.php';
             <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 24px;">
                 <button type="button" onclick="closeModal('attendanceModal')" class="btn btn-secondary">Cancel</button>
                 <button type="submit" class="btn btn-primary">
-                    <span class="material-icons">print</span>
+                    <span class="mi mi-print"></span>
                     Generate
                 </button>
             </div>
@@ -573,7 +573,7 @@ include 'includes/header.php';
             <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 24px;">
                 <button type="button" onclick="closeModal('progressModal')" class="btn btn-secondary">Cancel</button>
                 <button type="submit" class="btn btn-primary">
-                    <span class="material-icons">print</span>
+                    <span class="mi mi-print"></span>
                     Generate
                 </button>
             </div>

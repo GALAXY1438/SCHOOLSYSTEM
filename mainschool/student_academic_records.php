@@ -79,7 +79,7 @@ include 'includes/header.php';
 <style>
 body {
     background: #f5f5f5;
-    font-family: 'Roboto', sans-serif;
+    font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;
 }
 
 .records-container {
@@ -196,7 +196,7 @@ body {
     color: #5f6368;
 }
 
-.empty-state .material-icons {
+.empty-state .mi {
     font-size: 80px;
     color: #dadce0;
     margin-bottom: 16px;
@@ -233,7 +233,7 @@ body {
 
 <div class="records-container">
     <a href="students.php" class="back-btn">
-        <span class="material-icons">arrow_back</span>
+        <span class="mi mi-arrow_back"></span>
         Back to Students
     </a>
     
@@ -249,7 +249,7 @@ body {
     <?php if (!empty($positions)): ?>
     <div class="content-section">
         <h2 class="section-title">
-            <span class="material-icons">emoji_events</span>
+            <span class="mi mi-emoji_events"></span>
             Exam Positions
         </h2>
         
@@ -285,13 +285,13 @@ body {
     <!-- Exam Results -->
     <div class="content-section">
         <h2 class="section-title">
-            <span class="material-icons">assessment</span>
+            <span class="mi mi-assessment"></span>
             Exam Results
         </h2>
         
         <?php if (empty($exam_results)): ?>
         <div class="empty-state">
-            <span class="material-icons">school</span>
+            <span class="mi mi-school"></span>
             <p>No exam results recorded yet</p>
         </div>
         <?php else: ?>

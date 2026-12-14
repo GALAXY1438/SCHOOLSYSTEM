@@ -209,7 +209,7 @@ include 'includes/teacher_material_header.php';
     gap: 4px;
 }
 
-.class-name .material-icons {
+.class-name .mi {
     font-size: 16px;
 }
 
@@ -300,7 +300,7 @@ include 'includes/teacher_material_header.php';
     color: white;
 }
 
-.stat-icon .material-icons {
+.stat-icon .mi {
     font-size: 28px;
 }
 
@@ -351,7 +351,7 @@ include 'includes/teacher_material_header.php';
     <div class="stats-grid">
         <div class="stat-card">
             <div class="stat-icon">
-                <span class="material-icons">schedule</span>
+                <span class="mi mi-schedule"></span>
             </div>
             <div class="stat-info">
                 <h3><?php echo $total_periods; ?></h3>
@@ -360,7 +360,7 @@ include 'includes/teacher_material_header.php';
         </div>
         <div class="stat-card">
             <div class="stat-icon">
-                <span class="material-icons">school</span>
+                <span class="mi mi-school"></span>
             </div>
             <div class="stat-info">
                 <h3><?php echo count($classes_taught); ?></h3>
@@ -369,7 +369,7 @@ include 'includes/teacher_material_header.php';
         </div>
         <div class="stat-card">
             <div class="stat-icon">
-                <span class="material-icons">book</span>
+                <span class="mi mi-book"></span>
             </div>
             <div class="stat-info">
                 <h3><?php echo count($subjects_taught); ?></h3>
@@ -418,7 +418,7 @@ include 'includes/teacher_material_header.php';
                                     <div class="period-card">
                                         <div class="subject-name"><?php echo htmlspecialchars($entry['subject_name']); ?></div>
                                         <div class="class-name">
-                                            <span class="material-icons">school</span>
+                                            <span class="mi mi-school"></span>
                                             <?php echo htmlspecialchars($entry['class_name']); ?>
                                         </div>
                                         <div class="time-info">

@@ -283,15 +283,15 @@ include 'includes/header.php';
     <ol style="list-style: none; display: flex; align-items: center; gap: 8px; margin: 0; padding: 0; font-size: 14px; color: #5f6368;">
         <li style="display: flex; align-items: center;">
             <a href="super_admin_dashboard.php" style="color: #1976d2; text-decoration: none; display: flex; align-items: center; gap: 4px;">
-                <span class="material-icons" style="font-size: 18px;">home</span>
+                <span class="mi mi-home" style="font-size: 18px;"></span>
                 <span>Dashboard</span>
             </a>
         </li>
         <li style="display: flex; align-items: center;">
-            <span class="material-icons" style="font-size: 18px;">chevron_right</span>
+            <span class="mi mi-chevron_right" style="font-size: 18px;"></span>
         </li>
         <li style="display: flex; align-items: center; color: #202124; font-weight: 500;">
-            <span class="material-icons" style="font-size: 18px; margin-right: 4px;">calendar_today</span>
+            <span class="mi mi-calendar_today" style="font-size: 18px; margin-right: 4px;"></span>
             <span>Academic Year Management</span>
         </li>
     </ol>
@@ -299,7 +299,7 @@ include 'includes/header.php';
 
 <?php if ($message): ?>
 <div class="material-alert <?php echo $message_type; ?>" style="padding: 12px 16px; border-radius: 4px; margin-bottom: 20px; <?php echo $message_type == 'success' ? 'background: #e8f5e9; color: #2e7d32;' : 'background: #ffebee; color: #c62828;'; ?>">
-    <span class="material-icons" style="vertical-align: middle; margin-right: 8px;"><?php echo $message_type == 'success' ? 'check_circle' : 'error'; ?></span>
+    <span class="mi <?php echo 'mi-' . ($message_type == 'success' ? 'check_circle' : 'error'); ?>" style="vertical-align: middle; margin-right: 8px;"></span>
     <span><?php echo htmlspecialchars($message); ?></span>
 </div>
 <?php endif; ?>
@@ -310,7 +310,7 @@ include 'includes/header.php';
         <p style="color: #5f6368; font-size: 14px; margin: 0;">Manage academic years and terms. Each year automatically gets 3 terms.</p>
     </div>
     <button onclick="openCreateYearModal()" class="material-btn primary">
-        <span class="material-icons">add</span>
+        <span class="mi mi-add"></span>
         <span>Create New Academic Year</span>
     </button>
 </div>
@@ -330,7 +330,7 @@ include 'includes/header.php';
                 <input type="hidden" name="action" value="set_current_year">
                 <input type="hidden" name="year_id" value="<?php echo $year['id']; ?>">
                 <button type="submit" class="material-btn success">
-                    <span class="material-icons">check_circle</span>
+                    <span class="mi mi-check_circle"></span>
                     <span>Set as Current</span>
                 </button>
             </form>
@@ -410,7 +410,7 @@ include 'includes/header.php';
                     Cancel
                 </button>
                 <button type="submit" class="material-btn primary">
-                    <span class="material-icons">add</span>
+                    <span class="mi mi-add"></span>
                     <span>Create Year</span>
                 </button>
             </div>

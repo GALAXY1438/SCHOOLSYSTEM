@@ -323,7 +323,7 @@ include 'includes/header.php';
     color: #5f6368;
 }
 
-.info-item .material-icons {
+.info-item .mi {
     font-size: 18px;
     color: #9aa0a6;
 }
@@ -430,7 +430,7 @@ include 'includes/header.php';
     border: 1px solid #dadce0;
     border-radius: 4px;
     font-size: 14px;
-    font-family: 'Roboto', sans-serif;
+    font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;
     transition: border-color 0.2s;
     box-sizing: border-box;
 }
@@ -475,7 +475,7 @@ include 'includes/header.php';
     border-left: 4px solid #f44336;
 }
 
-.material-alert .material-icons {
+.material-alert .mi {
     margin-right: 12px;
     font-size: 20px;
 }
@@ -486,7 +486,7 @@ include 'includes/header.php';
     color: #5f6368;
 }
 
-.empty-state .material-icons {
+.empty-state .mi {
     font-size: 64px;
     color: #e0e0e0;
     margin-bottom: 16px;
@@ -504,7 +504,7 @@ include 'includes/header.php';
     align-items: center;
     gap: 8px;
     text-decoration: none;
-    font-family: 'Roboto', sans-serif;
+    font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;
 }
 
 .material-btn:hover {
@@ -637,7 +637,7 @@ include 'includes/header.php';
     height: 36px;
 }
 
-.btn-sm .material-icons {
+.btn-sm .mi {
     font-size: 18px;
 }
 
@@ -723,7 +723,7 @@ include 'includes/header.php';
 
 <?php if ($message): ?>
 <div class="material-alert <?php echo $message_type; ?>">
-    <span class="material-icons"><?php echo $message_type == 'success' ? 'check_circle' : 'error'; ?></span>
+    <span class="mi <?php echo 'mi-' . ($message_type == 'success' ? 'check_circle' : 'error'); ?>"></span>
     <span><?php echo htmlspecialchars($message); ?></span>
 </div>
 <?php endif; ?>
@@ -739,7 +739,7 @@ include 'includes/header.php';
 <div class="tabs-container">
     <div class="tabs-header">
         <button class="tab-button active" onclick="switchTab('teachers')">
-            <span class="material-icons" style="margin-right: 8px;">person</span>
+            <span class="mi mi-person" style="margin-right: 8px;"></span>
             All Teachers
         </button>
     </div>
@@ -750,15 +750,15 @@ include 'includes/header.php';
             <h3 style="margin: 0; font-size: 18px; font-weight: 500;">Teaching Staff (<span id="teacherCount"><?php echo count($teachers); ?></span>)</h3>
             <div style="display: flex; gap: 12px; align-items: center;">
                 <button onclick="printTeachers()" class="material-btn" style="background: #388e3c; color: white;">
-                    <span class="material-icons">print</span>
+                    <span class="mi mi-print"></span>
                     <span>Print</span>
                 </button>
                 <button onclick="exportTeachers()" class="material-btn" style="background: #f57c00; color: white;">
-                    <span class="material-icons">download</span>
+                    <span class="mi mi-download"></span>
                     <span>Export</span>
                 </button>
                 <button onclick="openAddTeacherModal()" class="material-btn" style="background: #1976d2; color: white;">
-                    <span class="material-icons">add</span>
+                    <span class="mi mi-add"></span>
                     <span>Add Teacher</span>
                 </button>
             </div>
@@ -769,7 +769,7 @@ include 'includes/header.php';
             <div style="display: flex; gap: 16px; align-items: center; flex-wrap: wrap;">
                 <div class="search-box" style="flex: 1; min-width: 250px;">
                     <div style="position: relative;">
-                        <span class="material-icons" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #5f6368; font-size: 20px;">search</span>
+                        <span class="mi mi-search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #5f6368; font-size: 20px;"></span>
                         <input type="text" id="teacherSearch" placeholder="Search teachers by name, email, phone, or subject..." 
                                style="width: 100%; padding: 12px 12px 12px 44px; border: 1px solid #dadce0; border-radius: 4px; font-size: 14px;"
                                onkeyup="filterTeachers()">
@@ -792,7 +792,7 @@ include 'includes/header.php';
                         <?php endforeach; ?>
                     </select>
                     <button onclick="clearFilters()" class="material-btn" style="background: #f8f9fa; color: #5f6368; border: 1px solid #dadce0;">
-                        <span class="material-icons">clear</span>
+                        <span class="mi mi-clear"></span>
                         <span>Clear</span>
                     </button>
                 </div>
@@ -801,11 +801,11 @@ include 'includes/header.php';
         
         <?php if (empty($teachers)): ?>
         <div class="empty-state">
-            <span class="material-icons">person</span>
+            <span class="mi mi-person"></span>
             <h3 style="margin: 0 0 8px 0; font-size: 18px; font-weight: 500;">No Teachers Found</h3>
             <p style="margin: 0 0 20px 0;">Start by adding your first teacher to the system.</p>
             <button onclick="openAddTeacherModal()" class="material-btn" style="background: #1976d2; color: white;">
-                <span class="material-icons">add</span>
+                <span class="mi mi-add"></span>
                 <span>Add First Teacher</span>
             </button>
         </div>
@@ -841,12 +841,12 @@ include 'includes/header.php';
                         <td>
                             <div style="font-size: 13px;">
                                 <div style="display: flex; align-items: center; gap: 4px; margin-bottom: 2px;">
-                                    <span class="material-icons" style="font-size: 14px; color: #5f6368;">email</span>
+                                    <span class="mi mi-email" style="font-size: 14px; color: #5f6368;"></span>
                                     <span><?php echo htmlspecialchars($teacher['email']); ?></span>
                                 </div>
                                 <?php if ($teacher['phone']): ?>
                                 <div style="display: flex; align-items: center; gap: 4px;">
-                                    <span class="material-icons" style="font-size: 14px; color: #5f6368;">phone</span>
+                                    <span class="mi mi-phone" style="font-size: 14px; color: #5f6368;"></span>
                                     <span><?php echo htmlspecialchars($teacher['phone']); ?></span>
                                 </div>
                                 <?php endif; ?>
@@ -864,7 +864,7 @@ include 'includes/header.php';
                         </td>
                         <td>
                             <div style="display: flex; align-items: center; gap: 4px;">
-                                <span class="material-icons" style="font-size: 16px; color: #5f6368;">class</span>
+                                <span class="mi mi-class" style="font-size: 16px; color: #5f6368;"></span>
                                 <span><?php echo $teacher['assigned_classes']; ?></span>
                             </div>
                         </td>
@@ -876,10 +876,10 @@ include 'includes/header.php';
                         <td>
                             <div class="table-actions">
                                 <button onclick="editTeacher(<?php echo $teacher['id']; ?>)" class="btn-sm btn-primary" title="Edit Teacher">
-                                    <span class="material-icons">edit</span>
+                                    <span class="mi mi-edit"></span>
                                 </button>
                                 <button onclick="deleteTeacher(<?php echo $teacher['id']; ?>, '<?php echo htmlspecialchars($teacher['full_name']); ?>')" class="btn-sm btn-danger" title="Delete Teacher">
-                                    <span class="material-icons">delete</span>
+                                    <span class="mi mi-delete"></span>
                                 </button>
                             </div>
                         </td>
@@ -898,7 +898,7 @@ include 'includes/header.php';
         <div class="modal-header">
             <h3 class="modal-title">Add New Teacher</h3>
             <button class="close-btn" onclick="closeModal('addTeacherModal')">
-                <span class="material-icons">close</span>
+                <span class="mi mi-close"></span>
             </button>
         </div>
         <form method="POST" action="">
@@ -951,7 +951,7 @@ include 'includes/header.php';
         <div class="modal-header">
             <h3 class="modal-title">Edit Teacher</h3>
             <button class="close-btn" onclick="closeModal('editTeacherModal')">
-                <span class="material-icons">close</span>
+                <span class="mi mi-close"></span>
             </button>
         </div>
         <form method="POST" action="">

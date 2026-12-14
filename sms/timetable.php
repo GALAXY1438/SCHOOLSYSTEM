@@ -44,7 +44,7 @@ include 'includes/header.php';
         color: var(--mono-on-solid, #fff);
         flex-shrink: 0;
     }
-    .tt-head-icon .material-icons { font-size: 24px; }
+    .tt-head-icon .mi { font-size: 24px; }
     .tt-head h1 {
         margin: 0;
         font-size: 18px;
@@ -72,7 +72,7 @@ include 'includes/header.php';
         color: var(--mono-text-2, #374151);
         white-space: nowrap;
     }
-    .tt-badge .material-icons { font-size: 15px; }
+    .tt-badge .mi { font-size: 15px; }
 
     .tt-body {
         display: grid;
@@ -117,7 +117,7 @@ include 'includes/header.php';
         color: var(--mono-text-2, #374151);
         background: var(--mono-surface-2, #fafafa);
     }
-    .tt-features .material-icons {
+    .tt-features .mi {
         font-size: 18px;
         color: var(--mono-muted, #6b7280);
     }
@@ -134,7 +134,7 @@ include 'includes/header.php';
         font-weight: 500;
     }
     .tt-cta:hover { opacity: 0.88; }
-    .tt-cta .material-icons { font-size: 18px; }
+    .tt-cta .mi { font-size: 18px; }
 
     .tt-side {
         border-left: 1px solid var(--mono-border, #e5e7eb);
@@ -170,7 +170,7 @@ include 'includes/header.php';
         margin-bottom: 10px;
     }
     .tt-contact:hover { border-color: var(--mono-border-strong, #d1d5db); }
-    .tt-contact .material-icons {
+    .tt-contact .mi {
         font-size: 19px;
         color: var(--mono-muted, #6b7280);
     }
@@ -200,14 +200,14 @@ include 'includes/header.php';
         <div class="tt-card">
             <div class="tt-head">
                 <div class="tt-head-icon">
-                    <span class="material-icons">calendar_month</span>
+                    <span class="mi mi-calendar_month"></span>
                 </div>
                 <div>
                     <h1>Timetable Management</h1>
                     <p>Plan lessons, allocate teachers and rooms, publish class timetables.</p>
                 </div>
                 <span class="tt-badge">
-                    <span class="material-icons">lock</span>
+                    <span class="mi mi-lock"></span>
                     Premium
                 </span>
             </div>
@@ -222,14 +222,14 @@ include 'includes/header.php';
                     </p>
 
                     <ul class="tt-features">
-                        <li><span class="material-icons">view_week</span> Weekly class timetables</li>
-                        <li><span class="material-icons">groups</span> Teacher &amp; room allocation</li>
-                        <li><span class="material-icons">content_copy</span> Stream &amp; grade templates</li>
-                        <li><span class="material-icons">print</span> Printable timetable sheets</li>
+                        <li><span class="mi mi-view_week"></span> Weekly class timetables</li>
+                        <li><span class="mi mi-groups"></span> Teacher &amp; room allocation</li>
+                        <li><span class="mi mi-content_copy"></span> Stream &amp; grade templates</li>
+                        <li><span class="mi mi-print"></span> Printable timetable sheets</li>
                     </ul>
 
                     <a href="tel:0790554926" class="tt-cta">
-                        <span class="material-icons">support_agent</span>
+                        <span class="mi mi-support_agent"></span>
                         Request activation
                     </a>
                 </div>
@@ -239,14 +239,14 @@ include 'includes/header.php';
                     <p>Call either number to unlock this feature for your school.</p>
 
                     <a href="tel:0790554926" class="tt-contact">
-                        <span class="material-icons">phone</span>
+                        <span class="mi mi-phone"></span>
                         <span>
                             <strong>0790 554 926</strong>
                             <small>Support line</small>
                         </span>
                     </a>
                     <a href="tel:0706039116" class="tt-contact">
-                        <span class="material-icons">phone</span>
+                        <span class="mi mi-phone"></span>
                         <span>
                             <strong>0706 039 116</strong>
                             <small>Alternative line</small>

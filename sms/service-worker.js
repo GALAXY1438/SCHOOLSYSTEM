@@ -21,8 +21,7 @@ const PRECACHE = [
   'assets/images/apple-touch-icon.png',
   'assets/css/mono-theme.css',
   'assets/css/row-actions.css',
-  'assets/css/material-icons.css',
-  'assets/fonts/MaterialIcons-Regular.woff2',
+  'assets/css/icons.css',
   'assets/js/theme.js',
   'assets/js/row-actions.js',
   'assets/js/pwa.js'

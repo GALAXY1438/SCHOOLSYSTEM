@@ -62,8 +62,7 @@ $collection_rate = $summary['total_expected'] > 0 ? ($summary['total_collected']
 <html>
 <head>
     <title>School Fee Summary Report</title>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link href="../assets/css/icons.css?v=1" rel="stylesheet">
     <style>
         * {
             margin: 0;
@@ -72,7 +71,7 @@ $collection_rate = $summary['total_expected'] > 0 ? ($summary['total_collected']
         }
         
         body {
-            font-family: 'Roboto', sans-serif;
+            font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;
             padding: 40px;
             background: #f5f5f5;
         }
@@ -230,11 +229,11 @@ $collection_rate = $summary['total_expected'] > 0 ? ($summary['total_collected']
 <body>
     <div class="no-print" style="text-align: center;">
         <button onclick="window.print()" class="btn btn-success">
-            <span class="material-icons">print</span>
+            <span class="mi mi-print"></span>
             Print Report
         </button>
         <button onclick="window.close()" class="btn btn-primary">
-            <span class="material-icons">close</span>
+            <span class="mi mi-close"></span>
             Close
         </button>
     </div>

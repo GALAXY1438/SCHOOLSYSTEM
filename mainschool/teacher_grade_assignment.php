@@ -335,7 +335,7 @@ include 'includes/teacher_material_header.php';
     color: #5f6368;
 }
 
-.empty-state .material-icons {
+.empty-state .mi {
     font-size: 64px;
     color: #dadce0;
     margin-bottom: 16px;
@@ -371,13 +371,13 @@ include 'includes/teacher_material_header.php';
 
 <div class="grading-container">
     <a href="teacher_homework.php" class="back-btn">
-        <span class="material-icons">arrow_back</span>
+        <span class="mi mi-arrow_back"></span>
         Back to Assignments
     </a>
     
     <?php if ($message): ?>
     <div class="alert alert-<?php echo $message_type; ?>">
-        <span class="material-icons"><?php echo $message_type === 'success' ? 'check_circle' : 'error'; ?></span>
+        <span class="mi <?php echo 'mi-' . ($message_type === 'success' ? 'check_circle' : 'error'); ?>"></span>
         <?php echo htmlspecialchars($message); ?>
     </div>
     <?php endif; ?>
@@ -386,19 +386,19 @@ include 'includes/teacher_material_header.php';
         <h2><?php echo htmlspecialchars($assignment['title']); ?></h2>
         <div class="info-grid">
             <div class="info-item">
-                <span class="material-icons">class</span>
+                <span class="mi mi-class"></span>
                 <span><?php echo htmlspecialchars($assignment['class_name']); ?></span>
             </div>
             <div class="info-item">
-                <span class="material-icons">book</span>
+                <span class="mi mi-book"></span>
                 <span><?php echo htmlspecialchars($assignment['subject_name']); ?></span>
             </div>
             <div class="info-item">
-                <span class="material-icons">event</span>
+                <span class="mi mi-event"></span>
                 <span>Due: <?php echo date('M j, Y', strtotime($assignment['due_date'])); ?></span>
             </div>
             <div class="info-item">
-                <span class="material-icons">grade</span>
+                <span class="mi mi-grade"></span>
                 <span>Total Marks: <?php echo $assignment['total_marks']; ?></span>
             </div>
         </div>
@@ -425,7 +425,7 @@ include 'includes/teacher_material_header.php';
                     <input type="text" name="bulk_feedback" class="form-control" placeholder="Same feedback for all selected">
                 </div>
                 <button type="submit" class="btn btn-primary">
-                    <span class="material-icons">done_all</span>
+                    <span class="mi mi-done_all"></span>
                     Grade Selected
                 </button>
             </div>
@@ -435,18 +435,18 @@ include 'includes/teacher_material_header.php';
     <h3 style="font-size: 20px; margin-bottom: 16px; color: #202124;">
         Students in <?php echo htmlspecialchars($assignment['class_name']); ?>
         <button onclick="selectAll()" class="btn btn-secondary" style="margin-left: 12px; font-size: 14px;">
-            <span class="material-icons">select_all</span>
+            <span class="mi mi-select_all"></span>
             Select All
         </button>
         <button onclick="deselectAll()" class="btn btn-secondary" style="font-size: 14px;">
-            <span class="material-icons">deselect</span>
+            <span class="mi mi-deselect"></span>
             Deselect All
         </button>
     </h3>
     
     <?php if (empty($students)): ?>
     <div class="empty-state">
-        <span class="material-icons">people</span>
+        <span class="mi mi-people"></span>
         <h3>No Students Found</h3>
         <p>No students in this class</p>
     </div>
@@ -520,7 +520,7 @@ include 'includes/teacher_material_header.php';
                     </div>
                     
                     <button type="submit" class="btn btn-primary">
-                        <span class="material-icons">check_circle</span>
+                        <span class="mi mi-check_circle"></span>
                         <?php echo $student['status'] === 'graded' ? 'Update' : 'Grade'; ?>
                     </button>
                 </div>

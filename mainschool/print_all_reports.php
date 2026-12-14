@@ -108,7 +108,7 @@ function generateRemark($percentage, $pass_percentage) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Print All Reports - <?php echo htmlspecialchars($exam['exam_name']); ?></title>
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link href="assets/css/icons.css?v=1" rel="stylesheet">
     <style>
         * {
             margin: 0;
@@ -163,7 +163,7 @@ function generateRemark($percentage, $pass_percentage) {
             background: #f8f9fa;
         }
 
-        .logo-placeholder .material-icons {
+        .logo-placeholder .mi {
             font-size: 32px;
             color: #666;
         }
@@ -219,7 +219,7 @@ function generateRemark($percentage, $pass_percentage) {
             height: 100%;
         }
 
-        .photo-placeholder .material-icons {
+        .photo-placeholder .mi {
             font-size: 32px;
             color: #666;
         }
@@ -494,7 +494,7 @@ function generateRemark($percentage, $pass_percentage) {
         <div class="transcript-header">
             <div class="school-logo">
                 <div class="logo-placeholder">
-                    <span class="material-icons">school</span>
+                    <span class="mi mi-school"></span>
                 </div>
             </div>
             
@@ -509,7 +509,7 @@ function generateRemark($percentage, $pass_percentage) {
                     <img src="<?php echo htmlspecialchars($student['photo']); ?>" alt="Student Photo">
                 <?php else: ?>
                     <div class="photo-placeholder">
-                        <span class="material-icons">person</span>
+                        <span class="mi mi-person"></span>
                     </div>
                 <?php endif; ?>
             </div>

@@ -1,4 +1,4 @@
-﻿<?php
+﻿﻿<?php
 session_start();
 require_once 'config/database.php';
 require_once 'config/session.php';
@@ -115,7 +115,7 @@ for ($i = 5; $i >= 0; $i--) {
         COUNT(CASE WHEN role = 'teacher' THEN 1 END) as teachers,
         COUNT(CASE WHEN role = 'parent' THEN 1 END) as parents
         FROM users 
-        WHERE DATE_FORMAT(created_at, '%Y-%m') <= ?");
+        WHERE to_char(created_at, 'YYYY-MM') <= ?");
     $stmt->execute([$month]);
     $data = $stmt->fetch();
     $months_data[] = [
@@ -130,7 +130,7 @@ for ($i = 5; $i >= 0; $i--) {
 $registration_data = [];
 for ($i = 5; $i >= 0; $i--) {
     $month = date('Y-m', strtotime("-$i months"));
-    $stmt = $db->prepare("SELECT COUNT(*) as count FROM users WHERE DATE_FORMAT(created_at, '%Y-%m') = ?");
+    $stmt = $db->prepare("SELECT COUNT(*) as count FROM users WHERE to_char(created_at, 'YYYY-MM') = ?");
     $stmt->execute([$month]);
     $count = $stmt->fetch()['count'];
     $registration_data[] = [
@@ -143,7 +143,7 @@ for ($i = 5; $i >= 0; $i--) {
 $student_enrollment_data = [];
 for ($i = 5; $i >= 0; $i--) {
     $month = date('Y-m', strtotime("-$i months"));
-    $stmt = $db->prepare("SELECT COUNT(*) as count FROM students WHERE DATE_FORMAT(admission_date, '%Y-%m') = ?");
+    $stmt = $db->prepare("SELECT COUNT(*) as count FROM students WHERE to_char(admission_date, 'YYYY-MM') = ?");
     $stmt->execute([$month]);
     $count = $stmt->fetch()['count'];
     $student_enrollment_data[] = [
@@ -174,9 +174,9 @@ include 'includes/header.php';
 /* Dashboard specific styles */
 .stats-grid {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 16px;
-    margin-bottom: 24px;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
 }
 
 @media (max-width: 1200px) {
@@ -195,26 +195,26 @@ include 'includes/header.php';
 .stat-card {
     background: var(--bg-card);
     border-radius: 8px;
-    padding: 20px;
-    box-shadow: var(--shadow-card);
-    transition: box-shadow 0.3s, background 0.25s;
+    padding: 16px 18px;
     border: 1px solid var(--border-color);
+    transition: border-color 0.2s, background 0.25s;
 }
 
 .stat-card:hover {
-    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    border-color: var(--color-primary);
 }
 
 .stat-header {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-    margin-bottom: 16px;
+    gap: 12px;
+    margin-bottom: 8px;
 }
 
 .stat-icon {
-    width: 44px;
-    height: 44px;
+    width: 36px;
+    height: 36px;
     border-radius: 8px;
     display: flex;
     align-items: center;
@@ -232,70 +232,67 @@ include 'includes/header.php';
     color: var(--color-primary);
 }
 
-.stat-icon .material-icons {
-    font-size: 22px;
+.stat-icon .mi {
+    font-size: 18px;
 }
 
 .stat-content h3 {
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 500;
-    color: var(--text-muted);
-    margin: 0 0 8px 0;
-    text-transform: uppercase;
-    letter-spacing: 0.8px;
+    color: var(--text-secondary);
+    margin: 0 0 4px 0;
+    letter-spacing: 0.2px;
 }
 
 .stat-value {
-    font-size: 32px;
-    font-weight: 400;
+    font-size: 26px;
+    font-weight: 600;
+    line-height: 1.15;
     color: var(--text-primary);
-    margin: 0 0 4px 0;
+    margin: 0 0 2px 0;
 }
 
 .stat-change {
     font-size: 12px;
-    font-weight: 500;
     display: flex;
     align-items: center;
     gap: 4px;
-    color: var(--color-primary);
+    color: var(--text-muted);
 }
 
-.stat-change .material-icons {
-    font-size: 16px;
+.stat-change .mi {
+    font-size: 15px;
 }
 
 /* Quick Actions */
 .actions-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 16px;
-    margin-bottom: 24px;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
 }
 
 .action-card {
     background: var(--bg-card);
     border-radius: 8px;
-    padding: 18px 20px;
-    box-shadow: var(--shadow-card);
+    padding: 14px 16px;
     border: 1px solid var(--border-color);
     text-decoration: none;
     color: inherit;
-    transition: all 0.2s;
+    transition: border-color 0.2s, background 0.2s;
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 12px;
 }
 
 .action-card:hover {
-    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-    transform: translateY(-1px);
     border-color: var(--color-primary);
+    background: var(--bg-hover);
 }
 
 .action-icon {
-    width: 38px;
-    height: 38px;
+    width: 32px;
+    height: 32px;
     border-radius: 8px;
     background: var(--bg-active-nav);
     color: var(--color-primary);
@@ -305,11 +302,15 @@ include 'includes/header.php';
     flex-shrink: 0;
 }
 
+.action-icon .mi {
+    font-size: 18px;
+}
+
 .action-content h4 {
-    font-size: 14px;
-    font-weight: 500;
+    font-size: 13px;
+    font-weight: 600;
     color: var(--text-primary);
-    margin: 0 0 4px 0;
+    margin: 0 0 2px 0;
 }
 
 .action-content p {
@@ -448,7 +449,6 @@ include 'includes/header.php';
     align-items: center;
     gap: 8px;
     text-decoration: none;
-    font-family: 'Roboto', sans-serif;
 }
 
 .material-btn:hover {
@@ -458,16 +458,15 @@ include 'includes/header.php';
 /* Charts Grid */
 .charts-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
-    gap: 20px;
-    margin-bottom: 24px;
+    grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
 }
 
 .chart-card {
     background: var(--bg-card);
-    padding: 20px;
+    padding: 16px 18px;
     border-radius: 8px;
-    box-shadow: var(--shadow-card);
     border: 1px solid var(--border-color);
     height: 300px;
 }
@@ -486,6 +485,64 @@ include 'includes/header.php';
 
 .chart-card canvas {
     max-height: 240px;
+}
+
+/* Dashboard heading + toolbar */
+.dash-title {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0 0 2px 0;
+}
+
+.dash-sub {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin: 0;
+}
+
+.dash-toolbar {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.dash-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: 6px;
+    border: 1px solid var(--border-input);
+    background: var(--bg-card);
+    color: var(--text-primary);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: none;
+    transition: border-color 0.2s, background 0.2s, color 0.2s;
+}
+
+.dash-btn:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+    background: var(--bg-hover);
+}
+
+.dash-btn .mi {
+    font-size: 18px;
+}
+
+.dash-btn.primary {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    color: #ffffff;
+}
+
+.dash-btn.primary:hover {
+    color: #ffffff;
+    opacity: 0.92;
 }
 
 /* Mobile Responsive */
@@ -524,25 +581,28 @@ require_once 'daily_backup_check.php';
 ?>
 
 <!-- Dashboard Content -->
-<div class="dashboard-header" style="margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
-    <p style="color: var(--text-secondary); font-size: 14px; margin: 0;">Welcome back, <?php echo htmlspecialchars($_SESSION['full_name']); ?>! Here's what's happening in your school today.</p>
+<div class="dash-header" style="margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+    <div>
+        <h1 class="dash-title">Welcome back, <?php echo htmlspecialchars($_SESSION['full_name']); ?></h1>
+        <p class="dash-sub">Here's what's happening in your school today.</p>
+    </div>
     
-    <div style="display: flex; gap: 12px; align-items: center;">
+    <div class="dash-toolbar">
         <!-- Install App Button (PWA) -->
-        <button id="installButton" style="display: none; align-items: center; gap: 8px; padding: 10px 20px; background: #1976d2; color: white; border: none; border-radius: 4px; font-weight: 500; cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.2); transition: all 0.2s;">
-            <span class="material-icons" style="font-size: 20px;">get_app</span>
+        <button id="installButton" class="dash-btn" style="display: none;">
+            <span class="mi mi-get_app"></span>
             <span>Install App</span>
         </button>
         
         <!-- Activate Subscription Button -->
-        <button onclick="openSubscriptionModal()" style="display: flex; align-items: center; gap: 8px; padding: 10px 20px; background: #1976d2; color: white; border: none; border-radius: 4px; font-weight: 500; cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.2); transition: all 0.2s;">
-            <span class="material-icons" style="font-size: 20px;">card_membership</span>
+        <button onclick="openSubscriptionModal()" class="dash-btn primary">
+            <span class="mi mi-card_membership"></span>
             <span><?php echo $is_expired ? 'Renew Subscription' : 'Activate Subscription'; ?></span>
         </button>
         
         <!-- SMS Credits Button -->
-        <button onclick="window.location.href='sms.php'" style="display: flex; align-items: center; gap: 8px; padding: 10px 20px; background: #2e7d32; color: white; border: none; border-radius: 4px; font-weight: 500; cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.2); transition: all 0.2s;">
-            <span class="material-icons" style="font-size: 20px;">account_balance_wallet</span>
+        <button onclick="window.location.href='sms.php'" class="dash-btn">
+            <span class="mi mi-account_balance_wallet"></span>
             <span>SMS Credits (<?php echo number_format($school_sms_balance); ?>)</span>
         </button>
     </div>
@@ -556,12 +616,12 @@ require_once 'daily_backup_check.php';
                 <h3>Total Users</h3>
                 <div class="stat-value"><?php echo number_format($stats['total_users']); ?></div>
                 <div class="stat-change">
-                    <span class="material-icons">trending_up</span>
+                    <span class="mi mi-trending_up"></span>
                     <span>Active system users</span>
                 </div>
             </div>
             <div class="stat-icon primary">
-                <span class="material-icons">people</span>
+                <span class="mi mi-people"></span>
             </div>
         </div>
     </div>
@@ -572,12 +632,12 @@ require_once 'daily_backup_check.php';
                 <h3>Teachers</h3>
                 <div class="stat-value"><?php echo number_format($stats['total_teachers']); ?></div>
                 <div class="stat-change">
-                    <span class="material-icons">trending_up</span>
+                    <span class="mi mi-trending_up"></span>
                     <span>Active teachers</span>
                 </div>
             </div>
             <div class="stat-icon success">
-                <span class="material-icons">school</span>
+                <span class="mi mi-school"></span>
             </div>
         </div>
     </div>
@@ -588,12 +648,12 @@ require_once 'daily_backup_check.php';
                 <h3>Students</h3>
                 <div class="stat-value"><?php echo number_format($stats['total_students']); ?></div>
                 <div class="stat-change">
-                    <span class="material-icons">trending_up</span>
+                    <span class="mi mi-trending_up"></span>
                     <span>Enrolled students</span>
                 </div>
             </div>
             <div class="stat-icon warning">
-                <span class="material-icons">groups</span>
+                <span class="mi mi-groups"></span>
             </div>
         </div>
     </div>
@@ -604,12 +664,12 @@ require_once 'daily_backup_check.php';
                 <h3>Parents</h3>
                 <div class="stat-value"><?php echo number_format($stats['total_parents']); ?></div>
                 <div class="stat-change">
-                    <span class="material-icons">trending_up</span>
+                    <span class="mi mi-trending_up"></span>
                     <span>Registered parents</span>
                 </div>
             </div>
             <div class="stat-icon error">
-                <span class="material-icons">family_restroom</span>
+                <span class="mi mi-family_restroom"></span>
             </div>
         </div>
     </div>
@@ -619,7 +679,7 @@ require_once 'daily_backup_check.php';
 <div class="actions-grid">
     <a href="students.php" class="action-card">
         <div class="action-icon">
-            <span class="material-icons">groups</span>
+            <span class="mi mi-groups"></span>
         </div>
         <div class="action-content">
             <h4>Manage Students</h4>
@@ -629,7 +689,7 @@ require_once 'daily_backup_check.php';
     
     <a href="teachers.php" class="action-card">
         <div class="action-icon">
-            <span class="material-icons">people</span>
+            <span class="mi mi-people"></span>
         </div>
         <div class="action-content">
             <h4>Manage Teachers</h4>
@@ -639,7 +699,7 @@ require_once 'daily_backup_check.php';
     
     <a href="classes.php" class="action-card">
         <div class="action-icon">
-            <span class="material-icons">school</span>
+            <span class="mi mi-school"></span>
         </div>
         <div class="action-content">
             <h4>Manage Classes</h4>
@@ -649,7 +709,7 @@ require_once 'daily_backup_check.php';
     
     <a href="finance.php" class="action-card">
         <div class="action-icon">
-            <span class="material-icons">account_balance_wallet</span>
+            <span class="mi mi-account_balance_wallet"></span>
         </div>
         <div class="action-content">
             <h4>Finance</h4>
@@ -659,7 +719,7 @@ require_once 'daily_backup_check.php';
     
     <a href="reports.php" class="action-card">
         <div class="action-icon">
-            <span class="material-icons">print</span>
+            <span class="mi mi-print"></span>
         </div>
         <div class="action-content">
             <h4>Reports</h4>
@@ -669,7 +729,7 @@ require_once 'daily_backup_check.php';
     
     <a href="timetable.php" class="action-card">
         <div class="action-icon">
-            <span class="material-icons">schedule</span>
+            <span class="mi mi-schedule"></span>
         </div>
         <div class="action-content">
             <h4>Timetable</h4>
@@ -679,7 +739,7 @@ require_once 'daily_backup_check.php';
     
     <a href="payment_settings.php" class="action-card">
         <div class="action-icon">
-            <span class="material-icons">payment</span>
+            <span class="mi mi-payment"></span>
         </div>
         <div class="action-content">
             <h4>Payment Settings</h4>
@@ -689,7 +749,7 @@ require_once 'daily_backup_check.php';
     
     <a href="school_resources.php" class="action-card">
         <div class="action-icon">
-            <span class="material-icons">library_books</span>
+            <span class="mi mi-library_books"></span>
         </div>
         <div class="action-content">
             <h4>School Resources</h4>
@@ -1047,14 +1107,14 @@ new Chart(rolesStackedCtx, {
     <div style="background: white; border-radius: 8px; max-width: 600px; width: 90%; max-height: 90vh; overflow-y: auto; box-shadow: 0 8px 32px rgba(0,0,0,0.3);">
         <div style="background: #1976d2; color: white; padding: 24px; display: flex; justify-content: space-between; align-items: center;">
             <div style="display: flex; align-items: center; gap: 12px;">
-                <span class="material-icons" style="font-size: 32px;">card_membership</span>
+                <span class="mi mi-card_membership" style="font-size: 32px;"></span>
                 <div>
                     <h3 style="margin: 0; font-size: 20px; font-weight: 500;">Activate Subscription</h3>
                     <p style="margin: 0; font-size: 13px; opacity: 0.9;">Pay your termly subscription to continue using the system</p>
                 </div>
             </div>
             <button onclick="closeSubscriptionModal()" style="background: none; border: none; color: white; cursor: pointer; padding: 8px;">
-                <span class="material-icons">close</span>
+                <span class="mi mi-close"></span>
             </button>
         </div>
         
@@ -1091,7 +1151,7 @@ new Chart(rolesStackedCtx, {
                 <div style="margin-bottom: 20px;">
                     <label style="display: block; font-size: 12px; font-weight: 500; color: rgba(0,0,0,0.6); margin-bottom: 8px; text-transform: uppercase;">Phone Number (MPESA)</label>
                     <div style="position: relative;">
-                        <span class="material-icons" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: rgba(0,0,0,0.54); font-size: 20px;">phone</span>
+                        <span class="mi mi-phone" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: rgba(0,0,0,0.54); font-size: 20px;"></span>
                         <input type="text" name="phone_number" placeholder="0712345678" required pattern="[0-9]{10}" 
                                style="width: 100%; padding: 16px 16px 16px 44px; border: 1px solid #e0e0e0; border-radius: 4px; font-size: 16px; background: #fafafa;">
                     </div>
@@ -1100,7 +1160,7 @@ new Chart(rolesStackedCtx, {
                 <div style="margin-bottom: 20px;">
                     <label style="display: block; font-size: 12px; font-weight: 500; color: rgba(0,0,0,0.6); margin-bottom: 8px; text-transform: uppercase;">Subscription Period</label>
                     <div style="position: relative;">
-                        <span class="material-icons" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: rgba(0,0,0,0.54); font-size: 20px;">event</span>
+                        <span class="mi mi-event" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: rgba(0,0,0,0.54); font-size: 20px;"></span>
                         <select name="subscription_period" required onchange="updateAmount(this.value)"
                                 style="width: 100%; padding: 16px 16px 16px 44px; border: 1px solid #e0e0e0; border-radius: 4px; font-size: 16px; background: #fafafa; cursor: pointer; appearance: none;">
                             <option value="1">1 Term (3 Months) - KES 1</option>
@@ -1112,7 +1172,7 @@ new Chart(rolesStackedCtx, {
                 <input type="hidden" name="amount" id="subscription_amount" value="1">
                 
                 <button type="submit" style="width: 100%; padding: 16px; background: #1976d2; color: white; border: none; border-radius: 4px; font-size: 16px; font-weight: 500; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.2); margin-bottom: 12px;">
-                    <span class="material-icons">send</span>
+                    <span class="mi mi-send"></span>
                     Pay via MPESA
                 </button>
                 
@@ -1122,7 +1182,7 @@ new Chart(rolesStackedCtx, {
                 </div>
                 
                 <button type="button" onclick="showSubscriptionManualPayment()" style="width: 100%; padding: 16px; background: #1976d2; color: white; border: none; border-radius: 4px; font-size: 16px; font-weight: 500; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.2);">
-                    <span class="material-icons">account_balance</span>
+                    <span class="mi mi-account_balance"></span>
                     Pay Manually via Till
                 </button>
             </form>
@@ -1135,7 +1195,7 @@ new Chart(rolesStackedCtx, {
 <div id="expiryBlockerModal" style="display: flex; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 10000; align-items: center; justify-content: center;">
     <div style="background: white; border-radius: 8px; max-width: 500px; width: 90%; box-shadow: 0 8px 32px rgba(0,0,0,0.5);">
         <div style="background: linear-gradient(135deg, #d32f2f 0%, #c62828 100%); color: white; padding: 24px; text-align: center;">
-            <span class="material-icons" style="font-size: 64px; display: block; margin-bottom: 12px;">lock</span>
+            <span class="mi mi-lock" style="font-size: 64px; display: block; margin-bottom: 12px;"></span>
             <h2 style="margin: 0; font-size: 24px; font-weight: 500;">Subscription Expired</h2>
         </div>
         
@@ -1152,7 +1212,7 @@ new Chart(rolesStackedCtx, {
             </div>
             
             <button onclick="openSubscriptionModal()" style="width: 100%; padding: 16px; background: #1976d2; color: white; border: none; border-radius: 4px; font-size: 16px; font-weight: 500; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.2); margin: 0 auto;">
-                <span class="material-icons">payment</span>
+                <span class="mi mi-payment"></span>
                 Renew Subscription Now
             </button>
             
@@ -1207,7 +1267,7 @@ function showSubscriptionManualPayment() {
     form.innerHTML = `
         <div style="text-align: center; padding: 20px;">
             <div style="background: #e3f2fd; width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 24px;">
-                <span class="material-icons" style="font-size: 40px; color: #1976d2;">account_balance</span>
+                <span class="mi mi-account_balance" style="font-size: 40px; color: #1976d2;"></span>
             </div>
             <h4 style="margin: 0 0 16px 0; font-size: 20px; color: #202124; font-weight: 500;">Manual Payment Instructions</h4>
             
@@ -1225,7 +1285,7 @@ function showSubscriptionManualPayment() {
                 
                 <div style="margin-bottom: 20px;">
                     <h5 style="margin: 0 0 12px 0; font-size: 16px; font-weight: 500; color: #202124; display: flex; align-items: center; gap: 8px;">
-                        <span class="material-icons" style="color: #4caf50;">payment</span>
+                        <span class="mi mi-payment" style="color: #4caf50;"></span>
                         Payment Instructions
                     </h5>
                     <ol style="margin: 0; padding-left: 20px; color: #5f6368; line-height: 1.6;">
@@ -1241,7 +1301,7 @@ function showSubscriptionManualPayment() {
                 
                 <div style="background: #e3f2fd; border-left: 4px solid #1976d2; padding: 16px; border-radius: 4px; margin-bottom: 20px;">
                     <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
-                        <span class="material-icons" style="color: #1976d2; font-size: 20px;">info</span>
+                        <span class="mi mi-info" style="color: #1976d2; font-size: 20px;"></span>
                         <strong style="color: #1976d2;">Important</strong>
                     </div>
                     <p style="margin: 0; color: #5f6368; font-size: 14px; line-height: 1.5;">
@@ -1251,7 +1311,7 @@ function showSubscriptionManualPayment() {
                 
                 <div style="background: #e3f2fd; border-left: 4px solid #1976d2; padding: 16px; border-radius: 4px;">
                     <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
-                        <span class="material-icons" style="color: #1976d2; font-size: 20px;">contact_phone</span>
+                        <span class="mi mi-contact_phone" style="color: #1976d2; font-size: 20px;"></span>
                         <strong style="color: #4caf50;">Contact Information</strong>
                     </div>
                     <div style="color: #5f6368; font-size: 14px; line-height: 1.6;">
@@ -1268,13 +1328,13 @@ function showSubscriptionManualPayment() {
             <!-- M-PESA Reference Code Input -->
             <div style="margin-bottom: 24px;">
                 <label style="display: block; font-size: 14px; font-weight: 500; color: #202124; margin-bottom: 8px;">
-                    <span class="material-icons" style="font-size: 18px; vertical-align: middle; margin-right: 8px; color: #4caf50;">receipt</span>
+                    <span class="mi mi-receipt" style="font-size: 18px; vertical-align: middle; margin-right: 8px; color: #4caf50;"></span>
                     M-PESA Reference Code (Optional)
                 </label>
                 <div style="position: relative;">
                     <input type="text" id="subscription_mpesa_reference" placeholder="e.g. QHJ7K8L9M0" 
                            style="width: 100%; padding: 12px 16px 12px 44px; border: 1px solid #e0e0e0; border-radius: 4px; font-size: 14px; background: #fafafa; font-family: monospace;">
-                    <span class="material-icons" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: rgba(0,0,0,0.54); font-size: 20px;">confirmation_number</span>
+                    <span class="mi mi-confirmation_number" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: rgba(0,0,0,0.54); font-size: 20px;"></span>
                 </div>
                 <p style="margin: 8px 0 0 0; font-size: 12px; color: #5f6368;">
                     Paste your M-PESA confirmation code here after making the payment
@@ -1283,15 +1343,15 @@ function showSubscriptionManualPayment() {
             
             <div style="display: flex; gap: 12px; justify-content: center;">
                 <button type="button" onclick="closeSubscriptionModal()" style="padding: 12px 24px; background: #f5f5f5; color: #202124; border: none; border-radius: 4px; font-size: 14px; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 8px;">
-                    <span class="material-icons">close</span>
+                    <span class="mi mi-close"></span>
                     Close
                 </button>
                 <button type="button" onclick="copySubscriptionTillNumber()" style="padding: 12px 24px; background: #1976d2; color: white; border: none; border-radius: 4px; font-size: 14px; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 8px;">
-                    <span class="material-icons">content_copy</span>
+                    <span class="mi mi-content_copy"></span>
                     Copy Till Number
                 </button>
                 <button type="button" onclick="submitManualSubscriptionPayment()" style="padding: 12px 24px; background: #1976d2; color: white; border: none; border-radius: 4px; font-size: 14px; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 8px;">
-                    <span class="material-icons">send</span>
+                    <span class="mi mi-send"></span>
                     Submit Payment
                 </button>
             </div>
@@ -1339,7 +1399,7 @@ function showSubscriptionCopySuccess() {
     const button = event.target.closest('button');
     const originalContent = button.innerHTML;
     
-    button.innerHTML = '<span class="material-icons">check</span>Copied!';
+    button.innerHTML = '<span class="mi mi-check"></span>Copied!';
     button.style.background = '#4caf50';
     
     setTimeout(function() {
@@ -1394,7 +1454,7 @@ function submitManualSubscriptionPayment() {
             form.innerHTML = `
                 <div style="text-align: center; padding: 40px 20px;">
                     <div style="background: #e3f2fd; width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 24px;">
-                        <span class="material-icons" style="font-size: 40px; color: #1976d2;">check_circle</span>
+                        <span class="mi mi-check_circle" style="font-size: 40px; color: #1976d2;"></span>
                     </div>
                     <h4 style="margin: 0 0 16px 0; font-size: 20px; color: #202124; font-weight: 500;">Payment Submitted Successfully!</h4>
                     <p style="margin: 0 0 24px 0; color: #5f6368; font-size: 14px; line-height: 1.5;">
@@ -1482,7 +1542,7 @@ function showPaymentStatus(reference, type) {
                     clearInterval(paymentCheckInterval);
                     statusMsg.style.background = '#e8f5e9';
                     statusMsg.style.color = '#2e7d32';
-                    statusMsg.innerHTML = '<div style="display: flex; align-items: center; justify-content: center; gap: 8px;"><span class="material-icons">check_circle</span><span>âœ“ Payment successful! Subscription activated</span></div>';
+                    statusMsg.innerHTML = '<div style="display: flex; align-items: center; justify-content: center; gap: 8px;"><span class="mi mi-check_circle"></span><span>âœ“ Payment successful! Subscription activated</span></div>';
                     
                     // Auto-close and reload after 2 seconds
                     setTimeout(function() {
@@ -1493,7 +1553,7 @@ function showPaymentStatus(reference, type) {
                     clearInterval(paymentCheckInterval);
                     statusMsg.style.background = '#ffebee';
                     statusMsg.style.color = '#c62828';
-                    statusMsg.innerHTML = '<div style="display: flex; align-items: center; justify-content: center; gap: 8px;"><span class="material-icons">cancel</span><span>âœ— Payment cancelled or failed</span></div>';
+                    statusMsg.innerHTML = '<div style="display: flex; align-items: center; justify-content: center; gap: 8px;"><span class="mi mi-cancel"></span><span>âœ— Payment cancelled or failed</span></div>';
                     
                     // Reset form after 3 seconds
                     setTimeout(function() {
@@ -1505,7 +1565,7 @@ function showPaymentStatus(reference, type) {
                     clearInterval(paymentCheckInterval);
                     statusMsg.style.background = '#e3f2fd';
                     statusMsg.style.color = '#1976d2';
-                    statusMsg.innerHTML = '<div style="display: flex; align-items: center; justify-content: center; gap: 8px;"><span class="material-icons">warning</span><span>âš  Payment timeout. Check your phone or try again</span></div>';
+                    statusMsg.innerHTML = '<div style="display: flex; align-items: center; justify-content: center; gap: 8px;"><span class="mi mi-warning"></span><span>âš  Payment timeout. Check your phone or try again</span></div>';
                     
                     setTimeout(function() {
                         form.innerHTML = formContent;

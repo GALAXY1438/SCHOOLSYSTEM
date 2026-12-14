@@ -32,8 +32,7 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
     <link rel="icon" type="image/png" sizes="32x32" href="assets/images/favicon-32x32.png">
     <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png">
     
-    <link rel="preload" href="assets/fonts/MaterialIcons-Regular.woff2" as="font" type="font/woff2" crossorigin>
-    <link href="assets/css/material-icons.css?v=1" rel="stylesheet">
+    <link href="assets/css/icons.css?v=1" rel="stylesheet">
     <script>(function(){try{var t=localStorage.getItem('sms_theme')||'light';document.documentElement.classList.add('theme-booting');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
     
     <!-- Register Service Worker -->
@@ -91,14 +90,14 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
                 <!-- Main Navigation -->
                 <?php $sms_home = sms_home_for_session(); ?>
                 <a href="<?php echo $sms_home; ?>" class="nav-item <?php echo $current_page == basename($sms_home, '.php') ? 'active' : ''; ?>">
-                    <span class="material-icons">dashboard</span>
+                    <span class="mi mi-dashboard"></span>
                     <span>Dashboard</span>
                 </a>
                 
                 <?php if ($_SESSION['role'] == 'super_admin'): ?>
                 <!-- Admin Menu Items -->
                 <a href="calendar.php" class="nav-item <?php echo $current_page == 'calendar' ? 'active' : ''; ?>">
-                    <span class="material-icons">event</span>
+                    <span class="mi mi-event"></span>
                     <span>Calendar</span>
                 </a>
                 
@@ -106,51 +105,51 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
                 <?php $acad_active = in_array($current_page, ['classes', 'students', 'teachers', 'subjects', 'new_exams', 'exams'], true); ?>
                 <div class="nav-group <?php echo $acad_active ? 'open has-active' : ''; ?>" id="academicsGroup">
                     <button type="button" class="nav-item nav-group-toggle" onclick="toggleNavGroup('academicsGroup')" aria-expanded="<?php echo $acad_active ? 'true' : 'false'; ?>" aria-controls="academicsSubmenu">
-                        <span class="material-icons">school</span>
+                        <span class="mi mi-school"></span>
                         <span>Academics</span>
-                        <span class="material-icons nav-caret">expand_more</span>
+                        <span class="mi nav-caret mi-expand_more"></span>
                     </button>
 
                     <div class="nav-submenu" id="academicsSubmenu">
                         <a href="classes.php" class="nav-item <?php echo $current_page == 'classes' ? 'active' : ''; ?>">
-                            <span class="material-icons">school</span>
+                            <span class="mi mi-school"></span>
                             <span>Classes</span>
                         </a>
 
                         <a href="students.php" class="nav-item <?php echo $current_page == 'students' ? 'active' : ''; ?>">
-                            <span class="material-icons">groups</span>
+                            <span class="mi mi-groups"></span>
                             <span>Students</span>
                         </a>
 
                         <a href="teachers.php" class="nav-item <?php echo $current_page == 'teachers' ? 'active' : ''; ?>">
-                            <span class="material-icons">people</span>
+                            <span class="mi mi-people"></span>
                             <span>Teachers</span>
                         </a>
 
                         <a href="subjects.php" class="nav-item <?php echo $current_page == 'subjects' ? 'active' : ''; ?>">
-                            <span class="material-icons">subject</span>
+                            <span class="mi mi-subject"></span>
                             <span>Subjects</span>
                         </a>
 
                         <a href="new_exams.php" class="nav-item <?php echo $current_page == 'new_exams' ? 'active' : ''; ?>">
-                            <span class="material-icons">quiz</span>
+                            <span class="mi mi-quiz"></span>
                             <span>Exams</span>
                         </a>
                     </div>
                 </div>
                 
                 <a href="parents.php" class="nav-item <?php echo $current_page == 'parents' ? 'active' : ''; ?>">
-                    <span class="material-icons">family_restroom</span>
+                    <span class="mi mi-family_restroom"></span>
                     <span>Parents</span>
                 </a>
                 
                 <a href="staff.php" class="nav-item <?php echo $current_page == 'staff' ? 'active' : ''; ?>">
-                    <span class="material-icons">badge</span>
+                    <span class="mi mi-badge"></span>
                     <span>Staff</span>
                 </a>
                 
                 <a href="printouts.php" class="nav-item <?php echo $current_page == 'printouts' ? 'active' : ''; ?>">
-                    <span class="material-icons">print</span>
+                    <span class="mi mi-print"></span>
                     <span>Printouts</span>
                 </a>
                 
@@ -158,29 +157,29 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
                 <?php $sm_active = in_array($current_page, ['teacher_analytics', 'timetable', 'learning', 'shop'], true); ?>
                 <div class="nav-group <?php echo $sm_active ? 'open has-active' : ''; ?>" id="schoolManagementGroup">
                     <button type="button" class="nav-item nav-group-toggle" onclick="toggleNavGroup('schoolManagementGroup')" aria-expanded="<?php echo $sm_active ? 'true' : 'false'; ?>" aria-controls="schoolManagementSubmenu">
-                        <span class="material-icons">business</span>
+                        <span class="mi mi-business"></span>
                         <span>School Management</span>
-                        <span class="material-icons nav-caret">expand_more</span>
+                        <span class="mi nav-caret mi-expand_more"></span>
                     </button>
 
                     <div class="nav-submenu" id="schoolManagementSubmenu">
                         <a href="teacher_analytics.php" class="nav-item <?php echo $current_page == 'teacher_analytics' ? 'active' : ''; ?>">
-                            <span class="material-icons">analytics</span>
+                            <span class="mi mi-analytics"></span>
                             <span>Teacher Analytics</span>
                         </a>
 
                         <a href="timetable.php" class="nav-item <?php echo $current_page == 'timetable' ? 'active' : ''; ?>">
-                            <span class="material-icons">schedule</span>
+                            <span class="mi mi-schedule"></span>
                             <span>Timetable</span>
                         </a>
 
                         <a href="learning.php" class="nav-item <?php echo $current_page == 'learning' ? 'active' : ''; ?>">
-                            <span class="material-icons">menu_book</span>
+                            <span class="mi mi-menu_book"></span>
                             <span>Learning</span>
                         </a>
 
                         <a href="shop.php" class="nav-item <?php echo $current_page == 'shop' ? 'active' : ''; ?>">
-                            <span class="material-icons">store</span>
+                            <span class="mi mi-store"></span>
                             <span>Shop</span>
                         </a>
                     </div>
@@ -190,29 +189,29 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
                 <?php $comm_active = in_array($current_page, ['announcements', 'sms', 'email', 'whatsapp'], true); ?>
                 <div class="nav-group <?php echo $comm_active ? 'open has-active' : ''; ?>" id="communicationGroup">
                     <button type="button" class="nav-item nav-group-toggle" onclick="toggleNavGroup('communicationGroup')" aria-expanded="<?php echo $comm_active ? 'true' : 'false'; ?>" aria-controls="communicationSubmenu">
-                        <span class="material-icons">forum</span>
+                        <span class="mi mi-forum"></span>
                         <span>Communication</span>
-                        <span class="material-icons nav-caret">expand_more</span>
+                        <span class="mi nav-caret mi-expand_more"></span>
                     </button>
 
                     <div class="nav-submenu" id="communicationSubmenu">
                         <a href="announcements.php" class="nav-item <?php echo $current_page == 'announcements' ? 'active' : ''; ?>">
-                            <span class="material-icons">campaign</span>
+                            <span class="mi mi-campaign"></span>
                             <span>Announcements</span>
                         </a>
 
                         <a href="sms.php" class="nav-item <?php echo $current_page == 'sms' ? 'active' : ''; ?>">
-                            <span class="material-icons">sms</span>
+                            <span class="mi mi-sms"></span>
                             <span>SMS</span>
                         </a>
 
                         <a href="email.php" class="nav-item <?php echo $current_page == 'email' ? 'active' : ''; ?>">
-                            <span class="material-icons">email</span>
+                            <span class="mi mi-email"></span>
                             <span>Email</span>
                         </a>
 
                         <a href="whatsapp.php" class="nav-item <?php echo $current_page == 'whatsapp' ? 'active' : ''; ?>">
-                            <span class="material-icons">chat</span>
+                            <span class="mi mi-chat"></span>
                             <span>WhatsApp</span>
                         </a>
                     </div>
@@ -222,34 +221,34 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
                 <?php $admin_active = in_array($current_page, ['users', 'permissions', 'app_config', 'settings', 'manage_credentials'], true); ?>
                 <div class="nav-group <?php echo $admin_active ? 'open has-active' : ''; ?>" id="administrationGroup">
                     <button type="button" class="nav-item nav-group-toggle" onclick="toggleNavGroup('administrationGroup')" aria-expanded="<?php echo $admin_active ? 'true' : 'false'; ?>" aria-controls="administrationSubmenu">
-                        <span class="material-icons">admin_panel_settings</span>
+                        <span class="mi mi-admin_panel_settings"></span>
                         <span>Administration</span>
-                        <span class="material-icons nav-caret">expand_more</span>
+                        <span class="mi nav-caret mi-expand_more"></span>
                     </button>
 
                     <div class="nav-submenu" id="administrationSubmenu">
                         <a href="users.php" class="nav-item <?php echo $current_page == 'users' ? 'active' : ''; ?>">
-                            <span class="material-icons">manage_accounts</span>
+                            <span class="mi mi-manage_accounts"></span>
                             <span>Users</span>
                         </a>
 
                         <a href="manage_credentials.php" class="nav-item <?php echo $current_page == 'manage_credentials' ? 'active' : ''; ?>">
-                            <span class="material-icons">vpn_key</span>
+                            <span class="mi mi-vpn_key"></span>
                             <span>Login Credentials</span>
                         </a>
 
                         <a href="permissions.php" class="nav-item <?php echo $current_page == 'permissions' ? 'active' : ''; ?>">
-                            <span class="material-icons">lock</span>
+                            <span class="mi mi-lock"></span>
                             <span>Permissions</span>
                         </a>
 
                         <a href="app_config.php" class="nav-item <?php echo $current_page == 'app_config' ? 'active' : ''; ?>">
-                            <span class="material-icons">phone_android</span>
+                            <span class="mi mi-phone_android"></span>
                             <span>App Config</span>
                         </a>
 
                         <a href="settings.php" class="nav-item <?php echo $current_page == 'settings' ? 'active' : ''; ?>">
-                            <span class="material-icons">settings</span>
+                            <span class="mi mi-settings"></span>
                             <span>Settings</span>
                         </a>
                     </div>
@@ -259,19 +258,19 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
                 <?php $ops_active = in_array($current_page, ['finance', 'boarding_management'], true); ?>
                 <div class="nav-group <?php echo $ops_active ? 'open has-active' : ''; ?>" id="operationsGroup">
                     <button type="button" class="nav-item nav-group-toggle" onclick="toggleNavGroup('operationsGroup')" aria-expanded="<?php echo $ops_active ? 'true' : 'false'; ?>" aria-controls="operationsSubmenu">
-                        <span class="material-icons">account_balance</span>
+                        <span class="mi mi-account_balance"></span>
                         <span>Finance &amp; Operations</span>
-                        <span class="material-icons nav-caret">expand_more</span>
+                        <span class="mi nav-caret mi-expand_more"></span>
                     </button>
 
                     <div class="nav-submenu" id="operationsSubmenu">
                         <a href="finance.php" class="nav-item <?php echo $current_page == 'finance' ? 'active' : ''; ?>">
-                            <span class="material-icons">account_balance</span>
+                            <span class="mi mi-account_balance"></span>
                             <span>Finance</span>
                         </a>
 
                         <a href="boarding_management.php" class="nav-item <?php echo $current_page == 'boarding_management' ? 'active' : ''; ?>">
-                            <span class="material-icons">hotel</span>
+                            <span class="mi mi-hotel"></span>
                             <span>Boarding Management</span>
                         </a>
                     </div>
@@ -281,24 +280,24 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
                 <?php $system_active = in_array($current_page, ['backup', 'backup_settings', 'documentation', 'school_resources'], true); ?>
                 <div class="nav-group <?php echo $system_active ? 'open has-active' : ''; ?>" id="systemGroup">
                     <button type="button" class="nav-item nav-group-toggle" onclick="toggleNavGroup('systemGroup')" aria-expanded="<?php echo $system_active ? 'true' : 'false'; ?>" aria-controls="systemSubmenu">
-                        <span class="material-icons">storage</span>
+                        <span class="mi mi-storage"></span>
                         <span>System &amp; Data</span>
-                        <span class="material-icons nav-caret">expand_more</span>
+                        <span class="mi nav-caret mi-expand_more"></span>
                     </button>
 
                     <div class="nav-submenu" id="systemSubmenu">
                         <a href="backup_settings.php" class="nav-item <?php echo in_array($current_page, ['backup', 'backup_settings'], true) ? 'active' : ''; ?>">
-                            <span class="material-icons">backup</span>
+                            <span class="mi mi-backup"></span>
                             <span>Backup</span>
                         </a>
 
                         <a href="school_resources.php" class="nav-item <?php echo $current_page == 'school_resources' ? 'active' : ''; ?>">
-                            <span class="material-icons">library_books</span>
+                            <span class="mi mi-library_books"></span>
                             <span>School Resources</span>
                         </a>
 
                         <a href="documentation.php" class="nav-item <?php echo $current_page == 'documentation' ? 'active' : ''; ?>">
-                            <span class="material-icons">menu_book</span>
+                            <span class="mi mi-menu_book"></span>
                             <span>Documentation</span>
                         </a>
                     </div>
@@ -333,7 +332,7 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
                 $fin_active_tab = ($current_page === 'finance') ? (string)($_GET['tab'] ?? 'overview') : '';
                 ?>
                 <a href="finance.php?tab=overview" class="nav-item <?php echo $fin_active_tab === 'overview' ? 'active' : ''; ?>">
-                    <span class="material-icons">dashboard</span>
+                    <span class="mi mi-dashboard"></span>
                     <span>Overview</span>
                 </a>
                 <?php foreach ($fin_groups as $fin_gname => $fin_g):
@@ -342,15 +341,15 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
                 ?>
                 <div class="nav-group <?php echo $fin_g_active ? 'open has-active' : ''; ?>" id="<?php echo $fin_gid; ?>">
                     <button type="button" class="nav-item nav-group-toggle" onclick="toggleNavGroup('<?php echo $fin_gid; ?>')" aria-expanded="<?php echo $fin_g_active ? 'true' : 'false'; ?>" aria-controls="<?php echo $fin_gid; ?>Submenu">
-                        <span class="material-icons"><?php echo $fin_g['icon']; ?></span>
+                        <span class="mi <?php echo 'mi-' . ($fin_g['icon']); ?>"></span>
                         <span><?php echo htmlspecialchars($fin_gname, ENT_QUOTES, 'UTF-8'); ?></span>
-                        <span class="material-icons nav-caret">expand_more</span>
+                        <span class="mi nav-caret mi-expand_more"></span>
                     </button>
 
                     <div class="nav-submenu" id="<?php echo $fin_gid; ?>Submenu">
                         <?php foreach ($fin_g['items'] as $fin_item): ?>
                         <a href="finance.php?tab=<?php echo htmlspecialchars($fin_item[0], ENT_QUOTES, 'UTF-8'); ?>" class="nav-item <?php echo $fin_active_tab === $fin_item[0] ? 'active' : ''; ?>">
-                            <span class="material-icons"><?php echo $fin_item[2]; ?></span>
+                            <span class="mi <?php echo 'mi-' . ($fin_item[2]); ?>"></span>
                             <span><?php echo htmlspecialchars($fin_item[1], ENT_QUOTES, 'UTF-8'); ?></span>
                         </a>
                         <?php endforeach; ?>
@@ -361,7 +360,7 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
                 <div class="nav-section">
                     <div class="nav-section-title">Settings &amp; Tools</div>
                     <a href="my_account.php" class="nav-item <?php echo $current_page == 'my_account' ? 'active' : ''; ?>">
-                        <span class="material-icons">account_circle</span>
+                        <span class="mi mi-account_circle"></span>
                         <span>My Account</span>
                     </a>
                 </div>
@@ -456,9 +455,9 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
                 ?>
                 <div class="nav-group <?php echo $sms_group_active ? 'open has-active' : ''; ?>" id="<?php echo $sms_group_id; ?>">
                     <button type="button" class="nav-item nav-group-toggle" onclick="toggleNavGroup('<?php echo $sms_group_id; ?>')" aria-expanded="<?php echo $sms_group_active ? 'true' : 'false'; ?>" aria-controls="<?php echo $sms_group_id; ?>Submenu">
-                        <span class="material-icons"><?php echo $sms_group['icon']; ?></span>
+                        <span class="mi <?php echo 'mi-' . ($sms_group['icon']); ?>"></span>
                         <span><?php echo htmlspecialchars($sms_group_name, ENT_QUOTES, 'UTF-8'); ?></span>
-                        <span class="material-icons nav-caret">expand_more</span>
+                        <span class="mi nav-caret mi-expand_more"></span>
                     </button>
 
                     <div class="nav-submenu" id="<?php echo $sms_group_id; ?>Submenu">
@@ -466,7 +465,7 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
                             $sms_url = $sms_page_urls[$sms_page] ?? ($sms_page . '.php');
                         ?>
                         <a href="<?php echo $sms_url; ?>" class="nav-item <?php echo $current_page === $sms_page ? 'active' : ''; ?>">
-                            <span class="material-icons"><?php echo $sms_meta[1]; ?></span>
+                            <span class="mi <?php echo 'mi-' . ($sms_meta[1]); ?>"></span>
                             <span><?php echo htmlspecialchars($sms_meta[0], ENT_QUOTES, 'UTF-8'); ?></span>
                         </a>
                         <?php endforeach; ?>
@@ -477,7 +476,7 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
                 <div class="nav-section">
                     <div class="nav-section-title">Settings &amp; Tools</div>
                     <a href="my_account.php" class="nav-item <?php echo $current_page == 'my_account' ? 'active' : ''; ?>">
-                        <span class="material-icons">account_circle</span>
+                        <span class="mi mi-account_circle"></span>
                         <span>My Account</span>
                     </a>
                 </div>
@@ -485,32 +484,32 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
                 <?php elseif ($_SESSION['role'] == 'teacher'): ?>
                 <!-- Teacher Menu Items -->
                 <a href="my_classes.php" class="nav-item <?php echo $current_page == 'my_classes' ? 'active' : ''; ?>">
-                    <span class="material-icons">school</span>
+                    <span class="mi mi-school"></span>
                     <span>My Classes</span>
                 </a>
                 
                 <a href="my_students.php" class="nav-item <?php echo $current_page == 'my_students' ? 'active' : ''; ?>">
-                    <span class="material-icons">groups</span>
+                    <span class="mi mi-groups"></span>
                     <span>My Students</span>
                 </a>
                 
                 <a href="teacher_assignments.php" class="nav-item <?php echo $current_page == 'teacher_assignments' ? 'active' : ''; ?>">
-                    <span class="material-icons">assignment</span>
+                    <span class="mi mi-assignment"></span>
                     <span>Assignments</span>
                 </a>
                 
                 <a href="attendance.php" class="nav-item <?php echo $current_page == 'attendance' ? 'active' : ''; ?>">
-                    <span class="material-icons">how_to_reg</span>
+                    <span class="mi mi-how_to_reg"></span>
                     <span>Attendance</span>
                 </a>
                 
                 <a href="grades.php" class="nav-item <?php echo $current_page == 'grades' ? 'active' : ''; ?>">
-                    <span class="material-icons">grade</span>
+                    <span class="mi mi-grade"></span>
                     <span>Grades</span>
                 </a>
                 
                 <a href="my_timetable.php" class="nav-item <?php echo $current_page == 'my_timetable' ? 'active' : ''; ?>">
-                    <span class="material-icons">schedule</span>
+                    <span class="mi mi-schedule"></span>
                     <span>My Timetable</span>
                 </a>
                 
@@ -519,17 +518,17 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
                     <div class="nav-section-title">Settings & Tools</div>
                     
                     <a href="my_account.php" class="nav-item <?php echo $current_page == 'my_account' ? 'active' : ''; ?>">
-                        <span class="material-icons">account_circle</span>
+                        <span class="mi mi-account_circle"></span>
                         <span>My Account</span>
                     </a>
                     
                     <a href="teacher_tools.php" class="nav-item <?php echo $current_page == 'teacher_tools' ? 'active' : ''; ?>">
-                        <span class="material-icons">build</span>
+                        <span class="mi mi-build"></span>
                         <span>Teacher Tools</span>
                     </a>
                     
                     <a href="settings.php" class="nav-item <?php echo $current_page == 'settings' ? 'active' : ''; ?>">
-                        <span class="material-icons">settings</span>
+                        <span class="mi mi-settings"></span>
                         <span>Settings</span>
                     </a>
                 </div>
@@ -537,32 +536,32 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
                 <?php elseif ($_SESSION['role'] == 'parent'): ?>
                 <!-- Parent Menu Items -->
                 <a href="my_children.php" class="nav-item <?php echo $current_page == 'my_children' ? 'active' : ''; ?>">
-                    <span class="material-icons">groups</span>
+                    <span class="mi mi-groups"></span>
                     <span>My Children</span>
                 </a>
                 
                 <a href="parent_assignments.php" class="nav-item <?php echo $current_page == 'parent_assignments' ? 'active' : ''; ?>">
-                    <span class="material-icons">assignment</span>
+                    <span class="mi mi-assignment"></span>
                     <span>Assignments</span>
                 </a>
                 
                 <a href="attendance_reports.php" class="nav-item <?php echo $current_page == 'attendance_reports' ? 'active' : ''; ?>">
-                    <span class="material-icons">how_to_reg</span>
+                    <span class="mi mi-how_to_reg"></span>
                     <span>Attendance</span>
                 </a>
                 
                 <a href="grade_reports.php" class="nav-item <?php echo $current_page == 'grade_reports' ? 'active' : ''; ?>">
-                    <span class="material-icons">grade</span>
+                    <span class="mi mi-grade"></span>
                     <span>Grades</span>
                 </a>
                 
                 <a href="fee_payments.php" class="nav-item <?php echo $current_page == 'fee_payments' ? 'active' : ''; ?>">
-                    <span class="material-icons">account_balance_wallet</span>
+                    <span class="mi mi-account_balance_wallet"></span>
                     <span>Fee Payments</span>
                 </a>
                 
                 <a href="parent_reports.php" class="nav-item <?php echo $current_page == 'parent_reports' ? 'active' : ''; ?>">
-                    <span class="material-icons">print</span>
+                    <span class="mi mi-print"></span>
                     <span>Reports</span>
                 </a>
                 
@@ -571,12 +570,12 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
                     <div class="nav-section-title">Settings & Tools</div>
                     
                     <a href="my_account.php" class="nav-item <?php echo $current_page == 'my_account' ? 'active' : ''; ?>">
-                        <span class="material-icons">account_circle</span>
+                        <span class="mi mi-account_circle"></span>
                         <span>My Account</span>
                     </a>
                     
                     <a href="settings.php" class="nav-item <?php echo $current_page == 'settings' ? 'active' : ''; ?>">
-                        <span class="material-icons">settings</span>
+                        <span class="mi mi-settings"></span>
                         <span>Settings</span>
                     </a>
                 </div>
@@ -593,7 +592,7 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
             <div class="top-bar">
                 <div style="display: flex; align-items: center; gap: 12px;">
                     <button class="mobile-menu-toggle tb-btn" onclick="toggleSidebar()">
-                        <span class="material-icons">menu</span>
+                        <span class="mi mi-menu"></span>
                     </button>
                     <h1 class="page-title"><?php echo $page_title ?? 'Dashboard'; ?></h1>
                 </div>
@@ -635,7 +634,7 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
 
                     <!-- Notifications -->
                     <button class="tb-btn" onclick="toggleNotifications()" title="Notifications">
-                        <span class="material-icons">notifications_none</span>
+                        <span class="mi mi-notifications_none"></span>
                         <?php if ($unread_count_header > 0): ?>
                         <span class="notification-badge"><?php echo $unread_count_header; ?></span>
                         <?php endif; ?>
@@ -654,7 +653,7 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
                                 </div>
                             <?php endif; ?>
                             <span class="tb-name"><?php echo htmlspecialchars($_SESSION['full_name']); ?></span>
-                            <span class="material-icons tb-caret">expand_more</span>
+                            <span class="mi tb-caret mi-expand_more"></span>
                         </button>
 
                         <div class="account-dropdown" id="accountDropdown">
@@ -664,34 +663,34 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
                             </div>
 
                             <a href="my_account.php" class="account-menu-item">
-                                <span class="material-icons">account_circle</span>
+                                <span class="mi mi-account_circle"></span>
                                 <span>My Account</span>
                             </a>
                             <a href="settings.php" class="account-menu-item">
-                                <span class="material-icons">settings</span>
+                                <span class="mi mi-settings"></span>
                                 <span>Settings</span>
                             </a>
                             <a href="documentation.php" class="account-menu-item">
-                                <span class="material-icons">menu_book</span>
+                                <span class="mi mi-menu_book"></span>
                                 <span>Documentation</span>
                             </a>
 
                             <div class="account-menu-divider"></div>
 
                             <button type="button" class="account-menu-item" id="themeToggleBtn" onclick="toggleTheme()">
-                                <span class="material-icons" id="themeIcon">dark_mode</span>
+                                <span class="mi mi-dark_mode" id="themeIcon"></span>
                                 <span>Theme</span>
                             </button>
 
                             <button type="button" class="account-menu-item" id="installAppBtn">
-                                <span class="material-icons">install_mobile</span>
+                                <span class="mi mi-install_mobile"></span>
                                 <span>Install app</span>
                             </button>
 
                             <div class="account-menu-divider"></div>
 
                             <a href="logout.php" class="account-menu-item">
-                                <span class="material-icons">logout</span>
+                                <span class="mi mi-logout"></span>
                                 <span>Logout</span>
                             </a>
                         </div>
@@ -712,7 +711,7 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
                 <?php if (!empty($upcoming_events_header)): ?>
                 <div style="padding: 12px 20px; background: #e8f5e9; border-bottom: 1px solid #c8e6c9;">
                     <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
-                        <span class="material-icons" style="font-size: 18px; color: #2e7d32;">event</span>
+                        <span class="mi mi-event" style="font-size: 18px; color: #2e7d32;"></span>
                         <span style="font-weight: 500; font-size: 13px; color: #2e7d32;">Upcoming Events</span>
                     </div>
                     <?php foreach ($upcoming_events_header as $event): ?>
@@ -746,13 +745,13 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
                 <div class="notification-list">
                     <?php if (empty($recent_notifications)): ?>
                     <div style="padding: 40px 20px; text-align: center; color: #9aa0a6;">
-                        <span class="material-icons" style="font-size: 48px; display: block; margin-bottom: 8px;">notifications_none</span>
+                        <span class="mi mi-notifications_none" style="font-size: 48px; display: block; margin-bottom: 8px;"></span>
                         <p style="margin: 0; font-size: 14px;">No notifications</p>
                     </div>
                     <?php else: ?>
                         <?php foreach ($recent_notifications as $notif): ?>
                         <div class="notification-item <?php echo !$notif['is_read'] ? 'unread' : ''; ?>" onclick="window.location.href='notifications.php?mark_read=<?php echo $notif['id']; ?>'">
-                            <span class="material-icons" style="color: <?php 
+                            <span class="mi" style="color: <?php 
                                 echo $notif['type'] == 'success' ? '#2e7d32' : 
                                     ($notif['type'] == 'warning' ? '#f57c00' : 
                                     ($notif['type'] == 'error' ? '#d32f2f' : '#1976d2')); 
@@ -899,10 +898,10 @@ function applyTheme(theme) {
     const icon  = document.getElementById('themeIcon');
     const label = document.getElementById('themeLabel');
     if (theme === 'dark') {
-        if (icon)  icon.textContent  = 'light_mode';
+        if (icon)  icon.className    = 'mi mi-light_mode';
         if (label) label.textContent = 'Light';
     } else {
-        if (icon)  icon.textContent  = 'dark_mode';
+        if (icon)  icon.className    = 'mi mi-dark_mode';
         if (label) label.textContent = 'Dark';
     }
 }

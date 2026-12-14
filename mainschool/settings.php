@@ -411,14 +411,14 @@ include 'includes/header.php';
 <div class="settings-container">
     <?php if ($message): ?>
     <div class="alert alert-<?php echo $message_type; ?>">
-        <span class="material-icons"><?php echo $message_type == 'success' ? 'check_circle' : 'error'; ?></span>
+        <span class="mi <?php echo 'mi-' . ($message_type == 'success' ? 'check_circle' : 'error'); ?>"></span>
         <span><?php echo htmlspecialchars($message); ?></span>
     </div>
     <?php endif; ?>
 
     <div style="margin-bottom: 24px;">
         <h2 style="margin: 0 0 8px 0; display: flex; align-items: center; gap: 12px;">
-            <span class="material-icons" style="font-size: 32px; color: #1976d2;">settings</span>
+            <span class="mi mi-settings" style="font-size: 32px; color: #1976d2;"></span>
             School Settings & Configuration
         </h2>
         <p style="margin: 0; color: #5f6368;">Manage your school information, branding, and system settings</p>
@@ -426,19 +426,19 @@ include 'includes/header.php';
 
     <div class="settings-tabs">
         <button class="tab-button <?php echo $activeTab == 'school' ? 'active' : ''; ?>" onclick="switchTab('school')">
-            <span class="material-icons">school</span>
+            <span class="mi mi-school"></span>
             <span>School Info</span>
         </button>
         <button class="tab-button <?php echo $activeTab == 'branding' ? 'active' : ''; ?>" onclick="switchTab('branding')">
-            <span class="material-icons">image</span>
+            <span class="mi mi-image"></span>
             <span>Logo & Branding</span>
         </button>
         <button class="tab-button <?php echo $activeTab == 'signatures' ? 'active' : ''; ?>" onclick="switchTab('signatures')">
-            <span class="material-icons">draw</span>
+            <span class="mi mi-draw"></span>
             <span>Signatures</span>
         </button>
         <button class="tab-button <?php echo $activeTab == 'resources' ? 'active' : ''; ?>" onclick="window.location.href='school_resources.php'">
-            <span class="material-icons">library_books</span>
+            <span class="mi mi-library_books"></span>
             <span>School Resources</span>
         </button>
     </div>
@@ -450,7 +450,7 @@ include 'includes/header.php';
         <!-- Basic Information -->
         <div class="settings-card">
             <h3 style="margin: 0 0 20px 0; display: flex; align-items: center; gap: 8px;">
-                <span class="material-icons" style="color: #1976d2;">business</span>
+                <span class="mi mi-business" style="color: #1976d2;"></span>
                 Basic Information
             </h3>
             
@@ -473,7 +473,7 @@ include 'includes/header.php';
                 </div>
                 
                 <button type="submit" class="btn-primary">
-                    <span class="material-icons">save</span>
+                    <span class="mi mi-save"></span>
                     Save Basic Information
                 </button>
             </form>
@@ -482,7 +482,7 @@ include 'includes/header.php';
         <!-- Contact Details -->
         <div class="settings-card">
             <h3 style="margin: 0 0 20px 0; display: flex; align-items: center; gap: 8px;">
-                <span class="material-icons" style="color: #1976d2;">contact_mail</span>
+                <span class="mi mi-contact_mail" style="color: #1976d2;"></span>
                 Contact Details
             </h3>
             
@@ -512,7 +512,7 @@ include 'includes/header.php';
                 </div>
                 
                 <button type="submit" class="btn-primary">
-                    <span class="material-icons">save</span>
+                    <span class="mi mi-save"></span>
                     Save Contact Details
                 </button>
             </form>
@@ -521,7 +521,7 @@ include 'includes/header.php';
         <!-- Academic Information -->
         <div class="settings-card">
             <h3 style="margin: 0 0 20px 0; display: flex; align-items: center; gap: 8px;">
-                <span class="material-icons" style="color: #1976d2;">calendar_today</span>
+                <span class="mi mi-calendar_today" style="color: #1976d2;"></span>
                 Academic Information
             </h3>
             
@@ -557,7 +557,7 @@ include 'includes/header.php';
                 </div>
                 
                 <button type="submit" class="btn-primary">
-                    <span class="material-icons">save</span>
+                    <span class="mi mi-save"></span>
                     Save Academic Information
                 </button>
             </form>
@@ -571,7 +571,7 @@ include 'includes/header.php';
         <!-- School Logo -->
         <div class="settings-card">
             <h3 style="margin: 0 0 20px 0; display: flex; align-items: center; gap: 8px;">
-                <span class="material-icons" style="color: #1976d2;">image</span>
+                <span class="mi mi-image" style="color: #1976d2;"></span>
                 School Logo
             </h3>
             
@@ -586,14 +586,14 @@ include 'includes/header.php';
                 <input type="hidden" name="tab" value="upload_logo">
                 
                 <div class="upload-area">
-                    <span class="material-icons" style="font-size: 48px; color: #5f6368;">cloud_upload</span>
+                    <span class="mi mi-cloud_upload" style="font-size: 48px; color: #5f6368;"></span>
                     <p style="margin: 12px 0 8px 0; font-weight: 500;">Upload School Logo</p>
                     <p style="margin: 0; font-size: 13px; color: #5f6368;">Recommended: 200x200px, PNG or JPG format</p>
                     <input type="file" name="school_logo" accept="image/*" class="form-control" style="margin-top: 16px; max-width: 400px; margin-left: auto; margin-right: auto;" required>
                 </div>
                 
                 <button type="submit" class="btn-primary">
-                    <span class="material-icons">upload</span>
+                    <span class="mi mi-upload"></span>
                     Upload Logo
                 </button>
             </form>
@@ -602,7 +602,7 @@ include 'includes/header.php';
         <!-- School Stamp/Signature -->
         <div class="settings-card">
             <h3 style="margin: 0 0 20px 0; display: flex; align-items: center; gap: 8px;">
-                <span class="material-icons" style="color: #1976d2;">verified</span>
+                <span class="mi mi-verified" style="color: #1976d2;"></span>
                 School Stamp/Signature
             </h3>
             
@@ -617,14 +617,14 @@ include 'includes/header.php';
                 <input type="hidden" name="tab" value="upload_signature">
                 
                 <div class="upload-area">
-                    <span class="material-icons" style="font-size: 48px; color: #5f6368;">draw</span>
+                    <span class="mi mi-draw" style="font-size: 48px; color: #5f6368;"></span>
                     <p style="margin: 12px 0 8px 0; font-weight: 500;">Upload School Stamp/Signature</p>
                     <p style="margin: 0; font-size: 13px; color: #5f6368;">For official documents and certificates</p>
                     <input type="file" name="school_signature" accept="image/*" class="form-control" style="margin-top: 16px; max-width: 400px; margin-left: auto; margin-right: auto;" required>
                 </div>
                 
                 <button type="submit" class="btn-primary">
-                    <span class="material-icons">upload</span>
+                    <span class="mi mi-upload"></span>
                     Upload Stamp/Signature
                 </button>
             </form>
@@ -638,7 +638,7 @@ include 'includes/header.php';
         <!-- Principal Signature -->
         <div class="settings-card">
             <h3 style="margin: 0 0 20px 0; display: flex; align-items: center; gap: 8px;">
-                <span class="material-icons" style="color: #1976d2;">gesture</span>
+                <span class="mi mi-gesture" style="color: #1976d2;"></span>
                 Principal Signature
             </h3>
             
@@ -653,14 +653,14 @@ include 'includes/header.php';
                 <input type="hidden" name="tab" value="upload_principal_signature">
                 
                 <div class="upload-area">
-                    <span class="material-icons" style="font-size: 48px; color: #5f6368;">gesture</span>
+                    <span class="mi mi-gesture" style="font-size: 48px; color: #5f6368;"></span>
                     <p style="margin: 12px 0 8px 0; font-weight: 500;">Upload Principal Signature</p>
                     <p style="margin: 0; font-size: 13px; color: #5f6368;">For report cards and official documents</p>
                     <input type="file" name="principal_signature" accept="image/*" class="form-control" style="margin-top: 16px; max-width: 400px; margin-left: auto; margin-right: auto;" required>
                 </div>
                 
                 <button type="submit" class="btn-primary">
-                    <span class="material-icons">upload</span>
+                    <span class="mi mi-upload"></span>
                     Upload Signature
                 </button>
             </form>

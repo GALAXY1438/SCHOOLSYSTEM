@@ -161,7 +161,7 @@ include 'includes/header.php';
     gap: 8px;
 }
 
-.section-title .material-icons {
+.section-title .mi {
     color: #1976d2;
 }
 
@@ -196,7 +196,7 @@ include 'includes/header.php';
     border: 1px solid #dadce0;
     border-radius: 4px;
     font-size: 14px;
-    font-family: 'Roboto', sans-serif;
+    font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;
     transition: all 0.2s ease;
     background: #fafafa;
 }
@@ -347,7 +347,7 @@ textarea.form-control {
 <div class="form-container">
     <?php if ($message): ?>
         <div class="message <?php echo $message_type; ?>">
-            <span class="material-icons"><?php echo $message_type == 'success' ? 'check_circle' : 'error'; ?></span>
+            <span class="mi <?php echo $message_type == 'success' ? 'mi-check_circle' : 'mi-error'; ?>"></span>
             <?php echo htmlspecialchars($message); ?>
         </div>
     <?php endif; ?>
@@ -362,7 +362,7 @@ textarea.form-control {
             <!-- School Information -->
             <div class="form-section">
                 <div class="section-title">
-                    <span class="material-icons">school</span>
+                    <span class="mi mi-school"></span>
                     School Information
                 </div>
                 
@@ -402,7 +402,7 @@ textarea.form-control {
             <!-- Subscription Plan -->
             <div class="form-section">
                 <div class="section-title">
-                    <span class="material-icons">card_membership</span>
+                    <span class="mi mi-card_membership"></span>
                     Subscription Plan
                 </div>
                 
@@ -425,7 +425,7 @@ textarea.form-control {
                                     <?php echo $plan['max_classes']; ?> Classes
                                 </div>
                             </div>
-                            <span class="material-icons plan-check">check_circle</span>
+                            <span class="mi mi-check_circle plan-check"></span>
                         </label>
                     <?php endforeach; ?>
                 </div>
@@ -445,11 +445,11 @@ textarea.form-control {
             <!-- Form Actions -->
             <div class="form-actions">
                 <a href="schools.php" class="btn btn-secondary">
-                    <span class="material-icons">close</span>
+                    <span class="mi mi-close"></span>
                     Cancel
                 </a>
                 <button type="submit" class="btn btn-primary">
-                    <span class="material-icons">add</span>
+                    <span class="mi mi-add"></span>
                     Add School
                 </button>
             </div>

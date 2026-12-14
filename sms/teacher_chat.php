@@ -324,7 +324,7 @@ include 'includes/teacher_material_header.php';
             color: #9aa0a6;
         }
         
-        .empty-chat .material-icons {
+        .empty-chat .mi {
             font-size: 80px;
             color: #e0e0e0;
             margin-bottom: 16px;
@@ -435,7 +435,7 @@ include 'includes/teacher_material_header.php';
                     if (empty($students)):
                     ?>
                         <div style="padding: 40px 20px; text-align: center; color: #9aa0a6;">
-                            <span class="material-icons" style="font-size: 48px; color: #e0e0e0;">school</span>
+                            <span class="mi mi-school" style="font-size: 48px; color: #e0e0e0;"></span>
                             <p style="margin-top: 12px; font-size: 14px;">No students found</p>
                         </div>
                     <?php else: ?>
@@ -469,7 +469,7 @@ include 'includes/teacher_material_header.php';
                 
                 <div class="chat-messages" id="chatMessages">
                     <div class="empty-chat">
-                        <span class="material-icons">chat_bubble_outline</span>
+                        <span class="mi mi-chat_bubble_outline"></span>
                         <h3>Select a Student</h3>
                         <p>Choose a student from the list to start chatting</p>
                     </div>
@@ -479,7 +479,7 @@ include 'includes/teacher_material_header.php';
                     <form class="chat-input-form" onsubmit="sendMessage(event)">
                         <textarea class="chat-input" id="messageInput" placeholder="Type your message..." rows="1"></textarea>
                         <button type="submit" class="send-button">
-                            <span class="material-icons">send</span>
+                            <span class="mi mi-send"></span>
                         </button>
                     </form>
                 </div>
@@ -537,7 +537,7 @@ include 'includes/teacher_material_header.php';
             if (messages.length === 0) {
                 container.innerHTML = `
                     <div class="empty-chat">
-                        <span class="material-icons">chat_bubble_outline</span>
+                        <span class="mi mi-chat_bubble_outline"></span>
                         <h3>No Messages Yet</h3>
                         <p>Start the conversation by sending a message</p>
                     </div>

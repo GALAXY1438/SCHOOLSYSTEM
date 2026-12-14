@@ -89,10 +89,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['register_channel'])) 
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Register Payment Channel - PayHero</title>
     
-    <!-- Material Icons -->
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <!-- Icons -->
+    <link href="assets/css/icons.css?v=1" rel="stylesheet">
     <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
     
     <style>
         * { 
@@ -102,7 +101,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['register_channel'])) 
         }
         
         body {
-            font-family: 'Roboto', sans-serif;
+            font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;
             background: #f5f5f5;
             min-height: 100vh;
             padding: 20px;
@@ -143,7 +142,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['register_channel'])) 
             gap: 16px;
         }
         
-        .card-header .material-icons {
+        .card-header .mi {
             font-size: 48px;
         }
         
@@ -183,7 +182,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['register_channel'])) 
             }
         }
         
-        .alert .material-icons {
+        .alert .mi {
             font-size: 24px;
         }
         
@@ -219,7 +218,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['register_channel'])) 
             align-items: center;
         }
         
-        .input-wrapper .material-icons {
+        .input-wrapper .mi {
             position: absolute;
             left: 12px;
             color: rgba(0,0,0,0.54);
@@ -233,7 +232,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['register_channel'])) 
             border: 1px solid #e0e0e0;
             border-radius: 4px;
             font-size: 16px;
-            font-family: 'Roboto', sans-serif;
+            font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;
             transition: all 0.2s;
             background: #fafafa;
         }
@@ -335,7 +334,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['register_channel'])) 
             background: #e0f2f1;
         }
         
-        .channel-type-card .material-icons {
+        .channel-type-card .mi {
             font-size: 32px;
             color: #00897b;
             margin-bottom: 8px;
@@ -402,13 +401,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['register_channel'])) 
 </head>
 <body>
     <div class="app-bar">
-        <span class="material-icons">add_business</span>
+        <span class="mi mi-add_business"></span>
         <h1>Payment Channel Registration</h1>
     </div>
     
     <div class="container">
         <div class="card-header">
-            <span class="material-icons">settings</span>
+            <span class="mi mi-settings"></span>
             <div class="card-header-content">
                 <h2>Register New Channel</h2>
                 <p>Add a payment channel to receive payments</p>
@@ -418,7 +417,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['register_channel'])) 
         <div class="card-body">
             <?php if ($message): ?>
                 <div class="alert alert-success">
-                    <span class="material-icons">check_circle</span>
+                    <span class="mi mi-check_circle"></span>
                     <div>
                         <?php echo htmlspecialchars($message); ?>
                         <?php if ($newChannelId): ?>
@@ -430,7 +429,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['register_channel'])) 
             
             <?php if ($error): ?>
                 <div class="alert alert-error">
-                    <span class="material-icons">error</span>
+                    <span class="mi mi-error"></span>
                     <div><?php echo htmlspecialchars($error); ?></div>
                 </div>
             <?php endif; ?>
@@ -440,15 +439,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['register_channel'])) 
                     <label>Select Channel Type</label>
                     <div class="channel-types">
                         <div class="channel-type-card" onclick="selectChannelType('till')">
-                            <span class="material-icons">store</span>
+                            <span class="mi mi-store"></span>
                             <span>Till Number</span>
                         </div>
                         <div class="channel-type-card" onclick="selectChannelType('paybill')">
-                            <span class="material-icons">receipt</span>
+                            <span class="mi mi-receipt"></span>
                             <span>Paybill</span>
                         </div>
                         <div class="channel-type-card" onclick="selectChannelType('bank')">
-                            <span class="material-icons">account_balance</span>
+                            <span class="mi mi-account_balance"></span>
                             <span>Bank</span>
                         </div>
                     </div>
@@ -459,7 +458,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['register_channel'])) 
                     <div class="form-field">
                         <label for="bank_paybill">Select Bank</label>
                         <div class="input-wrapper">
-                            <span class="material-icons">account_balance</span>
+                            <span class="mi mi-account_balance"></span>
                             <select id="bank_paybill" name="bank_paybill" onchange="document.getElementById('short_code').value = this.value;">
                                 <option value="">-- Select Bank --</option>
                                 <?php foreach ($bankPaybills as $bank): ?>
@@ -476,7 +475,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['register_channel'])) 
                 <div class="form-field">
                     <label for="short_code">Short Code (Till/Paybill Number)</label>
                     <div class="input-wrapper">
-                        <span class="material-icons">tag</span>
+                        <span class="mi mi-tag"></span>
                         <input type="text" id="short_code" name="short_code" 
                                placeholder="e.g., 123456" required>
                     </div>
@@ -486,7 +485,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['register_channel'])) 
                 <div class="form-field" id="account-field">
                     <label for="account_number">Account Number</label>
                     <div class="input-wrapper">
-                        <span class="material-icons">credit_card</span>
+                        <span class="mi mi-credit_card"></span>
                         <input type="text" id="account_number" name="account_number" 
                                placeholder="e.g., 1280006242">
                     </div>
@@ -496,7 +495,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['register_channel'])) 
                 <div class="form-field">
                     <label for="description">Description</label>
                     <div class="input-wrapper">
-                        <span class="material-icons">description</span>
+                        <span class="mi mi-description"></span>
                         <input type="text" id="description" name="description" 
                                placeholder="e.g., KCB Bank Account" required>
                     </div>
@@ -504,7 +503,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['register_channel'])) 
                 </div>
                 
                 <button type="submit" name="register_channel" class="btn">
-                    <span class="material-icons">add_circle</span>
+                    <span class="mi mi-add_circle"></span>
                     Register Payment Channel
                 </button>
             </form>
@@ -515,13 +514,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['register_channel'])) 
                 <strong>Account Information</strong>
                 <div>Account ID: <?php echo PAYHERO_ACCOUNT_ID; ?></div>
                 <div style="margin-top: 8px; font-size: 11px;">
-                    <span class="material-icons" style="font-size: 14px; vertical-align: middle;">info</span>
+                    <span class="mi mi-info" style="font-size: 14px; vertical-align: middle;"></span>
                     Check channel_registration_debug.txt for detailed API responses
                 </div>
             </div>
             
             <a href="paymenttest.php" class="back-link">
-                <span class="material-icons" style="font-size: 18px;">arrow_back</span>
+                <span class="mi mi-arrow_back" style="font-size: 18px;"></span>
                 Back to Payment Test
             </a>
         </div>

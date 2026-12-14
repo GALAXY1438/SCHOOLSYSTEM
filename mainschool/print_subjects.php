@@ -215,7 +215,7 @@ $school_motto = $school_settings['school_motto'] ?? '';
     </style>
 </head>
 <body>
-    <button class="print-btn no-print" onclick="window.print()">🖨️ Print / Save as PDF</button>
+    <button class="print-btn no-print" onclick="window.print()">Print / Save as PDF</button>
     
     <div class="header">
         <div class="header-top">

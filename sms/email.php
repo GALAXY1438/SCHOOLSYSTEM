@@ -121,7 +121,7 @@ body .card { background: var(--mono-surface) !important; border: 1px solid var(-
 
 .mail-tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
 .mail-tab { height: 30px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--mono-border); border-radius: 6px; background: var(--mono-surface); color: var(--mono-text-2); font-family: inherit; font-size: 12px; font-weight: 500; cursor: pointer; }
-.mail-tab .material-icons { font-size: 16px; }
+.mail-tab .mi { font-size: 16px; }
 .mail-tab:hover { background: var(--mono-hover); }
 .mail-tab.active { background: var(--mono-solid); border-color: var(--mono-solid); color: var(--mono-on-solid); }
 .tab-content { display: none; }
@@ -143,7 +143,7 @@ body .badge.off { border-style: dashed !important; }
 
 body .material-btn, body .mbtn { height: 30px; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-family: inherit; font-size: 12px; font-weight: 500; border-radius: 6px; background: transparent; color: var(--mono-text); border: 1px solid var(--mono-border-strong); cursor: pointer; text-decoration: none; }
 body .material-btn:hover, body .mbtn:hover { background: var(--mono-hover); }
-body .material-btn .material-icons, body .mbtn .material-icons { font-size: 16px; }
+body .material-btn .mi, body .mbtn .mi { font-size: 16px; }
 body .material-btn.primary, body .mbtn.primary { background: var(--mono-solid) !important; color: var(--mono-on-solid) !important; border-color: var(--mono-solid) !important; }
 body .mbtn.ghost { border-color: var(--mono-border) !important; }
 
@@ -157,7 +157,7 @@ body .mbtn.ghost { border-color: var(--mono-border) !important; }
 .list-actions { display: flex; gap: 6px; margin-bottom: 8px; }
 
 .alert { padding: 10px 12px; border-radius: 8px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; font-size: 12.5px; background: var(--mono-surface-2) !important; color: var(--mono-text) !important; border: 1px solid var(--mono-border) !important; border-left: 3px solid var(--mono-border-strong) !important; }
-.alert .material-icons { font-size: 16px; }
+.alert .mi { font-size: 16px; }
 
 @media (max-width: 620px) {
     .form-row, .form-row-3 { grid-template-columns: 1fr; }
@@ -166,7 +166,7 @@ body .mbtn.ghost { border-color: var(--mono-border) !important; }
 
 <?php if ($message): ?>
 <div class="alert">
-    <span class="material-icons"><?php echo $message_type === 'success' ? 'check_circle' : 'error'; ?></span>
+    <span class="mi <?php echo 'mi-' . ($message_type === 'success' ? 'check_circle' : 'error'); ?>"></span>
     <span><?php echo htmlspecialchars($message); ?></span>
 </div>
 <?php endif; ?>
@@ -242,7 +242,7 @@ body .mbtn.ghost { border-color: var(--mono-border) !important; }
         </div>
         <div class="card-footer">
             <button type="submit" class="material-btn primary">
-                <span class="material-icons">send</span> Send Email
+                <span class="mi mi-send"></span> Send Email
             </button>
         </div>
     </form>

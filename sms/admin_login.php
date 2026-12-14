@@ -130,7 +130,7 @@ $csrf_token = Security::generateCSRFToken();
         }
     </script>
 
-    <link href="assets/css/material-icons.css?v=1" rel="stylesheet">
+    <link href="assets/css/icons.css?v=1" rel="stylesheet">
     <style>
         * {
             margin: 0;
@@ -262,7 +262,7 @@ $csrf_token = Security::generateCSRFToken();
             color: #202124;
         }
         
-        .password-toggle .material-icons {
+        .password-toggle .mi {
             font-size: 20px;
         }
         
@@ -296,7 +296,7 @@ $csrf_token = Security::generateCSRFToken();
             transform: translateY(1px);
         }
         
-        .material-btn .material-icons {
+        .material-btn .mi {
             font-size: 18px;
         }
         
@@ -312,7 +312,7 @@ $csrf_token = Security::generateCSRFToken();
             border-left: 4px solid #f44336;
         }
         
-        .material-alert .material-icons {
+        .material-alert .mi {
             margin-right: 12px;
             font-size: 20px;
         }
@@ -339,7 +339,7 @@ $csrf_token = Security::generateCSRFToken();
             text-decoration: underline;
         }
         
-        .back-link .material-icons {
+        .back-link .mi {
             font-size: 18px;
         }
         
@@ -419,7 +419,7 @@ $csrf_token = Security::generateCSRFToken();
             gap: 8px;
         }
         
-        .modal-header .material-icons {
+        .modal-header .mi {
             color: #1976d2;
         }
         
@@ -471,7 +471,7 @@ $csrf_token = Security::generateCSRFToken();
             margin-bottom: 20px;
         }
         
-        .phone-number .material-icons {
+        .phone-number .mi {
             color: #1976d2;
             font-size: 24px;
         }
@@ -552,7 +552,7 @@ $csrf_token = Security::generateCSRFToken();
 </head>
 <body>
     <button class="mono-theme-toggle" onclick="toggleTheme()" id="themeToggleBtn" title="Switch theme" aria-label="Switch theme">
-        <span class="material-icons" id="themeIcon">dark_mode</span>
+        <span class="mi mi-dark_mode" id="themeIcon"></span>
     </button>
     <div class="login-container">
         <div class="logo-container">
@@ -565,7 +565,7 @@ $csrf_token = Security::generateCSRFToken();
         
         <?php if ($error): ?>
         <div class="material-alert">
-            <span class="material-icons">error</span>
+            <span class="mi mi-error"></span>
             <span><?php echo htmlspecialchars($error); ?></span>
         </div>
         <?php endif; ?>
@@ -577,7 +577,7 @@ $csrf_token = Security::generateCSRFToken();
                 <label for="username">Username</label>
                 <div class="input-container">
                     <div class="input-wrapper">
-                        <span class="material-icons input-icon">person</span>
+                        <span class="mi input-icon mi-person"></span>
                         <input type="text" id="username" name="username" placeholder="Enter your username" required autofocus autocomplete="username">
                     </div>
                 </div>
@@ -587,10 +587,10 @@ $csrf_token = Security::generateCSRFToken();
                 <label for="password">Password</label>
                 <div class="input-container">
                     <div class="input-wrapper">
-                        <span class="material-icons input-icon">lock</span>
+                        <span class="mi input-icon mi-lock"></span>
                         <input type="password" id="password" name="password" placeholder="Enter your password" required autocomplete="current-password">
                         <button type="button" class="password-toggle" onclick="togglePassword()">
-                            <span class="material-icons" id="visibility-icon">visibility</span>
+                            <span class="mi mi-visibility" id="visibility-icon"></span>
                         </button>
                     </div>
                 </div>
@@ -601,14 +601,14 @@ $csrf_token = Security::generateCSRFToken();
             </div>
             
             <button type="submit" class="material-btn">
-                <span class="material-icons">login</span>
+                <span class="mi mi-login"></span>
                 <span>Sign In</span>
             </button>
         </form>
         
         <div class="back-link">
             <a href="index.php">
-                <span class="material-icons">arrow_back</span>
+                <span class="mi mi-arrow_back"></span>
                 <span>Back to Main Page</span>
             </a>
         </div>
@@ -619,7 +619,7 @@ $csrf_token = Security::generateCSRFToken();
         <div class="modal-content">
             <div class="modal-header">
                 <h2>
-                    <span class="material-icons">help_outline</span>
+                    <span class="mi mi-help_outline"></span>
                     Forgot Password?
                 </h2>
                 <button class="close" onclick="closeForgotPasswordModal()">&times;</button>
@@ -628,12 +628,12 @@ $csrf_token = Security::generateCSRFToken();
                 <div class="contact-info">
                     <p>Please contact the administrator to reset your password.</p>
                     <div class="phone-number">
-                        <span class="material-icons">phone</span>
+                        <span class="mi mi-phone"></span>
                         <a href="tel:0706039116">0706039116</a>
                     </div>
                     <p style="font-size: 13px; color: #9aa0a6; margin-bottom: 16px;">Click the number to call directly</p>
                     <div class="phone-number" style="background: #f3e5f5;">
-                        <span class="material-icons" style="color: #7b1fa2;">email</span>
+                        <span class="mi mi-email" style="color: #7b1fa2;"></span>
                         <a href="mailto:dantech1438@gmail.com" style="color: #7b1fa2;">dantech1438@gmail.com</a>
                     </div>
                     <p style="font-size: 13px; color: #9aa0a6;">Click the email to send a message</p>

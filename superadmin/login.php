@@ -58,7 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
     <!-- PWA Meta Tags -->
     <meta name="description" content="Super Admin - Manage schools, API integrations and system settings">
-    <meta name="theme-color" content="#1976d2">
+    <meta name="theme-color" content="#ffffff">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -80,8 +80,16 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         }
     </script>
 
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <!-- Mono theme boot (apply saved light/dark before paint) -->
+    <script>
+        (function() {
+            var t = localStorage.getItem('sms_theme') || 'light';
+            document.documentElement.classList.add('theme-booting');
+            document.documentElement.setAttribute('data-theme', t);
+        })();
+    </script>
+
+    <link href="assets/css/icons.css?v=1" rel="stylesheet">
     <style>
         * {
             margin: 0;
@@ -90,7 +98,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         }
         
         body {
-            font-family: 'Roboto', sans-serif;
+            font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;
             background: linear-gradient(135deg, #1976d2 0%, #1565c0 100%);
             min-height: 100vh;
             display: flex;
@@ -127,7 +135,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             color: white;
         }
         
-        .login-header .material-icons {
+        .login-header .mi {
             font-size: 72px;
             margin-bottom: 16px;
             opacity: 0.95;
@@ -168,7 +176,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             position: relative;
         }
         
-        .input-wrapper .material-icons {
+        .input-wrapper .mi {
             position: absolute;
             left: 16px;
             top: 50%;
@@ -184,7 +192,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             border-radius: 4px;
             font-size: 16px;
             transition: all 0.2s ease;
-            font-family: 'Roboto', sans-serif;
+            font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;
             background: #fafafa;
         }
         
@@ -208,7 +216,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             border-left: 4px solid #c62828;
         }
         
-        .error-message .material-icons {
+        .error-message .mi {
             font-size: 20px;
         }
         
@@ -285,11 +293,18 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         });
     })();
     </script>
+
+    <!-- Mono theme (black & white UI, matches the school app) -->
+    <link rel="stylesheet" href="assets/css/mono-theme.css?v=1">
+    <link rel="stylesheet" href="assets/css/icons.css?v=1">
 </head>
 <body>
+    <button class="mono-theme-toggle" onclick="toggleTheme()" id="themeToggleBtn" title="Switch theme" aria-label="Switch theme">
+        <span class="mi mi-dark_mode" id="themeIcon"></span>
+    </button>
     <div class="login-container">
         <div class="login-header">
-            <span class="material-icons">admin_panel_settings</span>
+            <span class="mi mi-admin_panel_settings"></span>
             <h1>Super Admin Portal</h1>
             <p>School Management System</p>
         </div>
@@ -297,7 +312,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         <div class="login-body">
             <?php if ($error): ?>
                 <div class="error-message">
-                    <span class="material-icons">error</span>
+                    <span class="mi mi-error"></span>
                     <?php echo htmlspecialchars($error); ?>
                 </div>
             <?php endif; ?>
@@ -306,7 +321,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 <div class="form-group">
                     <label>Username</label>
                     <div class="input-wrapper">
-                        <span class="material-icons">person</span>
+                        <span class="mi mi-person"></span>
                         <input type="text" name="username" class="form-control" 
                                placeholder="Enter your username" required autofocus
                                value="<?php echo htmlspecialchars($_POST['username'] ?? ''); ?>">
@@ -316,7 +331,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 <div class="form-group">
                     <label>Password</label>
                     <div class="input-wrapper">
-                        <span class="material-icons">lock</span>
+                        <span class="mi mi-lock"></span>
                         <input type="password" name="password" class="form-control" 
                                placeholder="Enter your password" required>
                     </div>
@@ -337,5 +352,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             <p>&copy; <?php echo date('Y'); ?> School Management System. All rights reserved.</p>
         </div>
     </div>
+
+    <script src="assets/js/theme.js?v=1"></script>
 </body>
 </html>

@@ -38,7 +38,7 @@ if (!isFinanceAccessGranted()) {
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Finance Access - School Management System</title>
-        <link href="assets/css/material-icons.css?v=1" rel="stylesheet">
+        <link href="assets/css/icons.css?v=1" rel="stylesheet">
         <style>
             * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -82,7 +82,7 @@ if (!isFinanceAccessGranted()) {
                 margin-bottom: 14px;
             }
 
-            .fa-badge .material-icons { font-size: 20px; color: var(--mono-text, #0f0f0f); }
+            .fa-badge .mi { font-size: 20px; color: var(--mono-text, #0f0f0f); }
 
             .sub {
                 font-size: 12.5px;
@@ -133,7 +133,7 @@ if (!isFinanceAccessGranted()) {
                 color: var(--mono-text, #0f0f0f);
             }
 
-            .fa-error .material-icons { font-size: 15px; }
+            .fa-error .mi { font-size: 15px; }
 
             .btn-access {
                 width: 100%;
@@ -155,7 +155,7 @@ if (!isFinanceAccessGranted()) {
 
             .btn-access:hover { opacity: .85; }
             .btn-access:disabled { opacity: .6; cursor: wait; }
-            .btn-access .material-icons { font-size: 15px; }
+            .btn-access .mi { font-size: 15px; }
 
             .fa-note {
                 display: flex;
@@ -169,7 +169,7 @@ if (!isFinanceAccessGranted()) {
                 color: var(--mono-muted, #7c7c7c);
             }
 
-            .fa-note .material-icons { font-size: 14px; margin-top: 1px; }
+            .fa-note .mi { font-size: 14px; margin-top: 1px; }
 
             .fa-contact {
                 margin-top: 8px;
@@ -184,14 +184,14 @@ if (!isFinanceAccessGranted()) {
     <body>
         <div class="fa-card">
             <div class="fa-badge">
-                <span class="material-icons">lock</span>
+                <span class="mi mi-lock"></span>
             </div>
             <h1>Finance access</h1>
             <p class="sub">Enter the access key to open the finance module.</p>
 
             <?php if (isset($finance_access_error)): ?>
             <div class="fa-error">
-                <span class="material-icons">error</span>
+                <span class="mi mi-error"></span>
                 <span><?php echo htmlspecialchars($finance_access_error); ?></span>
             </div>
             <?php endif; ?>
@@ -205,12 +205,12 @@ if (!isFinanceAccessGranted()) {
                        required
                        autocomplete="off">
                 <button type="submit" class="btn-access">
-                    <span class="material-icons">lock_open</span> Unlock
+                    <span class="mi mi-lock_open"></span> Unlock
                 </button>
             </form>
 
             <div class="fa-note">
-                <span class="material-icons">schedule</span>
+                <span class="mi mi-schedule"></span>
                 <span>Access stays unlocked for one hour after entering the key.</span>
             </div>
             <div class="fa-contact">
@@ -229,7 +229,7 @@ if (!isFinanceAccessGranted()) {
                 }
                 var btn = document.querySelector('.btn-access');
                 btn.disabled = true;
-                btn.innerHTML = '<span class="material-icons">hourglass_empty</span> Checking';
+                btn.innerHTML = '<span class="mi mi-hourglass_empty"></span> Checking';
             });
         </script>
     </body>

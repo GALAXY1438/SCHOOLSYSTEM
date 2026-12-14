@@ -94,7 +94,7 @@ if ($action === 'sync') {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sync Exam Subjects</title>
-<link href="assets/css/material-icons.css?v=1" rel="stylesheet">
+<link href="assets/css/icons.css?v=1" rel="stylesheet">
 <style>
   body { font-family: 'Segoe UI', sans-serif; background: #f4f6f8; margin: 0; padding: 24px; color: #202124; }
   .card { background: #fff; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.15); padding: 24px; max-width: 900px; margin: 0 auto 24px; }
@@ -126,11 +126,11 @@ if ($action === 'sync') {
 <body>
 
 <a class="back-link" href="new_exams.php">
-  <span class="material-icons" style="font-size:18px;">arrow_back</span> Back to Exam Management
+  <span class="mi mi-arrow_back" style="font-size:18px;"></span> Back to Exam Management
 </a>
 
 <div class="card">
-  <h2><span class="material-icons" style="vertical-align:middle;color:#1a73e8;">sync</span> Sync Exam Subjects</h2>
+  <h2><span class="mi mi-sync" style="vertical-align:middle;color:#1a73e8;"></span> Sync Exam Subjects</h2>
   <p class="sub">This tool finds exams that have no subjects linked and re-populates them from the grade's subject assignments.</p>
 
   <?php if (!empty($sync_log)): ?>
@@ -143,7 +143,7 @@ if ($action === 'sync') {
 
   <?php if (empty($missing)): ?>
     <div class="alert alert-info">
-      <span class="material-icons" style="vertical-align:middle;">check_circle</span>
+      <span class="mi mi-check_circle" style="vertical-align:middle;"></span>
       All exams already have subjects linked. Nothing to sync.
     </div>
   <?php else: ?>
@@ -184,7 +184,7 @@ if ($action === 'sync') {
 
       <div class="actions-row">
         <button type="submit" class="btn btn-primary">
-          <span class="material-icons" style="font-size:18px;">sync</span> Sync Selected Exams
+          <span class="mi mi-sync" style="font-size:18px;"></span> Sync Selected Exams
         </button>
         <span style="color:#5f6368;font-size:.85rem;">Only exams with available grade subjects will be updated.</span>
       </div>

@@ -1211,7 +1211,7 @@ if ($finance_embed) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Finance Management - SMS</title>
     <script>(function(){try{var t=localStorage.getItem('sms_theme')||'light';document.documentElement.classList.add('theme-booting');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
-    <link href="assets/css/material-icons.css?v=1" rel="stylesheet">
+    <link href="assets/css/icons.css?v=1" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/app.css?v=1">
     <link rel="stylesheet" href="assets/css/mono-theme.css?v=7">
     <script src="assets/js/theme.js?v=1" defer></script>
@@ -1257,7 +1257,7 @@ if ($finance_embed) {
     margin-bottom: 24px;
 }
 
-.page-header .material-icons {
+.page-header .mi {
     font-size: 36px;
     color: #1976d2;
 }
@@ -1420,7 +1420,7 @@ if ($finance_embed) {
     color: var(--mono-on-solid, #fff);
 }
 
-.tab .material-icons {
+.tab .mi {
     font-size: 18px;
     opacity: 0.9;
 }
@@ -1660,7 +1660,7 @@ if ($finance_embed) {
         font-size: 12.5px;
     }
 
-    .tab .material-icons {
+    .tab .mi {
         font-size: 16px;
     }
     
@@ -1749,7 +1749,7 @@ if ($finance_embed) {
         line-height: 1.25;
     }
     
-    .tab .material-icons {
+    .tab .mi {
         font-size: 18px;
     }
     
@@ -1831,7 +1831,7 @@ if ($finance_embed) {
         gap: 8px;
     }
     
-    .page-header .material-icons {
+    .page-header .mi {
         font-size: 28px;
     }
     
@@ -1895,12 +1895,12 @@ if ($finance_embed) {
         padding: 8px 12px !important;
     }
     
-    .expense-tab-btn .material-icons,
-    .income-tab-btn .material-icons,
-    .sms-tab-btn .material-icons,
-    .mpesa-tab-btn .material-icons,
-    .discount-tab-btn .material-icons,
-    .payment-tab-btn .material-icons {
+    .expense-tab-btn .mi,
+    .income-tab-btn .mi,
+    .sms-tab-btn .mi,
+    .mpesa-tab-btn .mi,
+    .discount-tab-btn .mi,
+    .payment-tab-btn .mi {
         font-size: 16px !important;
     }
     
@@ -1972,7 +1972,7 @@ if ($finance_embed) {
     justify-content: center;
     flex-shrink: 0;
 }
-.fin-section-head .fin-ico .material-icons { font-size: 20px; }
+.fin-section-head .fin-ico .mi { font-size: 20px; }
 .fin-section-head h2 {
     margin: 0;
     font-size: 16px;
@@ -2034,7 +2034,7 @@ if ($finance_embed) {
     background: var(--mono-surface-2, #fafafa);
     white-space: nowrap;
 }
-.fin-sms-chip .material-icons { font-size: 16px; }
+.fin-sms-chip .mi { font-size: 16px; }
 
 .fin-scope-opt {
     display: inline-flex;
@@ -2080,12 +2080,12 @@ if ($finance_embed) {
             cursor: not-allowed;
         }
 
-        .report-link .material-icons:first-child {
+        .report-link .mi:first-child {
             color: #5f6368;
             font-size: 24px;
         }
 
-        .report-link .material-icons:last-child {
+        .report-link .mi:last-child {
             margin-left: auto;
             color: #5f6368;
             font-size: 20px;
@@ -2134,18 +2134,18 @@ if ($finance_embed) {
     
     <!-- Page Header -->
     <div class="page-header">
-        <span class="material-icons">account_balance</span>
+        <span class="mi mi-account_balance"></span>
         <div>
             <h1>Finance Management</h1>
             <p>Comprehensive fee management system</p>
         </div>
         <div style="margin-left: auto; display: flex; gap: 12px;">
             <a href="carry_forward_balances.php" class="btn" style="background: #f57c00; color: white; display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; text-decoration: none;">
-                <span class="material-icons">forward</span>
+                <span class="mi mi-forward"></span>
                 <span>Carry Forward Balances</span>
             </a>
             <a href="print_fee_balances.php" class="btn btn-success" style="display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; text-decoration: none;">
-                <span class="material-icons">print</span>
+                <span class="mi mi-print"></span>
                 <span>Print Fee Balances</span>
             </a>
         </div>
@@ -2155,7 +2155,7 @@ if ($finance_embed) {
     <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
         <span style="font-size: 12px; text-transform: uppercase; letter-spacing: 0.6px; color: #6b7280; font-weight: 600;">Key Figures</span>
         <button type="button" id="financeKpiToggle" onclick="toggleFinanceKpis()" style="display: inline-flex; align-items: center; gap: 6px; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; padding: 7px 14px; font-size: 13px; color: #374151; cursor: pointer; font-family: inherit;">
-            <span class="material-icons" id="financeKpiIcon" style="font-size: 18px;">visibility_off</span>
+            <span class="mi mi-visibility_off" id="financeKpiIcon" style="font-size: 18px;"></span>
             <span id="financeKpiLabel">Hide</span>
         </button>
     </div>
@@ -2183,63 +2183,63 @@ if ($finance_embed) {
     <!-- Tabs -->
     <nav class="tabs" aria-label="Finance sections">
         <button class="tab <?php echo $active_tab == 'overview' ? 'active' : ''; ?>" onclick="switchTab('overview')">
-            <span class="material-icons">dashboard</span>
+            <span class="mi mi-dashboard"></span>
             Overview
         </button>
 
         <div class="tab-group-label">Fees</div>
         <button class="tab <?php echo $active_tab == 'components' ? 'active' : ''; ?>" onclick="switchTab('components')">
-            <span class="material-icons">attach_money</span>
+            <span class="mi mi-attach_money"></span>
             Fee Structures
         </button>
         <button class="tab <?php echo $active_tab == 'balances' ? 'active' : ''; ?>" onclick="switchTab('balances')">
-            <span class="material-icons">account_balance_wallet</span>
+            <span class="mi mi-account_balance_wallet"></span>
             Student Balances
         </button>
         <button class="tab <?php echo $active_tab == 'discounts' ? 'active' : ''; ?>" onclick="switchTab('discounts')">
-            <span class="material-icons">local_offer</span>
+            <span class="mi mi-local_offer"></span>
             Discounts
         </button>
 
         <div class="tab-group-label">Payments</div>
         <button class="tab <?php echo $active_tab == 'payments' ? 'active' : ''; ?>" onclick="switchTab('payments')">
-            <span class="material-icons">payment</span>
+            <span class="mi mi-payment"></span>
             Record Payment
         </button>
         <button class="tab <?php echo $active_tab == 'mpesa' ? 'active' : ''; ?>" onclick="switchTab('mpesa')">
-            <span class="material-icons">phone_android</span>
+            <span class="mi mi-phone_android"></span>
             M-Pesa
         </button>
         <button class="tab <?php echo $active_tab == 'settings' ? 'active' : ''; ?>" onclick="switchTab('settings')">
-            <span class="material-icons">settings</span>
+            <span class="mi mi-settings"></span>
             Payment Settings
         </button>
         <button class="tab <?php echo $active_tab == 'api_config' ? 'active' : ''; ?>" onclick="switchTab('api_config')">
-            <span class="material-icons">api</span>
+            <span class="mi mi-api"></span>
             API Channels
         </button>
 
         <div class="tab-group-label">Accounts</div>
         <button class="tab <?php echo $active_tab == 'expenses' ? 'active' : ''; ?>" onclick="switchTab('expenses')">
-            <span class="material-icons">money_off</span>
+            <span class="mi mi-money_off"></span>
             Expenses
         </button>
         <button class="tab <?php echo $active_tab == 'income' ? 'active' : ''; ?>" onclick="switchTab('income')">
-            <span class="material-icons">trending_up</span>
+            <span class="mi mi-trending_up"></span>
             Income
         </button>
         <button class="tab <?php echo $active_tab == 'reports' ? 'active' : ''; ?>" onclick="switchTab('reports')">
-            <span class="material-icons">assessment</span>
+            <span class="mi mi-assessment"></span>
             Reports
         </button>
         <button class="tab <?php echo $active_tab == 'analysis' ? 'active' : ''; ?>" onclick="switchTab('analysis')">
-            <span class="material-icons">analytics</span>
+            <span class="mi mi-analytics"></span>
             Analysis
         </button>
 
         <div class="tab-group-label">Communication</div>
         <button class="tab <?php echo $active_tab == 'sms' ? 'active' : ''; ?>" onclick="switchTab('sms')">
-            <span class="material-icons">sms</span>
+            <span class="mi mi-sms"></span>
             SMS Alerts
         </button>
     </nav>
@@ -2266,7 +2266,7 @@ if ($finance_embed) {
         if ($total_expected <= 0):
         ?>
         <div style="display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; margin: 14px 0; background: #fff8e1; border: 1px solid #ffe082; border-radius: 8px; font-size: 13px; color: #6d4c00;">
-            <span class="material-icons" style="font-size: 20px;">info</span>
+            <span class="mi mi-info" style="font-size: 20px;"></span>
             <span>
                 <?php if (!$has_current_structure): ?>
                     No active fee structure is set for <strong><?php echo htmlspecialchars($current_year); ?> &middot; Term <?php echo (int)$current_term; ?></strong>, so expected and collected amounts show 0. Create one under <strong>Fee Components</strong>, or set the correct year/term there to match the current period.
@@ -2338,13 +2338,13 @@ if ($finance_embed) {
     <!-- Fee Components Tab -->
     <div id="components-tab" class="tab-content <?php echo $active_tab == 'components' ? 'active' : ''; ?>">
         <div class="fin-section-head">
-            <div class="fin-ico"><span class="material-icons">attach_money</span></div>
+            <div class="fin-ico"><span class="mi mi-attach_money"></span></div>
             <div>
                 <h2>Fee Structures</h2>
                 <p>Amounts charged per grade, student type, year and term.</p>
             </div>
             <a href="manage_fee_components.php" class="btn" style="margin-left: auto; background: var(--mono-solid, #111827); color: var(--mono-on-solid, #fff); display: inline-flex; align-items: center; gap: 8px;">
-                <span class="material-icons">settings</span>
+                <span class="mi mi-settings"></span>
                 Component Types
             </a>
         </div>
@@ -2352,7 +2352,7 @@ if ($finance_embed) {
         <!-- Fee Components Form -->
         <div style="background: white; border-radius: 8px; padding: 24px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 24px;">
             <h4 style="margin: 0 0 20px 0; display: flex; align-items: center; gap: 8px;">
-                <span class="material-icons" style="color: #1976d2;">attach_money</span>
+                <span class="mi mi-attach_money" style="color: #1976d2;"></span>
                 Fee Components
             </h4>
             
@@ -2482,7 +2482,7 @@ if ($finance_embed) {
                 </div>
                 
                 <button type="submit" class="btn btn-primary">
-                    <span class="material-icons">save</span>
+                    <span class="mi mi-save"></span>
                     Save Fee Structure
                 </button>
             </form>
@@ -2499,7 +2499,7 @@ if ($finance_embed) {
             
             <?php if (empty($fee_structures)): ?>
                 <div style="text-align: center; padding: 60px 20px; background: #f8f9fa; border-radius: 8px;">
-                    <span class="material-icons" style="font-size: 64px; color: #dadce0;">attach_money</span>
+                    <span class="mi mi-attach_money" style="font-size: 64px; color: #dadce0;"></span>
                     <p style="margin: 16px 0 0 0; color: #5f6368; font-size: 16px;">No fee structures created yet</p>
                     <p style="margin: 8px 0 0 0; color: #80868b; font-size: 14px;">Use the form above to create your first fee structure</p>
                 </div>
@@ -2550,21 +2550,21 @@ if ($finance_embed) {
                                                 class="btn" 
                                                 style="background: #f57c00; color: white; padding: 8px 12px; font-size: 12px; display: flex; align-items: center; gap: 4px;"
                                                 title="Edit this fee structure">
-                                            <span class="material-icons" style="font-size: 16px;">edit</span>
+                                            <span class="mi mi-edit" style="font-size: 16px;"></span>
                                             Edit
                                         </button>
                                         <button onclick="printFeeStructure(<?php echo $structure['id']; ?>)" 
                                                 class="btn" 
                                                 style="background: #2e7d32; color: white; padding: 8px 12px; font-size: 12px; display: flex; align-items: center; gap: 4px;"
                                                 title="Print this fee structure">
-                                            <span class="material-icons" style="font-size: 16px;">print</span>
+                                            <span class="mi mi-print" style="font-size: 16px;"></span>
                                             Print
                                         </button>
                                         <button onclick="deleteFeeStructure(<?php echo $structure['id']; ?>)" 
                                                 class="btn btn-danger" 
                                                 style="padding: 8px 12px; font-size: 12px; display: flex; align-items: center; gap: 4px;"
                                                 title="Delete this fee structure">
-                                            <span class="material-icons" style="font-size: 16px;">delete</span>
+                                            <span class="mi mi-delete" style="font-size: 16px;"></span>
                                             Delete
                                         </button>
                                     </div>
@@ -2594,7 +2594,7 @@ if ($finance_embed) {
                     ?>
                 </select>
                 <button onclick="printBulkStatements()" class="btn" style="background: var(--mono-solid, #111827); color: var(--mono-on-solid, #fff);">
-                    <span class="material-icons">print</span>
+                    <span class="mi mi-print"></span>
                     Print Bulk Statements
                 </button>
             </div>
@@ -2654,18 +2654,18 @@ if ($finance_embed) {
                             <button onclick="printFeeStatement(<?php echo $student['id']; ?>)" 
                                     class="btn" style="background: #7b1fa2; color: white; padding: 6px 12px; font-size: 12px;"
                                     title="Print fee statement">
-                                <span class="material-icons" style="font-size: 16px;">print</span>
+                                <span class="mi mi-print" style="font-size: 16px;"></span>
                             </button>
                             <button onclick="openPaymentModal(<?php echo $student['id']; ?>, '<?php echo htmlspecialchars($student['first_name'] . ' ' . $student['last_name']); ?>', <?php echo $student['balance']; ?>)" 
                                     class="btn btn-success" style="padding: 6px 12px; font-size: 12px;">
-                                <span class="material-icons" style="font-size: 16px;">payment</span>
+                                <span class="mi mi-payment" style="font-size: 16px;"></span>
                                 Pay
                             </button>
                             <?php if (!empty($student['parent_phone'])): ?>
                             <button onclick="openIndividualSMSModal(<?php echo $student['id']; ?>, '<?php echo htmlspecialchars($student['first_name'] . ' ' . $student['last_name']); ?>', '<?php echo htmlspecialchars($student['admission_number']); ?>', '<?php echo htmlspecialchars($student['parent_phone']); ?>', <?php echo $student['balance']; ?>)" 
                                     class="btn" style="background: #1976d2; color: white; padding: 6px 12px; font-size: 12px;"
                                     title="Send SMS to parent">
-                                <span class="material-icons" style="font-size: 16px;">sms</span>
+                                <span class="mi mi-sms" style="font-size: 16px;"></span>
                             </button>
                             <?php endif; ?>
                         </div>
@@ -2680,7 +2680,7 @@ if ($finance_embed) {
     <div id="payments-tab" class="tab-content <?php echo $active_tab == 'payments' ? 'active' : ''; ?>">
         <!-- Header Section -->
         <div class="fin-section-head">
-            <div class="fin-ico"><span class="material-icons">payment</span></div>
+            <div class="fin-ico"><span class="mi mi-payment"></span></div>
             <div>
                 <h2>Record Payment</h2>
                 <p>Record a fee payment and optionally notify the parent.</p>
@@ -2690,7 +2690,7 @@ if ($finance_embed) {
         <!-- Payment Form Card -->
         <div style="background: white; padding: 32px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 24px; border: 1px solid #e0e0e0;">
             <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 2px solid #f5f5f5;">
-                <span class="material-icons" style="color: #2e7d32; font-size: 28px;">add_circle</span>
+                <span class="mi mi-add_circle" style="color: #2e7d32; font-size: 28px;"></span>
                 <h3 style="margin: 0; font-size: 20px; font-weight: 600; color: #202124;">New Payment Entry</h3>
             </div>
             
@@ -2702,7 +2702,7 @@ if ($finance_embed) {
                 <div style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 20px; margin-bottom: 20px;">
                     <div class="form-group">
                         <label style="font-weight: 600; color: #202124; margin-bottom: 8px; display: block;">
-                            <span class="material-icons" style="font-size: 16px; vertical-align: middle; color: #1976d2;">person</span>
+                            <span class="mi mi-person" style="font-size: 16px; vertical-align: middle; color: #1976d2;"></span>
                             Student *
                         </label>
                         <select name="student_id" id="student_select" class="form-control" required onchange="loadStudentBalance(this.value)" style="padding: 12px; font-size: 14px; border: 2px solid #e0e0e0; border-radius: 8px;">
@@ -2728,7 +2728,7 @@ if ($finance_embed) {
                 <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-bottom: 20px;">
                     <div class="form-group">
                         <label style="font-weight: 600; color: #202124; margin-bottom: 8px; display: block;">
-                            <span class="material-icons" style="font-size: 16px; vertical-align: middle; color: #2e7d32;">attach_money</span>
+                            <span class="mi mi-attach_money" style="font-size: 16px; vertical-align: middle; color: #2e7d32;"></span>
                             Amount Paid (KES) *
                         </label>
                         <input type="number" name="amount_paid" class="form-control" step="0.01" min="0" required style="padding: 12px; font-size: 16px; border: 2px solid #e0e0e0; border-radius: 8px; font-weight: 600;">
@@ -2736,7 +2736,7 @@ if ($finance_embed) {
                     
                     <div class="form-group">
                         <label style="font-weight: 600; color: #202124; margin-bottom: 8px; display: block;">
-                            <span class="material-icons" style="font-size: 16px; vertical-align: middle; color: #f57c00;">event</span>
+                            <span class="mi mi-event" style="font-size: 16px; vertical-align: middle; color: #f57c00;"></span>
                             Payment Date *
                         </label>
                         <input type="date" name="payment_date" class="form-control" value="<?php echo date('Y-m-d'); ?>" required style="padding: 12px; font-size: 14px; border: 2px solid #e0e0e0; border-radius: 8px;">
@@ -2747,7 +2747,7 @@ if ($finance_embed) {
                 <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-bottom: 20px;">
                     <div class="form-group">
                         <label style="font-weight: 600; color: #202124; margin-bottom: 8px; display: block;">
-                            <span class="material-icons" style="font-size: 16px; vertical-align: middle; color: #7b1fa2;">credit_card</span>
+                            <span class="mi mi-credit_card" style="font-size: 16px; vertical-align: middle; color: #7b1fa2;"></span>
                             Payment Method *
                         </label>
                         <select name="payment_method" class="form-control" required style="padding: 12px; font-size: 14px; border: 2px solid #e0e0e0; border-radius: 8px;">
@@ -2761,7 +2761,7 @@ if ($finance_embed) {
                     
                     <div class="form-group">
                         <label style="font-weight: 600; color: #202124; margin-bottom: 8px; display: block;">
-                            <span class="material-icons" style="font-size: 16px; vertical-align: middle; color: #00897b;">receipt_long</span>
+                            <span class="mi mi-receipt_long" style="font-size: 16px; vertical-align: middle; color: #00897b;"></span>
                             Transaction Reference
                         </label>
                         <input type="text" name="transaction_ref" class="form-control" placeholder="e.g., M-Pesa Code, Cheque No" style="padding: 12px; font-size: 14px; border: 2px solid #e0e0e0; border-radius: 8px;">
@@ -2771,7 +2771,7 @@ if ($finance_embed) {
                 <!-- Notes Row -->
                 <div class="form-group" style="margin-bottom: 24px;">
                     <label style="font-weight: 600; color: #202124; margin-bottom: 8px; display: block;">
-                        <span class="material-icons" style="font-size: 16px; vertical-align: middle; color: #5f6368;">notes</span>
+                        <span class="mi mi-notes" style="font-size: 16px; vertical-align: middle; color: #5f6368;"></span>
                         Notes
                     </label>
                     <textarea name="notes" class="form-control" rows="3" placeholder="Optional payment notes or remarks" style="padding: 12px; font-size: 14px; border: 2px solid #e0e0e0; border-radius: 8px; resize: vertical;"></textarea>
@@ -2780,12 +2780,12 @@ if ($finance_embed) {
                 <!-- Action Buttons -->
                 <div style="display: flex; gap: 16px; align-items: center; padding-top: 16px; border-top: 2px solid #f5f5f5;">
                     <button type="submit" class="btn btn-success" style="padding: 14px 28px; font-size: 15px; font-weight: 600; box-shadow: 0 4px 8px rgba(46, 125, 50, 0.3);">
-                        <span class="material-icons">receipt</span>
+                        <span class="mi mi-receipt"></span>
                         Record Payment & Print Receipt
                     </button>
                     <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%); padding: 14px 20px; border-radius: 8px; border: 2px solid #4caf50; transition: all 0.3s;">
                         <input type="checkbox" id="sms_checkbox" onchange="document.getElementById('send_sms').value = this.checked ? '1' : '0'" style="width: 18px; height: 18px; cursor: pointer;">
-                        <span class="material-icons" style="color: #2e7d32; font-size: 22px;">sms</span>
+                        <span class="mi mi-sms" style="color: #2e7d32; font-size: 22px;"></span>
                         <span style="font-weight: 600; color: #1b5e20;">Send SMS to Parent</span>
                     </label>
                 </div>
@@ -2796,7 +2796,7 @@ if ($finance_embed) {
         <div style="background: white; border-radius: 12px; padding: 32px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); border: 1px solid #e0e0e0;">
             <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 2px solid #f5f5f5;">
                 <div style="display: flex; align-items: center; gap: 12px;">
-                    <span class="material-icons" style="color: #1976d2; font-size: 28px;">history</span>
+                    <span class="mi mi-history" style="color: #1976d2; font-size: 28px;"></span>
                     <h3 style="margin: 0; font-size: 20px; font-weight: 600; color: #202124;">Recent Payments</h3>
                 </div>
                 <div style="background: #e3f2fd; padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: 600; color: #1976d2;">
@@ -2823,7 +2823,7 @@ if ($finance_embed) {
             
             <?php if (empty($recent_payments)): ?>
                 <div style="text-align: center; padding: 60px 20px; color: #5f6368;">
-                    <span class="material-icons" style="font-size: 80px; color: #dadce0; margin-bottom: 16px;">receipt_long</span>
+                    <span class="mi mi-receipt_long" style="font-size: 80px; color: #dadce0; margin-bottom: 16px;"></span>
                     <p style="margin: 0; font-size: 16px; font-weight: 500;">No payments recorded yet</p>
                     <p style="margin: 8px 0 0 0; font-size: 14px; color: #9e9e9e;">Start by recording your first payment above</p>
                 </div>
@@ -2847,7 +2847,7 @@ if ($finance_embed) {
                             <tr style="transition: all 0.2s; border-bottom: 1px solid #f5f5f5;" onmouseover="this.style.background='#f8f9fa'" onmouseout="this.style.background='white'">
                                 <td style="padding: 16px 12px;">
                                     <div style="display: flex; align-items: center; gap: 8px;">
-                                        <span class="material-icons" style="font-size: 18px; color: #1976d2;">receipt</span>
+                                        <span class="mi mi-receipt" style="font-size: 18px; color: #1976d2;"></span>
                                         <strong style="color: #1976d2; font-size: 14px;">#<?php echo str_pad($payment['id'], 6, '0', STR_PAD_LEFT); ?></strong>
                                     </div>
                                 </td>
@@ -2858,7 +2858,7 @@ if ($finance_embed) {
                                 <td style="padding: 16px 12px;">
                                     <div style="font-weight: 600; color: #202124; font-size: 14px;"><?php echo htmlspecialchars($payment['first_name'] . ' ' . $payment['last_name']); ?></div>
                                     <div style="font-size: 12px; color: #5f6368; display: flex; align-items: center; gap: 4px; margin-top: 2px;">
-                                        <span class="material-icons" style="font-size: 12px;">badge</span>
+                                        <span class="mi mi-badge" style="font-size: 12px;"></span>
                                         <?php echo htmlspecialchars($payment['admission_number']); ?>
                                     </div>
                                 </td>
@@ -2888,7 +2888,7 @@ if ($finance_embed) {
                                                 title="Print Receipt"
                                                 onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 4px 8px rgba(25, 118, 210, 0.4)'"
                                                 onmouseout="this.style.transform=''; this.style.boxShadow='0 2px 4px rgba(25, 118, 210, 0.3)'">
-                                            <span class="material-icons" style="font-size: 16px;">print</span>
+                                            <span class="mi mi-print" style="font-size: 16px;"></span>
                                         </button>
                                         <button class="btn sms-payment-btn" 
                                                 data-payment-id="<?php echo $payment['id']; ?>"
@@ -2900,7 +2900,7 @@ if ($finance_embed) {
                                                 onmouseover="if(!this.disabled) { this.style.transform='translateY(-2px)'; this.style.boxShadow='0 4px 8px rgba(46, 125, 50, 0.4)'; }"
                                                 onmouseout="this.style.transform=''; this.style.boxShadow='0 2px 4px rgba(46, 125, 50, 0.3)'"
                                                 <?php echo empty($payment['parent_phone']) ? 'disabled style="opacity: 0.4; cursor: not-allowed;"' : ''; ?>>
-                                            <span class="material-icons" style="font-size: 16px;">sms</span>
+                                            <span class="mi mi-sms" style="font-size: 16px;"></span>
                                         </button>
                                         <button onclick="editPayment(<?php echo $payment['id']; ?>)" 
                                                 class="btn" 
@@ -2908,7 +2908,7 @@ if ($finance_embed) {
                                                 title="Edit Payment"
                                                 onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 4px 8px rgba(245, 124, 0, 0.4)'"
                                                 onmouseout="this.style.transform=''; this.style.boxShadow='0 2px 4px rgba(245, 124, 0, 0.3)'">
-                                            <span class="material-icons" style="font-size: 16px;">edit</span>
+                                            <span class="mi mi-edit" style="font-size: 16px;"></span>
                                         </button>
                                         <button onclick="deletePayment(<?php echo $payment['id']; ?>)" 
                                                 class="btn btn-danger" 
@@ -2916,7 +2916,7 @@ if ($finance_embed) {
                                                 title="Delete Payment"
                                                 onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 4px 8px rgba(211, 47, 47, 0.4)'"
                                                 onmouseout="this.style.transform=''; this.style.boxShadow='0 2px 4px rgba(211, 47, 47, 0.3)'">
-                                            <span class="material-icons" style="font-size: 16px;">delete</span>
+                                            <span class="mi mi-delete" style="font-size: 16px;"></span>
                                         </button>
                                     </div>
                                 </td>
@@ -2954,11 +2954,11 @@ if ($finance_embed) {
             <div style="border-bottom: 2px solid #e0e0e0; padding: 0 24px; display: flex; gap: 0; justify-content: space-between; align-items: center;">
                 <div style="display: flex; gap: 0;">
                     <button class="discount-tab-btn active" data-tab="list" style="background: none; border: none; padding: 16px 24px; cursor: pointer; font-size: 14px; font-weight: 500; color: #1976d2; border-bottom: 3px solid #1976d2; transition: all 0.3s; display: flex; align-items: center; gap: 8px;">
-                        <span class="material-icons" style="font-size: 20px;">list</span>
+                        <span class="mi mi-list" style="font-size: 20px;"></span>
                         Active Discounts
                     </button>
                     <button class="discount-tab-btn" data-tab="add" style="background: none; border: none; padding: 16px 24px; cursor: pointer; font-size: 14px; font-weight: 500; color: #5f6368; border-bottom: 3px solid transparent; transition: all 0.3s; display: flex; align-items: center; gap: 8px;">
-                        <span class="material-icons" style="font-size: 20px;">add_circle</span>
+                        <span class="mi mi-add_circle" style="font-size: 20px;"></span>
                         Add Discount
                     </button>
                 </div>
@@ -2968,7 +2968,7 @@ if ($finance_embed) {
             <div id="list-discount" class="discount-tab-content" style="display: block; padding: 32px 24px;">
                 <div style="margin-bottom: 24px;">
                     <h4 style="margin: 0 0 8px 0; font-size: 16px; font-weight: 500; color: #1976d2; display: flex; align-items: center; gap: 8px;">
-                        <span class="material-icons">list</span>
+                        <span class="mi mi-list"></span>
                         Active Fee Discounts
                         <span style="background: #1976d2; color: white; padding: 2px 8px; border-radius: 12px; font-size: 12px; margin-left: auto;"><?php echo count($discounts); ?> discounts</span>
                     </h4>
@@ -2993,7 +2993,7 @@ if ($finance_embed) {
                         <?php if (empty($discounts)): ?>
                         <tr>
                             <td colspan="9" style="text-align: center; padding: 40px; color: #9e9e9e;">
-                                <span class="material-icons" style="font-size: 48px; display: block; margin-bottom: 12px; color: #e0e0e0;">discount</span>
+                                <span class="mi mi-discount" style="font-size: 48px; display: block; margin-bottom: 12px; color: #e0e0e0;"></span>
                                 <p style="margin: 0; font-size: 15px; font-weight: 500;">No discounts found</p>
                                 <p style="margin: 8px 0 0 0; font-size: 13px;">Click "Add Discount" tab to create one</p>
                             </td>
@@ -3034,7 +3034,7 @@ if ($finance_embed) {
             <div id="add-discount" class="discount-tab-content" style="display: none; padding: 32px 24px;">
                 <div style="margin-bottom: 24px;">
                     <h4 style="margin: 0 0 8px 0; font-size: 16px; font-weight: 500; color: #2e7d32; display: flex; align-items: center; gap: 8px;">
-                        <span class="material-icons">add_circle</span>
+                        <span class="mi mi-add_circle"></span>
                         Add New Fee Discount
                     </h4>
                     <p style="margin: 0; color: #5f6368; font-size: 13px;">Create a new fee discount or exemption for a student</p>
@@ -3045,7 +3045,7 @@ if ($finance_embed) {
                     
                     <div class="form-group">
                         <label style="display: flex; align-items: center; gap: 8px; font-weight: 500; margin-bottom: 8px;">
-                            <span class="material-icons" style="font-size: 18px; color: #1976d2;">person</span>
+                            <span class="mi mi-person" style="font-size: 18px; color: #1976d2;"></span>
                             Student *
                         </label>
                         <select name="student_id" class="form-control" required>
@@ -3061,7 +3061,7 @@ if ($finance_embed) {
                     <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
                         <div class="form-group">
                             <label style="display: flex; align-items: center; gap: 8px; font-weight: 500; margin-bottom: 8px;">
-                                <span class="material-icons" style="font-size: 18px; color: #1976d2;">category</span>
+                                <span class="mi mi-category" style="font-size: 18px; color: #1976d2;"></span>
                                 Discount Type *
                             </label>
                             <select name="discount_type" class="form-control" required onchange="updateDiscountLabel(this.value)">
@@ -3072,7 +3072,7 @@ if ($finance_embed) {
                         
                         <div class="form-group">
                             <label id="discountValueLabel" style="display: flex; align-items: center; gap: 8px; font-weight: 500; margin-bottom: 8px;">
-                                <span class="material-icons" style="font-size: 18px; color: #1976d2;">payments</span>
+                                <span class="mi mi-payments" style="font-size: 18px; color: #1976d2;"></span>
                                 Discount Amount (KES) *
                             </label>
                             <input type="number" name="discount_value" class="form-control" step="0.01" required>
@@ -3082,7 +3082,7 @@ if ($finance_embed) {
                     <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
                         <div class="form-group">
                             <label style="display: flex; align-items: center; gap: 8px; font-weight: 500; margin-bottom: 8px;">
-                                <span class="material-icons" style="font-size: 18px; color: #1976d2;">calendar_today</span>
+                                <span class="mi mi-calendar_today" style="font-size: 18px; color: #1976d2;"></span>
                                 Academic Year *
                             </label>
                             <input type="text" name="academic_year" class="form-control" value="<?php echo $current_year; ?>" required>
@@ -3090,7 +3090,7 @@ if ($finance_embed) {
                         
                         <div class="form-group">
                             <label style="display: flex; align-items: center; gap: 8px; font-weight: 500; margin-bottom: 8px;">
-                                <span class="material-icons" style="font-size: 18px; color: #1976d2;">event</span>
+                                <span class="mi mi-event" style="font-size: 18px; color: #1976d2;"></span>
                                 Term *
                             </label>
                             <select name="term" class="form-control" required>
@@ -3103,7 +3103,7 @@ if ($finance_embed) {
                     
                     <div class="form-group">
                         <label style="display: flex; align-items: center; gap: 8px; font-weight: 500; margin-bottom: 8px;">
-                            <span class="material-icons" style="font-size: 18px; color: #1976d2;">description</span>
+                            <span class="mi mi-description" style="font-size: 18px; color: #1976d2;"></span>
                             Reason *
                         </label>
                         <textarea name="reason" class="form-control" rows="3" required placeholder="Enter reason for discount..."></textarea>
@@ -3111,7 +3111,7 @@ if ($finance_embed) {
                     
                     <div style="display: flex; gap: 12px; justify-content: flex-end;">
                         <button type="submit" class="btn btn-primary" style="display: flex; align-items: center; gap: 8px; background: #2e7d32;">
-                            <span class="material-icons">save</span>
+                            <span class="mi mi-save"></span>
                             Add Discount
                         </button>
                     </div>
@@ -3133,7 +3133,7 @@ if ($finance_embed) {
             <!-- School-Wide Reports -->
             <div style="background: white; border-radius: 8px; padding: 24px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); border-left: 4px solid #1976d2;">
                 <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
-                    <span class="material-icons" style="font-size: 32px; color: #1976d2;">school</span>
+                    <span class="mi mi-school" style="font-size: 32px; color: #1976d2;"></span>
                     <div>
                         <h4 style="margin: 0; font-size: 16px; font-weight: 600;">School-Wide Reports</h4>
                         <p style="margin: 4px 0 0 0; font-size: 13px; color: #5f6368;">All students across all grades</p>
@@ -3142,30 +3142,30 @@ if ($finance_embed) {
                 
                 <div style="display: flex; flex-direction: column; gap: 10px;">
                     <a href="print_fee_balances.php" target="_blank" class="report-link">
-                        <span class="material-icons">receipt_long</span>
+                        <span class="mi mi-receipt_long"></span>
                         <div>
                             <div class="report-name">All Students Fee Balances</div>
                             <div class="report-desc">Complete fee balance report for all active students</div>
                         </div>
-                        <span class="material-icons">arrow_forward</span>
+                        <span class="mi mi-arrow_forward"></span>
                     </a>
                     
                     <a href="reports/school_fee_summary.php" target="_blank" class="report-link">
-                        <span class="material-icons">summarize</span>
+                        <span class="mi mi-summarize"></span>
                         <div>
                             <div class="report-name">Fee Collection Summary</div>
                             <div class="report-desc">Total collections, outstanding, and statistics</div>
                         </div>
-                        <span class="material-icons">arrow_forward</span>
+                        <span class="mi mi-arrow_forward"></span>
                     </a>
                     
                     <a href="reports/payment_history.php" target="_blank" class="report-link">
-                        <span class="material-icons">history</span>
+                        <span class="mi mi-history"></span>
                         <div>
                             <div class="report-name">Payment History</div>
                             <div class="report-desc">All payments received with dates and methods</div>
                         </div>
-                        <span class="material-icons">arrow_forward</span>
+                        <span class="mi mi-arrow_forward"></span>
                     </a>
                 </div>
             </div>
@@ -3173,7 +3173,7 @@ if ($finance_embed) {
             <!-- Grade-Specific Reports -->
             <div style="background: white; border-radius: 8px; padding: 24px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); border-left: 4px solid #2e7d32;">
                 <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
-                    <span class="material-icons" style="font-size: 32px; color: #2e7d32;">class</span>
+                    <span class="mi mi-class" style="font-size: 32px; color: #2e7d32;"></span>
                     <div>
                         <h4 style="margin: 0; font-size: 16px; font-weight: 600;">Grade-Specific Reports</h4>
                         <p style="margin: 4px 0 0 0; font-size: 13px; color: #5f6368;">Filter by specific grade level</p>
@@ -3196,30 +3196,30 @@ if ($finance_embed) {
                 
                 <div style="display: flex; flex-direction: column; gap: 10px;">
                     <button onclick="openGradeReport('balances')" class="report-link" style="border: none; background: none; cursor: pointer; text-align: left;">
-                        <span class="material-icons">account_balance_wallet</span>
+                        <span class="mi mi-account_balance_wallet"></span>
                         <div>
                             <div class="report-name">Grade Fee Balances</div>
                             <div class="report-desc">Fee balances for selected grade</div>
                         </div>
-                        <span class="material-icons">arrow_forward</span>
+                        <span class="mi mi-arrow_forward"></span>
                     </button>
                     
                     <button onclick="openGradeReport('payments')" class="report-link" style="border: none; background: none; cursor: pointer; text-align: left;">
-                        <span class="material-icons">payments</span>
+                        <span class="mi mi-payments"></span>
                         <div>
                             <div class="report-name">Grade Payment Report</div>
                             <div class="report-desc">All payments for selected grade</div>
                         </div>
-                        <span class="material-icons">arrow_forward</span>
+                        <span class="mi mi-arrow_forward"></span>
                     </button>
                     
                     <button onclick="openGradeReport('defaulters')" class="report-link" style="border: none; background: none; cursor: pointer; text-align: left;">
-                        <span class="material-icons">warning</span>
+                        <span class="mi mi-warning"></span>
                         <div>
                             <div class="report-name">Fee Defaulters</div>
                             <div class="report-desc">Students with outstanding balances</div>
                         </div>
-                        <span class="material-icons">arrow_forward</span>
+                        <span class="mi mi-arrow_forward"></span>
                     </button>
                 </div>
             </div>
@@ -3227,7 +3227,7 @@ if ($finance_embed) {
             <!-- Student-Specific Reports -->
             <div style="background: white; border-radius: 8px; padding: 24px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); border-left: 4px solid #f57c00;">
                 <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
-                    <span class="material-icons" style="font-size: 32px; color: #f57c00;">person</span>
+                    <span class="mi mi-person" style="font-size: 32px; color: #f57c00;"></span>
                     <div>
                         <h4 style="margin: 0; font-size: 16px; font-weight: 600;">Student-Specific Reports</h4>
                         <p style="margin: 4px 0 0 0; font-size: 13px; color: #5f6368;">Individual student reports</p>
@@ -3242,30 +3242,30 @@ if ($finance_embed) {
                 
                 <div style="display: flex; flex-direction: column; gap: 10px;">
                     <button onclick="openStudentReport('statement')" class="report-link" style="border: none; background: none; cursor: pointer; text-align: left;" id="studentStatementBtn" disabled>
-                        <span class="material-icons">description</span>
+                        <span class="mi mi-description"></span>
                         <div>
                             <div class="report-name">Fee Statement</div>
                             <div class="report-desc">Complete fee statement for student</div>
                         </div>
-                        <span class="material-icons">arrow_forward</span>
+                        <span class="mi mi-arrow_forward"></span>
                     </button>
                     
                     <button onclick="openStudentReport('payments')" class="report-link" style="border: none; background: none; cursor: pointer; text-align: left;" id="studentPaymentsBtn" disabled>
-                        <span class="material-icons">receipt</span>
+                        <span class="mi mi-receipt"></span>
                         <div>
                             <div class="report-name">Payment History</div>
                             <div class="report-desc">All payments made by student</div>
                         </div>
-                        <span class="material-icons">arrow_forward</span>
+                        <span class="mi mi-arrow_forward"></span>
                     </button>
                     
                     <button onclick="openStudentReport('balance')" class="report-link" style="border: none; background: none; cursor: pointer; text-align: left;" id="studentBalanceBtn" disabled>
-                        <span class="material-icons">account_balance</span>
+                        <span class="mi mi-account_balance"></span>
                         <div>
                             <div class="report-name">Current Balance</div>
                             <div class="report-desc">Current fee balance details</div>
                         </div>
-                        <span class="material-icons">arrow_forward</span>
+                        <span class="mi mi-arrow_forward"></span>
                     </button>
                 </div>
             </div>
@@ -3390,11 +3390,11 @@ if ($finance_embed) {
         <div style="background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); overflow: hidden;">
             <div style="border-bottom: 2px solid #e0e0e0; padding: 0 24px; display: flex; gap: 0;">
                 <button class="mpesa-tab-btn active" data-tab="payment" style="background: none; border: none; padding: 16px 24px; cursor: pointer; font-size: 14px; font-weight: 500; color: #2e7d32; border-bottom: 3px solid #2e7d32; transition: all 0.3s; display: flex; align-items: center; gap: 8px;">
-                    <span class="material-icons" style="font-size: 20px;">phone_android</span>
+                    <span class="mi mi-phone_android" style="font-size: 20px;"></span>
                     STK Push
                 </button>
                 <button class="mpesa-tab-btn" data-tab="transactions" style="background: none; border: none; padding: 16px 24px; cursor: pointer; font-size: 14px; font-weight: 500; color: #5f6368; border-bottom: 3px solid transparent; transition: all 0.3s; display: flex; align-items: center; gap: 8px;">
-                    <span class="material-icons" style="font-size: 20px;">receipt_long</span>
+                    <span class="mi mi-receipt_long" style="font-size: 20px;"></span>
                     Recent Transactions
                 </button>
             </div>
@@ -3403,7 +3403,7 @@ if ($finance_embed) {
             <div id="payment-mpesa" class="mpesa-tab-content" style="display: block; padding: 32px 24px;">
                 <div style="margin-bottom: 24px;">
                     <h4 style="margin: 0 0 8px 0; font-size: 16px; font-weight: 500; color: #2e7d32; display: flex; align-items: center; gap: 8px;">
-                        <span class="material-icons">phone_android</span>
+                        <span class="mi mi-phone_android"></span>
                         M-Pesa Payment Form
                     </h4>
                     <p style="margin: 0; color: #5f6368; font-size: 13px;">Send STK push to parent's phone for instant payment</p>
@@ -3437,7 +3437,7 @@ if ($finance_embed) {
                     </div>
                     
                     <button type="submit" class="btn btn-success" style="display: flex; align-items: center; gap: 8px; background: #2e7d32;">
-                        <span class="material-icons">phone_android</span>
+                        <span class="mi mi-phone_android"></span>
                         Send STK Push
                     </button>
                 </form>
@@ -3449,7 +3449,7 @@ if ($finance_embed) {
             <div id="transactions-mpesa" class="mpesa-tab-content" style="display: none; padding: 32px 24px;">
                 <div style="margin-bottom: 24px;">
                     <h4 style="margin: 0 0 8px 0; font-size: 16px; font-weight: 500; color: #2e7d32; display: flex; align-items: center; gap: 8px;">
-                        <span class="material-icons">receipt_long</span>
+                        <span class="mi mi-receipt_long"></span>
                         Recent M-Pesa Transactions
                     </h4>
                     <p style="margin: 0; color: #5f6368; font-size: 13px;">View recent M-Pesa payment transactions</p>
@@ -3522,17 +3522,17 @@ if ($finance_embed) {
             <div style="display: flex; gap: 8px; border-bottom: 2px solid #e0e0e0;">
                 <button type="button" class="payment-tab-btn active" data-tab="mpesa" 
                         style="padding: 12px 24px; background: none; border: none; border-bottom: 3px solid #2e7d32; color: #2e7d32; font-weight: 500; cursor: pointer; transition: all 0.3s;">
-                    <span class="material-icons" style="vertical-align: middle; margin-right: 8px; font-size: 20px;">phone_android</span>
+                    <span class="mi mi-phone_android" style="vertical-align: middle; margin-right: 8px; font-size: 20px;"></span>
                     M-Pesa
                 </button>
                 <button type="button" class="payment-tab-btn" data-tab="bank"
                         style="padding: 12px 24px; background: none; border: none; border-bottom: 3px solid transparent; color: #5f6368; font-weight: 500; cursor: pointer; transition: all 0.3s;">
-                    <span class="material-icons" style="vertical-align: middle; margin-right: 8px; font-size: 20px;">account_balance</span>
+                    <span class="mi mi-account_balance" style="vertical-align: middle; margin-right: 8px; font-size: 20px;"></span>
                     Bank
                 </button>
                 <button type="button" class="payment-tab-btn" data-tab="preview"
                         style="padding: 12px 24px; background: none; border: none; border-bottom: 3px solid transparent; color: #5f6368; font-weight: 500; cursor: pointer; transition: all 0.3s;">
-                    <span class="material-icons" style="vertical-align: middle; margin-right: 8px; font-size: 20px;">visibility</span>
+                    <span class="mi mi-visibility" style="vertical-align: middle; margin-right: 8px; font-size: 20px;"></span>
                     Preview
                 </button>
             </div>
@@ -3545,7 +3545,7 @@ if ($finance_embed) {
             <div id="mpesa-settings" class="payment-settings-content">
             <div style="background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); overflow: hidden; margin-bottom: 24px;">
                 <div style="background: linear-gradient(135deg, #2e7d32 0%, #1b5e20 100%); color: white; padding: 20px 24px; display: flex; align-items: center; gap: 12px;">
-                    <span class="material-icons" style="font-size: 28px;">phone_android</span>
+                    <span class="mi mi-phone_android" style="font-size: 28px;"></span>
                     <div style="flex: 1;">
                         <h4 style="margin: 0; font-size: 20px; font-weight: 500;">M-Pesa Payment Configuration</h4>
                         <p style="margin: 4px 0 0 0; font-size: 13px; opacity: 0.9;">Configure M-Pesa paybill and till number</p>
@@ -3555,7 +3555,7 @@ if ($finance_embed) {
                     <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-bottom: 20px;">
                         <div class="form-group">
                             <label style="display: flex; align-items: center; gap: 8px; font-weight: 500; margin-bottom: 8px;">
-                                <span class="material-icons" style="font-size: 18px; color: #2e7d32;">account_balance</span>
+                                <span class="mi mi-account_balance" style="font-size: 18px; color: #2e7d32;"></span>
                                 M-Pesa Paybill Number
                             </label>
                             <input type="text" 
@@ -3565,14 +3565,14 @@ if ($finance_embed) {
                                    placeholder="e.g., 123456"
                                    maxlength="50">
                             <small style="display: flex; align-items: center; gap: 4px; color: #5f6368; margin-top: 6px; font-size: 12px;">
-                                <span class="material-icons" style="font-size: 16px;">help_outline</span>
+                                <span class="mi mi-help_outline" style="font-size: 16px;"></span>
                                 <span>Your school's M-Pesa business paybill number</span>
                             </small>
                         </div>
                         
                         <div class="form-group">
                             <label style="display: flex; align-items: center; gap: 8px; font-weight: 500; margin-bottom: 8px;">
-                                <span class="material-icons" style="font-size: 18px; color: #2e7d32;">store</span>
+                                <span class="mi mi-store" style="font-size: 18px; color: #2e7d32;"></span>
                                 M-Pesa Till Number (Optional)
                             </label>
                             <input type="text" 
@@ -3582,7 +3582,7 @@ if ($finance_embed) {
                                    placeholder="e.g., 789012"
                                    maxlength="50">
                             <small style="display: flex; align-items: center; gap: 4px; color: #5f6368; margin-top: 6px; font-size: 12px;">
-                                <span class="material-icons" style="font-size: 16px;">help_outline</span>
+                                <span class="mi mi-help_outline" style="font-size: 16px;"></span>
                                 <span>Alternative M-Pesa till number if applicable</span>
                             </small>
                         </div>
@@ -3590,7 +3590,7 @@ if ($finance_embed) {
                     
                     <div class="form-group">
                         <label style="display: flex; align-items: center; gap: 8px; font-weight: 500; margin-bottom: 8px;">
-                            <span class="material-icons" style="font-size: 18px; color: #2e7d32;">badge</span>
+                            <span class="mi mi-badge" style="font-size: 18px; color: #2e7d32;"></span>
                             Account Number Format
                         </label>
                         <input type="text" 
@@ -3600,14 +3600,14 @@ if ($finance_embed) {
                                placeholder="e.g., Student Admission Number"
                                maxlength="100">
                         <small style="display: flex; align-items: center; gap: 4px; color: #5f6368; margin-top: 6px; font-size: 12px;">
-                            <span class="material-icons" style="font-size: 16px;">help_outline</span>
+                            <span class="mi mi-help_outline" style="font-size: 16px;"></span>
                             <span>What parents should enter as account number (e.g., "Student Admission Number")</span>
                         </small>
                     </div>
                     
                     <div class="form-group">
                         <label style="display: flex; align-items: center; gap: 8px; font-weight: 500; margin-bottom: 8px;">
-                            <span class="material-icons" style="font-size: 18px; color: #2e7d32;">description</span>
+                            <span class="mi mi-description" style="font-size: 18px; color: #2e7d32;"></span>
                             M-Pesa Payment Instructions
                         </label>
                         <textarea name="payment_instructions" 
@@ -3615,7 +3615,7 @@ if ($finance_embed) {
                                   rows="4"
                                   placeholder="Enter M-Pesa payment instructions for parents..."><?php echo htmlspecialchars($settings['payment_instructions'] ?? ''); ?></textarea>
                         <small style="display: flex; align-items: center; gap: 4px; color: #5f6368; margin-top: 6px; font-size: 12px;">
-                            <span class="material-icons" style="font-size: 16px;">help_outline</span>
+                            <span class="mi mi-help_outline" style="font-size: 16px;"></span>
                             <span>Step-by-step instructions for M-Pesa payments</span>
                         </small>
                     </div>
@@ -3627,7 +3627,7 @@ if ($finance_embed) {
             <div id="bank-settings" class="payment-settings-content" style="display: none;">
             <div style="background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); overflow: hidden; margin-bottom: 24px;">
                 <div style="background: linear-gradient(135deg, #1976d2 0%, #1565c0 100%); color: white; padding: 20px 24px; display: flex; align-items: center; gap: 12px;">
-                    <span class="material-icons" style="font-size: 28px;">account_balance</span>
+                    <span class="mi mi-account_balance" style="font-size: 28px;"></span>
                     <div style="flex: 1;">
                         <h4 style="margin: 0; font-size: 20px; font-weight: 500;">Bank Payment Configuration</h4>
                         <p style="margin: 4px 0 0 0; font-size: 13px; opacity: 0.9;">Configure bank account details for direct deposits</p>
@@ -3637,7 +3637,7 @@ if ($finance_embed) {
                     <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-bottom: 20px;">
                         <div class="form-group">
                             <label style="display: flex; align-items: center; gap: 8px; font-weight: 500; margin-bottom: 8px;">
-                                <span class="material-icons" style="font-size: 18px; color: #1976d2;">account_balance</span>
+                                <span class="mi mi-account_balance" style="font-size: 18px; color: #1976d2;"></span>
                                 Bank Name
                             </label>
                             <input type="text" 
@@ -3647,14 +3647,14 @@ if ($finance_embed) {
                                    placeholder="e.g., Equity Bank"
                                    maxlength="255">
                             <small style="display: flex; align-items: center; gap: 4px; color: #5f6368; margin-top: 6px; font-size: 12px;">
-                                <span class="material-icons" style="font-size: 16px;">help_outline</span>
+                                <span class="mi mi-help_outline" style="font-size: 16px;"></span>
                                 <span>Name of the bank where school account is held</span>
                             </small>
                         </div>
                         
                         <div class="form-group">
                             <label style="display: flex; align-items: center; gap: 8px; font-weight: 500; margin-bottom: 8px;">
-                                <span class="material-icons" style="font-size: 18px; color: #1976d2;">pin</span>
+                                <span class="mi mi-pin" style="font-size: 18px; color: #1976d2;"></span>
                                 Bank Account Number
                             </label>
                             <input type="text" 
@@ -3664,7 +3664,7 @@ if ($finance_embed) {
                                    placeholder="e.g., 0123456789"
                                    maxlength="100">
                             <small style="display: flex; align-items: center; gap: 4px; color: #5f6368; margin-top: 6px; font-size: 12px;">
-                                <span class="material-icons" style="font-size: 16px;">help_outline</span>
+                                <span class="mi mi-help_outline" style="font-size: 16px;"></span>
                                 <span>School's bank account number</span>
                             </small>
                         </div>
@@ -3673,7 +3673,7 @@ if ($finance_embed) {
                     <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-bottom: 20px;">
                         <div class="form-group">
                             <label style="display: flex; align-items: center; gap: 8px; font-weight: 500; margin-bottom: 8px;">
-                                <span class="material-icons" style="font-size: 18px; color: #1976d2;">business</span>
+                                <span class="mi mi-business" style="font-size: 18px; color: #1976d2;"></span>
                                 Account Name
                             </label>
                             <input type="text" 
@@ -3683,14 +3683,14 @@ if ($finance_embed) {
                                    placeholder="e.g., School Name Account"
                                    maxlength="255">
                             <small style="display: flex; align-items: center; gap: 4px; color: #5f6368; margin-top: 6px; font-size: 12px;">
-                                <span class="material-icons" style="font-size: 16px;">help_outline</span>
+                                <span class="mi mi-help_outline" style="font-size: 16px;"></span>
                                 <span>Name registered on the bank account</span>
                             </small>
                         </div>
                         
                         <div class="form-group">
                             <label style="display: flex; align-items: center; gap: 8px; font-weight: 500; margin-bottom: 8px;">
-                                <span class="material-icons" style="font-size: 18px; color: #1976d2;">location_on</span>
+                                <span class="mi mi-location_on" style="font-size: 18px; color: #1976d2;"></span>
                                 Bank Branch
                             </label>
                             <input type="text" 
@@ -3700,7 +3700,7 @@ if ($finance_embed) {
                                    placeholder="e.g., Nairobi Branch"
                                    maxlength="255">
                             <small style="display: flex; align-items: center; gap: 4px; color: #5f6368; margin-top: 6px; font-size: 12px;">
-                                <span class="material-icons" style="font-size: 16px;">help_outline</span>
+                                <span class="mi mi-help_outline" style="font-size: 16px;"></span>
                                 <span>Bank branch location</span>
                             </small>
                         </div>
@@ -3708,7 +3708,7 @@ if ($finance_embed) {
                     
                     <div class="form-group" style="margin-bottom: 20px;">
                         <label style="display: flex; align-items: center; gap: 8px; font-weight: 500; margin-bottom: 8px;">
-                            <span class="material-icons" style="font-size: 18px; color: #1976d2;">code</span>
+                            <span class="mi mi-code" style="font-size: 18px; color: #1976d2;"></span>
                             SWIFT Code (Optional)
                         </label>
                         <input type="text" 
@@ -3718,14 +3718,14 @@ if ($finance_embed) {
                                placeholder="e.g., EQBLKENA"
                                maxlength="50">
                         <small style="display: flex; align-items: center; gap: 4px; color: #5f6368; margin-top: 6px; font-size: 12px;">
-                            <span class="material-icons" style="font-size: 16px;">help_outline</span>
+                            <span class="mi mi-help_outline" style="font-size: 16px;"></span>
                             <span>Bank SWIFT/BIC code for international transfers</span>
                         </small>
                     </div>
                     
                     <div class="form-group">
                         <label style="display: flex; align-items: center; gap: 8px; font-weight: 500; margin-bottom: 8px;">
-                            <span class="material-icons" style="font-size: 18px; color: #1976d2;">description</span>
+                            <span class="mi mi-description" style="font-size: 18px; color: #1976d2;"></span>
                             Bank Payment Instructions
                         </label>
                         <textarea name="bank_instructions" 
@@ -3733,7 +3733,7 @@ if ($finance_embed) {
                                   rows="4"
                                   placeholder="Enter bank payment instructions for parents..."><?php echo htmlspecialchars($settings['bank_instructions'] ?? ''); ?></textarea>
                         <small style="display: flex; align-items: center; gap: 4px; color: #5f6368; margin-top: 6px; font-size: 12px;">
-                            <span class="material-icons" style="font-size: 16px;">help_outline</span>
+                            <span class="mi mi-help_outline" style="font-size: 16px;"></span>
                             <span>Instructions for bank deposits or transfers</span>
                         </small>
                     </div>
@@ -3745,7 +3745,7 @@ if ($finance_embed) {
             <div id="preview-settings" class="payment-settings-content" style="display: none;">
             <div style="background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); overflow: hidden;">
             <div style="background: linear-gradient(135deg, #f57c00 0%, #e65100 100%); color: white; padding: 20px 24px; display: flex; align-items: center; gap: 12px;">
-                <span class="material-icons" style="font-size: 28px;">visibility</span>
+                <span class="mi mi-visibility" style="font-size: 28px;"></span>
                 <div style="flex: 1;">
                     <h4 style="margin: 0; font-size: 20px; font-weight: 500;">Payment Information Preview</h4>
                     <p style="margin: 4px 0 0 0; font-size: 13px; opacity: 0.9;">This is how parents will see the payment information</p>
@@ -3758,16 +3758,16 @@ if ($finance_embed) {
                 <div style="background: #e8f5e9; border-left: 4px solid #2e7d32; padding: 20px; border-radius: 8px; margin-bottom: 20px; position: relative;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
                         <h5 style="margin: 0; font-size: 16px; font-weight: 600; color: #2e7d32; display: flex; align-items: center; gap: 8px;">
-                            <span class="material-icons" style="font-size: 22px;">phone_android</span>
+                            <span class="mi mi-phone_android" style="font-size: 22px;"></span>
                             M-Pesa Payment
                         </h5>
                         <div style="display: flex; gap: 8px;">
                             <button type="button" onclick="editMpesaSettings()" class="btn-icon" style="padding: 6px 12px; background: white; border: 1px solid #2e7d32; color: #2e7d32; border-radius: 6px; cursor: pointer; display: flex; align-items: center; gap: 4px; font-size: 13px;">
-                                <span class="material-icons" style="font-size: 16px;">edit</span>
+                                <span class="mi mi-edit" style="font-size: 16px;"></span>
                                 Edit
                             </button>
                             <button type="button" onclick="deleteMpesaSettings()" class="btn-icon" style="padding: 6px 12px; background: white; border: 1px solid #d32f2f; color: #d32f2f; border-radius: 6px; cursor: pointer; display: flex; align-items: center; gap: 4px; font-size: 13px;">
-                                <span class="material-icons" style="font-size: 16px;">delete</span>
+                                <span class="mi mi-delete" style="font-size: 16px;"></span>
                                 Delete
                             </button>
                         </div>
@@ -3806,16 +3806,16 @@ if ($finance_embed) {
                 <div style="background: #e3f2fd; border-left: 4px solid #1976d2; padding: 20px; border-radius: 8px; position: relative;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
                         <h5 style="margin: 0; font-size: 16px; font-weight: 600; color: #1976d2; display: flex; align-items: center; gap: 8px;">
-                            <span class="material-icons" style="font-size: 22px;">account_balance</span>
+                            <span class="mi mi-account_balance" style="font-size: 22px;"></span>
                             Bank Payment
                         </h5>
                         <div style="display: flex; gap: 8px;">
                             <button type="button" onclick="editBankSettings()" class="btn-icon" style="padding: 6px 12px; background: white; border: 1px solid #1976d2; color: #1976d2; border-radius: 6px; cursor: pointer; display: flex; align-items: center; gap: 4px; font-size: 13px;">
-                                <span class="material-icons" style="font-size: 16px;">edit</span>
+                                <span class="mi mi-edit" style="font-size: 16px;"></span>
                                 Edit
                             </button>
                             <button type="button" onclick="deleteBankSettings()" class="btn-icon" style="padding: 6px 12px; background: white; border: 1px solid #d32f2f; color: #d32f2f; border-radius: 6px; cursor: pointer; display: flex; align-items: center; gap: 4px; font-size: 13px;">
-                                <span class="material-icons" style="font-size: 16px;">delete</span>
+                                <span class="mi mi-delete" style="font-size: 16px;"></span>
                                 Delete
                             </button>
                         </div>
@@ -3863,7 +3863,7 @@ if ($finance_embed) {
                 
                 <?php if (empty($settings['payment_paybill']) && empty($settings['payment_till_number']) && empty($settings['bank_name']) && empty($settings['bank_account_number'])): ?>
                 <div style="text-align: center; color: #9e9e9e; font-size: 13px; padding: 40px 20px; background: #fafafa; border-radius: 8px;">
-                    <span class="material-icons" style="font-size: 64px; display: block; margin-bottom: 12px; color: #e0e0e0;">payment</span>
+                    <span class="mi mi-payment" style="font-size: 64px; display: block; margin-bottom: 12px; color: #e0e0e0;"></span>
                     <p style="margin: 0; font-size: 15px; font-weight: 500;">No payment information configured yet</p>
                     <p style="margin: 8px 0 0 0; font-size: 13px;">Configure M-Pesa or Bank settings to see preview</p>
                 </div>
@@ -3875,7 +3875,7 @@ if ($finance_embed) {
             <!-- Save Button (outside tabs, always visible) -->
             <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 24px;">
                 <button type="submit" class="btn btn-primary" style="display: flex; align-items: center; gap: 8px; padding: 14px 28px; font-size: 15px;">
-                    <span class="material-icons">save</span>
+                    <span class="mi mi-save"></span>
                     Save All Payment Settings
                 </button>
             </div>
@@ -3885,13 +3885,13 @@ if ($finance_embed) {
     <!-- SMS/Communication Tab -->
     <div id="sms-tab" class="tab-content <?php echo $active_tab == 'sms' ? 'active' : ''; ?>">
         <div class="fin-section-head">
-            <div class="fin-ico"><span class="material-icons">sms</span></div>
+            <div class="fin-ico"><span class="mi mi-sms"></span></div>
             <div>
                 <h2>SMS Alerts</h2>
                 <p>Send fee reminders to parents.</p>
             </div>
             <span class="fin-sms-chip">
-                <span class="material-icons">inventory</span>
+                <span class="mi mi-inventory"></span>
                 SMS balance: <?php echo number_format($sms_balance); ?>
             </span>
         </div>
@@ -3909,12 +3909,12 @@ if ($finance_embed) {
         ?>
         <div style="background: #fff3e0; padding: 20px; border-radius: 8px; border-left: 4px solid #f57c00; margin-bottom: 24px;">
             <div style="display: flex; align-items: center; gap: 12px;">
-                <span class="material-icons" style="font-size: 32px; color: #f57c00;">warning</span>
+                <span class="mi mi-warning" style="font-size: 32px; color: #f57c00;"></span>
                 <div>
                     <p style="margin: 0 0 8px 0; font-weight: 500; color: #202124;">No Parent Phone Numbers Found</p>
                     <p style="margin: 0; color: #5f6368; font-size: 14px;">You need to add phone numbers for parents before sending SMS.</p>
                     <a href="update_parent_phones.php" style="display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; padding: 8px 16px; background: #f57c00; color: white; text-decoration: none; border-radius: 6px; font-size: 14px;">
-                        <span class="material-icons" style="font-size: 18px;">phone</span>
+                        <span class="mi mi-phone" style="font-size: 18px;"></span>
                         Add Parent Phone Numbers
                     </a>
                 </div>
@@ -3926,15 +3926,15 @@ if ($finance_embed) {
         <div style="background: var(--mono-surface, #fff); border: 1px solid var(--mono-border, #e5e7eb); border-radius: 12px; overflow: hidden;">
             <div style="border-bottom: 2px solid #e0e0e0; padding: 0 24px; display: flex; gap: 0;">
                 <button class="sms-tab-btn active" data-tab="balance" style="background: none; border: none; padding: 16px 24px; cursor: pointer; font-size: 14px; font-weight: 500; color: #d32f2f; border-bottom: 3px solid #d32f2f; transition: all 0.3s; display: flex; align-items: center; gap: 8px;">
-                    <span class="material-icons" style="font-size: 20px;">warning</span>
+                    <span class="mi mi-warning" style="font-size: 20px;"></span>
                     Send to Balance
                 </button>
                 <button class="sms-tab-btn" data-tab="all" style="background: none; border: none; padding: 16px 24px; cursor: pointer; font-size: 14px; font-weight: 500; color: #5f6368; border-bottom: 3px solid transparent; transition: all 0.3s; display: flex; align-items: center; gap: 8px;">
-                    <span class="material-icons" style="font-size: 20px;">campaign</span>
+                    <span class="mi mi-campaign" style="font-size: 20px;"></span>
                     Send to All
                 </button>
                 <button class="sms-tab-btn" data-tab="history" style="background: none; border: none; padding: 16px 24px; cursor: pointer; font-size: 14px; font-weight: 500; color: #5f6368; border-bottom: 3px solid transparent; transition: all 0.3s; display: flex; align-items: center; gap: 8px;">
-                    <span class="material-icons" style="font-size: 20px;">history</span>
+                    <span class="mi mi-history" style="font-size: 20px;"></span>
                     SMS History
                 </button>
             </div>
@@ -3991,7 +3991,7 @@ if ($finance_embed) {
 
                     <div class="form-group">
                         <label style="display: flex; align-items: center; gap: 8px; font-weight: 500; margin-bottom: 8px; font-size: 13px;">
-                            <span class="material-icons" style="font-size: 18px;">message</span>
+                            <span class="mi mi-message" style="font-size: 18px;"></span>
                             Message
                         </label>
                         <textarea name="sms_message" 
@@ -4007,11 +4007,11 @@ if ($finance_embed) {
 
                     <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 14px;">
                         <button type="submit" class="btn btn-primary" style="display: flex; align-items: center; gap: 8px;" <?php echo $balance_all_count == 0 ? 'disabled' : ''; ?>>
-                            <span class="material-icons">send</span>
+                            <span class="mi mi-send"></span>
                             Send SMS
                         </button>
                         <span class="fin-sms-chip" style="margin-left: 0;">
-                            <span class="material-icons">inventory</span>
+                            <span class="mi mi-inventory"></span>
                             <?php echo number_format($sms_balance); ?> credits
                         </span>
                     </div>
@@ -4047,7 +4047,7 @@ if ($finance_embed) {
                     
                     <div class="form-group">
                         <label style="display: flex; align-items: center; gap: 8px; font-weight: 500; margin-bottom: 8px; font-size: 13px;">
-                            <span class="material-icons" style="font-size: 18px;">message</span>
+                            <span class="mi mi-message" style="font-size: 18px;"></span>
                             Message
                         </label>
                         <textarea name="sms_message" 
@@ -4063,11 +4063,11 @@ if ($finance_embed) {
 
                     <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 14px;">
                         <button type="submit" class="btn btn-primary" style="display: flex; align-items: center; gap: 8px;">
-                            <span class="material-icons">send</span>
+                            <span class="mi mi-send"></span>
                             Send SMS
                         </button>
                         <span class="fin-sms-chip" style="margin-left: 0;">
-                            <span class="material-icons">inventory</span>
+                            <span class="mi mi-inventory"></span>
                             <?php echo number_format($sms_balance); ?> credits
                         </span>
                     </div>
@@ -4078,14 +4078,14 @@ if ($finance_embed) {
             <div id="history-sms" class="sms-tab-content" style="display: none; padding: 32px 24px;">
                 <div style="margin-bottom: 24px;">
                     <h4 style="margin: 0 0 8px 0; font-size: 16px; font-weight: 500; color: #5f6368; display: flex; align-items: center; gap: 8px;">
-                        <span class="material-icons">history</span>
+                        <span class="mi mi-history"></span>
                         Recent SMS History
                     </h4>
                     <p style="margin: 0; color: #5f6368; font-size: 13px;">View previously sent SMS messages</p>
                 </div>
                 
                 <p style="text-align: center; color: #9e9e9e; padding: 40px;">
-                    <span class="material-icons" style="font-size: 48px; display: block; margin-bottom: 12px; color: #e0e0e0;">inbox</span>
+                    <span class="mi mi-inbox" style="font-size: 48px; display: block; margin-bottom: 12px; color: #e0e0e0;"></span>
                     SMS history will appear here once you start sending messages
                 </p>
             </div>
@@ -4138,7 +4138,7 @@ if ($finance_embed) {
         <!-- Register Payment Channel Section -->
         <div class="card" style="margin-bottom: 24px;">
             <div class="card-header" style="background: linear-gradient(135deg, #00897b 0%, #00695c 100%); color: white; padding: 16px 24px; display: flex; align-items: center; gap: 12px;">
-                <span class="material-icons">add_business</span>
+                <span class="mi mi-add_business"></span>
                 <div>
                     <h4 style="margin: 0; font-size: 16px; font-weight: 500;">Register Payment Channel</h4>
                     <p style="margin: 0; font-size: 13px; opacity: 0.9;">Add Till, Paybill, or Bank account to receive payments</p>
@@ -4153,15 +4153,15 @@ if ($finance_embed) {
                         <label>Select Channel Type</label>
                         <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 8px;">
                             <div class="channel-type-card" onclick="selectChannelType('till')" style="padding: 14px; border: 1px solid var(--mono-border); border-radius: 10px; text-align: center; cursor: pointer; transition: all 0.2s; background: var(--mono-surface);">
-                                <span class="material-icons" style="font-size: 22px; color: var(--mono-muted); display: block; margin-bottom: 6px;">store</span>
+                                <span class="mi mi-store" style="font-size: 22px; color: var(--mono-muted); display: block; margin-bottom: 6px;"></span>
                                 <span style="font-weight: 500;">Till Number</span>
                             </div>
                             <div class="channel-type-card" onclick="selectChannelType('paybill')" style="padding: 14px; border: 1px solid var(--mono-border); border-radius: 10px; text-align: center; cursor: pointer; transition: all 0.2s; background: var(--mono-surface);">
-                                <span class="material-icons" style="font-size: 22px; color: var(--mono-muted); display: block; margin-bottom: 6px;">receipt</span>
+                                <span class="mi mi-receipt" style="font-size: 22px; color: var(--mono-muted); display: block; margin-bottom: 6px;"></span>
                                 <span style="font-weight: 500;">Paybill</span>
                             </div>
                             <div class="channel-type-card" onclick="selectChannelType('bank')" style="padding: 14px; border: 1px solid var(--mono-border); border-radius: 10px; text-align: center; cursor: pointer; transition: all 0.2s; background: var(--mono-surface);">
-                                <span class="material-icons" style="font-size: 22px; color: var(--mono-muted); display: block; margin-bottom: 6px;">account_balance</span>
+                                <span class="mi mi-account_balance" style="font-size: 22px; color: var(--mono-muted); display: block; margin-bottom: 6px;"></span>
                                 <span style="font-weight: 500;">Bank</span>
                             </div>
                         </div>
@@ -4204,7 +4204,7 @@ if ($finance_embed) {
                     </div>
                     
                     <button type="submit" class="btn btn-success" style="display: flex; align-items: center; gap: 8px;">
-                        <span class="material-icons">add_circle</span>
+                        <span class="mi mi-add_circle"></span>
                         Register Payment Channel
                     </button>
                 </form>
@@ -4214,7 +4214,7 @@ if ($finance_embed) {
         <!-- Registered Channels Section -->
         <div class="card">
             <div class="card-header" style="background: linear-gradient(135deg, #f57c00 0%, #e65100 100%); color: white; padding: 16px 24px; display: flex; align-items: center; gap: 12px;">
-                <span class="material-icons">list</span>
+                <span class="mi mi-list"></span>
                 <div>
                     <h4 style="margin: 0; font-size: 16px; font-weight: 500;">Registered Payment Channels</h4>
                     <p style="margin: 0; font-size: 13px; opacity: 0.9;">Your active payment channels</p>
@@ -4223,7 +4223,7 @@ if ($finance_embed) {
             <div class="card-body">
                 <?php if (empty($registered_channels)): ?>
                     <p style="text-align: center; color: #9e9e9e; padding: 40px;">
-                        <span class="material-icons" style="font-size: 48px; display: block; margin-bottom: 12px; color: #e0e0e0;">account_balance_wallet</span>
+                        <span class="mi mi-account_balance_wallet" style="font-size: 48px; display: block; margin-bottom: 12px; color: #e0e0e0;"></span>
                         No payment channels registered yet. Configure your API credentials and register a channel above.
                     </p>
                 <?php else: ?>
@@ -4451,9 +4451,9 @@ if ($finance_embed) {
     function updateDiscountLabel(type) {
         const label = document.getElementById('discountValueLabel');
         if (type === 'Percentage') {
-            label.innerHTML = '<span class="material-icons" style="font-size: 18px; color: #1976d2;">percent</span> Discount Percentage (%) *';
+            label.innerHTML = '<span class="mi mi-percent" style="font-size: 18px; color: #1976d2;"></span> Discount Percentage (%) *';
         } else {
-            label.innerHTML = '<span class="material-icons" style="font-size: 18px; color: #1976d2;">payments</span> Discount Amount (KES) *';
+            label.innerHTML = '<span class="mi mi-payments" style="font-size: 18px; color: #1976d2;"></span> Discount Amount (KES) *';
         }
     }
     
@@ -4603,7 +4603,7 @@ if ($finance_embed) {
     <div id="expenses-tab" class="tab-content <?php echo $active_tab == 'expenses' ? 'active' : ''; ?>">
         <!-- Header Section -->
         <div class="fin-section-head">
-            <div class="fin-ico"><span class="material-icons">money_off</span></div>
+            <div class="fin-ico"><span class="mi mi-money_off"></span></div>
             <div>
                 <h2>School Expenses</h2>
                 <p>Track school expenditure.</p>
@@ -4615,12 +4615,12 @@ if ($finance_embed) {
             <div style="display: flex; gap: 0;">
                 <button class="expense-tab-btn active" data-tab="add" 
                         style="padding: 12px 24px; border: none; background: none; cursor: pointer; font-size: 14px; font-weight: 500; color: #d32f2f; border-bottom: 3px solid #d32f2f; transition: all 0.3s;">
-                    <span class="material-icons" style="font-size: 18px; vertical-align: middle;">add_circle</span>
+                    <span class="mi mi-add_circle" style="font-size: 18px; vertical-align: middle;"></span>
                     Add Expense
                 </button>
                 <button class="expense-tab-btn" data-tab="report" 
                         style="padding: 12px 24px; border: none; background: none; cursor: pointer; font-size: 14px; font-weight: 500; color: #5f6368; border-bottom: 3px solid transparent; transition: all 0.3s;">
-                    <span class="material-icons" style="font-size: 18px; vertical-align: middle;">receipt_long</span>
+                    <span class="mi mi-receipt_long" style="font-size: 18px; vertical-align: middle;"></span>
                     Expense Report
                 </button>
             </div>
@@ -4634,7 +4634,7 @@ if ($finance_embed) {
                 <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-bottom: 20px;">
                     <div class="form-group">
                         <label style="font-weight: 500; margin-bottom: 8px; display: block;">
-                            <span class="material-icons" style="font-size: 16px; vertical-align: middle; color: #d32f2f;">category</span>
+                            <span class="mi mi-category" style="font-size: 16px; vertical-align: middle; color: #d32f2f;"></span>
                             Expense Category *
                         </label>
                         <select name="category" class="form-control" required>
@@ -4652,7 +4652,7 @@ if ($finance_embed) {
                     
                     <div class="form-group">
                         <label style="font-weight: 500; margin-bottom: 8px; display: block;">
-                            <span class="material-icons" style="font-size: 16px; vertical-align: middle; color: #d32f2f;">payments</span>
+                            <span class="mi mi-payments" style="font-size: 16px; vertical-align: middle; color: #d32f2f;"></span>
                             Amount (KES) *
                         </label>
                         <input type="number" name="amount" class="form-control" step="0.01" min="0" required>
@@ -4662,7 +4662,7 @@ if ($finance_embed) {
                 <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-bottom: 20px;">
                     <div class="form-group">
                         <label style="font-weight: 500; margin-bottom: 8px; display: block;">
-                            <span class="material-icons" style="font-size: 16px; vertical-align: middle; color: #d32f2f;">event</span>
+                            <span class="mi mi-event" style="font-size: 16px; vertical-align: middle; color: #d32f2f;"></span>
                             Expense Date *
                         </label>
                         <input type="date" name="expense_date" class="form-control" value="<?php echo date('Y-m-d'); ?>" max="<?php echo date('Y-m-d'); ?>" required>
@@ -4670,7 +4670,7 @@ if ($finance_embed) {
                     
                     <div class="form-group">
                         <label style="font-weight: 500; margin-bottom: 8px; display: block;">
-                            <span class="material-icons" style="font-size: 16px; vertical-align: middle; color: #d32f2f;">calendar_today</span>
+                            <span class="mi mi-calendar_today" style="font-size: 16px; vertical-align: middle; color: #d32f2f;"></span>
                             Term *
                         </label>
                         <select name="term" class="form-control" required>
@@ -4683,7 +4683,7 @@ if ($finance_embed) {
                 
                 <div class="form-group" style="margin-bottom: 20px;">
                     <label style="font-weight: 500; margin-bottom: 8px; display: block;">
-                        <span class="material-icons" style="font-size: 16px; vertical-align: middle; color: #d32f2f;">description</span>
+                        <span class="mi mi-description" style="font-size: 16px; vertical-align: middle; color: #d32f2f;"></span>
                         Description *
                     </label>
                     <textarea name="description" class="form-control" rows="3" required placeholder="Enter expense details..."></textarea>
@@ -4691,14 +4691,14 @@ if ($finance_embed) {
                 
                 <div class="form-group">
                     <label style="font-weight: 500; margin-bottom: 8px; display: block;">
-                        <span class="material-icons" style="font-size: 16px; vertical-align: middle; color: #d32f2f;">receipt</span>
+                        <span class="mi mi-receipt" style="font-size: 16px; vertical-align: middle; color: #d32f2f;"></span>
                         Receipt/Reference Number
                     </label>
                     <input type="text" name="reference" class="form-control" placeholder="Optional">
                 </div>
                 
                 <button type="submit" class="btn" style="background: #d32f2f; color: white; margin-top: 20px;">
-                    <span class="material-icons">add</span>
+                    <span class="mi mi-add"></span>
                     Add Expense
                 </button>
             </form>
@@ -4726,7 +4726,7 @@ if ($finance_embed) {
                         <?php endfor; ?>
                     </select>
                     <button onclick="printExpenseReport()" class="btn" style="background: #1976d2; color: white; display: flex; align-items: center; gap: 6px;">
-                        <span class="material-icons" style="font-size: 18px;">print</span>
+                        <span class="mi mi-print" style="font-size: 18px;"></span>
                         Print Report
                     </button>
                 </div>
@@ -4769,7 +4769,7 @@ if ($finance_embed) {
                         <?php if (empty($expenses)): ?>
                         <tr>
                             <td colspan="7" style="text-align: center; padding: 40px; color: #9e9e9e;">
-                                <span class="material-icons" style="font-size: 48px; display: block; margin-bottom: 12px; color: #e0e0e0;">receipt_long</span>
+                                <span class="mi mi-receipt_long" style="font-size: 48px; display: block; margin-bottom: 12px; color: #e0e0e0;"></span>
                                 No expenses recorded yet
                             </td>
                         </tr>
@@ -4785,10 +4785,10 @@ if ($finance_embed) {
                                 <td>
                                     <div style="display: flex; gap: 4px;">
                                         <button onclick="editExpense(<?php echo $expense['id']; ?>)" class="btn" style="background: #f57c00; color: white; padding: 4px 8px; font-size: 11px;" title="Edit">
-                                            <span class="material-icons" style="font-size: 14px;">edit</span>
+                                            <span class="mi mi-edit" style="font-size: 14px;"></span>
                                         </button>
                                         <button onclick="deleteExpense(<?php echo $expense['id']; ?>)" class="btn" style="background: #f44336; color: white; padding: 4px 8px; font-size: 11px;" title="Delete">
-                                            <span class="material-icons" style="font-size: 14px;">delete</span>
+                                            <span class="mi mi-delete" style="font-size: 14px;"></span>
                                         </button>
                                     </div>
                                 </td>
@@ -4805,7 +4805,7 @@ if ($finance_embed) {
     <div id="income-tab" class="tab-content <?php echo $active_tab == 'income' ? 'active' : ''; ?>">
         <!-- Header Section -->
         <div class="fin-section-head">
-            <div class="fin-ico"><span class="material-icons">trending_up</span></div>
+            <div class="fin-ico"><span class="mi mi-trending_up"></span></div>
             <div>
                 <h2>School Income</h2>
                 <p>Income by source and term.</p>
@@ -4817,12 +4817,12 @@ if ($finance_embed) {
             <div style="display: flex; gap: 0;">
                 <button class="income-tab-btn active" data-tab="add" 
                         style="padding: 12px 24px; border: none; background: none; cursor: pointer; font-size: 14px; font-weight: 500; color: #2e7d32; border-bottom: 3px solid #2e7d32; transition: all 0.3s;">
-                    <span class="material-icons" style="font-size: 18px; vertical-align: middle;">add_circle</span>
+                    <span class="mi mi-add_circle" style="font-size: 18px; vertical-align: middle;"></span>
                     Add Income
                 </button>
                 <button class="income-tab-btn" data-tab="report" 
                         style="padding: 12px 24px; border: none; background: none; cursor: pointer; font-size: 14px; font-weight: 500; color: #5f6368; border-bottom: 3px solid transparent; transition: all 0.3s;">
-                    <span class="material-icons" style="font-size: 18px; vertical-align: middle;">receipt_long</span>
+                    <span class="mi mi-receipt_long" style="font-size: 18px; vertical-align: middle;"></span>
                     Income Report
                 </button>
             </div>
@@ -4836,7 +4836,7 @@ if ($finance_embed) {
                 <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-bottom: 20px;">
                     <div class="form-group">
                         <label style="font-weight: 500; margin-bottom: 8px; display: block;">
-                            <span class="material-icons" style="font-size: 16px; vertical-align: middle; color: #2e7d32;">category</span>
+                            <span class="mi mi-category" style="font-size: 16px; vertical-align: middle; color: #2e7d32;"></span>
                             Income Source *
                         </label>
                         <select name="source" class="form-control" required>
@@ -4852,7 +4852,7 @@ if ($finance_embed) {
                     
                     <div class="form-group">
                         <label style="font-weight: 500; margin-bottom: 8px; display: block;">
-                            <span class="material-icons" style="font-size: 16px; vertical-align: middle; color: #2e7d32;">payments</span>
+                            <span class="mi mi-payments" style="font-size: 16px; vertical-align: middle; color: #2e7d32;"></span>
                             Amount (KES) *
                         </label>
                         <input type="number" name="amount" class="form-control" step="0.01" min="0" required>
@@ -4862,7 +4862,7 @@ if ($finance_embed) {
                 <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-bottom: 20px;">
                     <div class="form-group">
                         <label style="font-weight: 500; margin-bottom: 8px; display: block;">
-                            <span class="material-icons" style="font-size: 16px; vertical-align: middle; color: #2e7d32;">event</span>
+                            <span class="mi mi-event" style="font-size: 16px; vertical-align: middle; color: #2e7d32;"></span>
                             Income Date *
                         </label>
                         <input type="date" name="income_date" class="form-control" value="<?php echo date('Y-m-d'); ?>" max="<?php echo date('Y-m-d'); ?>" required>
@@ -4870,7 +4870,7 @@ if ($finance_embed) {
                     
                     <div class="form-group">
                         <label style="font-weight: 500; margin-bottom: 8px; display: block;">
-                            <span class="material-icons" style="font-size: 16px; vertical-align: middle; color: #2e7d32;">calendar_today</span>
+                            <span class="mi mi-calendar_today" style="font-size: 16px; vertical-align: middle; color: #2e7d32;"></span>
                             Term *
                         </label>
                         <select name="term" class="form-control" required>
@@ -4883,7 +4883,7 @@ if ($finance_embed) {
                 
                 <div class="form-group" style="margin-bottom: 20px;">
                     <label style="font-weight: 500; margin-bottom: 8px; display: block;">
-                        <span class="material-icons" style="font-size: 16px; vertical-align: middle; color: #2e7d32;">description</span>
+                        <span class="mi mi-description" style="font-size: 16px; vertical-align: middle; color: #2e7d32;"></span>
                         Description *
                     </label>
                     <textarea name="description" class="form-control" rows="3" required placeholder="Enter income details..."></textarea>
@@ -4891,14 +4891,14 @@ if ($finance_embed) {
                 
                 <div class="form-group">
                     <label style="font-weight: 500; margin-bottom: 8px; display: block;">
-                        <span class="material-icons" style="font-size: 16px; vertical-align: middle; color: #2e7d32;">receipt</span>
+                        <span class="mi mi-receipt" style="font-size: 16px; vertical-align: middle; color: #2e7d32;"></span>
                         Receipt/Reference Number
                     </label>
                     <input type="text" name="reference" class="form-control" placeholder="Optional">
                 </div>
                 
                 <button type="submit" class="btn" style="background: #2e7d32; color: white; margin-top: 20px;">
-                    <span class="material-icons">add</span>
+                    <span class="mi mi-add"></span>
                     Add Income
                 </button>
             </form>
@@ -4926,7 +4926,7 @@ if ($finance_embed) {
                         <?php endfor; ?>
                     </select>
                     <button onclick="printIncomeReport()" class="btn" style="background: #1976d2; color: white; display: flex; align-items: center; gap: 6px;">
-                        <span class="material-icons" style="font-size: 18px;">print</span>
+                        <span class="mi mi-print" style="font-size: 18px;"></span>
                         Print Report
                     </button>
                 </div>
@@ -4970,7 +4970,7 @@ if ($finance_embed) {
                         <?php if (empty($income_records)): ?>
                         <tr>
                             <td colspan="7" style="text-align: center; padding: 40px; color: #9e9e9e;">
-                                <span class="material-icons" style="font-size: 48px; display: block; margin-bottom: 12px; color: #e0e0e0;">account_balance</span>
+                                <span class="mi mi-account_balance" style="font-size: 48px; display: block; margin-bottom: 12px; color: #e0e0e0;"></span>
                                 No income records yet. School fees income is automatically tracked.
                             </td>
                         </tr>
@@ -4986,10 +4986,10 @@ if ($finance_embed) {
                                 <td>
                                     <div style="display: flex; gap: 4px;">
                                         <button onclick="editIncome(<?php echo $income['id']; ?>)" class="btn" style="background: #f57c00; color: white; padding: 4px 8px; font-size: 11px;" title="Edit">
-                                            <span class="material-icons" style="font-size: 14px;">edit</span>
+                                            <span class="mi mi-edit" style="font-size: 14px;"></span>
                                         </button>
                                         <button onclick="deleteIncome(<?php echo $income['id']; ?>)" class="btn" style="background: #f44336; color: white; padding: 4px 8px; font-size: 11px;" title="Delete">
-                                            <span class="material-icons" style="font-size: 14px;">delete</span>
+                                            <span class="mi mi-delete" style="font-size: 14px;"></span>
                                         </button>
                                     </div>
                                 </td>
@@ -5006,7 +5006,7 @@ if ($finance_embed) {
     <div id="analysis-tab" class="tab-content <?php echo $active_tab == 'analysis' ? 'active' : ''; ?>">
         <!-- Header Section -->
         <div class="fin-section-head">
-            <div class="fin-ico"><span class="material-icons">analytics</span></div>
+            <div class="fin-ico"><span class="mi mi-analytics"></span></div>
             <div>
                 <h2>Financial Analysis</h2>
                 <p>Income, expenses and collection trends.</p>
@@ -5028,7 +5028,7 @@ if ($finance_embed) {
                     <option value="<?php echo $current_year - 1; ?>"><?php echo $current_year - 1; ?></option>
                 </select>
                 <button onclick="loadAnalysisData()" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 6px;">
-                    <span class="material-icons" style="font-size: 18px;">refresh</span>
+                    <span class="mi mi-refresh" style="font-size: 18px;"></span>
                     Load
                 </button>
             </div>
@@ -5149,11 +5149,11 @@ if ($finance_embed) {
     <div class="modal-content" style="max-width: 600px;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 2px solid #e0e0e0;">
             <h3 style="margin: 0; display: flex; align-items: center; gap: 10px; color: #1976d2;">
-                <span class="material-icons" style="font-size: 28px;">sms</span>
+                <span class="mi mi-sms" style="font-size: 28px;"></span>
                 Send SMS to Parent
             </h3>
             <button type="button" onclick="closeIndividualSMSModal()" style="background: none; border: none; cursor: pointer; color: #5f6368; padding: 4px;">
-                <span class="material-icons">close</span>
+                <span class="mi mi-close"></span>
             </button>
         </div>
         
@@ -5182,25 +5182,25 @@ if ($finance_embed) {
         
         <div class="form-group" style="margin-bottom: 20px;">
             <label style="font-weight: 600; color: #202124; margin-bottom: 8px; display: block;">
-                <span class="material-icons" style="font-size: 16px; vertical-align: middle; color: #1976d2;">message</span>
+                <span class="mi mi-message" style="font-size: 16px; vertical-align: middle; color: #1976d2;"></span>
                 SMS Message *
             </label>
             <textarea id="individualSmsMessage" rows="6" class="form-control" required 
                       style="padding: 12px; font-size: 14px; border: 2px solid #e0e0e0; border-radius: 8px; resize: vertical; font-family: inherit;"
                       placeholder="Enter your message here..."></textarea>
             <div style="font-size: 12px; color: #5f6368; margin-top: 8px;">
-                <span class="material-icons" style="font-size: 14px; vertical-align: middle;">info</span>
+                <span class="mi mi-info" style="font-size: 14px; vertical-align: middle;"></span>
                 Maximum 160 characters recommended for single SMS
             </div>
         </div>
         
         <div style="display: flex; gap: 12px; justify-content: flex-end;">
             <button type="button" onclick="closeIndividualSMSModal()" class="btn" style="background: #f5f5f5; color: #5f6368;">
-                <span class="material-icons" style="font-size: 16px;">close</span>
+                <span class="mi mi-close" style="font-size: 16px;"></span>
                 Cancel
             </button>
             <button type="button" onclick="sendIndividualSMS()" class="btn" style="background: #1976d2; color: white;">
-                <span class="material-icons" style="font-size: 16px;">send</span>
+                <span class="mi mi-send" style="font-size: 16px;"></span>
                 Send SMS
             </button>
         </div>
@@ -5829,7 +5829,7 @@ function sendPaymentSMS(paymentId, phone, studentName, amount) {
     if (btn) {
         originalHTML = btn.innerHTML;
         btn.disabled = true;
-        btn.innerHTML = '<span class="material-icons" style="font-size: 14px;">hourglass_empty</span>';
+        btn.innerHTML = '<span class="mi mi-hourglass_empty" style="font-size: 14px;"></span>';
     }
     
     // Send SMS via AJAX
@@ -5908,7 +5908,7 @@ function editPayment(paymentId) {
             
             // Update submit button text
             const submitBtn = form.querySelector('button[type="submit"]');
-            submitBtn.innerHTML = '<span class="material-icons">save</span> Update Payment';
+            submitBtn.innerHTML = '<span class="mi mi-save"></span> Update Payment';
             submitBtn.style.background = '#f57c00';
             
             // Highlight form
@@ -5926,7 +5926,7 @@ function editPayment(paymentId) {
                 cancelBtn.className = 'btn cancel-edit-btn';
                 cancelBtn.style.background = '#757575';
                 cancelBtn.style.color = 'white';
-                cancelBtn.innerHTML = '<span class="material-icons">close</span> Cancel';
+                cancelBtn.innerHTML = '<span class="mi mi-close"></span> Cancel';
                 cancelBtn.onclick = cancelEditPayment;
                 submitBtn.parentElement.appendChild(cancelBtn);
             }
@@ -5954,7 +5954,7 @@ function cancelEditPayment() {
     
     // Reset submit button
     const submitBtn = form.querySelector('button[type="submit"]');
-    submitBtn.innerHTML = '<span class="material-icons">receipt</span> Record Payment';
+    submitBtn.innerHTML = '<span class="mi mi-receipt"></span> Record Payment';
     submitBtn.style.background = '#2e7d32';
     
     // Remove cancel button
@@ -6019,7 +6019,7 @@ function sendIndividualSMS() {
     const btn = event.target;
     const originalText = btn.innerHTML;
     btn.disabled = true;
-    btn.innerHTML = '<span class="material-icons" style="font-size: 16px;">hourglass_empty</span> Sending...';
+    btn.innerHTML = '<span class="mi mi-hourglass_empty" style="font-size: 16px;"></span> Sending...';
     
     fetch('send_individual_sms.php', {
         method: 'POST',
@@ -6358,7 +6358,7 @@ function editExpense(expenseId) {
         <div class="modal-content" style="max-width: 600px;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
                 <h3 style="margin: 0; display: flex; align-items: center; gap: 8px;">
-                    <span class="material-icons" style="color: #f57c00;">edit</span>
+                    <span class="mi mi-edit" style="color: #f57c00;"></span>
                     Edit Expense
                 </h3>
                 <span class="close" onclick="this.closest('.modal').remove()" style="cursor: pointer; font-size: 28px; color: #5f6368;">&times;</span>
@@ -6420,7 +6420,7 @@ function editExpense(expenseId) {
                         Cancel
                     </button>
                     <button type="submit" class="btn" style="background: #f57c00; color: white;">
-                        <span class="material-icons" style="font-size: 16px; vertical-align: middle;">save</span>
+                        <span class="mi mi-save" style="font-size: 16px; vertical-align: middle;"></span>
                         Update Expense
                     </button>
                 </div>
@@ -6532,7 +6532,7 @@ function editIncome(incomeId) {
         <div class="modal-content" style="max-width: 600px;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
                 <h3 style="margin: 0; display: flex; align-items: center; gap: 8px;">
-                    <span class="material-icons" style="color: #2e7d32;">edit</span>
+                    <span class="mi mi-edit" style="color: #2e7d32;"></span>
                     Edit Income
                 </h3>
                 <span class="close" onclick="this.closest('.modal').remove()" style="cursor: pointer; font-size: 28px; color: #5f6368;">&times;</span>
@@ -6592,7 +6592,7 @@ function editIncome(incomeId) {
                         Cancel
                     </button>
                     <button type="submit" class="btn" style="background: #2e7d32; color: white;">
-                        <span class="material-icons" style="font-size: 16px; vertical-align: middle;">save</span>
+                        <span class="mi mi-save" style="font-size: 16px; vertical-align: middle;"></span>
                         Update Income
                     </button>
                 </div>

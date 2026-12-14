@@ -13,7 +13,7 @@
     align-items: center;
     gap: 12px;
     border-left: 4px solid #1976d2;
-    font-family: 'Roboto', sans-serif;
+    font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;
     max-width: 480px;
     margin: 0 auto;
 ">
@@ -27,7 +27,7 @@
         justify-content: center;
         flex-shrink: 0;
     ">
-        <span class="material-icons" style="color: white; font-size: 24px;">admin_panel_settings</span>
+        <span class="mi mi-admin_panel_settings" style="color: white; font-size: 24px;"></span>
     </div>
     <div style="flex: 1; min-width: 0;">
         <div style="font-size: 14px; font-weight: 600; color: #202124; margin-bottom: 2px;">Install Super Admin App</div>
@@ -43,7 +43,7 @@
             font-size: 13px;
             font-weight: 500;
             cursor: pointer;
-            font-family: 'Roboto', sans-serif;
+            font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;
         ">Install</button>
         <button id="pwa-dismiss-btn" style="
             background: transparent;
@@ -53,7 +53,7 @@
             padding: 8px 12px;
             font-size: 13px;
             cursor: pointer;
-            font-family: 'Roboto', sans-serif;
+            font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;
         ">✕</button>
     </div>
 </div>

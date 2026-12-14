@@ -269,7 +269,7 @@ include 'includes/teacher_material_header.php';
     border-radius: 8px;
 }
 
-.empty-state .material-icons {
+.empty-state .mi {
     font-size: 64px;
     color: #e0e0e0;
     margin-bottom: 16px;
@@ -295,7 +295,7 @@ include 'includes/teacher_material_header.php';
 <div class="notifications-container">
     <?php if ($message): ?>
     <div class="alert alert-<?php echo $message_type; ?>">
-        <span class="material-icons"><?php echo $message_type == 'success' ? 'check_circle' : 'error'; ?></span>
+        <span class="mi <?php echo 'mi-' . ($message_type == 'success' ? 'check_circle' : 'error'); ?>"></span>
         <span><?php echo htmlspecialchars($message); ?></span>
     </div>
     <?php endif; ?>
@@ -310,7 +310,7 @@ include 'includes/teacher_material_header.php';
         
         <?php if ($unread_count > 0): ?>
         <a href="?mark_all_read=1" class="btn btn-primary">
-            <span class="material-icons">done_all</span>
+            <span class="mi mi-done_all"></span>
             Mark All as Read
         </a>
         <?php endif; ?>
@@ -323,7 +323,7 @@ include 'includes/teacher_material_header.php';
             <div style="flex: 1;">
                 <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
                     <div style="width: 48px; height: 48px; border-radius: 50%; background: <?php echo $sms_balance_data['success'] ? '#e8f5e9' : '#ffebee'; ?>; display: flex; align-items: center; justify-content: center;">
-                        <span class="material-icons" style="color: <?php echo $sms_balance_data['success'] ? '#2e7d32' : '#d32f2f'; ?>; font-size: 28px;">sms</span>
+                        <span class="mi" style="color: <?php echo $sms_balance_data['success'] ? '#2e7d32' : '#d32f2f'; ?>; font-size: 28px;">sms</span>
                     </div>
                     <div>
                         <h3 style="margin: 0 0 4px 0; color: #202124;">SMS Balance</h3>
@@ -356,7 +356,7 @@ include 'includes/teacher_material_header.php';
                 ?>
                 <div style="padding: 12px; background: #ffebee; border-left: 4px solid #d32f2f; border-radius: 4px; margin-bottom: 12px;">
                     <div style="display: flex; align-items: center; gap: 8px;">
-                        <span class="material-icons" style="color: #d32f2f; font-size: 20px;">warning</span>
+                        <span class="mi mi-warning" style="color: #d32f2f; font-size: 20px;"></span>
                         <span style="color: #c62828; font-weight: 500;">Critical: Balance is very low!</span>
                     </div>
                     <p style="margin: 4px 0 0 28px; font-size: 13px; color: #c62828;">Please recharge immediately to continue sending SMS.</p>
@@ -364,7 +364,7 @@ include 'includes/teacher_material_header.php';
                 <?php elseif ($balance < 1000): ?>
                 <div style="padding: 12px; background: #fff3e0; border-left: 4px solid #f57c00; border-radius: 4px; margin-bottom: 12px;">
                     <div style="display: flex; align-items: center; gap: 8px;">
-                        <span class="material-icons" style="color: #f57c00; font-size: 20px;">info</span>
+                        <span class="mi mi-info" style="color: #f57c00; font-size: 20px;"></span>
                         <span style="color: #e65100; font-weight: 500;">Low Balance Warning</span>
                     </div>
                     <p style="margin: 4px 0 0 28px; font-size: 13px; color: #e65100;">Consider recharging soon to avoid service interruption.</p>
@@ -372,7 +372,7 @@ include 'includes/teacher_material_header.php';
                 <?php else: ?>
                 <div style="padding: 12px; background: #e8f5e9; border-left: 4px solid #2e7d32; border-radius: 4px; margin-bottom: 12px;">
                     <div style="display: flex; align-items: center; gap: 8px;">
-                        <span class="material-icons" style="color: #2e7d32; font-size: 20px;">check_circle</span>
+                        <span class="mi mi-check_circle" style="color: #2e7d32; font-size: 20px;"></span>
                         <span style="color: #1b5e20; font-weight: 500;">Balance is healthy</span>
                     </div>
                 </div>
@@ -381,14 +381,14 @@ include 'includes/teacher_material_header.php';
                 <?php else: ?>
                 <div style="padding: 12px; background: #fff3e0; border-left: 4px solid #f57c00; border-radius: 4px; margin-bottom: 12px;">
                     <div style="display: flex; align-items: center; gap: 8px;">
-                        <span class="material-icons" style="color: #f57c00; font-size: 20px;">warning</span>
+                        <span class="mi mi-warning" style="color: #f57c00; font-size: 20px;"></span>
                         <span style="color: #e65100; font-weight: 500;">Unable to retrieve balance</span>
                     </div>
                     <p style="margin: 4px 0 0 28px; font-size: 13px; color: #e65100;"><?php echo htmlspecialchars($sms_balance_data['message']); ?></p>
                     <?php if (strpos($sms_balance_data['message'], 'not configured') !== false || strpos($sms_balance_data['message'], 'endpoint not found') !== false): ?>
                     <p style="margin: 8px 0 0 28px; font-size: 13px;">
                         <a href="settings.php" style="color: #1976d2; text-decoration: none;">
-                            <span class="material-icons" style="font-size: 14px; vertical-align: middle;">settings</span>
+                            <span class="mi mi-settings" style="font-size: 14px; vertical-align: middle;"></span>
                             Configure SMS Settings
                         </a>
                     </p>
@@ -398,11 +398,11 @@ include 'includes/teacher_material_header.php';
                 
                 <div style="display: flex; gap: 12px;">
                     <a href="?refresh_balance=1" class="btn btn-outlined">
-                        <span class="material-icons">refresh</span>
+                        <span class="mi mi-refresh"></span>
                         Refresh Balance
                     </a>
                     <a href="sms.php" class="btn btn-primary">
-                        <span class="material-icons">sms</span>
+                        <span class="mi mi-sms"></span>
                         Send SMS
                     </a>
                 </div>
@@ -428,7 +428,7 @@ include 'includes/teacher_material_header.php';
                         <span style="font-size: 24px; font-weight: 500; color: #202124;"><?php echo number_format($sms_balance_data['balance']); ?></span>
                         <span style="font-size: 11px; color: #5f6368;">SMS</span>
                         <?php else: ?>
-                        <span class="material-icons" style="font-size: 32px; color: #9aa0a6;">error_outline</span>
+                        <span class="mi mi-error_outline" style="font-size: 32px; color: #9aa0a6;"></span>
                         <?php endif; ?>
                     </div>
                 </div>
@@ -441,7 +441,7 @@ include 'includes/teacher_material_header.php';
     <?php if (!empty($upcoming_events)): ?>
     <div style="background: white; border-radius: 8px; padding: 24px; margin-bottom: 24px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
         <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 20px;">
-            <span class="material-icons" style="color: #2e7d32; font-size: 28px;">event</span>
+            <span class="mi mi-event" style="color: #2e7d32; font-size: 28px;"></span>
             <h3 style="margin: 0; color: #202124;">Upcoming Events</h3>
         </div>
         
@@ -476,27 +476,27 @@ include 'includes/teacher_material_header.php';
                     
                     <div style="display: flex; gap: 16px; flex-wrap: wrap; font-size: 14px; color: #5f6368;">
                         <div style="display: flex; align-items: center; gap: 6px;">
-                            <span class="material-icons" style="font-size: 16px;">event</span>
+                            <span class="mi mi-event" style="font-size: 16px;"></span>
                             <span><?php echo date('l, M d, Y', $event_date); ?></span>
                         </div>
                         
                         <?php if ($event['event_time']): ?>
                         <div style="display: flex; align-items: center; gap: 6px;">
-                            <span class="material-icons" style="font-size: 16px;">schedule</span>
+                            <span class="mi mi-schedule" style="font-size: 16px;"></span>
                             <span><?php echo date('g:i A', strtotime($event['event_time'])); ?></span>
                         </div>
                         <?php endif; ?>
                         
                         <?php if ($event['location']): ?>
                         <div style="display: flex; align-items: center; gap: 6px;">
-                            <span class="material-icons" style="font-size: 16px;">place</span>
+                            <span class="mi mi-place" style="font-size: 16px;"></span>
                             <span><?php echo htmlspecialchars($event['location']); ?></span>
                         </div>
                         <?php endif; ?>
                         
                         <?php if ($event['event_type']): ?>
                         <div style="display: flex; align-items: center; gap: 6px;">
-                            <span class="material-icons" style="font-size: 16px;">label</span>
+                            <span class="mi mi-label" style="font-size: 16px;"></span>
                             <span><?php echo htmlspecialchars($event['event_type']); ?></span>
                         </div>
                         <?php endif; ?>
@@ -510,7 +510,7 @@ include 'includes/teacher_material_header.php';
                 </div>
                 
                 <a href="calendar.php" class="btn btn-outlined" style="margin-left: 16px;">
-                    <span class="material-icons">arrow_forward</span>
+                    <span class="mi mi-arrow_forward"></span>
                 </a>
             </div>
             <?php endforeach; ?>
@@ -529,7 +529,7 @@ include 'includes/teacher_material_header.php';
 
     <?php if (empty($notifications)): ?>
     <div class="empty-state">
-        <span class="material-icons">notifications_none</span>
+        <span class="mi mi-notifications_none"></span>
         <h3 style="margin: 0 0 8px 0; color: #5f6368;">No Notifications</h3>
         <p style="margin: 0; color: #9aa0a6;">You're all caught up! No notifications to display.</p>
     </div>
@@ -537,7 +537,7 @@ include 'includes/teacher_material_header.php';
         <?php foreach ($notifications as $notification): ?>
         <div class="notification-card <?php echo !$notification['is_read'] ? 'unread' : ''; ?>">
             <div class="notification-icon <?php echo $notification['type'] ?? 'info'; ?>">
-                <span class="material-icons">
+                <span class="mi">
                     <?php
                     switch ($notification['type'] ?? 'info') {
                         case 'success': echo 'check_circle'; break;
@@ -575,12 +575,12 @@ include 'includes/teacher_material_header.php';
             <div class="notification-actions">
                 <?php if (!$notification['is_read']): ?>
                 <a href="?mark_read=<?php echo $notification['id']; ?>" class="btn btn-outlined btn-icon" title="Mark as read">
-                    <span class="material-icons">done</span>
+                    <span class="mi mi-done"></span>
                 </a>
                 <?php endif; ?>
                 
                 <a href="?delete=<?php echo $notification['id']; ?>" class="btn btn-outlined btn-icon" title="Delete" onclick="return confirm('Delete this notification?')">
-                    <span class="material-icons">delete</span>
+                    <span class="mi mi-delete"></span>
                 </a>
             </div>
         </div>

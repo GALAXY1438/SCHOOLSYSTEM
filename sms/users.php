@@ -179,7 +179,7 @@ body .card { background: var(--mono-surface) !important; border: 1px solid var(-
 
 body .material-btn { height: 30px; padding: 0 12px; font-family: inherit; font-size: 12px; font-weight: 500; border-radius: 6px; background: transparent !important; color: var(--mono-text) !important; border: 1px solid var(--mono-border-strong) !important; box-shadow: none !important; text-transform: none; }
 body .material-btn:hover { background: var(--mono-hover) !important; color: var(--mono-text) !important; }
-body .material-btn .material-icons { font-size: 16px; }
+body .material-btn .mi { font-size: 16px; }
 body .material-btn.primary, body .material-btn[type="submit"] { background: var(--mono-solid) !important; color: var(--mono-on-solid) !important; border-color: var(--mono-solid) !important; }
 body .material-btn.outlined { background: transparent !important; color: var(--mono-text) !important; border: 1px solid var(--mono-border) !important; }
 
@@ -215,12 +215,12 @@ body .modal-content { background: var(--mono-surface) !important; border: 1px so
 .modal-footer .material-btn { height: 30px; }
 
 .alert { padding: 10px 12px; border-radius: 8px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; font-size: 12.5px; background: var(--mono-surface-2) !important; color: var(--mono-text) !important; border: 1px solid var(--mono-border) !important; border-left: 3px solid var(--mono-border-strong) !important; }
-.alert .material-icons { font-size: 16px; }
+.alert .mi { font-size: 16px; }
 </style>
 
 <?php if ($message): ?>
 <div class="alert <?php echo $message_type; ?>">
-    <span class="material-icons"><?php echo $message_type == 'success' ? 'check_circle' : 'error'; ?></span>
+    <span class="mi <?php echo 'mi-' . ($message_type == 'success' ? 'check_circle' : 'error'); ?>"></span>
     <span><?php echo htmlspecialchars($message); ?></span>
 </div>
 <?php endif; ?>
@@ -243,7 +243,7 @@ body .modal-content { background: var(--mono-surface) !important; border: 1px so
     <div class="card-header">
         <h2 class="card-title">All Users</h2>
         <button class="material-btn primary" onclick="openAddModal()">
-            <span class="material-icons">add</span>
+            <span class="mi mi-add"></span>
             <span>Add User</span>
         </button>
     </div>
@@ -263,11 +263,11 @@ body .modal-content { background: var(--mono-surface) !important; border: 1px so
                 <option value="suspended" <?php echo $status_filter == 'suspended' ? 'selected' : ''; ?>>Suspended</option>
             </select>
             <button type="submit" class="material-btn primary">
-                <span class="material-icons">search</span>
+                <span class="mi mi-search"></span>
                 <span>Filter</span>
             </button>
             <a href="users.php" class="material-btn outlined">
-                <span class="material-icons">clear</span>
+                <span class="mi mi-clear"></span>
                 <span>Clear</span>
             </a>
         </form>
@@ -289,7 +289,7 @@ body .modal-content { background: var(--mono-surface) !important; border: 1px so
                     <?php if (empty($users)): ?>
                     <tr>
                         <td colspan="7" style="text-align: center; padding: 40px; color: #9aa0a6;">
-                            <span class="material-icons" style="font-size: 48px; display: block; margin-bottom: 8px;">people_outline</span>
+                            <span class="mi mi-people_outline" style="font-size: 48px; display: block; margin-bottom: 8px;"></span>
                             No users found
                         </td>
                     </tr>
@@ -314,14 +314,14 @@ body .modal-content { background: var(--mono-surface) !important; border: 1px so
                             <td><?php echo date('M d, Y', strtotime($user['created_at'])); ?></td>
                             <td>
                                 <button class="action-btn edit" onclick='openEditModal(<?php echo json_encode($user); ?>)'>
-                                    <span class="material-icons" style="font-size: 16px;">edit</span>
+                                    <span class="mi mi-edit" style="font-size: 16px;"></span>
                                 </button>
                                 <button class="action-btn reset" onclick="openResetModal(<?php echo $user['id']; ?>, '<?php echo htmlspecialchars($user['full_name']); ?>')">
-                                    <span class="material-icons" style="font-size: 16px;">lock_reset</span>
+                                    <span class="mi mi-lock_reset" style="font-size: 16px;"></span>
                                 </button>
                                 <?php if ($user['id'] != $_SESSION['user_id']): ?>
                                 <button class="action-btn delete" onclick="confirmDelete(<?php echo $user['id']; ?>, '<?php echo htmlspecialchars($user['full_name']); ?>')">
-                                    <span class="material-icons" style="font-size: 16px;">delete</span>
+                                    <span class="mi mi-delete" style="font-size: 16px;"></span>
                                 </button>
                                 <?php endif; ?>
                             </td>
@@ -340,7 +340,7 @@ body .modal-content { background: var(--mono-surface) !important; border: 1px so
         <div class="modal-header">
             <h3 class="modal-title">Add New User</h3>
             <button onclick="closeModal('addModal')" style="background: none; border: none; cursor: pointer;">
-                <span class="material-icons">close</span>
+                <span class="mi mi-close"></span>
             </button>
         </div>
         <form method="POST">
@@ -379,7 +379,7 @@ body .modal-content { background: var(--mono-surface) !important; border: 1px so
             <div class="modal-footer">
                 <button type="button" class="material-btn outlined" onclick="closeModal('addModal')">Cancel</button>
                 <button type="submit" class="material-btn primary">
-                    <span class="material-icons">add</span>
+                    <span class="mi mi-add"></span>
                     <span>Add User</span>
                 </button>
             </div>
@@ -393,7 +393,7 @@ body .modal-content { background: var(--mono-surface) !important; border: 1px so
         <div class="modal-header">
             <h3 class="modal-title">Edit User</h3>
             <button onclick="closeModal('editModal')" style="background: none; border: none; cursor: pointer;">
-                <span class="material-icons">close</span>
+                <span class="mi mi-close"></span>
             </button>
         </div>
         <form method="POST">
@@ -436,7 +436,7 @@ body .modal-content { background: var(--mono-surface) !important; border: 1px so
             <div class="modal-footer">
                 <button type="button" class="material-btn outlined" onclick="closeModal('editModal')">Cancel</button>
                 <button type="submit" class="material-btn primary">
-                    <span class="material-icons">save</span>
+                    <span class="mi mi-save"></span>
                     <span>Save Changes</span>
                 </button>
             </div>
@@ -450,7 +450,7 @@ body .modal-content { background: var(--mono-surface) !important; border: 1px so
         <div class="modal-header">
             <h3 class="modal-title">Reset Password</h3>
             <button onclick="closeModal('resetModal')" style="background: none; border: none; cursor: pointer;">
-                <span class="material-icons">close</span>
+                <span class="mi mi-close"></span>
             </button>
         </div>
         <form method="POST">
@@ -466,7 +466,7 @@ body .modal-content { background: var(--mono-surface) !important; border: 1px so
             <div class="modal-footer">
                 <button type="button" class="material-btn outlined" onclick="closeModal('resetModal')">Cancel</button>
                 <button type="submit" class="material-btn primary">
-                    <span class="material-icons">lock_reset</span>
+                    <span class="mi mi-lock_reset"></span>
                     <span>Reset Password</span>
                 </button>
             </div>

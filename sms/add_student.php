@@ -320,24 +320,24 @@ include 'includes/header.php';
     <ol style="list-style: none; display: flex; align-items: center; gap: 8px; margin: 0; padding: 0; font-size: 14px; color: #5f6368;">
         <li style="display: flex; align-items: center;">
             <a href="super_admin_dashboard.php" style="color: #1976d2; text-decoration: none; display: flex; align-items: center; gap: 4px;">
-                <span class="material-icons" style="font-size: 18px;">home</span>
+                <span class="mi mi-home" style="font-size: 18px;"></span>
                 <span>Dashboard</span>
             </a>
         </li>
         <li style="display: flex; align-items: center;">
-            <span class="material-icons" style="font-size: 18px;">chevron_right</span>
+            <span class="mi mi-chevron_right" style="font-size: 18px;"></span>
         </li>
         <li style="display: flex; align-items: center;">
             <a href="students.php" style="color: #1976d2; text-decoration: none; display: flex; align-items: center; gap: 4px;">
-                <span class="material-icons" style="font-size: 18px;">school</span>
+                <span class="mi mi-school" style="font-size: 18px;"></span>
                 <span>Students</span>
             </a>
         </li>
         <li style="display: flex; align-items: center;">
-            <span class="material-icons" style="font-size: 18px;">chevron_right</span>
+            <span class="mi mi-chevron_right" style="font-size: 18px;"></span>
         </li>
         <li style="display: flex; align-items: center; color: #202124; font-weight: 500;">
-            <span class="material-icons" style="font-size: 18px; margin-right: 4px;">person_add</span>
+            <span class="mi mi-person_add" style="font-size: 18px; margin-right: 4px;"></span>
             <span>Add New Student</span>
         </li>
     </ol>
@@ -454,7 +454,7 @@ include 'includes/header.php';
     object-fit: cover;
 }
 
-.photo-preview .material-icons {
+.photo-preview .mi {
     font-size: 48px;
     color: #9e9e9e;
 }
@@ -533,7 +533,7 @@ include 'includes/header.php';
     margin-bottom: 12px !important;
 }
 .page-header h1 { font-size: 20px !important; font-weight: 600 !important; color: var(--mono-text) !important; display: flex; align-items: center; gap: 8px; }
-.page-header h1 .material-icons { font-size: 22px !important; margin-right: 0 !important; color: var(--mono-muted) !important; }
+.page-header h1 .mi { font-size: 22px !important; margin-right: 0 !important; color: var(--mono-muted) !important; }
 .mode-tabs {
     display: flex;
     gap: 2px;
@@ -561,7 +561,7 @@ include 'includes/header.php';
     cursor: pointer;
     transition: background-color .15s ease, color .15s ease;
 }
-.mode-tab .material-icons { font-size: 16px; }
+.mode-tab .mi { font-size: 16px; }
 .mode-tab:hover { background: var(--mono-hover); color: var(--mono-text); }
 .mode-tab.active { background: var(--mono-solid) !important; color: var(--mono-on-solid) !important; }
 .form-card {
@@ -581,7 +581,7 @@ include 'includes/header.php';
     border-bottom: 1px solid var(--mono-border) !important;
     gap: 8px !important;
 }
-.section-title .material-icons { font-size: 16px !important; color: var(--mono-muted) !important; }
+.section-title .mi { font-size: 16px !important; color: var(--mono-muted) !important; }
 .form-row { gap: 12px !important; margin-bottom: 12px !important; }
 .form-group { margin-bottom: 12px !important; }
 .form-group label { font-size: 10.5px !important; font-weight: 600 !important; color: var(--mono-muted) !important; text-transform: uppercase; letter-spacing: .3px; margin-bottom: 6px !important; }
@@ -599,9 +599,9 @@ include 'includes/header.php';
 .form-group small { color: var(--mono-muted) !important; font-size: 11px !important; }
 .photo-upload { padding: 12px !important; gap: 16px !important; background: var(--mono-surface-2) !important; border-radius: 8px !important; margin-bottom: 12px !important; }
 .photo-preview { width: 96px !important; height: 96px !important; border-radius: 10px !important; background: var(--mono-surface) !important; border: 1px solid var(--mono-border) !important; }
-.photo-preview .material-icons { font-size: 36px !important; color: var(--mono-muted) !important; }
+.photo-preview .mi { font-size: 36px !important; color: var(--mono-muted) !important; }
 .btn { height: 30px !important; padding: 0 12px !important; border-radius: 6px !important; font-size: 12px !important; font-weight: 500 !important; text-transform: none !important; letter-spacing: 0 !important; gap: 6px !important; box-shadow: none !important; }
-.btn .material-icons { font-size: 16px !important; }
+.btn .mi { font-size: 16px !important; }
 .btn-primary { background: var(--mono-solid) !important; color: var(--mono-on-solid) !important; border: 1px solid var(--mono-border-strong) !important; }
 .btn-primary:hover { opacity: .85; box-shadow: none !important; }
 .btn-secondary, .form-actions .btn-secondary { background: transparent !important; color: var(--mono-text) !important; border: 1px solid var(--mono-border-strong) !important; }
@@ -614,11 +614,11 @@ include 'includes/header.php';
 <div class="add-student-container">
     <div class="page-header">
         <h1>
-            <span class="material-icons" style="vertical-align: middle; margin-right: 8px; font-size: 32px;">person_add</span>
+            <span class="mi mi-person_add" style="vertical-align: middle; margin-right: 8px; font-size: 32px;"></span>
             Add New Student & Parent
         </h1>
         <button onclick="window.location.href='students.php'" class="material-btn" style="background: #5f6368; color: white; display: flex; align-items: center; gap: 8px;">
-            <span class="material-icons">arrow_back</span>
+            <span class="mi mi-arrow_back"></span>
             <span>BACK TO STUDENTS</span>
         </button>
     </div>
@@ -632,10 +632,10 @@ include 'includes/header.php';
     <!-- ── Mode Tabs ── -->
     <div class="mode-tabs">
         <button type="button" id="tab-quick" class="mode-tab active" onclick="switchMode('quick')">
-            <span class="material-icons">flash_on</span> Quick Add
+            <span class="mi mi-flash_on"></span> Quick Add
         </button>
         <button type="button" id="tab-full" class="mode-tab" onclick="switchMode('full')">
-            <span class="material-icons">person_add</span> Full Form
+            <span class="mi mi-person_add"></span> Full Form
         </button>
     </div>
 
@@ -645,7 +645,7 @@ include 'includes/header.php';
     <div id="panel-quick">
         <div class="form-card">
             <h2 class="section-title">
-                <span class="material-icons">person_add</span>
+                <span class="mi mi-person_add"></span>
                 Student Details
             </h2>
 
@@ -697,10 +697,10 @@ include 'includes/header.php';
 
                 <div class="form-actions">
                     <button type="button" onclick="window.location.href='students.php'" class="btn btn-secondary">
-                        <span class="material-icons">cancel</span> Cancel
+                        <span class="mi mi-cancel"></span> Cancel
                     </button>
                     <button type="submit" class="btn btn-primary">
-                        <span class="material-icons">save</span> Add Student
+                        <span class="mi mi-save"></span> Add Student
                     </button>
                 </div>
             </form>
@@ -718,16 +718,16 @@ include 'includes/header.php';
         <!-- Student Photo -->
         <div class="form-card">
             <h2 class="section-title">
-                <span class="material-icons">photo_camera</span>
+                <span class="mi mi-photo_camera"></span>
                 Student Photo
             </h2>
             <div class="photo-upload">
                 <div class="photo-preview" id="photoPreview">
-                    <span class="material-icons">person</span>
+                    <span class="mi mi-person"></span>
                 </div>
                 <div>
                     <label for="photo" class="btn btn-primary">
-                        <span class="material-icons">upload</span>
+                        <span class="mi mi-upload"></span>
                         Choose Photo
                     </label>
                     <input type="file" name="photo" id="photo" accept="image/*" style="display: none;" onchange="previewPhoto(this)">
@@ -739,7 +739,7 @@ include 'includes/header.php';
         <!-- Student Information -->
         <div class="form-card">
             <h2 class="section-title">
-                <span class="material-icons">school</span>
+                <span class="mi mi-school"></span>
                 Student Information
             </h2>
             
@@ -855,7 +855,7 @@ include 'includes/header.php';
         <!-- Parent Information -->
         <div class="form-card">
             <h2 class="section-title">
-                <span class="material-icons">family_restroom</span>
+                <span class="mi mi-family_restroom"></span>
                 Parent/Guardian Information
             </h2>
 
@@ -913,7 +913,7 @@ include 'includes/header.php';
         <!-- Student Documents -->
         <div class="form-card">
             <h2 class="section-title">
-                <span class="material-icons">attach_file</span>
+                <span class="mi mi-attach_file"></span>
                 Student Documents (Optional)
             </h2>
             
@@ -928,13 +928,13 @@ include 'includes/header.php';
                         <input type="file" name="document_files[]" class="form-control" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
                     </div>
                     <button type="button" onclick="removeDocumentRow(this)" class="btn" style="background: #f44336; color: white; padding: 12px;">
-                        <span class="material-icons">delete</span>
+                        <span class="mi mi-delete"></span>
                     </button>
                 </div>
             </div>
             
             <button type="button" onclick="addDocumentRow()" class="btn" style="background: #4caf50; color: white; margin-top: 12px;">
-                <span class="material-icons">add</span>
+                <span class="mi mi-add"></span>
                 Add Another Document
             </button>
             
@@ -945,11 +945,11 @@ include 'includes/header.php';
 
         <div class="form-actions">
             <a href="students.php" class="btn btn-secondary">
-                <span class="material-icons">cancel</span>
+                <span class="mi mi-cancel"></span>
                 Cancel
             </a>
             <button type="submit" class="btn btn-primary">
-                <span class="material-icons">save</span>
+                <span class="mi mi-save"></span>
                 Add Student
             </button>
         </div>
@@ -1005,7 +1005,7 @@ function addDocumentRow() {
             <input type="file" name="document_files[]" class="form-control" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
         </div>
         <button type="button" onclick="removeDocumentRow(this)" class="btn" style="background: #f44336; color: white; padding: 12px;">
-            <span class="material-icons">delete</span>
+            <span class="mi mi-delete"></span>
         </button>
     `;
     container.appendChild(newRow);

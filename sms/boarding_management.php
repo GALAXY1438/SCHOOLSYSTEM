@@ -208,7 +208,7 @@ include 'includes/header.php';
 .bm-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 
 .bm-btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 10px; border: 1px solid var(--mono-border, #dcdcdc); background: var(--mono-surface, #fff); color: var(--mono-text, #111); font: inherit; font-size: 13.5px; font-weight: 600; line-height: 1; cursor: pointer; transition: background .18s, color .18s, border-color .18s, opacity .18s; text-decoration: none; }
-.bm-btn .material-icons { font-size: 18px; }
+.bm-btn .mi { font-size: 18px; }
 .bm-btn:hover { background: var(--mono-hover, #eee); }
 .bm-btn--primary { background: var(--mono-solid, #111) !important; color: var(--mono-on-solid, #fff) !important; border-color: var(--mono-solid, #111) !important; }
 .bm-btn--primary:hover { opacity: .88; }
@@ -227,7 +227,7 @@ include 'includes/header.php';
 .bm-panel { border: 1px solid var(--mono-border, #e6e6e6); border-radius: 14px; background: var(--mono-surface, #fff); box-shadow: var(--mono-shadow, 0 1px 2px rgba(0,0,0,.05)); overflow: hidden; }
 .bm-tabs { display: flex; border-bottom: 1px solid var(--mono-border, #e6e6e6); overflow-x: auto; }
 .bm-tab { display: inline-flex; align-items: center; gap: 8px; padding: 14px 20px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--mono-muted, #6b6b6b); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: background .18s, color .18s; }
-.bm-tab .material-icons { font-size: 18px; }
+.bm-tab .mi { font-size: 18px; }
 .bm-tab:hover { color: var(--mono-text, #111); background: var(--mono-hover, #f2f2f2); }
 .bm-tab.active { background: var(--mono-solid, #111) !important; color: var(--mono-on-solid, #fff) !important; border-bottom-color: var(--mono-solid, #111) !important; }
 
@@ -237,7 +237,7 @@ include 'includes/header.php';
 
 .bm-toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
 .bm-search { position: relative; flex: 1 1 260px; min-width: 200px; }
-.bm-search .material-icons { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); font-size: 18px; color: var(--mono-muted, #8a8a8a); pointer-events: none; }
+.bm-search .mi { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); font-size: 18px; color: var(--mono-muted, #8a8a8a); pointer-events: none; }
 .bm-search input { width: 100%; padding: 10px 12px 10px 38px; border: 1px solid var(--mono-border, #dcdcdc); border-radius: 10px; background: var(--mono-surface, #fff); color: var(--mono-text, #111); font: inherit; font-size: 13.5px; box-sizing: border-box; }
 .bm-search input:focus { outline: none; box-shadow: 0 0 0 2px var(--mono-ring, rgba(0,0,0,.15)); }
 .bm-select { padding: 10px 12px; border: 1px solid var(--mono-border, #dcdcdc); border-radius: 10px; background: var(--mono-surface, #fff); color: var(--mono-text, #111); font: inherit; font-size: 13.5px; cursor: pointer; }
@@ -255,7 +255,7 @@ include 'includes/header.php';
 .bm-icon-btn:hover { background: var(--mono-hover, #eee); }
 .bm-icon-btn.danger { color: #c0392b; border-color: rgba(192, 57, 43, .30); }
 .bm-icon-btn.danger:hover { background: rgba(192, 57, 43, .10); }
-.bm-icon-btn .material-icons { font-size: 18px; }
+.bm-icon-btn .mi { font-size: 18px; }
 .bm-meta { display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; color: var(--mono-muted, #6b6b6b); margin-bottom: 7px; }
 .bm-meta strong { color: var(--mono-text, #222); }
 .bm-bar { height: 8px; border-radius: 999px; background: var(--mono-surface-2, #ececec); overflow: hidden; }
@@ -265,7 +265,7 @@ include 'includes/header.php';
 .bm-hostel__desc { margin: 12px 0 0; font-size: 13px; color: var(--mono-muted, #6b6b6b); }
 
 .bm-empty { text-align: center; padding: 64px 20px; color: var(--mono-muted, #8a8a8a); }
-.bm-empty .material-icons { display: block; margin: 0 auto 14px; font-size: 60px; opacity: .32; }
+.bm-empty .mi { display: block; margin: 0 auto 14px; font-size: 60px; opacity: .32; }
 .bm-empty h3 { margin: 0 0 6px; font-size: 16px; font-weight: 600; color: var(--mono-text, #333); }
 .bm-empty p { margin: 0; font-size: 13.5px; }
 
@@ -294,7 +294,7 @@ include 'includes/header.php';
 .bm-hint { margin-top: 5px; font-size: 12px; color: var(--mono-muted, #7a7a7a); }
 
 .bm-alert { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; padding: 13px 16px; border: 1px solid; border-radius: 11px; font-size: 13.5px; font-weight: 500; }
-.bm-alert .material-icons { font-size: 20px; }
+.bm-alert .mi { font-size: 20px; }
 .bm-alert.success { background: rgba(46, 125, 50, .10); border-color: rgba(46, 125, 50, .35); color: #2e7d32; }
 .bm-alert.error { background: rgba(211, 47, 47, .10); border-color: rgba(211, 47, 47, .35); color: #d32f2f; }
 [data-theme="dark"] .bm-alert.success { color: #7ddc86; }
@@ -310,7 +310,7 @@ include 'includes/header.php';
 <div class="bm-page">
     <?php if ($message): ?>
     <div class="bm-alert <?php echo $message_type === 'success' ? 'success' : 'error'; ?>">
-        <span class="material-icons"><?php echo $message_type === 'success' ? 'check_circle' : 'error'; ?></span>
+        <span class="mi <?php echo 'mi-' . ($message_type === 'success' ? 'check_circle' : 'error'); ?>"></span>
         <span><?php echo htmlspecialchars($message); ?></span>
     </div>
     <?php endif; ?>
@@ -323,10 +323,10 @@ include 'includes/header.php';
         </div>
         <div class="bm-actions">
             <button type="button" class="bm-btn bm-btn--primary" onclick="bmOpenModal('addHostelModal')">
-                <span class="material-icons">add</span><span>Add Hostel</span>
+                <span class="mi mi-add"></span><span>Add Hostel</span>
             </button>
             <button type="button" class="bm-btn" onclick="bmOpenModal('assignStudentModal')">
-                <span class="material-icons">person_add</span><span>Assign Student</span>
+                <span class="mi mi-person_add"></span><span>Assign Student</span>
             </button>
         </div>
     </div>
@@ -354,10 +354,10 @@ include 'includes/header.php';
     <div class="bm-panel">
         <div class="bm-tabs" role="tablist">
             <button type="button" class="bm-tab active" data-bm-tab="hostels" onclick="bmSwitchTab('hostels', this)">
-                <span class="material-icons">hotel</span><span>Hostels</span>
+                <span class="mi mi-hotel"></span><span>Hostels</span>
             </button>
             <button type="button" class="bm-tab" data-bm-tab="assignments" onclick="bmSwitchTab('assignments', this)">
-                <span class="material-icons">people</span><span>Assignments</span>
+                <span class="mi mi-people"></span><span>Assignments</span>
             </button>
         </div>
 
@@ -365,14 +365,14 @@ include 'includes/header.php';
         <div class="bm-pane active" id="bm-pane-hostels">
             <?php if (empty($hostels)): ?>
             <div class="bm-empty">
-                <span class="material-icons">hotel</span>
+                <span class="mi mi-hotel"></span>
                 <h3>No hostels found</h3>
                 <p>Click "Add Hostel" to create your first hostel.</p>
             </div>
             <?php else: ?>
             <div class="bm-toolbar">
                 <div class="bm-search">
-                    <span class="material-icons">search</span>
+                    <span class="mi mi-search"></span>
                     <input type="search" id="bmHostelSearch" placeholder="Search hostels..." oninput="bmFilterHostels()">
                 </div>
                 <select class="bm-select" id="bmHostelType" onchange="bmFilterHostels()">
@@ -399,10 +399,10 @@ include 'includes/header.php';
                         </div>
                         <div class="bm-row-actions">
                             <button type="button" class="bm-icon-btn" title="Edit hostel" onclick="editHostel(<?php echo (int)$hostel['id']; ?>)">
-                                <span class="material-icons">edit</span>
+                                <span class="mi mi-edit"></span>
                             </button>
                             <button type="button" class="bm-icon-btn danger" title="Delete hostel" onclick="deleteHostel(<?php echo (int)$hostel['id']; ?>, <?php echo htmlspecialchars(json_encode($hostel['hostel_name']), ENT_QUOTES); ?>)">
-                                <span class="material-icons">delete</span>
+                                <span class="mi mi-delete"></span>
                             </button>
                         </div>
                     </div>
@@ -423,7 +423,7 @@ include 'includes/header.php';
             </div>
 
             <div class="bm-empty" id="bmHostelNoMatch" style="display:none;">
-                <span class="material-icons">search_off</span>
+                <span class="mi mi-search_off"></span>
                 <h3>No hostels match your search</h3>
                 <p>Try a different name or type.</p>
             </div>
@@ -434,14 +434,14 @@ include 'includes/header.php';
         <div class="bm-pane" id="bm-pane-assignments">
             <?php if (empty($assignments)): ?>
             <div class="bm-empty">
-                <span class="material-icons">people</span>
+                <span class="mi mi-people"></span>
                 <h3>No boarding assignments found</h3>
                 <p>Click "Assign Student" to assign students to hostels.</p>
             </div>
             <?php else: ?>
             <div class="bm-toolbar">
                 <div class="bm-search">
-                    <span class="material-icons">search</span>
+                    <span class="mi mi-search"></span>
                     <input type="search" id="bmAssignSearch" placeholder="Search by student, class or hostel..." oninput="bmFilterAssignments()">
                 </div>
                 <span class="bm-count" id="bmAssignCount"></span>
@@ -474,7 +474,7 @@ include 'includes/header.php';
                             <td><?php echo $assignment['start_date'] ? date('M d, Y', strtotime($assignment['start_date'])) : '—'; ?></td>
                             <td>
                                 <button type="button" class="bm-btn bm-btn--danger bm-btn--sm" onclick="endAssignment(<?php echo (int)$assignment['id']; ?>, <?php echo htmlspecialchars(json_encode($assignment['first_name'] . ' ' . $assignment['last_name']), ENT_QUOTES); ?>)">
-                                    <span class="material-icons" style="font-size:16px;">exit_to_app</span><span>End</span>
+                                    <span class="mi mi-exit_to_app" style="font-size:16px;"></span><span>End</span>
                                 </button>
                             </td>
                         </tr>
@@ -484,7 +484,7 @@ include 'includes/header.php';
             </div>
 
             <div class="bm-empty" id="bmAssignNoMatch" style="display:none;">
-                <span class="material-icons">search_off</span>
+                <span class="mi mi-search_off"></span>
                 <h3>No assignments match your search</h3>
                 <p>Try a different student, class or hostel name.</p>
             </div>
@@ -498,7 +498,7 @@ include 'includes/header.php';
     <div class="bm-modal__box">
         <div class="bm-modal__head">
             <h3>Add New Hostel</h3>
-            <button type="button" class="bm-close" onclick="bmCloseModal('addHostelModal')"><span class="material-icons">close</span></button>
+            <button type="button" class="bm-close" onclick="bmCloseModal('addHostelModal')"><span class="mi mi-close"></span></button>
         </div>
         <form method="POST">
             <div class="bm-modal__body">
@@ -531,7 +531,7 @@ include 'includes/header.php';
             </div>
             <div class="bm-modal__foot">
                 <button type="button" class="bm-btn" onclick="bmCloseModal('addHostelModal')">Cancel</button>
-                <button type="submit" class="bm-btn bm-btn--primary"><span class="material-icons">add</span>Add Hostel</button>
+                <button type="submit" class="bm-btn bm-btn--primary"><span class="mi mi-add"></span>Add Hostel</button>
             </div>
         </form>
     </div>
@@ -542,7 +542,7 @@ include 'includes/header.php';
     <div class="bm-modal__box">
         <div class="bm-modal__head">
             <h3>Edit Hostel</h3>
-            <button type="button" class="bm-close" onclick="bmCloseModal('editHostelModal')"><span class="material-icons">close</span></button>
+            <button type="button" class="bm-close" onclick="bmCloseModal('editHostelModal')"><span class="mi mi-close"></span></button>
         </div>
         <form method="POST">
             <div class="bm-modal__body">
@@ -583,7 +583,7 @@ include 'includes/header.php';
             </div>
             <div class="bm-modal__foot">
                 <button type="button" class="bm-btn" onclick="bmCloseModal('editHostelModal')">Cancel</button>
-                <button type="submit" class="bm-btn bm-btn--primary"><span class="material-icons">save</span>Update Hostel</button>
+                <button type="submit" class="bm-btn bm-btn--primary"><span class="mi mi-save"></span>Update Hostel</button>
             </div>
         </form>
     </div>
@@ -594,7 +594,7 @@ include 'includes/header.php';
     <div class="bm-modal__box">
         <div class="bm-modal__head">
             <h3>Assign Student to Hostel</h3>
-            <button type="button" class="bm-close" onclick="bmCloseModal('assignStudentModal')"><span class="material-icons">close</span></button>
+            <button type="button" class="bm-close" onclick="bmCloseModal('assignStudentModal')"><span class="mi mi-close"></span></button>
         </div>
         <form method="POST">
             <div class="bm-modal__body">
@@ -655,7 +655,7 @@ include 'includes/header.php';
             </div>
             <div class="bm-modal__foot">
                 <button type="button" class="bm-btn" onclick="bmCloseModal('assignStudentModal')">Cancel</button>
-                <button type="submit" class="bm-btn bm-btn--primary"><span class="material-icons">person_add</span>Assign Student</button>
+                <button type="submit" class="bm-btn bm-btn--primary"><span class="mi mi-person_add"></span>Assign Student</button>
             </div>
         </form>
     </div>

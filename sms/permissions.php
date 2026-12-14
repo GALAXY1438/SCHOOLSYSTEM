@@ -379,7 +379,7 @@ body .card { background: var(--mono-surface) !important; border: 1px solid var(-
 
 .pm-tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
 .pm-tab { height: 30px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--mono-border); border-radius: 6px; background: var(--mono-surface); color: var(--mono-text-2); font-family: inherit; font-size: 12px; font-weight: 500; cursor: pointer; }
-.pm-tab .material-icons { font-size: 16px; }
+.pm-tab .mi { font-size: 16px; }
 .pm-tab:hover { background: var(--mono-hover); }
 .pm-tab.active { background: var(--mono-solid); border-color: var(--mono-solid); color: var(--mono-on-solid); }
 .tab-content { display: none; }
@@ -399,21 +399,21 @@ body .badge-custom { border-style: dashed !important; }
 
 body .material-btn, body .mbtn { height: 30px; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-family: inherit; font-size: 12px; font-weight: 500; border-radius: 6px; background: transparent; color: var(--mono-text); border: 1px solid var(--mono-border-strong); cursor: pointer; text-decoration: none; }
 body .material-btn:hover, body .mbtn:hover { background: var(--mono-hover); }
-body .material-btn .material-icons, body .mbtn .material-icons { font-size: 16px; }
+body .material-btn .mi, body .mbtn .mi { font-size: 16px; }
 body .material-btn.primary, body .mbtn.primary { background: var(--mono-solid) !important; color: var(--mono-on-solid) !important; border-color: var(--mono-solid) !important; }
 body .mbtn.ghost { border-color: var(--mono-border) !important; }
 
 body .action-btn { height: 28px; width: 28px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--mono-border) !important; border-radius: 6px; background: var(--mono-surface) !important; color: var(--mono-text-2) !important; margin-right: 4px; cursor: pointer; }
 body .action-btn:hover { background: var(--mono-hover) !important; color: var(--mono-text) !important; border-color: var(--mono-border-strong) !important; }
-body .action-btn .material-icons { font-size: 16px; }
+body .action-btn .mi { font-size: 16px; }
 
 .pm-search { position: relative; width: 240px; max-width: 100%; }
 .pm-search input { width: 100%; height: 30px; padding: 0 10px 0 32px; border: 1px solid var(--mono-border); border-radius: 6px; background: var(--mono-surface); color: var(--mono-text); font-family: inherit; font-size: 12px; box-sizing: border-box; }
 .pm-search input:focus { outline: none; border-color: var(--mono-border-strong); box-shadow: 0 0 0 2px var(--mono-ring); }
-.pm-search .material-icons { position: absolute; left: 9px; top: 50%; transform: translateY(-50%); font-size: 16px; color: var(--mono-muted); }
+.pm-search .mi { position: absolute; left: 9px; top: 50%; transform: translateY(-50%); font-size: 16px; color: var(--mono-muted); }
 
 .alert { padding: 10px 12px; border-radius: 8px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; font-size: 12.5px; background: var(--mono-surface-2) !important; color: var(--mono-text) !important; border: 1px solid var(--mono-border) !important; border-left: 3px solid var(--mono-border-strong) !important; }
-.alert .material-icons { font-size: 16px; }
+.alert .mi { font-size: 16px; }
 
 .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, .45); z-index: 1000; align-items: center; justify-content: center; padding: 16px; }
 .modal.show { display: flex; }
@@ -427,7 +427,7 @@ body .modal-content { background: var(--mono-surface) !important; border: 1px so
 .modal-footer { padding: 10px 14px; border-top: 1px solid var(--mono-border); display: flex; justify-content: flex-end; gap: 8px; }
 .close-btn { display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; padding: 0; background: none; border: none; border-radius: 6px; color: var(--mono-text-2); cursor: pointer; }
 .close-btn:hover { background: var(--mono-hover); }
-.close-btn .material-icons { font-size: 17px; }
+.close-btn .mi { font-size: 17px; }
 
 .form-group { margin-bottom: 10px; }
 .form-group label { display: block; margin-bottom: 4px; font-weight: 600; font-size: 10.5px; letter-spacing: .4px; text-transform: uppercase; color: var(--mono-muted); }
@@ -438,7 +438,7 @@ body .modal-content { background: var(--mono-surface) !important; border: 1px so
 
 .perm-section { border: 1px solid var(--mono-border); border-radius: 8px; margin-bottom: 10px; overflow: hidden; }
 .perm-section-head { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: var(--mono-surface-2); border-bottom: 1px solid var(--mono-border); font-size: 11px; font-weight: 600; letter-spacing: .4px; text-transform: uppercase; color: var(--mono-text-2); }
-.perm-section-head .material-icons { font-size: 16px; }
+.perm-section-head .mi { font-size: 16px; }
 .perm-section-head label { margin-left: auto; display: flex; align-items: center; gap: 5px; font-size: 10.5px; text-transform: none; letter-spacing: 0; cursor: pointer; color: var(--mono-muted); font-weight: 500; }
 .perm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
 .perm-item { display: flex; align-items: flex-start; gap: 8px; padding: 7px 12px; border-bottom: 1px solid var(--mono-border); cursor: pointer; }
@@ -450,7 +450,7 @@ body .modal-content { background: var(--mono-surface) !important; border: 1px so
 
 .user-toggle { display: flex; align-items: center; gap: 8px; padding: 10px; border: 1px solid var(--mono-border); border-radius: 8px; background: var(--mono-surface-2); cursor: pointer; margin-bottom: 10px; font-size: 12px; font-weight: 500; color: var(--mono-text); }
 .user-toggle input { margin: 0; accent-color: var(--mono-solid); }
-.user-toggle .material-icons { font-size: 16px; color: var(--mono-muted); }
+.user-toggle .mi { font-size: 16px; color: var(--mono-muted); }
 #userFields[hidden] { display: none; }
 
 @media (max-width: 620px) {
@@ -461,7 +461,7 @@ body .modal-content { background: var(--mono-surface) !important; border: 1px so
 
 <?php if ($message): ?>
 <div class="alert">
-    <span class="material-icons"><?php echo $message_type === 'success' ? 'check_circle' : 'error'; ?></span>
+    <span class="mi <?php echo 'mi-' . ($message_type === 'success' ? 'check_circle' : 'error'); ?>"></span>
     <span><?php echo htmlspecialchars($message); ?></span>
 </div>
 <?php endif; ?>
@@ -480,13 +480,13 @@ body .modal-content { background: var(--mono-surface) !important; border: 1px so
 
 <div class="pm-tabs">
     <button class="pm-tab <?php echo $active_tab === 'roles' ? 'active' : ''; ?>" onclick="switchTab('roles', this)">
-        <span class="material-icons">admin_panel_settings</span> Roles
+        <span class="mi mi-admin_panel_settings"></span> Roles
     </button>
     <button class="pm-tab <?php echo $active_tab === 'users' ? 'active' : ''; ?>" onclick="switchTab('users', this)">
-        <span class="material-icons">people</span> User permissions
+        <span class="mi mi-people"></span> User permissions
     </button>
     <button class="pm-tab <?php echo $active_tab === 'permissions' ? 'active' : ''; ?>" onclick="switchTab('permissions', this)">
-        <span class="material-icons">security</span> All permissions
+        <span class="mi mi-security"></span> All permissions
     </button>
 </div>
 
@@ -495,7 +495,7 @@ body .modal-content { background: var(--mono-surface) !important; border: 1px so
         <div class="card-header">
             <h3 class="card-title">Roles</h3>
             <button type="button" class="material-btn primary" onclick="openRoleModal()">
-                <span class="material-icons">add</span> Create Role
+                <span class="mi mi-add"></span> Create Role
             </button>
         </div>
         <div class="table-container">
@@ -526,13 +526,13 @@ body .modal-content { background: var(--mono-surface) !important; border: 1px so
                         <td>
                             <button type="button" class="action-btn" title="Edit"
                                     onclick="editRole(<?php echo (int)$role['id']; ?>)">
-                                <span class="material-icons">edit</span>
+                                <span class="mi mi-edit"></span>
                             </button>
                             <?php if (!$role['is_system_role']): ?>
                             <button type="button" class="action-btn" title="Delete"
                                     data-name="<?php echo htmlspecialchars($role['role_name']); ?>"
                                     onclick="confirmDelete('role', <?php echo (int)$role['id']; ?>, this)">
-                                <span class="material-icons">delete</span>
+                                <span class="mi mi-delete"></span>
                             </button>
                             <?php endif; ?>
                         </td>
@@ -549,7 +549,7 @@ body .modal-content { background: var(--mono-surface) !important; border: 1px so
         <div class="card-header">
             <h3 class="card-title">Staff accounts</h3>
             <div class="pm-search">
-                <span class="material-icons">search</span>
+                <span class="mi mi-search"></span>
                 <input type="text" id="userSearch" placeholder="Search users..." onkeyup="filterUsers()">
             </div>
         </div>
@@ -587,12 +587,12 @@ body .modal-content { background: var(--mono-surface) !important; border: 1px so
                             <button type="button" class="action-btn" title="Manage roles"
                                     data-name="<?php echo htmlspecialchars($user['username']); ?>"
                                     onclick="assignUserRoles(<?php echo (int)$user['id']; ?>, this)">
-                                <span class="material-icons">manage_accounts</span>
+                                <span class="mi mi-manage_accounts"></span>
                             </button>
                             <button type="button" class="action-btn" title="Delete"
                                     data-name="<?php echo htmlspecialchars($user['username']); ?>"
                                     onclick="confirmDelete('user', <?php echo (int)$user['id']; ?>, this)">
-                                <span class="material-icons">delete</span>
+                                <span class="mi mi-delete"></span>
                             </button>
                             <?php else: ?>
                             <span class="card-sub">Full access</span>
@@ -641,7 +641,7 @@ body .modal-content { background: var(--mono-surface) !important; border: 1px so
     <div class="modal-content">
         <div class="modal-header">
             <h3 class="modal-title" id="roleModalTitle">Create Role</h3>
-            <button type="button" class="close-btn" onclick="closeModal('roleModal')"><span class="material-icons">close</span></button>
+            <button type="button" class="close-btn" onclick="closeModal('roleModal')"><span class="mi mi-close"></span></button>
         </div>
         <form method="POST" id="roleForm">
             <input type="hidden" name="action" id="roleAction" value="create_role">
@@ -661,7 +661,7 @@ body .modal-content { background: var(--mono-surface) !important; border: 1px so
                 <div id="createUserSection">
                     <label class="user-toggle">
                         <input type="checkbox" id="createUserCheckbox" name="create_user" value="1">
-                        <span class="material-icons">person_add</span> Also create a login account with this role
+                        <span class="mi mi-person_add"></span> Also create a login account with this role
                     </label>
                     <div id="userFields" hidden>
                         <div class="form-row">
@@ -692,7 +692,7 @@ body .modal-content { background: var(--mono-surface) !important; border: 1px so
                     <?php foreach ($permissions_by_module as $module => $perms): ?>
                     <div class="perm-section">
                         <div class="perm-section-head">
-                            <span class="material-icons"><?php echo $module_icons[$module] ?? 'folder'; ?></span>
+                            <span class="mi <?php echo 'mi-' . ($module_icons[$module] ?? 'folder'); ?>"></span>
                             <?php echo htmlspecialchars($module); ?>
                             <label>
                                 <input type="checkbox" onchange="toggleModule(this)"> All
@@ -725,7 +725,7 @@ body .modal-content { background: var(--mono-surface) !important; border: 1px so
     <div class="modal-content">
         <div class="modal-header">
             <h3 class="modal-title">Roles for <span id="assignUsername"></span></h3>
-            <button type="button" class="close-btn" onclick="closeModal('assignUserRolesModal')"><span class="material-icons">close</span></button>
+            <button type="button" class="close-btn" onclick="closeModal('assignUserRolesModal')"><span class="mi mi-close"></span></button>
         </div>
         <form method="POST" id="assignRolesForm">
             <input type="hidden" name="action" value="assign_user_role">
@@ -754,7 +754,7 @@ body .modal-content { background: var(--mono-surface) !important; border: 1px so
     <div class="modal-content">
         <div class="modal-header">
             <h3 class="modal-title" id="deleteTitle">Delete</h3>
-            <button type="button" class="close-btn" onclick="closeModal('deleteModal')"><span class="material-icons">close</span></button>
+            <button type="button" class="close-btn" onclick="closeModal('deleteModal')"><span class="mi mi-close"></span></button>
         </div>
         <form method="POST" id="deleteForm">
             <input type="hidden" name="action" id="deleteAction" value="">

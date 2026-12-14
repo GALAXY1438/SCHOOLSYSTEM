@@ -104,7 +104,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
 
                 $db->commit();
 
-                $message = "✅ Student <strong>{$first_name} {$last_name}</strong> added quickly!"
+                $message = "Student <strong>{$first_name} {$last_name}</strong> added quickly!"
                          . "<br><strong>Parent Login:</strong> Username: <code>{$admission_number}</code>"
                          . " &nbsp;|&nbsp; Password: <code>{$parent_phone}</code>"
                          . "<br><small>Parent name set to <em>{$parent_full_name}</em> — update full details anytime in Students.</small>";
@@ -543,13 +543,13 @@ include 'includes/header.php';
     <div style="display:flex;gap:0;margin-bottom:24px;background:white;border-radius:8px;overflow:hidden;box-shadow:0 2px 4px rgba(0,0,0,.1);">
         <button id="tab-quick" onclick="switchMode('quick')" style="
             flex:1;padding:16px;border:none;cursor:pointer;font-size:15px;font-weight:600;
-            font-family:'Roboto',sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;
+            font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;
             background:#1976d2;color:white;border-bottom:3px solid #0d47a1;transition:all .2s;">
             <span class="material-icons">flash_on</span> Quick Add
         </button>
         <button id="tab-full" onclick="switchMode('full')" style="
             flex:1;padding:16px;border:none;cursor:pointer;font-size:15px;font-weight:500;
-            font-family:'Roboto',sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;
+            font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;
             background:#f5f5f5;color:#5f6368;border-bottom:3px solid transparent;transition:all .2s;">
             <span class="material-icons">person_add</span> Full Form
         </button>
@@ -837,7 +837,7 @@ include 'includes/header.php';
             </div>
 
             <div style="background: #e3f2fd; padding: 16px; border-radius: 4px; border-left: 4px solid #1976d2; margin-top: 20px;">
-                <strong style="color: #1976d2;">📝 Parent Login Credentials:</strong>
+                <strong style="color: #1976d2;">Parent Login Credentials:</strong>
                 <p style="margin: 8px 0 0 0; color: #5f6368; font-size: 14px;">
                     Username will be the <strong>Admission Number</strong><br>
                     Password will be the <strong>Parent Phone Number</strong>

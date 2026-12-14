@@ -1416,7 +1416,7 @@ include 'includes/header.php';
     background: #c62828; 
 }
 
-.btn .material-icons {
+.btn .mi {
     font-size: 18px;
 }
 
@@ -1532,7 +1532,7 @@ include 'includes/header.php';
     border-left: 4px solid #f44336;
 }
 
-.alert .material-icons {
+.alert .mi {
     font-size: 20px;
 }
 
@@ -1591,7 +1591,7 @@ include 'includes/header.php';
 
 body .btn { height: 30px; padding: 0 12px; font-family: inherit; font-size: 12px; font-weight: 500; text-transform: none; border-radius: 6px; background: transparent !important; color: var(--mono-text) !important; border: 1px solid var(--mono-border-strong) !important; box-shadow: none !important; }
 body .btn:hover { background: var(--mono-hover) !important; color: var(--mono-text) !important; transform: none !important; box-shadow: none !important; }
-body .btn .material-icons { font-size: 16px; }
+body .btn .mi { font-size: 16px; }
 body .btn-primary { background: var(--mono-solid) !important; color: var(--mono-on-solid) !important; border-color: var(--mono-solid) !important; }
 body .btn-success, body .btn-warning { background: transparent !important; color: var(--mono-text) !important; border-color: var(--mono-border-strong) !important; }
 body .btn-secondary { background: transparent !important; color: var(--mono-text) !important; border: 1px solid var(--mono-border) !important; }
@@ -1626,7 +1626,7 @@ body .btn-secondary { background: transparent !important; color: var(--mono-text
 
 <?php if ($message): ?>
 <div class="alert alert-<?php echo $message_type; ?>">
-    <span class="material-icons"><?php echo $message_type == 'success' ? 'check_circle' : 'error'; ?></span>
+    <span class="mi <?php echo 'mi-' . ($message_type == 'success' ? 'check_circle' : 'error'); ?>"></span>
     <span><?php echo htmlspecialchars($message); ?></span>
 </div>
 <?php endif; ?>
@@ -1637,7 +1637,7 @@ body .btn-secondary { background: transparent !important; color: var(--mono-text
         <p>Manage exams by academic year, term and type.</p>
     </div>
     <button onclick="openCreateModal()" class="btn btn-primary">
-        <span class="material-icons">add</span>
+        <span class="mi mi-add"></span>
         Create Exam
     </button>
 </div>
@@ -1653,7 +1653,7 @@ body .btn-secondary { background: transparent !important; color: var(--mono-text
 <div id="exams-tab" class="tab-content <?php echo $active_tab == 'exams' ? 'active' : ''; ?>">
     <?php if (empty($exams)): ?>
         <div style="text-align: center; padding: 60px 20px; color: #5f6368;">
-            <span class="material-icons" style="font-size: 64px; color: #e0e0e0;">quiz</span>
+            <span class="mi mi-quiz" style="font-size: 64px; color: #e0e0e0;"></span>
             <h3>No Exams Created</h3>
             <p>Create your first exam to get started</p>
             <button onclick="openCreateModal()" class="btn btn-primary">Create Exam</button>
@@ -1682,19 +1682,19 @@ body .btn-secondary { background: transparent !important; color: var(--mono-text
             
             <div class="exam-actions">
                 <button onclick="viewResults(<?php echo $exam['id']; ?>)" class="btn">
-                    <span class="material-icons">assessment</span>
+                    <span class="mi mi-assessment"></span>
                     View Results
                 </button>
                 <button onclick="keyResults(<?php echo $exam['id']; ?>)" class="btn btn-success">
-                    <span class="material-icons">edit</span>
+                    <span class="mi mi-edit"></span>
                     Key Results
                 </button>
                 <button onclick="editExam(<?php echo $exam['id']; ?>)" class="btn btn-warning">
-                    <span class="material-icons">edit_note</span>
+                    <span class="mi mi-edit_note"></span>
                     Edit
                 </button>
                 <button onclick="deleteExam(<?php echo $exam['id']; ?>)" class="btn">
-                    <span class="material-icons">delete</span>
+                    <span class="mi mi-delete"></span>
                     Delete
                 </button>
             </div>
@@ -1711,7 +1711,7 @@ body .btn-secondary { background: transparent !important; color: var(--mono-text
         <div style="display: grid; grid-template-columns: 1fr 1fr 2fr; gap: 16px; align-items: end; margin-bottom: 8px;">
             <div class="form-group" style="margin-bottom: 0;">
                 <label style="font-size: 13px; font-weight: 600; color: #5f6368; margin-bottom: 6px; display: block;">
-                    <span class="material-icons" style="font-size: 16px; vertical-align: middle; color: #1976d2;">school</span>
+                    <span class="mi mi-school" style="font-size: 16px; vertical-align: middle; color: #1976d2;"></span>
                     Filter by Grade
                 </label>
                 <select id="gradeFilter" class="form-control" onchange="onGradeFilterChange()">
@@ -1726,7 +1726,7 @@ body .btn-secondary { background: transparent !important; color: var(--mono-text
 
             <div class="form-group" style="margin-bottom: 0;">
                 <label style="font-size: 13px; font-weight: 600; color: #5f6368; margin-bottom: 6px; display: block;">
-                    <span class="material-icons" style="font-size: 16px; vertical-align: middle; color: #7b1fa2;">group_work</span>
+                    <span class="mi mi-group_work" style="font-size: 16px; vertical-align: middle; color: #7b1fa2;"></span>
                     Filter by Stream
                 </label>
                 <select id="streamFilter" class="form-control" onchange="onStreamFilterChange()" disabled>
@@ -1736,7 +1736,7 @@ body .btn-secondary { background: transparent !important; color: var(--mono-text
 
             <div class="form-group" style="margin-bottom: 0;">
                 <label style="font-size: 13px; font-weight: 600; color: #5f6368; margin-bottom: 6px; display: block;">
-                    <span class="material-icons" style="font-size: 16px; vertical-align: middle; color: #2e7d32;">quiz</span>
+                    <span class="mi mi-quiz" style="font-size: 16px; vertical-align: middle; color: #2e7d32;"></span>
                     Choose Exam *
                 </label>
                 <select id="examSelector" class="form-control" onchange="loadSelectedExam()">
@@ -1753,7 +1753,7 @@ body .btn-secondary { background: transparent !important; color: var(--mono-text
         </div>
 
         <div id="streamInfo" style="display:none; padding: 8px 12px; background: #e8f5e9; border-radius: 4px; font-size: 13px; color: #2e7d32; margin-top: 8px;">
-            <span class="material-icons" style="font-size: 15px; vertical-align: middle;">filter_alt</span>
+            <span class="mi mi-filter_alt" style="font-size: 15px; vertical-align: middle;"></span>
             Showing results filtered by stream â€” only students in the selected stream will be displayed.
         </div>
     </div>
@@ -1761,7 +1761,7 @@ body .btn-secondary { background: transparent !important; color: var(--mono-text
     <!-- Student search bar for results entry -->
     <div id="resultsSearchBar" style="display:none; padding: 10px 0 4px 0;">
         <div style="position:relative; max-width:360px;">
-            <span class="material-icons" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#9e9e9e;font-size:20px;pointer-events:none;">search</span>
+            <span class="mi mi-search" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#9e9e9e;font-size:20px;pointer-events:none;"></span>
             <input type="text" id="resultsSearchInput" placeholder="Search student name or admission no..."
                    oninput="filterResultsTable(this.value)"
                    style="width:100%;padding:9px 70px 9px 38px;border:1px solid #dadce0;border-radius:6px;font-size:13px;box-sizing:border-box;outline:none;"
@@ -1774,7 +1774,7 @@ body .btn-secondary { background: transparent !important; color: var(--mono-text
     <!-- Student search bar for results entry -->
     <div id="resultsSearchBar" style="display:none; padding: 10px 0 4px 0;">
         <div style="position:relative; max-width:360px;">
-            <span class="material-icons" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#9e9e9e;font-size:20px;pointer-events:none;">search</span>
+            <span class="mi mi-search" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#9e9e9e;font-size:20px;pointer-events:none;"></span>
             <input type="text" id="resultsSearchInput" placeholder="Search student name or admission no..."
                    oninput="filterResultsTable(this.value)"
                    style="width:100%;padding:9px 70px 9px 38px;border:1px solid #dadce0;border-radius:6px;font-size:13px;box-sizing:border-box;outline:none;">
@@ -1844,7 +1844,7 @@ body .btn-secondary { background: transparent !important; color: var(--mono-text
                     <input type="number" name="grades[<?php echo $index; ?>][point]" value="<?php echo $grade['point']; ?>" step="0.1" required style="padding: 8px; border: 1px solid #dadce0; border-radius: 4px;">
                     <input type="text" name="grades[<?php echo $index; ?>][description]" value="<?php echo $grade['desc']; ?>" style="padding: 8px; border: 1px solid #dadce0; border-radius: 4px;">
                     <button type="button" onclick="removeGrade(this)" class="btn" style="padding: 8px; background: #f44336; color: white;">
-                        <span class="material-icons">delete</span>
+                        <span class="mi mi-delete"></span>
                     </button>
                 </div>
                 <?php endforeach; ?>
@@ -1858,7 +1858,7 @@ body .btn-secondary { background: transparent !important; color: var(--mono-text
                     <input type="number" name="grades[<?php echo $index; ?>][point]" value="<?php echo $grade['grade_point']; ?>" step="0.1" required style="padding: 8px; border: 1px solid #dadce0; border-radius: 4px;">
                     <input type="text" name="grades[<?php echo $index; ?>][description]" value="<?php echo htmlspecialchars($grade['description']); ?>" style="padding: 8px; border: 1px solid #dadce0; border-radius: 4px;">
                     <button type="button" onclick="removeGrade(this)" class="btn" style="padding: 8px; background: #f44336; color: white;">
-                        <span class="material-icons">delete</span>
+                        <span class="mi mi-delete"></span>
                     </button>
                 </div>
                 <?php endforeach; ?>
@@ -1867,13 +1867,13 @@ body .btn-secondary { background: transparent !important; color: var(--mono-text
             
             <div style="margin: 20px 0;">
                 <button type="button" onclick="addGrade()" class="btn btn-secondary">
-                    <span class="material-icons">add</span>
+                    <span class="mi mi-add"></span>
                     Add Grade
                 </button>
             </div>
             
             <button type="submit" class="btn btn-primary">
-                <span class="material-icons">save</span>
+                <span class="mi mi-save"></span>
                 Save Grade Scale
             </button>
         </form>
@@ -1936,7 +1936,7 @@ body .btn-secondary { background: transparent !important; color: var(--mono-text
             <div id="subjectMarksSection" style="display: none;">
                 <div class="form-group">
                     <label style="display: flex; align-items: center; gap: 8px; margin-bottom: 16px;">
-                        <span class="material-icons" style="color: #1976d2;">subject</span>
+                        <span class="mi mi-subject" style="color: #1976d2;"></span>
                         Subject Marks Configuration
                     </label>
                     <div style="background: #f8f9fa; padding: 16px; border-radius: 6px; margin-bottom: 16px;">
@@ -1971,7 +1971,7 @@ body .btn-secondary { background: transparent !important; color: var(--mono-text
             <!-- Basic Exam Info -->
             <div style="background: #f8f9fa; padding: 16px; border-radius: 6px; margin-bottom: 20px;">
                 <h4 style="margin: 0 0 12px 0; color: #1976d2; display: flex; align-items: center; gap: 8px;">
-                    <span class="material-icons">info</span>
+                    <span class="mi mi-info"></span>
                     Exam Information
                 </h4>
                 <div id="edit_exam_info">
@@ -1992,7 +1992,7 @@ body .btn-secondary { background: transparent !important; color: var(--mono-text
             <!-- Subject Marks Configuration -->
             <div class="form-group">
                 <label style="display: flex; align-items: center; gap: 8px; margin-bottom: 16px;">
-                    <span class="material-icons" style="color: #1976d2;">subject</span>
+                    <span class="mi mi-subject" style="color: #1976d2;"></span>
                     Subject Marks Configuration
                 </label>
                 <div style="background: #f8f9fa; padding: 16px; border-radius: 6px; margin-bottom: 16px;">
@@ -2057,7 +2057,7 @@ body .btn-secondary { background: transparent !important; color: var(--mono-text
             
             <div class="form-group">
                 <label style="display: block; font-weight: 500; margin-bottom: 8px;">
-                    <span class="material-icons" style="vertical-align: middle;">file_upload</span>
+                    <span class="mi mi-file_upload" style="vertical-align: middle;"></span>
                     Select Excel File *
                 </label>
                 <input type="file" id="excel_file" name="excel_file" accept=".csv,.xlsx,.xls" class="form-control" required
@@ -2077,11 +2077,11 @@ body .btn-secondary { background: transparent !important; color: var(--mono-text
             <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 24px;">
                 <button type="button" onclick="closeImportModal()" class="btn" style="background: #f5f5f5; color: #202124;">Cancel</button>
                 <button type="button" onclick="previewImport()" class="btn" style="background: #1976d2; color: white;">
-                    <span class="material-icons" style="font-size: 16px;">preview</span>
+                    <span class="mi mi-preview" style="font-size: 16px;"></span>
                     Preview Import
                 </button>
                 <button type="button" onclick="processImport()" class="btn btn-success" id="process_import_btn" style="display: none;">
-                    <span class="material-icons" style="font-size: 16px;">check</span>
+                    <span class="mi mi-check" style="font-size: 16px;"></span>
                     Process Import
                 </button>
             </div>
@@ -2319,7 +2319,7 @@ function editExam(examId) {
                         html += `
                             <div style="border: 1px solid #e0e0e0; border-radius: 6px; padding: 16px; margin-bottom: 12px; background: white; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
                                 <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
-                                    <span class="material-icons" style="color: #1976d2; font-size: 20px;">book</span>
+                                    <span class="mi mi-book" style="color: #1976d2; font-size: 20px;"></span>
                                     <h4 style="margin: 0; color: #202124; font-size: 16px; font-weight: 500;">${subject.subject_name}</h4>
                                     <span style="background: #f0f0f0; color: #666; padding: 2px 8px; border-radius: 12px; font-size: 12px;">
                                         ${subject.subject_code || 'N/A'}
@@ -2363,7 +2363,7 @@ function editExam(examId) {
                 } else {
                     subjectMarksList.innerHTML = `
                         <div style="text-align: center; padding: 40px; color: #666; background: #f8f9fa; border-radius: 8px;">
-                            <span class="material-icons" style="font-size: 48px; color: #ccc; margin-bottom: 16px;">subject</span>
+                            <span class="mi mi-subject" style="font-size: 48px; color: #ccc; margin-bottom: 16px;"></span>
                             <div style="font-size: 16px; margin-bottom: 8px;">No subjects found for this exam</div>
                             <div style="font-size: 14px; color: #999;">Please check the exam configuration</div>
                         </div>
@@ -2428,7 +2428,7 @@ function loadGradeSubjects(gradeId) {
                     html += `
                         <div style="border: 1px solid #e0e0e0; border-radius: 6px; padding: 16px; margin-bottom: 12px; background: white;">
                             <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
-                                <span class="material-icons" style="color: #1976d2; font-size: 20px;">book</span>
+                                <span class="mi mi-book" style="color: #1976d2; font-size: 20px;"></span>
                                 <h4 style="margin: 0; color: #202124; font-size: 16px;">${subject.subject_name}</h4>
                             </div>
                             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
@@ -2562,7 +2562,7 @@ function loadExamDetails(examId) {
             } else {
                 container.innerHTML = `
                     <div style="text-align: center; padding: 40px; color: #d32f2f;">
-                        <span class="material-icons" style="font-size: 48px;">error</span>
+                        <span class="mi mi-error" style="font-size: 48px;"></span>
                         <h4>Error Loading Exam</h4>
                         <p>${data.error || 'Failed to load exam details'}</p>
                     </div>
@@ -2573,7 +2573,7 @@ function loadExamDetails(examId) {
             console.error('Error:', error);
             container.innerHTML = `
                 <div style="text-align: center; padding: 40px; color: #d32f2f;">
-                    <span class="material-icons" style="font-size: 48px;">error</span>
+                    <span class="mi mi-error" style="font-size: 48px;"></span>
                     <h4>Connection Error</h4>
                     <p>Failed to load exam details. Please try again.</p>
                 </div>
@@ -2642,7 +2642,7 @@ function loadExamResults(examId) {
             } else {
                 container.innerHTML = `
                     <div style="text-align: center; padding: 40px; color: #d32f2f;">
-                        <span class="material-icons" style="font-size: 48px;">error</span>
+                        <span class="mi mi-error" style="font-size: 48px;"></span>
                         <h4>Error Loading Exam</h4>
                         <p>${data.error || 'Failed to load exam data'}</p>
                     </div>
@@ -2653,7 +2653,7 @@ function loadExamResults(examId) {
             console.error('Error:', error);
             container.innerHTML = `
                 <div style="text-align: center; padding: 40px; color: #d32f2f;">
-                    <span class="material-icons" style="font-size: 48px;">error</span>
+                    <span class="mi mi-error" style="font-size: 48px;"></span>
                     <h4>Connection Error</h4>
                     <p>Failed to load exam data. Please try again.</p>
                 </div>
@@ -2679,7 +2679,7 @@ function renderResultsForm(data) {
         const streamMsg = active_stream ? ` in stream <strong>${active_stream}</strong>` : '';
         container.innerHTML = `
             <div style="text-align: center; padding: 40px; color: #5f6368;">
-                <span class="material-icons" style="font-size: 48px;">school</span>
+                <span class="mi mi-school" style="font-size: 48px;"></span>
                 <h4>No Students Found</h4>
                 <p>No active students found for ${exam.grade_name}${streamMsg}.</p>
                 ${active_stream ? `<button onclick="document.getElementById('streamFilter').value='';onStreamFilterChange();" class="btn btn-primary" style="margin-top:12px;">Show All Streams</button>` : ''}
@@ -2691,12 +2691,12 @@ function renderResultsForm(data) {
     if (subjects.length === 0) {
         container.innerHTML = `
             <div style="text-align: center; padding: 40px; color: #5f6368;">
-                <span class="material-icons" style="font-size: 48px;">subject</span>
+                <span class="mi mi-subject" style="font-size: 48px;"></span>
                 <h4>No Subjects Configured</h4>
                 <p>No subjects are linked to this exam yet. This usually happens when an exam was created before subjects were assigned to the grade.</p>
                 <a href="sync_exam_subjects.php" target="_blank"
                    style="display:inline-block;margin-top:12px;padding:10px 20px;background:#1a73e8;color:#fff;border-radius:6px;text-decoration:none;font-weight:500;">
-                   <span class="material-icons" style="vertical-align:middle;font-size:18px;">sync</span>
+                   <span class="mi mi-sync" style="vertical-align:middle;font-size:18px;"></span>
                    Fix: Sync Exam Subjects
                 </a>
                 <p style="margin-top:10px;font-size:.82rem;color:#9aa0a6;">The sync tool will automatically link existing subjects to affected exams.</p>
@@ -2767,7 +2767,7 @@ function renderResultsForm(data) {
                         <div style="width: 36px; height: 36px; border-radius: 50%; background: #e3f2fd; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0;">
                             ${student.photo ? 
                                 `<img src="${student.photo}" style="width: 100%; height: 100%; object-fit: cover;">` :
-                                `<span class="material-icons" style="font-size: 18px; color: #1976d2;">person</span>`
+                                `<span class="mi mi-person" style="font-size: 18px; color: #1976d2;"></span>`
                             }
                         </div>
                         <div>
@@ -2799,7 +2799,7 @@ function renderResultsForm(data) {
 
             <!-- Context bar: grade + stream info -->
             <div style="background: #1976d2; color: white; padding: 12px 20px; display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-                <span class="material-icons">school</span>
+                <span class="mi mi-school"></span>
                 <strong style="font-size:15px;">${exam.exam_name}</strong>
                 <span style="opacity:.7; font-size:13px;">|</span>
                 <span style="font-size:13px;">${exam.grade_name}</span>
@@ -2832,33 +2832,33 @@ function renderResultsForm(data) {
             <!-- Action buttons -->
             <div style="padding:12px 20px; border-bottom:1px solid #e0e0e0; display:flex; gap:8px; flex-wrap:wrap; background:#fff;">
                 <button onclick="printResults(${exam.id})" class="btn" style="background:#d32f2f; color:white; padding:8px 16px;">
-                    <span class="material-icons" style="font-size:16px;">print</span> Print PDF
+                    <span class="mi mi-print" style="font-size:16px;"></span> Print PDF
                 </button>
                 <button onclick="exportResults(${exam.id}, '${exam.exam_name}')" class="btn" style="background:#2e7d32; color:white; padding:8px 16px;">
-                    <span class="material-icons" style="font-size:16px;">download</span>
+                    <span class="mi mi-download" style="font-size:16px;"></span>
                     Export${active_stream ? ' ' + active_stream : ' All'}
                 </button>
                 <button onclick="downloadTemplate(${exam.id}, '${exam.exam_name}')" class="btn" style="background:#1976d2; color:white; padding:8px 16px;">
-                    <span class="material-icons" style="font-size:16px;">file_download</span> Download Template
+                    <span class="mi mi-file_download" style="font-size:16px;"></span> Download Template
                 </button>
                 <button onclick="showImportModal(${exam.id})" class="btn" style="background:#f57c00; color:white; padding:8px 16px;">
-                    <span class="material-icons" style="font-size:16px;">file_upload</span> Import Excel
+                    <span class="mi mi-file_upload" style="font-size:16px;"></span> Import Excel
                 </button>
                 <button onclick="saveResults(${exam.id})" class="btn btn-success" style="padding:8px 16px;">
-                    <span class="material-icons" style="font-size:16px;">save</span> Save All Results
+                    <span class="mi mi-save" style="font-size:16px;"></span> Save All Results
                 </button>
                 <button onclick="toggleArrangePanel(${exam.id})" class="btn" style="background:#7b1fa2; color:white; padding:8px 16px;" id="arrangeBtn_${exam.id}">
-                    <span class="material-icons" style="font-size:16px;">swap_horiz</span> Arrange Subjects
+                    <span class="mi mi-swap_horiz" style="font-size:16px;"></span> Arrange Subjects
                 </button>
             </div>
 
             <!-- ── Subject order panel ── -->
             <div id="arrangePanel_${exam.id}" style="display:none; padding:16px 20px; background:#f3e5f5; border-bottom:1px solid #ce93d8;">
                 <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
-                    <span class="material-icons" style="color:#7b1fa2;">reorder</span>
+                    <span class="mi mi-reorder" style="color:#7b1fa2;"></span>
                     <strong style="color:#4a148c; font-size:14px;">Drag or use arrows to arrange subject columns — then click Save Order</strong>
                     <button onclick="saveSubjectOrder(${exam.id})" class="btn" style="margin-left:auto; background:#7b1fa2; color:white; padding:7px 18px; font-size:13px;">
-                        <span class="material-icons" style="font-size:15px;">save</span> Save Order
+                        <span class="mi mi-save" style="font-size:15px;"></span> Save Order
                     </button>
                     <button onclick="toggleArrangePanel(${exam.id})" class="btn" style="background:#e0e0e0; color:#424242; padding:7px 14px; font-size:13px;">
                         Close
@@ -2871,16 +2871,16 @@ function renderResultsForm(data) {
                          title="${s.subject_name}"
                          style="background:white; border:2px solid #ce93d8; border-radius:6px; padding:8px 14px;
                                 display:flex; align-items:center; gap:8px; cursor:grab; user-select:none; font-size:13px; font-weight:500; color:#4a148c;">
-                        <span class="material-icons" style="font-size:16px; color:#9c27b0; cursor:grab;">drag_indicator</span>
+                        <span class="mi mi-drag_indicator" style="font-size:16px; color:#9c27b0; cursor:grab;"></span>
                         <span>${s.subject_code || s.subject_name}</span>
                         <span style="display:flex; flex-direction:column; gap:1px; margin-left:4px;">
                             <button onclick="moveSubject(${exam.id}, ${i}, -1)" title="Move left"
                                     style="background:none; border:none; cursor:pointer; padding:0; line-height:1; color:#9c27b0;">
-                                <span class="material-icons" style="font-size:14px;">chevron_left</span>
+                                <span class="mi mi-chevron_left" style="font-size:14px;"></span>
                             </button>
                             <button onclick="moveSubject(${exam.id}, ${i}, 1)" title="Move right"
                                     style="background:none; border:none; cursor:pointer; padding:0; line-height:1; color:#9c27b0;">
-                                <span class="material-icons" style="font-size:14px;">chevron_right</span>
+                                <span class="mi mi-chevron_right" style="font-size:14px;"></span>
                             </button>
                         </span>
                     </div>`).join('')}
@@ -3325,7 +3325,7 @@ function addGrade() {
         <input type="number" name="grades[${gradeIndex}][point]" step="0.1" required style="padding: 8px; border: 1px solid #dadce0; border-radius: 4px;">
         <input type="text" name="grades[${gradeIndex}][description]" style="padding: 8px; border: 1px solid #dadce0; border-radius: 4px;">
         <button type="button" onclick="removeGrade(this)" class="btn" style="padding: 8px; background: #f44336; color: white;">
-            <span class="material-icons">delete</span>
+            <span class="mi mi-delete"></span>
         </button>
     `;
     container.appendChild(newRow);
@@ -3571,7 +3571,7 @@ function processImport() {
     // Show loading
     const processBtn = document.getElementById('process_import_btn');
     const originalText = processBtn.innerHTML;
-    processBtn.innerHTML = '<span class="material-icons">hourglass_empty</span> Processing...';
+    processBtn.innerHTML = '<span class="mi mi-hourglass_empty"></span> Processing...';
     processBtn.disabled = true;
     
     fetch('new_exams.php', {

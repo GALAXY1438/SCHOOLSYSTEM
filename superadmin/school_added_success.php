@@ -44,7 +44,7 @@ include 'includes/header.php';
     margin: 0 auto 24px;
 }
 
-.success-icon .material-icons {
+.success-icon .mi {
     font-size: 48px;
     color: white;
 }
@@ -153,7 +153,7 @@ include 'includes/header.php';
     text-align: left;
 }
 
-.warning-box .material-icons {
+.warning-box .mi {
     color: #f57c00;
     vertical-align: middle;
     margin-right: 8px;
@@ -210,7 +210,7 @@ include 'includes/header.php';
 <div class="success-container">
     <div class="success-card">
         <div class="success-icon">
-            <span class="material-icons">check</span>
+            <span class="mi mi-check"></span>
         </div>
         
         <h1 class="success-title">School Added Successfully!</h1>
@@ -223,14 +223,14 @@ include 'includes/header.php';
             <div class="activation-key-value">
                 <span id="activationKey"><?php echo htmlspecialchars($school_details['activation_key']); ?></span>
                 <button class="copy-btn" onclick="copyActivationKey()">
-                    <span class="material-icons" style="font-size: 16px;">content_copy</span>
+                    <span class="mi mi-content_copy" style="font-size: 16px;"></span>
                     Copy
                 </button>
             </div>
         </div>
 
         <div class="warning-box">
-            <span class="material-icons">warning</span>
+            <span class="mi mi-warning"></span>
             <p><strong>Important:</strong> Save this activation key! The school will need it to activate their system. You can also find it later in the school details page.</p>
         </div>
 
@@ -259,11 +259,11 @@ include 'includes/header.php';
 
         <div class="action-buttons">
             <a href="schools.php" class="btn btn-secondary">
-                <span class="material-icons">list</span>
+                <span class="mi mi-list"></span>
                 View All Schools
             </a>
             <a href="add_school.php" class="btn btn-primary">
-                <span class="material-icons">add</span>
+                <span class="mi mi-add"></span>
                 Add Another School
             </a>
         </div>
@@ -276,7 +276,7 @@ function copyActivationKey() {
     navigator.clipboard.writeText(key).then(() => {
         const btn = event.target.closest('.copy-btn');
         const originalHTML = btn.innerHTML;
-        btn.innerHTML = '<span class="material-icons" style="font-size: 16px;">check</span> Copied!';
+        btn.innerHTML = '<span class="mi mi-check" style="font-size: 16px;"></span> Copied!';
         setTimeout(() => {
             btn.innerHTML = originalHTML;
         }, 2000);

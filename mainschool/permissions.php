@@ -252,7 +252,7 @@ include 'includes/header.php';
     gap: 12px;
 }
 
-.page-title .material-icons {
+.page-title .mi {
     font-size: 32px;
     color: #1976d2;
 }
@@ -294,7 +294,7 @@ include 'includes/header.php';
     gap: 8px;
 }
 
-.tab .material-icons {
+.tab .mi {
     font-size: 20px;
 }
 
@@ -350,7 +350,7 @@ include 'includes/header.php';
     box-shadow: 0 2px 4px rgba(0,0,0,0.1);
 }
 
-.btn .material-icons {
+.btn .mi {
     font-size: 18px;
 }
 
@@ -425,7 +425,7 @@ include 'includes/header.php';
     font-weight: 600;
 }
 
-.badge .material-icons {
+.badge .mi {
     font-size: 16px;
 }
 
@@ -474,7 +474,7 @@ include 'includes/header.php';
     margin-bottom: 24px;
 }
 
-.modal-header .material-icons {
+.modal-header .mi {
     font-size: 28px;
     color: #1976d2;
 }
@@ -529,7 +529,7 @@ include 'includes/header.php';
     gap: 8px;
 }
 
-.permission-group h4 .material-icons {
+.permission-group h4 .mi {
     font-size: 20px;
 }
 
@@ -569,7 +569,7 @@ include 'includes/header.php';
     gap: 12px;
 }
 
-.alert .material-icons {
+.alert .mi {
     font-size: 24px;
 }
 
@@ -599,14 +599,14 @@ include 'includes/header.php';
 <div class="permissions-container">
     <?php if (isset($_GET['success'])): ?>
     <div class="alert alert-success">
-        <span class="material-icons">check_circle</span>
+        <span class="mi mi-check_circle"></span>
         <span><?php echo htmlspecialchars($_GET['success']); ?></span>
     </div>
     <?php endif; ?>
     
     <?php if ($message): ?>
     <div class="alert alert-<?php echo $message_type; ?>">
-        <span class="material-icons"><?php echo $message_type == 'success' ? 'check_circle' : 'error'; ?></span>
+        <span class="mi <?php echo 'mi-' . ($message_type == 'success' ? 'check_circle' : 'error'); ?>"></span>
         <span><?php echo htmlspecialchars($message); ?></span>
     </div>
     <?php endif; ?>
@@ -614,7 +614,7 @@ include 'includes/header.php';
     <div class="page-header">
         <div>
             <div class="page-title">
-                <span class="material-icons">lock</span>
+                <span class="mi mi-lock"></span>
                 <h1>Permissions Management</h1>
             </div>
             <p class="page-subtitle">Manage roles and user permissions</p>
@@ -624,15 +624,15 @@ include 'includes/header.php';
     <!-- Tabs -->
     <div class="tabs">
         <button class="tab <?php echo $active_tab == 'roles' ? 'active' : ''; ?>" onclick="switchTab('roles')">
-            <span class="material-icons">admin_panel_settings</span>
+            <span class="mi mi-admin_panel_settings"></span>
             <span>Roles</span>
         </button>
         <button class="tab <?php echo $active_tab == 'users' ? 'active' : ''; ?>" onclick="switchTab('users')">
-            <span class="material-icons">people</span>
+            <span class="mi mi-people"></span>
             <span>User Permissions</span>
         </button>
         <button class="tab <?php echo $active_tab == 'permissions' ? 'active' : ''; ?>" onclick="switchTab('permissions')">
-            <span class="material-icons">security</span>
+            <span class="mi mi-security"></span>
             <span>All Permissions</span>
         </button>
     </div>
@@ -643,7 +643,7 @@ include 'includes/header.php';
             <div class="card-header">
                 <h3>Roles</h3>
                 <button onclick="openModal('createRoleModal')" class="btn btn-primary">
-                    <span class="material-icons">add</span>
+                    <span class="mi mi-add"></span>
                     <span>Create Role</span>
                 </button>
             </div>
@@ -667,7 +667,7 @@ include 'includes/header.php';
                         <td><?php echo htmlspecialchars($role['description']); ?></td>
                         <td>
                             <span class="badge <?php echo $role['is_system_role'] ? 'badge-system' : 'badge-custom'; ?>">
-                                <span class="material-icons"><?php echo $role['is_system_role'] ? 'verified' : 'label'; ?></span>
+                                <span class="mi <?php echo 'mi-' . ($role['is_system_role'] ? 'verified' : 'label'); ?>"></span>
                                 <?php echo $role['is_system_role'] ? 'System' : 'Custom'; ?>
                             </span>
                         </td>
@@ -675,13 +675,13 @@ include 'includes/header.php';
                         <td>
                             <div class="action-buttons">
                                 <button onclick="editRole(<?php echo $role['id']; ?>)" class="btn btn-primary btn-small">
-                                    <span class="material-icons">edit</span>
+                                    <span class="mi mi-edit"></span>
                                     <span>Edit</span>
                                 </button>
                                 <?php if (!$role['is_system_role']): ?>
                                 <button onclick="deleteRole(<?php echo $role['id']; ?>, '<?php echo htmlspecialchars($role['role_name']); ?>')" 
                                         class="btn btn-danger btn-small">
-                                    <span class="material-icons">delete</span>
+                                    <span class="mi mi-delete"></span>
                                     <span>Delete</span>
                                 </button>
                                 <?php endif; ?>
@@ -718,7 +718,7 @@ include 'includes/header.php';
                     <tr>
                         <td>
                             <div style="display: flex; align-items: center; gap: 8px;">
-                                <span class="material-icons" style="color: #5f6368;">person</span>
+                                <span class="mi mi-person" style="color: #5f6368;"></span>
                                 <strong><?php echo htmlspecialchars($user['username']); ?></strong>
                             </div>
                         </td>
@@ -728,12 +728,12 @@ include 'includes/header.php';
                             <div style="display: flex; gap: 8px;">
                                 <button onclick="assignUserRoles(<?php echo $user['id']; ?>, '<?php echo htmlspecialchars($user['username']); ?>')" 
                                         class="btn btn-primary btn-small">
-                                    <span class="material-icons">manage_accounts</span>
+                                    <span class="mi mi-manage_accounts"></span>
                                     <span>Manage Roles</span>
                                 </button>
                                 <button onclick="deleteUser(<?php echo $user['id']; ?>, '<?php echo htmlspecialchars($user['username']); ?>')" 
                                         class="btn btn-danger btn-small">
-                                    <span class="material-icons">delete</span>
+                                    <span class="mi mi-delete"></span>
                                     <span>Delete</span>
                                 </button>
                             </div>
@@ -780,7 +780,7 @@ include 'includes/header.php';
 <div id="createRoleModal" class="modal">
     <div class="modal-content">
         <div class="modal-header">
-            <span class="material-icons">admin_panel_settings</span>
+            <span class="mi mi-admin_panel_settings"></span>
             <h3 id="roleModalTitle">Create Role</h3>
         </div>
         <form method="POST" id="roleForm">
@@ -802,7 +802,7 @@ include 'includes/header.php';
                 <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
                     <input type="checkbox" id="createUserCheckbox" name="create_user" value="1" style="width: 20px; height: 20px; cursor: pointer;">
                     <label for="createUserCheckbox" style="margin: 0 !important; cursor: pointer; font-weight: 600; color: #1976d2; font-size: 15px;">
-                        <span class="material-icons" style="vertical-align: middle; font-size: 20px;">person_add</span>
+                        <span class="mi mi-person_add" style="vertical-align: middle; font-size: 20px;"></span>
                         Create User Account with this Role
                     </label>
                 </div>
@@ -832,7 +832,7 @@ include 'includes/header.php';
                         </div>
                     </div>
                     <small style="color: #5f6368; display: block; margin-top: 8px;">
-                        <span class="material-icons" style="font-size: 14px; vertical-align: middle;">info</span>
+                        <span class="mi mi-info" style="font-size: 14px; vertical-align: middle;"></span>
                         This user will be created with the selected permissions from this role
                     </small>
                 </div>
@@ -853,7 +853,7 @@ include 'includes/header.php';
                 ?>
                 <div class="permission-group">
                     <h4>
-                        <span class="material-icons"><?php echo $module_icons[$module] ?? 'folder'; ?></span>
+                        <span class="mi <?php echo 'mi-' . ($module_icons[$module] ?? 'folder'); ?>"></span>
                         <?php echo htmlspecialchars($module); ?>
                     </h4>
                     <?php foreach ($perms as $perm): ?>
@@ -872,11 +872,11 @@ include 'includes/header.php';
             
             <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 20px;">
                 <button type="button" onclick="closeModal('createRoleModal')" class="btn" style="background: #5f6368; color: white;">
-                    <span class="material-icons">close</span>
+                    <span class="mi mi-close"></span>
                     <span>Cancel</span>
                 </button>
                 <button type="submit" class="btn btn-primary">
-                    <span class="material-icons">save</span>
+                    <span class="mi mi-save"></span>
                     <span>Save Role</span>
                 </button>
             </div>
@@ -888,7 +888,7 @@ include 'includes/header.php';
 <div id="assignUserRolesModal" class="modal">
     <div class="modal-content">
         <div class="modal-header">
-            <span class="material-icons">manage_accounts</span>
+            <span class="mi mi-manage_accounts"></span>
             <h3>Assign Roles to <span id="assignUsername"></span></h3>
         </div>
         <form method="POST">
@@ -911,11 +911,11 @@ include 'includes/header.php';
             
             <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 20px;">
                 <button type="button" onclick="closeModal('assignUserRolesModal')" class="btn" style="background: #5f6368; color: white;">
-                    <span class="material-icons">close</span>
+                    <span class="mi mi-close"></span>
                     <span>Cancel</span>
                 </button>
                 <button type="submit" class="btn btn-success">
-                    <span class="material-icons">check</span>
+                    <span class="mi mi-check"></span>
                     <span>Save Roles</span>
                 </button>
             </div>

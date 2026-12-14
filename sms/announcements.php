@@ -359,7 +359,7 @@ include 'includes/header.php';
     cursor: pointer;
 }
 
-.close-btn .material-icons { font-size: 18px; }
+.close-btn .mi { font-size: 18px; }
 
 .close-btn:hover {
     background: var(--mono-hover, #ededed);
@@ -426,7 +426,7 @@ textarea.form-control {
     cursor: pointer;
 }
 
-.modal-btn .material-icons { font-size: 16px; }
+.modal-btn .mi { font-size: 16px; }
 
 .modal-btn:hover { background: var(--mono-hover, #ededed); }
 
@@ -470,7 +470,7 @@ textarea.form-control {
     color: #757575;
 }
 
-.empty-state .material-icons {
+.empty-state .mi {
     font-size: 96px;
     color: #bdbdbd;
     margin-bottom: 16px;
@@ -589,7 +589,7 @@ textarea.form-control {
     color: var(--mono-on-solid);
 }
 .announcements-container .empty-state { padding: 48px 20px; }
-.announcements-container .empty-state .material-icons {
+.announcements-container .empty-state .mi {
     font-size: 44px;
     color: var(--mono-muted);
     margin-bottom: 10px;
@@ -609,7 +609,7 @@ textarea.form-control {
 <div class="announcements-container">
     <?php if ($message): ?>
     <div class="alert alert-<?php echo $message_type; ?>">
-        <span class="material-icons"><?php echo $message_type === 'success' ? 'check_circle' : 'error'; ?></span>
+        <span class="mi <?php echo 'mi-' . ($message_type === 'success' ? 'check_circle' : 'error'); ?>"></span>
         <span><?php echo htmlspecialchars($message); ?></span>
     </div>
     <?php endif; ?>
@@ -617,14 +617,14 @@ textarea.form-control {
     <div class="page-header">
         <h1>School Announcements</h1>
         <button onclick="openCreateModal()" class="btn-primary">
-            <span class="material-icons">add</span>
+            <span class="mi mi-add"></span>
             Create Announcement
         </button>
     </div>
     
     <?php if (empty($announcements)): ?>
     <div class="empty-state">
-        <span class="material-icons">campaign</span>
+        <span class="mi mi-campaign"></span>
         <h3>No Announcements</h3>
         <p>Create your first announcement to get started</p>
     </div>
@@ -637,29 +637,25 @@ textarea.form-control {
                     <h3 class="announcement-title"><?php echo htmlspecialchars($announcement['title']); ?></h3>
                     <div class="announcement-meta">
                         <span class="meta-badge target-<?php echo $announcement['target_audience']; ?>">
-                            <span class="material-icons" style="font-size: 14px;">
-                                <?php 
-                                echo $announcement['target_audience'] === 'all' ? 'public' : 
+                            <span class="mi <?php echo 'mi-' . ($announcement['target_audience'] === 'all' ? 'public' : 
                                      ($announcement['target_audience'] === 'teachers' ? 'school' : 
-                                     ($announcement['target_audience'] === 'parents' ? 'family_restroom' : 'groups'));
-                                ?>
-                            </span>
+                                     ($announcement['target_audience'] === 'parents' ? 'family_restroom' : 'groups'))); ?>" style="font-size: 14px;"></span>
                             <?php echo ucfirst($announcement['target_audience']); ?>
                         </span>
                         <span class="priority-badge priority-<?php echo $announcement['priority']; ?>">
                             <?php echo $announcement['priority']; ?>
                         </span>
                         <span>
-                            <span class="material-icons" style="font-size: 14px; vertical-align: middle;">person</span>
+                            <span class="mi mi-person" style="font-size: 14px; vertical-align: middle;"></span>
                             <?php echo htmlspecialchars($announcement['created_by_name']); ?>
                         </span>
                         <span>
-                            <span class="material-icons" style="font-size: 14px; vertical-align: middle;">schedule</span>
+                            <span class="mi mi-schedule" style="font-size: 14px; vertical-align: middle;"></span>
                             <?php echo date('M j, Y g:i A', strtotime($announcement['created_at'])); ?>
                         </span>
                         <?php if ($announcement['expires_at']): ?>
                         <span>
-                            <span class="material-icons" style="font-size: 14px; vertical-align: middle;">event</span>
+                            <span class="mi mi-event" style="font-size: 14px; vertical-align: middle;"></span>
                             Expires: <?php echo date('M j, Y', strtotime($announcement['expires_at'])); ?>
                         </span>
                         <?php endif; ?>
@@ -670,7 +666,7 @@ textarea.form-control {
                         <input type="hidden" name="action" value="archive_announcement">
                         <input type="hidden" name="announcement_id" value="<?php echo $announcement['id']; ?>">
                         <button type="submit" class="btn-icon btn-archive" title="Archive">
-                            <span class="material-icons" style="font-size: 16px;">archive</span>
+                            <span class="mi mi-archive" style="font-size: 16px;"></span>
                             Archive
                         </button>
                     </form>
@@ -678,7 +674,7 @@ textarea.form-control {
                         <input type="hidden" name="action" value="delete_announcement">
                         <input type="hidden" name="announcement_id" value="<?php echo $announcement['id']; ?>">
                         <button type="submit" class="btn-icon btn-delete" title="Delete">
-                            <span class="material-icons" style="font-size: 16px;">delete</span>
+                            <span class="mi mi-delete" style="font-size: 16px;"></span>
                             Delete
                         </button>
                     </form>
@@ -700,7 +696,7 @@ textarea.form-control {
         <div class="modal-header">
             <h2>New announcement</h2>
             <button onclick="closeCreateModal()" class="close-btn" aria-label="Close">
-                <span class="material-icons">close</span>
+                <span class="mi mi-close"></span>
             </button>
         </div>
         
@@ -749,7 +745,7 @@ textarea.form-control {
                     Cancel
                 </button>
                 <button type="submit" class="modal-btn modal-btn-primary">
-                    <span class="material-icons">send</span>
+                    <span class="mi mi-send"></span>
                     Post
                 </button>
             </div>

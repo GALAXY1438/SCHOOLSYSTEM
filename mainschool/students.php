@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 require_once 'config/database.php';
 require_once 'config/session.php';
 require_once 'includes/functions.php';
@@ -637,7 +637,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                     $s->execute([$student_id]);
                     $sname = $s->fetchColumn() ?: 'Student';
 
-                    $message = "✅ {$sname} has been marked as transferred" . ($destination ? " to {$destination}" : "") . ".";
+                    $message = "{$sname} has been marked as transferred" . ($destination ? " to {$destination}" : "") . ".";
                     $message_type = 'success';
                 } catch (Exception $e) {
                     $message = "Error: " . $e->getMessage();
@@ -670,7 +670,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                         'graduated'   => 'marked as Alumni/Graduated',
                         'transferred' => 'marked as Transferred',
                     ];
-                    $message = "✅ {$sname} has been {$labels[$new_status]}.";
+                    $message = "{$sname} has been {$labels[$new_status]}.";
                     $message_type = 'success';
 
                     // Redirect to the new status tab
@@ -794,15 +794,15 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
     <ol style="list-style: none; display: flex; align-items: center; gap: 8px; margin: 0; padding: 0; font-size: 14px; color: #5f6368;">
         <li style="display: flex; align-items: center;">
             <a href="super_admin_dashboard.php" style="color: #1976d2; text-decoration: none; display: flex; align-items: center; gap: 4px;">
-                <span class="material-icons" style="font-size: 18px;">home</span>
+                <span class="mi mi-home" style="font-size: 18px;"></span>
                 <span>Dashboard</span>
             </a>
         </li>
         <li style="display: flex; align-items: center;">
-            <span class="material-icons" style="font-size: 18px;">chevron_right</span>
+            <span class="mi mi-chevron_right" style="font-size: 18px;"></span>
         </li>
         <li style="display: flex; align-items: center; color: #202124; font-weight: 500;">
-            <span class="material-icons" style="font-size: 18px; margin-right: 4px;">school</span>
+            <span class="mi mi-school" style="font-size: 18px; margin-right: 4px;"></span>
             <span>Students Management</span>
         </li>
     </ol>
@@ -811,7 +811,7 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
 <!-- Success/Error Messages -->
 <?php if ($message): ?>
 <div class="material-alert <?php echo $message_type; ?>">
-    <span class="material-icons"><?php echo $message_type == 'success' ? 'check_circle' : 'error'; ?></span>
+    <span class="mi <?php echo 'mi-' . ($message_type == 'success' ? 'check_circle' : 'error'); ?>"></span>
     <span><?php echo htmlspecialchars($message); ?></span>
 </div>
 <?php endif; ?>
@@ -824,15 +824,15 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
     </div>
     <div style="display: flex; gap: 12px;">
         <button onclick="openImportStudentsModal()" class="material-btn outlined" style="border: 1px solid #dadce0; color: #5f6368;">
-            <span class="material-icons">upload</span>
+            <span class="mi mi-upload"></span>
             <span>Import</span>
         </button>
         <button onclick="exportStudents()" class="material-btn outlined" style="border: 1px solid #dadce0; color: #5f6368;">
-            <span class="material-icons">download</span>
+            <span class="mi mi-download"></span>
             <span>Export</span>
         </button>
         <button onclick="window.location.href='add_student.php'" class="material-btn" style="background: #1976d2; color: white;">
-            <span class="material-icons">person_add</span>
+            <span class="mi mi-person_add"></span>
             <span>Add Student</span>
         </button>
     </div>
@@ -842,7 +842,7 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
 <div style="background: white; border-radius: 8px; padding: 16px; margin-bottom: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
     <div style="display: flex; gap: 12px; flex-wrap: wrap;">
         <a href="?status=active" class="status-filter-btn <?php echo $status_filter == 'active' ? 'active' : ''; ?>">
-            <span class="material-icons">school</span>
+            <span class="mi mi-school"></span>
             <div>
                 <div style="font-size: 12px; color: inherit; opacity: 0.8;">Active Students</div>
                 <div style="font-size: 20px; font-weight: 600;"><?php echo number_format($counts['active_count']); ?></div>
@@ -850,7 +850,7 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
         </a>
         
         <a href="?status=graduated" class="status-filter-btn <?php echo $status_filter == 'graduated' ? 'active' : ''; ?>">
-            <span class="material-icons">workspace_premium</span>
+            <span class="mi mi-workspace_premium"></span>
             <div>
                 <div style="font-size: 12px; color: inherit; opacity: 0.8;">Alumni (Graduated)</div>
                 <div style="font-size: 20px; font-weight: 600;"><?php echo number_format($counts['graduated_count']); ?></div>
@@ -858,7 +858,7 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
         </a>
         
         <a href="?status=transferred" class="status-filter-btn <?php echo $status_filter == 'transferred' ? 'active' : ''; ?>">
-            <span class="material-icons">swap_horiz</span>
+            <span class="mi mi-swap_horiz"></span>
             <div>
                 <div style="font-size: 12px; color: inherit; opacity: 0.8;">Transferred</div>
                 <div style="font-size: 20px; font-weight: 600;"><?php echo number_format($counts['transferred_count']); ?></div>
@@ -866,7 +866,7 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
         </a>
         
         <a href="?status=suspended" class="status-filter-btn <?php echo $status_filter == 'suspended' ? 'active' : ''; ?>">
-            <span class="material-icons">block</span>
+            <span class="mi mi-block"></span>
             <div>
                 <div style="font-size: 12px; color: inherit; opacity: 0.8;">Suspended</div>
                 <div style="font-size: 20px; font-weight: 600;"><?php echo number_format($counts['suspended_count']); ?></div>
@@ -904,7 +904,7 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
     color: #1976d2;
 }
 
-.status-filter-btn .material-icons {
+.status-filter-btn .mi {
     font-size: 32px;
 }
 </style>
@@ -913,15 +913,15 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
 <div class="tabs-container">
     <div class="tabs-header">
         <button class="tab-button active" onclick="switchTab('profile')">
-            <span class="material-icons">person</span>
+            <span class="mi mi-person"></span>
             Student Profiles
         </button>
         <button class="tab-button" onclick="switchTab('attendance')">
-            <span class="material-icons">how_to_reg</span>
+            <span class="mi mi-how_to_reg"></span>
             Attendance
         </button>
         <button class="tab-button" onclick="switchTab('disciplinary')">
-            <span class="material-icons">gavel</span>
+            <span class="mi mi-gavel"></span>
             Disciplinary
         </button>
     </div>
@@ -931,7 +931,7 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
     <div id="profile-tab" class="tab-content active">
         <?php if (empty($students)): ?>
         <div class="empty-state">
-            <span class="material-icons">groups</span>
+            <span class="mi mi-groups"></span>
             <h3 style="margin: 0 0 8px 0; font-size: 18px; font-weight: 500;">No <?php echo ucfirst($status_filter); ?> Students Found</h3>
             <p style="margin: 0 0 20px 0;">
                 <?php if ($status_filter == 'active'): ?>
@@ -944,7 +944,7 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
             </p>
             <?php if ($status_filter == 'active'): ?>
             <button onclick="window.location.href='add_student.php'" class="material-btn" style="background: #1976d2; color: white;">
-                <span class="material-icons">person_add</span>
+                <span class="mi mi-person_add"></span>
                 <span>Add First Student</span>
             </button>
             <?php endif; ?>
@@ -966,10 +966,10 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
                 <div class="table-controls">
                     <div class="search-container">
                         <div class="search-input-container">
-                            <span class="material-icons search-icon">search</span>
+                            <span class="mi search-icon mi-search"></span>
                             <input type="text" id="studentSearch" class="search-input" placeholder="Search students...">
                             <button class="clear-search" id="clearSearch" onclick="clearSearch()" style="display: none;">
-                                <span class="material-icons">clear</span>
+                                <span class="mi mi-clear"></span>
                             </button>
                         </div>
                     </div>
@@ -995,15 +995,15 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
                     </div>
                     <div class="table-actions">
                         <button class="material-btn outlined" onclick="printRegister()">
-                            <span class="material-icons">print</span>
+                            <span class="mi mi-print"></span>
                             <span>Print Register</span>
                         </button>
                         <button class="material-btn outlined" onclick="exportToExcel()">
-                            <span class="material-icons">download</span>
+                            <span class="mi mi-download"></span>
                             <span>Export Excel</span>
                         </button>
                         <button class="material-btn" style="background:#388e3c;color:white;" onclick="openPrintListModal()">
-                            <span class="material-icons">checklist</span>
+                            <span class="mi mi-checklist"></span>
                             <span>Print List</span>
                         </button>
                     </div>
@@ -1040,7 +1040,7 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
                                     <img src="<?php echo htmlspecialchars($student['photo']); ?>" alt="Student Photo" class="table-student-photo">
                                 <?php else: ?>
                                     <div class="table-photo-placeholder">
-                                        <span class="material-icons">person</span>
+                                        <span class="mi mi-person"></span>
                                     </div>
                                 <?php endif; ?>
                             </td>
@@ -1084,29 +1084,29 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
                             <td class="actions-cell">
                                 <div class="table-actions-menu">
                                     <button onclick="viewStudent(<?php echo $student['id']; ?>)" class="action-btn view-btn" title="View Details">
-                                        <span class="material-icons">visibility</span>
+                                        <span class="mi mi-visibility"></span>
                                     </button>
                                     <button onclick="editStudent(<?php echo $student['id']; ?>)" class="action-btn edit-btn" title="Edit Student">
-                                        <span class="material-icons">edit</span>
+                                        <span class="mi mi-edit"></span>
                                     </button>
                                     <?php if ($status_filter === 'active'): ?>
                                     <button onclick="openTransferModal(<?php echo $student['id']; ?>); document.getElementById('moreActionsStudentId').dataset.studentName='<?php echo htmlspecialchars($student['first_name'].' '.$student['last_name'], ENT_QUOTES); ?>';"
                                             class="action-btn" title="Transfer Student"
                                             style="background:#fff3e0; color:#e65100;">
-                                        <span class="material-icons">swap_horiz</span>
+                                        <span class="mi mi-swap_horiz"></span>
                                     </button>
                                     <?php else: ?>
                                     <button onclick="openStatusChange(<?php echo $student['id']; ?>, '<?php echo htmlspecialchars($student['first_name'].' '.$student['last_name'], ENT_QUOTES); ?>', 'active')"
                                             class="action-btn" title="Set Active"
                                             style="background:#e8f5e9; color:#2e7d32;">
-                                        <span class="material-icons">check_circle</span>
+                                        <span class="mi mi-check_circle"></span>
                                     </button>
                                     <?php endif; ?>
                                     <button onclick="deleteStudent(<?php echo $student['id']; ?>, '<?php echo htmlspecialchars($student['first_name'] . ' ' . $student['last_name']); ?>')" class="action-btn delete-btn" title="Delete Student">
-                                        <span class="material-icons">delete</span>
+                                        <span class="mi mi-delete"></span>
                                     </button>
                                     <button onclick="showMoreActions(<?php echo $student['id']; ?>, '<?php echo htmlspecialchars($student['first_name'].' '.$student['last_name'], ENT_QUOTES); ?>')" class="action-btn more-btn" title="More Actions">
-                                        <span class="material-icons">more_vert</span>
+                                        <span class="mi mi-more_vert"></span>
                                     </button>
                                 </div>
                             </td>
@@ -1152,11 +1152,11 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
                 </select>
                 <input type="date" id="attendance_date" value="<?php echo date('Y-m-d'); ?>" style="padding: 8px 12px; border: 1px solid #dadce0; border-radius: 4px;">
                 <button onclick="markAllPresent()" class="material-btn outlined">
-                    <span class="material-icons">done_all</span>
+                    <span class="mi mi-done_all"></span>
                     <span>Mark All Present</span>
                 </button>
                 <button onclick="saveAllAttendance()" class="material-btn" style="background: #2e7d32; color: white;">
-                    <span class="material-icons">save</span>
+                    <span class="mi mi-save"></span>
                     <span>Save All</span>
                 </button>
             </div>
@@ -1183,7 +1183,7 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
                     </div>
                 </div>
                 <button onclick="exportAttendance()" class="material-btn outlined" style="font-size: 13px;">
-                    <span class="material-icons" style="font-size: 18px;">download</span>
+                    <span class="mi mi-download" style="font-size: 18px;"></span>
                     <span>Export</span>
                 </button>
             </div>
@@ -1233,7 +1233,7 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
             <h3 style="margin: 0; font-size: 18px; font-weight: 500;">Disciplinary Records</h3>
             <button onclick="openAddIncidentModal()" class="material-btn" style="background: #d32f2f; color: white;">
-                <span class="material-icons">add</span>
+                <span class="mi mi-add"></span>
                 <span>Record Incident</span>
             </button>
         </div>
@@ -1255,7 +1255,7 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
                     <?php if (empty($disciplinary_records)): ?>
                     <tr>
                         <td colspan="7" style="text-align: center; padding: 40px; color: #9aa0a6;">
-                            <span class="material-icons" style="font-size: 48px; display: block; margin-bottom: 8px; opacity: 0.3;">gavel</span>
+                            <span class="mi mi-gavel" style="font-size: 48px; display: block; margin-bottom: 8px; opacity: 0.3;"></span>
                             No disciplinary records found
                         </td>
                     </tr>
@@ -1265,7 +1265,7 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
                             <td><?php echo date('M d, Y', strtotime($record['incident_date'])); ?></td>
                             <td>
                                 <div style="display: flex; align-items: center; gap: 8px;">
-                                    <span class="material-icons" style="color: #5f6368; font-size: 20px;">person</span>
+                                    <span class="mi mi-person" style="color: #5f6368; font-size: 20px;"></span>
                                     <div>
                                         <div style="font-weight: 500;"><?php echo htmlspecialchars($record['first_name'] . ' ' . $record['last_name']); ?></div>
                                         <div style="font-size: 12px; color: #5f6368;"><?php echo htmlspecialchars($record['admission_number']); ?></div>
@@ -1304,13 +1304,13 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
                             <td>
                                 <div style="display: flex; gap: 8px;">
                                     <button onclick="viewIncidentDetails(<?php echo $record['id']; ?>)" class="action-btn view-btn" title="View Details">
-                                        <span class="material-icons">visibility</span>
+                                        <span class="mi mi-visibility"></span>
                                     </button>
                                     <button onclick="editIncident(<?php echo $record['id']; ?>)" class="action-btn edit-btn" title="Edit">
-                                        <span class="material-icons">edit</span>
+                                        <span class="mi mi-edit"></span>
                                     </button>
                                     <button onclick="deleteIncident(<?php echo $record['id']; ?>)" class="action-btn delete-btn" title="Delete">
-                                        <span class="material-icons">delete</span>
+                                        <span class="mi mi-delete"></span>
                                     </button>
                                 </div>
                             </td>
@@ -1327,7 +1327,7 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
             <h3 style="margin: 0; font-size: 18px; font-weight: 500;">Document Management</h3>
             <button onclick="openUploadDocumentModal()" class="material-btn" style="background: #1976d2; color: white;">
-                <span class="material-icons">upload_file</span>
+                <span class="mi mi-upload_file"></span>
                 <span>Upload Document</span>
             </button>
         </div>
@@ -1348,7 +1348,7 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
                     <?php if (empty($documents)): ?>
                     <tr>
                         <td colspan="6" style="text-align: center; padding: 40px; color: #9aa0a6;">
-                            <span class="material-icons" style="font-size: 48px; display: block; margin-bottom: 8px; opacity: 0.3;">folder_open</span>
+                            <span class="mi mi-folder_open" style="font-size: 48px; display: block; margin-bottom: 8px; opacity: 0.3;"></span>
                             No documents uploaded yet
                         </td>
                     </tr>
@@ -1357,7 +1357,7 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
                         <tr>
                             <td>
                                 <div style="display: flex; align-items: center; gap: 8px;">
-                                    <span class="material-icons" style="color: #5f6368; font-size: 20px;">person</span>
+                                    <span class="mi mi-person" style="color: #5f6368; font-size: 20px;"></span>
                                     <div>
                                         <div style="font-weight: 500;"><?php echo htmlspecialchars($doc['first_name'] . ' ' . $doc['last_name']); ?></div>
                                         <div style="font-size: 12px; color: #5f6368;"><?php echo htmlspecialchars($doc['admission_number']); ?></div>
@@ -1371,7 +1371,7 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
                             </td>
                             <td>
                                 <div style="display: flex; align-items: center; gap: 8px;">
-                                    <span class="material-icons" style="color: #5f6368; font-size: 20px;">description</span>
+                                    <span class="mi mi-description" style="color: #5f6368; font-size: 20px;"></span>
                                     <?php echo htmlspecialchars($doc['document_name']); ?>
                                 </div>
                             </td>
@@ -1380,13 +1380,13 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
                             <td>
                                 <div style="display: flex; gap: 8px;">
                                     <a href="<?php echo htmlspecialchars($doc['file_path']); ?>" target="_blank" class="action-btn view-btn" title="View Document">
-                                        <span class="material-icons">visibility</span>
+                                        <span class="mi mi-visibility"></span>
                                     </a>
                                     <a href="<?php echo htmlspecialchars($doc['file_path']); ?>" download class="action-btn" title="Download" style="background: #1976d2; color: white;">
-                                        <span class="material-icons">download</span>
+                                        <span class="mi mi-download"></span>
                                     </a>
                                     <button onclick="deleteDocument(<?php echo $doc['id']; ?>)" class="action-btn delete-btn" title="Delete">
-                                        <span class="material-icons">delete</span>
+                                        <span class="mi mi-delete"></span>
                                     </button>
                                 </div>
                             </td>
@@ -1405,7 +1405,7 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
         <div class="modal-header">
             <h3 class="modal-title">Add New Student & Parent</h3>
             <button onclick="closeAddStudentModal()" class="close-btn">
-                <span class="material-icons">close</span>
+                <span class="mi mi-close"></span>
             </button>
         </div>
         
@@ -1415,19 +1415,19 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
             <!-- Student Photo Section -->
             <div class="form-section">
                 <h4 class="form-section-title">
-                    <span class="material-icons">photo_camera</span>
+                    <span class="mi mi-photo_camera"></span>
                     Student Photo
                 </h4>
                 <div class="photo-upload-section">
                     <div id="photoPreview" class="photo-placeholder">
-                        <span class="material-icons">person</span>
+                        <span class="mi mi-person"></span>
                     </div>
                     <div class="upload-info">
                         <h4>Upload Student Photo</h4>
                         <p>Choose a clear photo for the student's profile and ID card. Max size: 2MB. Formats: JPG, PNG, GIF</p>
                         <input type="file" name="photo" id="photoInput" class="file-input" accept="image/*" onchange="previewPhoto(this)">
                         <button type="button" onclick="document.getElementById('photoInput').click()" class="upload-btn">
-                            <span class="material-icons">upload</span>
+                            <span class="mi mi-upload"></span>
                             Choose Photo
                         </button>
                     </div>
@@ -1437,7 +1437,7 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
             <!-- Student Information Section -->
             <div class="form-section">
                 <h4 class="form-section-title">
-                    <span class="material-icons">person</span>
+                    <span class="mi mi-person"></span>
                     Student Information
                 </h4>
                 
@@ -1572,7 +1572,7 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
             <!-- Parent Information Section -->
             <div class="form-section">
                 <h4 class="form-section-title">
-                    <span class="material-icons">family_restroom</span>
+                    <span class="mi mi-family_restroom"></span>
                     Parent/Guardian Information
                 </h4>
                 
@@ -1626,7 +1626,7 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
             <!-- Documents Section -->
             <div class="form-section">
                 <h4 class="form-section-title">
-                    <span class="material-icons">folder</span>
+                    <span class="mi mi-folder"></span>
                     Documents
                 </h4>
                 
@@ -1635,7 +1635,7 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
                 </div>
                 
                 <button type="button" onclick="addDocumentField()" class="material-btn outlined" style="width: 100%; margin-top: 12px;">
-                    <span class="material-icons">add</span>
+                    <span class="mi mi-add"></span>
                     <span>Add Document</span>
                 </button>
                 
@@ -1649,7 +1649,7 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
                     Cancel
                 </button>
                 <button type="submit" class="material-btn" style="background: #1976d2; color: white;">
-                    <span class="material-icons">save</span>
+                    <span class="mi mi-save"></span>
                     <span>Add Student & Parent</span>
                 </button>
             </div>
@@ -1663,7 +1663,7 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
         <div class="modal-header">
             <h3 class="modal-title">Student Actions</h3>
             <button onclick="closeMoreActionsModal()" class="close-btn">
-                <span class="material-icons">close</span>
+                <span class="mi mi-close"></span>
             </button>
         </div>
         
@@ -1671,59 +1671,59 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
         
         <div class="actions-list">
             <button class="action-list-item" onclick="performAction('academic_records')">
-                <span class="material-icons">school</span>
+                <span class="mi mi-school"></span>
                 <div class="action-content">
                     <div class="action-title">View Academic Records</div>
                     <div class="action-subtitle">Exam results and performance</div>
                 </div>
-                <span class="material-icons">chevron_right</span>
+                <span class="mi mi-chevron_right"></span>
             </button>
             
             <button class="action-list-item" onclick="performAction('attendance')">
-                <span class="material-icons">how_to_reg</span>
+                <span class="mi mi-how_to_reg"></span>
                 <div class="action-content">
                     <div class="action-title">View Attendance</div>
                     <div class="action-subtitle">Daily attendance records</div>
                 </div>
-                <span class="material-icons">chevron_right</span>
+                <span class="mi mi-chevron_right"></span>
             </button>
             
             <button class="action-list-item" onclick="performAction('fee_status')">
-                <span class="material-icons">account_balance_wallet</span>
+                <span class="mi mi-account_balance_wallet"></span>
                 <div class="action-content">
                     <div class="action-title">View Fee Status</div>
                     <div class="action-subtitle">Payment history and dues</div>
                 </div>
-                <span class="material-icons">chevron_right</span>
+                <span class="mi mi-chevron_right"></span>
             </button>
             
             <button class="action-list-item" onclick="performAction('send_message')">
-                <span class="material-icons">message</span>
+                <span class="mi mi-message"></span>
                 <div class="action-content">
                     <div class="action-title">Send Message to Parents</div>
                     <div class="action-subtitle">SMS or email notification</div>
                 </div>
-                <span class="material-icons">chevron_right</span>
+                <span class="mi mi-chevron_right"></span>
             </button>
             
             <div class="actions-divider"></div>
             
             <button class="action-list-item warning" onclick="performAction('transfer')">
-                <span class="material-icons">swap_horiz</span>
+                <span class="mi mi-swap_horiz"></span>
                 <div class="action-content">
                     <div class="action-title">Transfer Student</div>
                     <div class="action-subtitle">Move to different class/school</div>
                 </div>
-                <span class="material-icons">chevron_right</span>
+                <span class="mi mi-chevron_right"></span>
             </button>
             
             <button class="action-list-item danger" onclick="performAction('archive')">
-                <span class="material-icons">archive</span>
+                <span class="mi mi-archive"></span>
                 <div class="action-content">
                     <div class="action-title">Archive Student</div>
                     <div class="action-subtitle">Remove from active list</div>
                 </div>
-                <span class="material-icons">chevron_right</span>
+                <span class="mi mi-chevron_right"></span>
             </button>
         </div>
         
@@ -1740,11 +1740,11 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
     <div class="modal-content" style="max-width: 480px;">
         <div class="modal-header" style="background: #fff3e0; border-bottom: 1px solid #ffe0b2;">
             <h3 class="modal-title" style="color: #e65100; display:flex; align-items:center; gap:8px;">
-                <span class="material-icons">swap_horiz</span>
+                <span class="mi mi-swap_horiz"></span>
                 Transfer Student
             </h3>
             <button onclick="closeTransferModal()" class="close-btn">
-                <span class="material-icons">close</span>
+                <span class="mi mi-close"></span>
             </button>
         </div>
 
@@ -1791,7 +1791,7 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
                     </button>
                     <button type="submit"
                             style="padding: 10px 20px; background: #f57c00; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; font-weight: 500; display:flex; align-items:center; gap:6px;">
-                        <span class="material-icons" style="font-size:18px;">swap_horiz</span>
+                        <span class="mi mi-swap_horiz" style="font-size:18px;"></span>
                         Confirm Transfer
                     </button>
                 </div>
@@ -1806,7 +1806,7 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
         <div class="modal-header">
             <h3 class="modal-title" id="statusChangeTitle">Change Student Status</h3>
             <button onclick="document.getElementById('statusChangeModal').classList.remove('show')" class="close-btn">
-                <span class="material-icons">close</span>
+                <span class="mi mi-close"></span>
             </button>
         </div>
         <form method="POST">
@@ -1823,7 +1823,7 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
                     </button>
                     <button type="submit" id="statusChangeBtn"
                             style="padding: 10px 20px; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; font-weight: 500; display:flex; align-items:center; gap:6px;">
-                        <span class="material-icons" id="statusChangeBtnIcon" style="font-size:18px;">check_circle</span>
+                        <span class="mi mi-check_circle" id="statusChangeBtnIcon" style="font-size:18px;"></span>
                         <span id="statusChangeBtnLabel">Confirm</span>
                     </button>
                 </div>
@@ -1835,11 +1835,11 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
 <!-- Notification Snackbar -->
 <div id="notificationSnackbar" class="snackbar">
     <div class="snackbar-content">
-        <span class="snackbar-icon material-icons">info</span>
+        <span class="snackbar-icon mi mi-info"></span>
         <span class="snackbar-message">Action completed successfully</span>
     </div>
     <button class="snackbar-close" onclick="closeNotification()">
-        <span class="material-icons">close</span>
+        <span class="mi mi-close"></span>
     </button>
 </div>
 
@@ -1955,7 +1955,7 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
     border: 1px solid #dadce0;
     border-radius: 4px;
     font-size: 14px;
-    font-family: 'Roboto', sans-serif;
+    font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;
     transition: border-color 0.2s;
     background: white;
 }
@@ -1982,7 +1982,7 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
     background: #f5f5f5;
 }
 
-.clear-search .material-icons {
+.clear-search .mi {
     font-size: 18px;
 }
 
@@ -1997,7 +1997,7 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
     border: 1px solid #dadce0;
     border-radius: 4px;
     font-size: 14px;
-    font-family: 'Roboto', sans-serif;
+    font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;
     background: white;
     cursor: pointer;
     transition: border-color 0.2s;
@@ -2182,7 +2182,7 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
     background: #f0f0f0;
 }
 
-.action-btn .material-icons {
+.action-btn .mi {
     font-size: 18px;
 }
 
@@ -2270,7 +2270,7 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
         height: 28px;
     }
     
-    .action-btn .material-icons {
+    .action-btn .mi {
         font-size: 16px;
     }
 }
@@ -2315,16 +2315,16 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
     background: #ffebee;
 }
 
-.action-list-item .material-icons:first-child {
+.action-list-item .mi:first-child {
     color: #5f6368;
     font-size: 20px;
 }
 
-.action-list-item.warning .material-icons:first-child {
+.action-list-item.warning .mi:first-child {
     color: #f57c00;
 }
 
-.action-list-item.danger .material-icons:first-child {
+.action-list-item.danger .mi:first-child {
     color: #d32f2f;
 }
 
@@ -2352,7 +2352,7 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
     color: #5f6368;
 }
 
-.action-list-item .material-icons:last-child {
+.action-list-item .mi:last-child {
     color: #9aa0a6;
     font-size: 18px;
 }
@@ -2434,7 +2434,7 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
     background: rgba(255, 255, 255, 0.1);
 }
 
-.snackbar-close .material-icons {
+.snackbar-close .mi {
     font-size: 18px;
 }
 
@@ -2600,7 +2600,7 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
     border: 1px solid #dadce0;
     border-radius: 4px;
     font-size: 14px;
-    font-family: 'Roboto', sans-serif;
+    font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;
     transition: border-color 0.2s;
     box-sizing: border-box;
 }
@@ -2759,7 +2759,7 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
     border-left: 4px solid #f44336;
 }
 
-.material-alert .material-icons {
+.material-alert .mi {
     margin-right: 12px;
     font-size: 20px;
 }
@@ -2770,7 +2770,7 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
     color: #5f6368;
 }
 
-.empty-state .material-icons {
+.empty-state .mi {
     font-size: 64px;
     color: #e0e0e0;
     margin-bottom: 16px;
@@ -2788,7 +2788,7 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
     align-items: center;
     gap: 8px;
     text-decoration: none;
-    font-family: 'Roboto', sans-serif;
+    font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;
 }
 
 .material-btn:hover {
@@ -2882,7 +2882,7 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
         <div class="modal-header">
             <h3 class="modal-title" id="incidentModalTitle">Record Disciplinary Incident</h3>
             <button onclick="closeIncidentModal()" class="close-btn">
-                <span class="material-icons">close</span>
+                <span class="mi mi-close"></span>
             </button>
         </div>
         
@@ -2965,7 +2965,7 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
             <div class="modal-footer">
                 <button type="button" onclick="closeIncidentModal()" class="material-btn outlined">Cancel</button>
                 <button type="submit" class="material-btn" style="background: #d32f2f; color: white;">
-                    <span class="material-icons">save</span>
+                    <span class="mi mi-save"></span>
                     <span>Save Record</span>
                 </button>
             </div>
@@ -2979,7 +2979,7 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
         <div class="modal-header">
             <h3 class="modal-title">Incident Details</h3>
             <button onclick="closeViewIncidentModal()" class="close-btn">
-                <span class="material-icons">close</span>
+                <span class="mi mi-close"></span>
             </button>
         </div>
         
@@ -2999,7 +2999,7 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
         <div class="modal-header">
             <h3 class="modal-title">Upload Student Document</h3>
             <button onclick="closeUploadDocumentModal()" class="close-btn">
-                <span class="material-icons">close</span>
+                <span class="mi mi-close"></span>
             </button>
         </div>
         
@@ -3049,7 +3049,7 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
             <div class="modal-footer">
                 <button type="button" onclick="closeUploadDocumentModal()" class="material-btn outlined">Cancel</button>
                 <button type="submit" class="material-btn" style="background: #1976d2; color: white;">
-                    <span class="material-icons">upload</span>
+                    <span class="mi mi-upload"></span>
                     <span>Upload Document</span>
                 </button>
             </div>
@@ -3063,14 +3063,14 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
         <div class="modal-header">
             <h3 class="modal-title">Import Students</h3>
             <button onclick="closeImportStudentsModal()" class="close-btn">
-                <span class="material-icons">close</span>
+                <span class="mi mi-close"></span>
             </button>
         </div>
         
         <form id="importStudentsForm" method="POST" enctype="multipart/form-data" action="import_students.php">
             <div style="background: #e3f2fd; padding: 16px; border-radius: 8px; margin-bottom: 24px; border-left: 4px solid #1976d2;">
                 <div style="display: flex; align-items: start; gap: 12px;">
-                    <span class="material-icons" style="color: #1976d2; font-size: 24px;">info</span>
+                    <span class="mi mi-info" style="color: #1976d2; font-size: 24px;"></span>
                     <div style="font-size: 14px; color: #1565c0;">
                         <strong style="display: block; margin-bottom: 8px; font-size: 15px;">Import Instructions:</strong>
                         <ul style="margin: 0; padding-left: 20px; line-height: 1.8;">
@@ -3085,23 +3085,23 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
             
             <div class="form-group" style="margin-bottom: 24px;">
                 <label style="display: block; font-size: 14px; font-weight: 500; color: #202124; margin-bottom: 12px;">
-                    <span class="material-icons" style="vertical-align: middle; font-size: 20px; margin-right: 4px;">download</span>
+                    <span class="mi mi-download" style="vertical-align: middle; font-size: 20px; margin-right: 4px;"></span>
                     Step 1: Download Template
                 </label>
                 <a href="sample_students_import.csv" download class="material-btn outlined" style="display: inline-flex; text-decoration: none; width: 100%; justify-content: center; padding: 12px;">
-                    <span class="material-icons">file_download</span>
+                    <span class="mi mi-file_download"></span>
                     <span>Download Sample CSV Template</span>
                 </a>
             </div>
             
             <div class="form-group" style="margin-bottom: 24px;">
                 <label for="import_file" style="display: block; font-size: 14px; font-weight: 500; color: #202124; margin-bottom: 12px;">
-                    <span class="material-icons" style="vertical-align: middle; font-size: 20px; margin-right: 4px;">upload_file</span>
+                    <span class="mi mi-upload_file" style="vertical-align: middle; font-size: 20px; margin-right: 4px;"></span>
                     Step 2: Upload Completed CSV File *
                 </label>
                 <input type="file" name="import_file" id="import_file" required accept=".csv" style="width: 100%; padding: 12px; border: 2px dashed #dadce0; border-radius: 8px; background: #f8f9fa; cursor: pointer; font-size: 14px;">
                 <small style="color: #5f6368; font-size: 12px; display: block; margin-top: 8px;">
-                    <span class="material-icons" style="font-size: 14px; vertical-align: middle;">info</span>
+                    <span class="mi mi-info" style="font-size: 14px; vertical-align: middle;"></span>
                     Only CSV files are accepted. Max size: 2MB
                 </small>
             </div>
@@ -3115,11 +3115,11 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
             
             <div class="modal-footer">
                 <button type="button" onclick="closeImportStudentsModal()" class="material-btn outlined">
-                    <span class="material-icons">close</span>
+                    <span class="mi mi-close"></span>
                     <span>Cancel</span>
                 </button>
                 <button type="submit" class="material-btn" style="background: #2e7d32; color: white;">
-                    <span class="material-icons">upload</span>
+                    <span class="mi mi-upload"></span>
                     <span>Import Students</span>
                 </button>
             </div>
@@ -3187,7 +3187,7 @@ function openAddStudentModal() {
         
         // Reset photo preview
         const photoPreview = document.getElementById('photoPreview');
-        photoPreview.innerHTML = '<span class="material-icons">person</span>';
+        photoPreview.innerHTML = '<span class="mi mi-person"></span>';
         photoPreview.className = 'photo-placeholder';
         
         // Hide boarding fields initially
@@ -3218,7 +3218,7 @@ function previewPhoto(input) {
         
         reader.readAsDataURL(input.files[0]);
     } else {
-        preview.innerHTML = '<span class="material-icons">person</span>';
+        preview.innerHTML = '<span class="mi mi-person"></span>';
         preview.className = 'photo-placeholder';
     }
 }
@@ -3263,7 +3263,7 @@ function addDocumentField() {
                 </div>
                 <div class="form-group" style="flex: 0 0 auto; display: flex; align-items: flex-end;">
                     <button type="button" onclick="removeDocumentField(${documentCounter})" class="material-btn danger" style="padding: 10px; min-width: auto;">
-                        <span class="material-icons">delete</span>
+                        <span class="mi mi-delete"></span>
                     </button>
                 </div>
             </div>
@@ -3450,7 +3450,7 @@ function createRegisterModal() {
             <div class="modal-header">
                 <h3 class="modal-title">Print Class Register</h3>
                 <button onclick="closeRegisterModal()" class="close-btn">
-                    <span class="material-icons">close</span>
+                    <span class="mi mi-close"></span>
                 </button>
             </div>
             
@@ -3483,7 +3483,7 @@ function createRegisterModal() {
                     Cancel
                 </button>
                 <button type="button" onclick="generateRegister()" class="material-btn" style="background: #1976d2; color: white;">
-                    <span class="material-icons">print</span>
+                    <span class="mi mi-print"></span>
                     <span>Generate Register</span>
                 </button>
             </div>
@@ -4440,13 +4440,13 @@ function buildPrintListModal() {
         '<div class="modal-content" style="max-width:580px;max-height:92vh;overflow-y:auto;border-radius:8px;">' +
         '<div class="modal-header" style="background:#388e3c;border-radius:8px 8px 0 0;">' +
         '<h3 class="modal-title" style="color:white;display:flex;align-items:center;gap:8px;font-size:16px;">' +
-        '<span class="material-icons">checklist</span> Print Student List</h3>' +
+        '<span class="mi mi-checklist"></span> Print Student List</h3>' +
         '<button onclick="closePrintListModal()" class="close-btn" style="color:white;background:none;border:none;cursor:pointer;">' +
-        '<span class="material-icons">close</span></button></div>' +
+        '<span class="mi mi-close"></span></button></div>' +
         '<div style="padding:20px 24px 0;">' +
         '<div style="margin-bottom:16px;">' +
         '<label style="display:block;font-size:13px;font-weight:600;color:#333;margin-bottom:6px;">' +
-        '<span class="material-icons" style="font-size:15px;vertical-align:middle;margin-right:4px;">filter_list</span>' +
+        '<span class="mi mi-filter_list" style="font-size:15px;vertical-align:middle;margin-right:4px;"></span>' +
         'Filter by Grade / Stream</label>' +
         '<select id="plGradeFilter" style="width:100%;padding:10px 12px;border:1px solid #dadce0;border-radius:4px;font-size:13px;color:#333;">' +
         gradeOptions + '</select>' +
@@ -4455,17 +4455,17 @@ function buildPrintListModal() {
         '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">' +
         '<span style="font-size:13px;font-weight:600;color:#333;">Select Columns to Include</span>' +
         '<div style="display:flex;gap:8px;">' +
-        '<button onclick="plSelectAll(true)" style="font-size:11px;padding:4px 10px;background:#e8f5e9;color:#2e7d32;border:1px solid #a5d6a7;border-radius:4px;cursor:pointer;">✓ All</button>' +
-        '<button onclick="plSelectAll(false)" style="font-size:11px;padding:4px 10px;background:#fafafa;color:#666;border:1px solid #ccc;border-radius:4px;cursor:pointer;">✗ None</button>' +
+        '<button onclick="plSelectAll(true)" style="font-size:11px;padding:4px 10px;background:#e8f5e9;color:#2e7d32;border:1px solid #a5d6a7;border-radius:4px;cursor:pointer;">All</button>' +
+        '<button onclick="plSelectAll(false)" style="font-size:11px;padding:4px 10px;background:#fafafa;color:#666;border:1px solid #ccc;border-radius:4px;cursor:pointer;">None</button>' +
         '</div></div>' +
         '<div style="display:grid;grid-template-columns:1fr 1fr;border:1px solid #e0e0e0;border-radius:6px;overflow:hidden;gap:1px;background:#e0e0e0;">' +
         checkboxRows + '</div></div>' +
         '<div style="padding:16px 24px 20px;display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;border-top:1px solid #e0e0e0;margin-top:16px;">' +
         '<button onclick="closePrintListModal()" style="padding:10px 16px;background:white;color:#555;border:1px solid #ccc;border-radius:4px;cursor:pointer;font-size:13px;margin-right:auto;">Cancel</button>' +
         '<button onclick="executePrintList(\'excel\')" style="padding:10px 18px;background:white;color:#1976d2;border:1px solid #1976d2;border-radius:4px;cursor:pointer;font-size:13px;font-weight:500;display:flex;align-items:center;gap:6px;">' +
-        '<span class="material-icons" style="font-size:18px;">download</span> Export Excel</button>' +
+        '<span class="mi mi-download" style="font-size:18px;"></span> Export Excel</button>' +
         '<button onclick="executePrintList(\'print\')" style="padding:10px 18px;background:#388e3c;color:white;border:none;border-radius:4px;cursor:pointer;font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px;">' +
-        '<span class="material-icons" style="font-size:18px;">print</span> Print</button>' +
+        '<span class="mi mi-print" style="font-size:18px;"></span> Print</button>' +
         '</div></div>';
 
     modal.addEventListener('click', function(e) { if (e.target === modal) closePrintListModal(); });

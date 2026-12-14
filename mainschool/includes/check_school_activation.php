@@ -75,11 +75,10 @@ function requireActiveSchool() {
         <html>
         <head>
             <title>System Deactivated</title>
-            <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-            <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+            <link href="assets/css/icons.css?v=1" rel="stylesheet">
             <style>
                 body {
-                    font-family: 'Roboto', sans-serif;
+                    font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;
                     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
                     display: flex;
                     align-items: center;
@@ -121,7 +120,7 @@ function requireActiveSchool() {
                     0%, 100% { transform: scale(1); }
                     50% { transform: scale(1.05); }
                 }
-                .icon .material-icons {
+                .icon .mi {
                     font-size: 72px;
                     color: #f44336;
                 }
@@ -155,7 +154,7 @@ function requireActiveSchool() {
         <body>
             <div class="deactivation-card">
                 <div class="icon">
-                    <span class="material-icons">block</span>
+                    <span class="mi mi-block"></span>
                 </div>
                 <h1>System Deactivated</h1>
                 <p>

@@ -123,7 +123,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $db->prepare("UPDATE school_settings SET last_backup_date = CURDATE() WHERE id = 1")->execute();
 
                 $size_kb = number_format(filesize($filepath) / 1024, 1);
-                $msg      = "✅ Backup created: <strong>{$filename}</strong> ({$size_kb} KB)";
+                $msg      = "Backup created: <strong>{$filename}</strong> ({$size_kb} KB)";
                 $msg_type = 'success';
             } else {
                 // ── Pure-PHP fallback backup (no mysqldump needed) ───────────
@@ -170,7 +170,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if (file_exists($filepath) && filesize($filepath) > 100) {
                     $db->prepare("UPDATE school_settings SET last_backup_date = CURDATE() WHERE id = 1")->execute();
                     $size_kb  = number_format(filesize($filepath) / 1024, 1);
-                    $msg      = "✅ Backup created (PHP method): <strong>{$filename}</strong> ({$size_kb} KB)<br><small style='color:#555;'>Note: mysqldump was not found — used PHP backup instead. All table data was exported successfully.</small>";
+                    $msg      = "Backup created (PHP method): <strong>{$filename}</strong> ({$size_kb} KB)<br><small style='color:#555;'>Note: mysqldump was not found — used PHP backup instead. All table data was exported successfully.</small>";
                     $msg_type = 'success';
                 } else {
                     throw new Exception("Backup failed: could not write the backup file.");
@@ -211,7 +211,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             if ($result['success']) {
                 deductSchoolSMSCredit($db);
-                $msg      = "✅ Test SMS sent successfully to {$phone}.";
+                $msg      = "Test SMS sent successfully to {$phone}.";
                 $msg_type = 'success';
             } else {
                 throw new Exception($result['error'] ?? 'SMS send failed');
@@ -290,7 +290,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'uploa
 
             if (move_uploaded_file($tmp, $dest)) {
                 $size_kb  = number_format(filesize($dest) / 1024, 1);
-                $msg      = "✅ Backup uploaded successfully: <strong>{$save_name}</strong> ({$size_kb} KB). You can now restore it from the list below.";
+                $msg      = "Backup uploaded successfully: <strong>{$save_name}</strong> ({$size_kb} KB). You can now restore it from the list below.";
                 $msg_type = 'success';
             } else {
                 $msg = "Failed to save the uploaded file. Check folder permissions.";
@@ -388,7 +388,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'resto
             }
 
             if ($restore_ok) {
-                $msg      = "✅ Database restored successfully from: <strong>{$fn}</strong>";
+                $msg      = "Database restored successfully from: <strong>{$fn}</strong>";
                 $msg_type = 'success';
             } else {
                 throw new Exception("Restore failed. Please try again or restore manually via phpMyAdmin.");
@@ -420,7 +420,7 @@ include 'includes/header.php';
 .fg label { display: block; font-size: 12px; font-weight: 600; color: #5f6368; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 6px; }
 .fc {
     width: 100%; padding: 11px 14px; border: 1px solid #dadce0;
-    border-radius: 4px; font-size: 14px; font-family: 'Roboto', sans-serif;
+    border-radius: 4px; font-size: 14px; font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;
     background: #fafafa; box-sizing: border-box; transition: border-color .2s;
 }
 .fc:focus { outline: none; border-color: #1976d2; background: white; box-shadow: 0 0 0 3px rgba(25,118,210,.1); }
@@ -444,7 +444,7 @@ include 'includes/header.php';
 .toggle-label { font-size: 14px; color: #202124; }
 
 /* Buttons */
-.btn { padding: 11px 22px; border: none; border-radius: 4px; font-size: 14px; font-weight: 500; font-family: 'Roboto', sans-serif; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; transition: all .2s; text-decoration: none; }
+.btn { padding: 11px 22px; border: none; border-radius: 4px; font-size: 14px; font-weight: 500; font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; transition: all .2s; text-decoration: none; }
 .btn-green  { background: #2e7d32; color: white; }
 .btn-green:hover  { background: #1b5e20; box-shadow: 0 2px 8px rgba(0,0,0,.2); }
 .btn-blue   { background: #1976d2; color: white; }
@@ -778,7 +778,7 @@ function handleDrop(e) {
 
 // ── Restore & Delete ─────────────────────────────────────────────────────────
 function restoreBackup(fn) {
-    if (!confirm('⚠️  Restore from "' + fn + '"?\n\nThis will REPLACE all current data with the backup.\nThis action cannot be undone!\n\nClick OK to continue.')) return;
+    if (!confirm('Restore from "' + fn + '"?\n\nThis will REPLACE all current data with the backup.\nThis action cannot be undone!\n\nClick OK to continue.')) return;
     if (!confirm('Final confirmation — proceed with restore?')) return;
     document.getElementById('restoreFilename').value = fn;
     document.getElementById('restoreForm').submit();

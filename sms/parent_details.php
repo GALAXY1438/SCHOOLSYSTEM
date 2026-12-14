@@ -121,7 +121,7 @@ include 'includes/header.php';
     color: #1976d2;
 }
 
-.parent-avatar .material-icons {
+.parent-avatar .mi {
     font-size: 32px;
 }
 
@@ -280,7 +280,7 @@ include 'includes/header.php';
     text-decoration: none;
 }
 
-.btn-sm .material-icons {
+.btn-sm .mi {
     font-size: 18px;
 }
 
@@ -308,7 +308,7 @@ include 'includes/header.php';
     color: #1976d2;
 }
 
-.type-badge .material-icons {
+.type-badge .mi {
     font-size: 14px;
 }
 
@@ -367,7 +367,7 @@ include 'includes/header.php';
     margin-right: 12px !important;
 }
 .back-btn:hover { background: var(--mono-hover) !important; }
-.back-btn .material-icons { font-size: 16px !important; }
+.back-btn .mi { font-size: 16px !important; }
 .page-header h1 { font-size: 20px !important; font-weight: 600 !important; color: var(--mono-text) !important; }
 .page-header p { font-size: 12.5px !important; color: var(--mono-muted) !important; }
 .profile-card { padding: 16px 18px !important; border-radius: 10px !important; }
@@ -379,7 +379,7 @@ include 'includes/header.php';
     background: var(--mono-surface-2) !important;
     color: var(--mono-muted) !important;
 }
-.parent-avatar .material-icons { font-size: 22px !important; }
+.parent-avatar .mi { font-size: 22px !important; }
 .profile-info h2 { font-size: 20px !important; font-weight: 600 !important; color: var(--mono-text) !important; margin-bottom: 2px !important; }
 .parent-id { font-size: 12.5px !important; color: var(--mono-muted) !important; margin-bottom: 10px !important; }
 .profile-card .profile-header { padding: 0 !important; }
@@ -440,7 +440,7 @@ include 'includes/header.php';
         <div class="header-content">
             <div class="header-left">
                 <a href="parents.php" class="back-btn">
-                    <span class="material-icons">arrow_back</span>
+                    <span class="mi mi-arrow_back"></span>
                 </a>
                 <div>
                     <h1><?php echo htmlspecialchars($parent['full_name']); ?></h1>
@@ -452,11 +452,11 @@ include 'includes/header.php';
             </div>
             <div class="header-actions">
                 <button onclick="window.location.href='parents.php?action=sms&id=<?php echo $parent['id']; ?>'" class="material-btn" style="background: #1976d2; color: white;">
-                    <span class="material-icons">sms</span>
+                    <span class="mi mi-sms"></span>
                     <span>Send SMS</span>
                 </button>
                 <a href="parents.php?action=edit&id=<?php echo $parent['id']; ?>" class="material-btn" style="background: #388e3c; color: white;">
-                    <span class="material-icons">edit</span>
+                    <span class="mi mi-edit"></span>
                     <span>Edit Parent</span>
                 </a>
             </div>
@@ -469,7 +469,7 @@ include 'includes/header.php';
             <div class="profile-card">
                 <div class="profile-header">
                     <div class="parent-avatar">
-                        <span class="material-icons">person</span>
+                        <span class="mi mi-person"></span>
                     </div>
                     <div class="profile-info">
                         <h2><?php echo htmlspecialchars($parent['full_name']); ?></h2>
@@ -619,7 +619,7 @@ include 'includes/header.php';
                                 </td>
                                 <td>
                                     <a href="student_details.php?id=<?php echo $child['id']; ?>" class="btn-sm btn-primary" title="View Student">
-                                        <span class="material-icons">visibility</span>
+                                        <span class="mi mi-visibility"></span>
                                     </a>
                                 </td>
                             </tr>
@@ -649,7 +649,7 @@ include 'includes/header.php';
                             <tr>
                                 <td>
                                     <span class="type-badge type-sms">
-                                        <span class="material-icons">sms</span>
+                                        <span class="mi mi-sms"></span>
                                         <?php echo $comm['type']; ?>
                                     </span>
                                 </td>

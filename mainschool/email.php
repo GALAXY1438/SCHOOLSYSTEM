@@ -218,7 +218,7 @@ include 'includes/header.php';
     border-bottom: 1px solid #e0e0e0;
 }
 
-.page-header .material-icons {
+.page-header .mi {
     font-size: 40px;
     color: #1976d2;
 }
@@ -401,7 +401,7 @@ include 'includes/header.php';
     <?php endif; ?>
     
     <div class="page-header">
-        <span class="material-icons">email</span>
+        <span class="mi mi-email"></span>
         <div>
             <h1>Email Communication</h1>
             <p style="color: #757575; margin: 4px 0 0 0; font-size: 14px;">Send emails to parents and teachers</p>
@@ -412,11 +412,11 @@ include 'includes/header.php';
     <div class="tabs">
         <div class="tabs-wrapper">
             <button class="tab active" onclick="switchTab('compose', event)">
-                <span class="material-icons" style="font-size: 18px; vertical-align: middle; margin-right: 4px;">send</span>
+                <span class="mi mi-send" style="font-size: 18px; vertical-align: middle; margin-right: 4px;"></span>
                 Compose Email
             </button>
             <button class="tab" onclick="switchTab('config', event)">
-                <span class="material-icons" style="font-size: 18px; vertical-align: middle; margin-right: 4px;">settings</span>
+                <span class="mi mi-settings" style="font-size: 18px; vertical-align: middle; margin-right: 4px;"></span>
                 SMTP Configuration
             </button>
         </div>
@@ -425,7 +425,7 @@ include 'includes/header.php';
     <!-- Compose Tab -->
     <div id="compose" class="tab-content active">
         <div class="info-box">
-            <strong>📧 Email Configuration</strong>
+            <strong>Email Configuration</strong>
             <p style="margin: 8px 0 0 0; font-size: 14px;">
                 To enable email sending, configure SMTP settings in the Configuration tab.
                 Emails will be sent from your school's official email address.
@@ -504,7 +504,7 @@ include 'includes/header.php';
             </div>
             
             <button type="submit" class="btn btn-primary">
-                <span class="material-icons">send</span>
+                <span class="mi mi-send"></span>
                 Send Email
             </button>
         </form>
@@ -516,7 +516,7 @@ include 'includes/header.php';
         <h3 style="margin-bottom: 24px; color: #212121; font-weight: 500;">SMTP Email Configuration</h3>
         
         <div class="info-box" style="margin-bottom: 24px;">
-            <strong>📧 SMTP Server Required</strong>
+            <strong>SMTP Server Required</strong>
             <p style="margin: 8px 0 0 0; font-size: 14px;">
                 Configure your SMTP server settings to send emails. You can use:
             </p>
@@ -591,7 +591,7 @@ include 'includes/header.php';
             </div>
             
             <div class="warning-box">
-                <strong style="color: #e65100;">⚠️ Important Security Note</strong>
+                <strong style="color: #e65100;">Important Security Note</strong>
                 <p style="margin: 8px 0 0 0; font-size: 14px; color: #5f6368;">
                     Keep your SMTP credentials secure. Never share them publicly or commit them to version control.
                     For Gmail, use App Passwords instead of your regular password for better security.
@@ -600,7 +600,7 @@ include 'includes/header.php';
             
             <div style="display: flex; gap: 12px;">
                 <button type="submit" class="btn btn-primary">
-                    <span class="material-icons">save</span>
+                    <span class="mi mi-save"></span>
                     Save Configuration
                 </button>
             </div>
@@ -624,7 +624,7 @@ include 'includes/header.php';
                 </div>
                 
                 <button type="submit" class="btn" style="background: #4caf50; color: white; text-transform: uppercase; letter-spacing: 0.5px;">
-                    <span class="material-icons">send</span>
+                    <span class="mi mi-send"></span>
                     Send Test Email
                 </button>
             </form>

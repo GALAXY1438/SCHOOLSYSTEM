@@ -509,7 +509,7 @@ include 'includes/header.php';
     border: 1px solid #dadce0;
     border-radius: 4px;
     font-size: 14px;
-    font-family: 'Roboto', sans-serif;
+    font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;
     transition: border-color 0.2s;
     box-sizing: border-box;
 }
@@ -564,7 +564,7 @@ include 'includes/header.php';
     align-items: center;
     gap: 8px;
     text-decoration: none;
-    font-family: 'Roboto', sans-serif;
+    font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;
 }
 
 .material-btn:hover {
@@ -608,7 +608,7 @@ include 'includes/header.php';
     border-left: 4px solid #f44336;
 }
 
-.material-alert .material-icons {
+.material-alert .mi {
     margin-right: 12px;
     font-size: 20px;
 }
@@ -714,7 +714,7 @@ include 'includes/header.php';
 
 <?php if ($message): ?>
 <div class="material-alert <?php echo $message_type; ?>">
-    <span class="material-icons"><?php echo $message_type == 'success' ? 'check_circle' : 'error'; ?></span>
+    <span class="mi <?php echo 'mi-' . ($message_type == 'success' ? 'check_circle' : 'error'); ?>"></span>
     <span><?php echo htmlspecialchars($message); ?></span>
 </div>
 <?php endif; ?>
@@ -726,7 +726,7 @@ include 'includes/header.php';
     </div>
     
     <button onclick="openRechargeModal()" style="display: flex; align-items: center; gap: 8px; padding: 10px 20px; background: linear-gradient(135deg, #f57c00 0%, #e65100 100%); color: white; border: none; border-radius: 4px; font-weight: 500; cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.2); transition: all 0.2s;">
-        <span class="material-icons" style="font-size: 20px;">add_card</span>
+        <span class="mi mi-add_card" style="font-size: 20px;"></span>
         <span>Recharge SMS Credits</span>
     </button>
     
@@ -796,7 +796,7 @@ include 'includes/header.php';
                 <!-- Student Count Preview -->
                 <div id="student-count-preview" style="margin-top: 12px; padding: 12px; background: #f8f9fa; border-radius: 4px; border-left: 4px solid #1976d2; display: none;">
                     <div style="display: flex; align-items: center; gap: 8px; color: #1976d2;">
-                        <span class="material-icons" style="font-size: 18px;">info</span>
+                        <span class="mi mi-info" style="font-size: 18px;"></span>
                         <span id="preview-text">Select grade to see student count</span>
                     </div>
                 </div>
@@ -821,11 +821,11 @@ include 'includes/header.php';
             <div style="display: flex; gap: 12px; margin-top: 24px;">
                 <button type="submit" class="material-btn" style="background: #1976d2; color: white;" 
                         <?php echo (!$sms_settings || empty($sms_settings['api_key'])) ? 'disabled title="Configure SMS API first"' : ''; ?>>
-                    <span class="material-icons">send</span>
+                    <span class="mi mi-send"></span>
                     <span>Send SMS</span>
                 </button>
                 <button type="button" onclick="clearForm()" class="material-btn outlined">
-                    <span class="material-icons">clear</span>
+                    <span class="mi mi-clear"></span>
                     <span>Clear</span>
                 </button>
             </div>
@@ -845,7 +845,7 @@ include 'includes/header.php';
             
             <!-- Recharge Button -->
             <button onclick="openRechargeModal()" style="background: #00bcd4; color: white; border: none; padding: 16px 24px; border-radius: 8px; font-weight: 500; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.2s; box-shadow: 0 2px 4px rgba(0,0,0,0.1); flex: 1;">
-                <span class="material-icons" style="font-size: 20px;">account_balance_wallet</span>
+                <span class="mi mi-account_balance_wallet" style="font-size: 20px;"></span>
                 Recharge SMS Credits
             </button>
         </div>
@@ -854,7 +854,7 @@ include 'includes/header.php';
         <div class="stats-card">
             <div class="stats-header">
                 <h4 class="stats-title">Teachers</h4>
-                <span class="material-icons" style="color: #388e3c;">people</span>
+                <span class="mi mi-people" style="color: #388e3c;"></span>
             </div>
             <div class="stats-value" style="color: #388e3c;"><?php echo number_format($stats['teachers']); ?></div>
         </div>
@@ -862,7 +862,7 @@ include 'includes/header.php';
         <div class="stats-card">
             <div class="stats-header">
                 <h4 class="stats-title">Parents</h4>
-                <span class="material-icons" style="color: #f57c00;">family_restroom</span>
+                <span class="mi mi-family_restroom" style="color: #f57c00;"></span>
             </div>
             <div class="stats-value" style="color: #f57c00;"><?php echo number_format($stats['parents']); ?></div>
         </div>
@@ -870,7 +870,7 @@ include 'includes/header.php';
         <div class="stats-card">
             <div class="stats-header">
                 <h4 class="stats-title">Students</h4>
-                <span class="material-icons" style="color: #9c27b0;">groups</span>
+                <span class="mi mi-groups" style="color: #9c27b0;"></span>
             </div>
             <div class="stats-value" style="color: #9c27b0;"><?php echo number_format($stats['students']); ?></div>
         </div>
@@ -882,11 +882,11 @@ include 'includes/header.php';
         <h3 class="config-title">SMS API Configuration</h3>
         <div style="display: flex; gap: 12px;">
             <button type="button" class="material-btn" onclick="openRegisterModal()" style="background: #2e7d32; color: white;">
-                <span class="material-icons">app_registration</span>
+                <span class="mi mi-app_registration"></span>
                 <span>Register Sender ID</span>
             </button>
             <button type="button" class="material-btn outlined" onclick="toggleConfig()">
-                <span class="material-icons">settings</span>
+                <span class="mi mi-settings"></span>
                 <span><?php echo $sms_settings ? 'Update Settings' : 'Configure API'; ?></span>
             </button>
         </div>
@@ -895,7 +895,7 @@ include 'includes/header.php';
     <?php if ($sms_settings): ?>
     <div style="margin-bottom: 16px;">
         <p style="margin: 0; color: #388e3c; font-size: 14px;">
-            <span class="material-icons" style="font-size: 16px; vertical-align: middle;">check_circle</span>
+            <span class="mi mi-check_circle" style="font-size: 16px; vertical-align: middle;"></span>
             SMS API is configured. Provider: <?php echo htmlspecialchars($sms_settings['provider']); ?>, 
             Sender ID: <?php echo htmlspecialchars($sms_settings['sender_id']); ?>
         </p>
@@ -903,7 +903,7 @@ include 'includes/header.php';
     <?php else: ?>
     <div style="margin-bottom: 16px;">
         <p style="margin: 0; color: #d32f2f; font-size: 14px;">
-            <span class="material-icons" style="font-size: 16px; vertical-align: middle;">error</span>
+            <span class="mi mi-error" style="font-size: 16px; vertical-align: middle;"></span>
             SMS API is not configured. Please configure to send SMS messages.
         </p>
     </div>
@@ -940,11 +940,11 @@ include 'includes/header.php';
             
             <div style="display: flex; gap: 12px; margin-top: 16px;">
                 <button type="submit" class="material-btn" style="background: #1976d2; color: white;">
-                    <span class="material-icons">save</span>
+                    <span class="mi mi-save"></span>
                     <span>Save Configuration</span>
                 </button>
                 <button type="button" onclick="toggleConfig()" class="material-btn outlined">
-                    <span class="material-icons">cancel</span>
+                    <span class="mi mi-cancel"></span>
                     <span>Cancel</span>
                 </button>
             </div>
@@ -1094,7 +1094,7 @@ function updateStudentCountPreview() {
         }
         
         if (totalStudents > 0) {
-            previewText.textContent = `📱 SMS will be sent to parents of ${previewMessage}`;
+            previewText.textContent = `SMS will be sent to parents of ${previewMessage}`;
             preview.style.display = 'block';
         } else if (selectedGrade || (selectedStream && selectedStream !== 'all')) {
             previewText.textContent = 'No students found for selected criteria';
@@ -1218,25 +1218,25 @@ function checkPaymentStatusManually() {
                 updateSMSBalanceOnPage(data.balance);
                 
                 // Show success message
-                showStatusMessage('✅ Payment Completed! SMS balance updated to ' + data.balance + ' credits.', 'success');
+                showStatusMessage('Payment Completed! SMS balance updated to ' + data.balance + ' credits.', 'success');
                 
                 // Hide check status button
                 checkBtn.style.display = 'none';
                 
             } else if (data.status === 'failed') {
-                showStatusMessage('❌ Payment Failed or Cancelled. Please try again.', 'error');
+                showStatusMessage('Payment Failed or Cancelled. Please try again.', 'error');
                 
             } else if (data.status === 'pending') {
                 showStatusMessage('⏳ Payment is still pending. Please complete the MPESA payment on your phone.', 'warning');
                 
             } else {
-                showStatusMessage('ℹ️ ' + (data.message || 'Payment status unknown. Please try again.'), 'info');
+                showStatusMessage('' + (data.message || 'Payment status unknown. Please try again.'), 'info');
             }
         })
         .catch(error => {
             checkBtn.disabled = false;
             checkBtn.innerHTML = originalText;
-            showStatusMessage('❌ Error checking payment status. Please try again.', 'error');
+            showStatusMessage('Error checking payment status. Please try again.', 'error');
             console.error('Payment status check failed:', error);
         });
 }
@@ -1326,7 +1326,7 @@ function cancelPaymentManually() {
                 <!-- Test Package -->
                 <div class="sms-package-card" onclick="selectPackage('test', 1, 1)" style="border: 2px solid #e0e0e0; border-radius: 8px; padding: 20px; cursor: pointer; transition: all 0.2s; text-align: center;">
                     <div style="background: #e3f2fd; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;">
-                        <span class="material-icons" style="font-size: 32px; color: #1976d2;">science</span>
+                        <span class="mi mi-science" style="font-size: 32px; color: #1976d2;"></span>
                     </div>
                     <h5 style="margin: 0 0 8px 0; font-size: 16px; font-weight: 500; color: #202124;">Test</h5>
                     <div style="font-size: 24px; font-weight: 700; color: #f57c00; margin-bottom: 8px;">KES 1</div>
@@ -1339,7 +1339,7 @@ function cancelPaymentManually() {
                 <!-- Standard Package -->
                 <div class="sms-package-card" onclick="selectPackage('standard', 500, 500)" style="border: 2px solid #e0e0e0; border-radius: 8px; padding: 20px; cursor: pointer; transition: all 0.2s; text-align: center;">
                     <div style="background: #e8f5e9; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;">
-                        <span class="material-icons" style="font-size: 32px; color: #388e3c;">sms</span>
+                        <span class="mi mi-sms" style="font-size: 32px; color: #388e3c;"></span>
                     </div>
                     <h5 style="margin: 0 0 8px 0; font-size: 16px; font-weight: 500; color: #202124;">Standard</h5>
                     <div style="font-size: 24px; font-weight: 700; color: #f57c00; margin-bottom: 8px;">KES 500</div>
@@ -1353,7 +1353,7 @@ function cancelPaymentManually() {
                 <div class="sms-package-card" onclick="selectPackage('premium', 1000, 1050)" style="border: 2px solid #e0e0e0; border-radius: 8px; padding: 20px; cursor: pointer; transition: all 0.2s; text-align: center; position: relative;">
                     <div style="position: absolute; top: -8px; right: -8px; background: #4caf50; color: white; padding: 4px 8px; border-radius: 12px; font-size: 10px; font-weight: 600;">+50 BONUS</div>
                     <div style="background: #fff3e0; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;">
-                        <span class="material-icons" style="font-size: 32px; color: #f57c00;">star</span>
+                        <span class="mi mi-star" style="font-size: 32px; color: #f57c00;"></span>
                     </div>
                     <h5 style="margin: 0 0 8px 0; font-size: 16px; font-weight: 500; color: #202124;">Premium</h5>
                     <div style="font-size: 24px; font-weight: 700; color: #f57c00; margin-bottom: 8px;">KES 1,000</div>
@@ -1367,7 +1367,7 @@ function cancelPaymentManually() {
                 <div class="sms-package-card" onclick="selectPackage('enterprise', 2500, 2600)" style="border: 2px solid #e0e0e0; border-radius: 8px; padding: 20px; cursor: pointer; transition: all 0.2s; text-align: center; position: relative;">
                     <div style="position: absolute; top: -8px; right: -8px; background: #ff5722; color: white; padding: 4px 8px; border-radius: 12px; font-size: 10px; font-weight: 600;">+100 BONUS</div>
                     <div style="background: #f3e5f5; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;">
-                        <span class="material-icons" style="font-size: 32px; color: #9c27b0;">diamond</span>
+                        <span class="mi mi-diamond" style="font-size: 32px; color: #9c27b0;"></span>
                     </div>
                     <h5 style="margin: 0 0 8px 0; font-size: 16px; font-weight: 500; color: #202124;">Enterprise</h5>
                     <div style="font-size: 24px; font-weight: 700; color: #f57c00; margin-bottom: 8px;">KES 2,500</div>
@@ -1395,7 +1395,7 @@ function cancelPaymentManually() {
             <div style="margin-bottom: 20px;">
                 <label style="display: block; font-size: 12px; font-weight: 500; color: rgba(0,0,0,0.6); margin-bottom: 8px; text-transform: uppercase;">Phone Number (MPESA)</label>
                 <div style="position: relative;">
-                    <span class="material-icons" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: rgba(0,0,0,0.54); font-size: 20px;">phone</span>
+                    <span class="mi mi-phone" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: rgba(0,0,0,0.54); font-size: 20px;"></span>
                     <input type="text" name="phone_number" placeholder="0712345678" required pattern="[0-9]{10}" 
                            style="width: 100%; padding: 16px 16px 16px 44px; border: 1px solid #e0e0e0; border-radius: 4px; font-size: 16px; background: #fafafa;">
                 </div>
@@ -1406,7 +1406,7 @@ function cancelPaymentManually() {
             <input type="hidden" name="selected_credits" id="selected_credits" value="">
             
             <button type="submit" id="rechargeBtn" disabled style="width: 100%; padding: 16px; background: #f57c00; color: white; border: none; border-radius: 4px; font-size: 16px; font-weight: 500; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.2); opacity: 0.5;">
-                <span class="material-icons">payment</span>
+                <span class="mi mi-payment"></span>
                 Pay via MPESA
             </button>
         `;
@@ -1414,7 +1414,7 @@ function cancelPaymentManually() {
         form.innerHTML = formContent;
         
         // Show cancellation message
-        showStatusMessage('❌ Payment cancelled. You can select a package and try again.', 'error');
+        showStatusMessage('Payment cancelled. You can select a package and try again.', 'error');
         
         // Remove payment reference from URL
         const url = new URL(window.location);
@@ -1431,7 +1431,7 @@ function cancelPaymentManually() {
         <div class="modal-header">
             <h3 class="modal-title">Register SMS Sender ID</h3>
             <button onclick="closeRegisterModal()" class="close-btn">
-                <span class="material-icons">close</span>
+                <span class="mi mi-close"></span>
             </button>
         </div>
         
@@ -1494,7 +1494,7 @@ function cancelPaymentManually() {
             <div class="modal-footer">
                 <button type="button" onclick="closeRegisterModal()" class="btn-secondary">Cancel</button>
                 <button type="submit" class="btn-primary">
-                    <span class="material-icons">send</span>
+                    <span class="mi mi-send"></span>
                     Submit Registration
                 </button>
             </div>
@@ -1643,14 +1643,14 @@ document.getElementById('desired_sender_id')?.addEventListener('input', function
     <div style="background: white; border-radius: 8px; max-width: 700px; width: 90%; max-height: 90vh; overflow-y: auto; box-shadow: 0 8px 32px rgba(0,0,0,0.3);">
         <div style="background: linear-gradient(135deg, #f57c00 0%, #e65100 100%); color: white; padding: 24px; display: flex; justify-content: space-between; align-items: center;">
             <div style="display: flex; align-items: center; gap: 12px;">
-                <span class="material-icons" style="font-size: 32px;">add_card</span>
+                <span class="mi mi-add_card" style="font-size: 32px;"></span>
                 <div>
                     <h3 style="margin: 0; font-size: 20px; font-weight: 500;">Recharge SMS Credits</h3>
                     <p style="margin: 0; font-size: 13px; opacity: 0.9;">Choose a package and pay to add SMS credits</p>
                 </div>
             </div>
             <button onclick="closeRechargeModal()" style="background: none; border: none; color: white; cursor: pointer; padding: 8px;">
-                <span class="material-icons">close</span>
+                <span class="mi mi-close"></span>
             </button>
         </div>
         
@@ -1662,7 +1662,7 @@ document.getElementById('desired_sender_id')?.addEventListener('input', function
                 <!-- Test Package -->
                 <div class="sms-package-card" onclick="selectPackage('test', 1, 1)" style="border: 2px solid #e0e0e0; border-radius: 8px; padding: 20px; cursor: pointer; transition: all 0.2s; text-align: center;">
                     <div style="background: #e3f2fd; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;">
-                        <span class="material-icons" style="font-size: 32px; color: #1976d2;">science</span>
+                        <span class="mi mi-science" style="font-size: 32px; color: #1976d2;"></span>
                     </div>
                     <h5 style="margin: 0 0 8px 0; font-size: 16px; font-weight: 500; color: #202124;">Test</h5>
                     <div style="font-size: 24px; font-weight: 700; color: #f57c00; margin-bottom: 8px;">KES 1</div>
@@ -1675,7 +1675,7 @@ document.getElementById('desired_sender_id')?.addEventListener('input', function
                 <!-- 500 Package -->
                 <div class="sms-package-card" onclick="selectPackage('standard', 500, 500)" style="border: 2px solid #e0e0e0; border-radius: 8px; padding: 20px; cursor: pointer; transition: all 0.2s; text-align: center;">
                     <div style="background: #e8f5e9; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;">
-                        <span class="material-icons" style="font-size: 32px; color: #388e3c;">sms</span>
+                        <span class="mi mi-sms" style="font-size: 32px; color: #388e3c;"></span>
                     </div>
                     <h5 style="margin: 0 0 8px 0; font-size: 16px; font-weight: 500; color: #202124;">Standard</h5>
                     <div style="font-size: 24px; font-weight: 700; color: #f57c00; margin-bottom: 8px;">KES 500</div>
@@ -1689,7 +1689,7 @@ document.getElementById('desired_sender_id')?.addEventListener('input', function
                 <div class="sms-package-card" onclick="selectPackage('premium', 1000, 1050)" style="border: 2px solid #e0e0e0; border-radius: 8px; padding: 20px; cursor: pointer; transition: all 0.2s; text-align: center; position: relative;">
                     <div style="position: absolute; top: -8px; right: -8px; background: #4caf50; color: white; padding: 4px 8px; border-radius: 12px; font-size: 10px; font-weight: 600;">+50 BONUS</div>
                     <div style="background: #fff3e0; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;">
-                        <span class="material-icons" style="font-size: 32px; color: #f57c00;">star</span>
+                        <span class="mi mi-star" style="font-size: 32px; color: #f57c00;"></span>
                     </div>
                     <h5 style="margin: 0 0 8px 0; font-size: 16px; font-weight: 500; color: #202124;">Premium</h5>
                     <div style="font-size: 24px; font-weight: 700; color: #f57c00; margin-bottom: 8px;">KES 1,000</div>
@@ -1703,7 +1703,7 @@ document.getElementById('desired_sender_id')?.addEventListener('input', function
                 <div class="sms-package-card" onclick="selectPackage('enterprise', 2500, 2600)" style="border: 2px solid #e0e0e0; border-radius: 8px; padding: 20px; cursor: pointer; transition: all 0.2s; text-align: center; position: relative;">
                     <div style="position: absolute; top: -8px; right: -8px; background: #ff5722; color: white; padding: 4px 8px; border-radius: 12px; font-size: 10px; font-weight: 600;">+100 BONUS</div>
                     <div style="background: #f3e5f5; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;">
-                        <span class="material-icons" style="font-size: 32px; color: #9c27b0;">diamond</span>
+                        <span class="mi mi-diamond" style="font-size: 32px; color: #9c27b0;"></span>
                     </div>
                     <h5 style="margin: 0 0 8px 0; font-size: 16px; font-weight: 500; color: #202124;">Enterprise</h5>
                     <div style="font-size: 24px; font-weight: 700; color: #f57c00; margin-bottom: 8px;">KES 2,500</div>
@@ -1735,14 +1735,14 @@ document.getElementById('desired_sender_id')?.addEventListener('input', function
                 <div style="margin-bottom: 20px;">
                     <label style="display: block; font-size: 12px; font-weight: 500; color: rgba(0,0,0,0.6); margin-bottom: 8px; text-transform: uppercase;">Phone Number (MPESA)</label>
                     <div style="position: relative;">
-                        <span class="material-icons" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: rgba(0,0,0,0.54); font-size: 20px;">phone</span>
+                        <span class="mi mi-phone" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: rgba(0,0,0,0.54); font-size: 20px;"></span>
                         <input type="text" name="phone_number" placeholder="0712345678" required pattern="[0-9]{10}" 
                                style="width: 100%; padding: 16px 16px 16px 44px; border: 1px solid #e0e0e0; border-radius: 4px; font-size: 16px; background: #fafafa;">
                     </div>
                 </div>
                 
                 <button type="submit" id="rechargeBtn" disabled style="width: 100%; padding: 16px; background: #f57c00; color: white; border: none; border-radius: 4px; font-size: 16px; font-weight: 500; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.2); opacity: 0.5; margin-bottom: 12px;">
-                    <span class="material-icons">payment</span>
+                    <span class="mi mi-payment"></span>
                     Pay via MPESA
                 </button>
                 
@@ -1752,13 +1752,13 @@ document.getElementById('desired_sender_id')?.addEventListener('input', function
                 </div>
                 
                 <button type="button" id="manualPayBtn" onclick="showManualPaymentInstructions()" disabled style="width: 100%; padding: 16px; background: #1976d2; color: white; border: none; border-radius: 4px; font-size: 16px; font-weight: 500; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.2); opacity: 0.5;">
-                    <span class="material-icons">account_balance</span>
+                    <span class="mi mi-account_balance"></span>
                     Pay Manually via Till
                 </button>
                 
                 <!-- Check Status Button -->
                 <button type="button" id="checkStatusBtn" onclick="checkPaymentStatusManually()" style="width: 100%; padding: 12px; background: #1976d2; color: white; border: none; border-radius: 4px; font-size: 14px; font-weight: 500; cursor: pointer; display: none; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.2); margin-top: 12px;">
-                    <span class="material-icons">refresh</span>
+                    <span class="mi mi-refresh"></span>
                     Check Payment Status
                 </button>
             </form>
@@ -1810,11 +1810,11 @@ function showSMSPaymentStatus(reference) {
                 </div>
             </div>
             <button type="button" onclick="checkPaymentStatusManually()" style="margin-top: 16px; padding: 12px 24px; background: #1976d2; color: white; border: none; border-radius: 4px; font-size: 14px; font-weight: 500; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.2);">
-                <span class="material-icons" style="font-size: 18px;">refresh</span>
+                <span class="mi mi-refresh" style="font-size: 18px;"></span>
                 Check Status Manually
             </button>
             <button type="button" onclick="cancelPaymentManually()" style="margin-top: 8px; padding: 10px 20px; background: #f44336; color: white; border: none; border-radius: 4px; font-size: 13px; font-weight: 500; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;">
-                <span class="material-icons" style="font-size: 16px;">cancel</span>
+                <span class="mi mi-cancel" style="font-size: 16px;"></span>
                 Cancel Payment
             </button>
         </div>
@@ -1843,7 +1843,7 @@ function showSMSPaymentStatus(reference) {
                     clearInterval(smsPaymentCheckInterval);
                     statusMsg.style.background = '#e8f5e9';
                     statusMsg.style.color = '#2e7d32';
-                    statusMsg.innerHTML = '<div style="display: flex; align-items: center; justify-content: center; gap: 8px;"><span class="material-icons">check_circle</span><span>✓ Payment Completed! SMS balance updated to ' + data.balance + ' credits</span></div>';
+                    statusMsg.innerHTML = '<div style="display: flex; align-items: center; justify-content: center; gap: 8px;"><span class="mi mi-check_circle"></span><span>Payment Completed! SMS balance updated to ' + data.balance + ' credits</span></div>';
                     
                     // Immediately update the SMS balance display on the page
                     updateSMSBalanceDisplay(data.balance);
@@ -1857,7 +1857,7 @@ function showSMSPaymentStatus(reference) {
                     clearInterval(smsPaymentCheckInterval);
                     statusMsg.style.background = '#ffebee';
                     statusMsg.style.color = '#c62828';
-                    statusMsg.innerHTML = '<div style="display: flex; align-items: center; justify-content: center; gap: 8px;"><span class="material-icons">cancel</span><span>✗ Payment Failed or Cancelled</span></div>';
+                    statusMsg.innerHTML = '<div style="display: flex; align-items: center; justify-content: center; gap: 8px;"><span class="mi mi-cancel"></span><span>Payment Failed or Cancelled</span></div>';
                     
                     // Show retry button after failed payment
                     setTimeout(function() {
@@ -1870,7 +1870,7 @@ function showSMSPaymentStatus(reference) {
                     clearInterval(smsPaymentCheckInterval);
                     statusMsg.style.background = '#fff3e0';
                     statusMsg.style.color = '#f57c00';
-                    statusMsg.innerHTML = '<div style="display: flex; align-items: center; justify-content: center; gap: 8px;"><span class="material-icons">warning</span><span>Payment taking longer than expected. Still checking callback status...</span></div>';
+                    statusMsg.innerHTML = '<div style="display: flex; align-items: center; justify-content: center; gap: 8px;"><span class="mi mi-warning"></span><span>Payment taking longer than expected. Still checking callback status...</span></div>';
                     
                     // Show manual check button after timeout
                     setTimeout(function() {
@@ -1946,7 +1946,7 @@ function showManualPaymentInstructions() {
     form.innerHTML = `
         <div style="text-align: center; padding: 20px;">
             <div style="background: #e3f2fd; width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 24px;">
-                <span class="material-icons" style="font-size: 40px; color: #1976d2;">account_balance</span>
+                <span class="mi mi-account_balance" style="font-size: 40px; color: #1976d2;"></span>
             </div>
             <h4 style="margin: 0 0 16px 0; font-size: 20px; color: #202124; font-weight: 500;">Manual Payment Instructions</h4>
             
@@ -1964,7 +1964,7 @@ function showManualPaymentInstructions() {
                 
                 <div style="margin-bottom: 20px;">
                     <h5 style="margin: 0 0 12px 0; font-size: 16px; font-weight: 500; color: #202124; display: flex; align-items: center; gap: 8px;">
-                        <span class="material-icons" style="color: #4caf50;">payment</span>
+                        <span class="mi mi-payment" style="color: #4caf50;"></span>
                         Payment Instructions
                     </h5>
                     <ol style="margin: 0; padding-left: 20px; color: #5f6368; line-height: 1.6;">
@@ -1980,7 +1980,7 @@ function showManualPaymentInstructions() {
                 
                 <div style="background: #fff3e0; border-left: 4px solid #f57c00; padding: 16px; border-radius: 4px; margin-bottom: 20px;">
                     <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
-                        <span class="material-icons" style="color: #f57c00; font-size: 20px;">info</span>
+                        <span class="mi mi-info" style="color: #f57c00; font-size: 20px;"></span>
                         <strong style="color: #f57c00;">Important</strong>
                     </div>
                     <p style="margin: 0; color: #5f6368; font-size: 14px; line-height: 1.5;">
@@ -1990,7 +1990,7 @@ function showManualPaymentInstructions() {
                 
                 <div style="background: #e8f5e9; border-left: 4px solid #4caf50; padding: 16px; border-radius: 4px;">
                     <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
-                        <span class="material-icons" style="color: #4caf50; font-size: 20px;">contact_phone</span>
+                        <span class="mi mi-contact_phone" style="color: #4caf50; font-size: 20px;"></span>
                         <strong style="color: #4caf50;">Contact Information</strong>
                     </div>
                     <div style="color: #5f6368; font-size: 14px; line-height: 1.6;">
@@ -2007,13 +2007,13 @@ function showManualPaymentInstructions() {
             <!-- M-PESA Reference Code Input -->
             <div style="margin-bottom: 24px;">
                 <label style="display: block; font-size: 14px; font-weight: 500; color: #202124; margin-bottom: 8px;">
-                    <span class="material-icons" style="font-size: 18px; vertical-align: middle; margin-right: 8px; color: #4caf50;">receipt</span>
+                    <span class="mi mi-receipt" style="font-size: 18px; vertical-align: middle; margin-right: 8px; color: #4caf50;"></span>
                     M-PESA Reference Code (Optional)
                 </label>
                 <div style="position: relative;">
                     <input type="text" id="mpesa_reference" placeholder="e.g. QHJ7K8L9M0" 
                            style="width: 100%; padding: 12px 16px 12px 44px; border: 1px solid #e0e0e0; border-radius: 4px; font-size: 14px; background: #fafafa; font-family: monospace;">
-                    <span class="material-icons" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: rgba(0,0,0,0.54); font-size: 20px;">confirmation_number</span>
+                    <span class="mi mi-confirmation_number" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: rgba(0,0,0,0.54); font-size: 20px;"></span>
                 </div>
                 <p style="margin: 8px 0 0 0; font-size: 12px; color: #5f6368;">
                     Paste your M-PESA confirmation code here after making the payment
@@ -2022,15 +2022,15 @@ function showManualPaymentInstructions() {
             
             <div style="display: flex; gap: 12px; justify-content: center;">
                 <button type="button" onclick="closeRechargeModal()" style="padding: 12px 24px; background: #f5f5f5; color: #202124; border: none; border-radius: 4px; font-size: 14px; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 8px;">
-                    <span class="material-icons">close</span>
+                    <span class="mi mi-close"></span>
                     Close
                 </button>
                 <button type="button" onclick="copyTillNumber()" style="padding: 12px 24px; background: #1976d2; color: white; border: none; border-radius: 4px; font-size: 14px; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 8px;">
-                    <span class="material-icons">content_copy</span>
+                    <span class="mi mi-content_copy"></span>
                     Copy Till Number
                 </button>
                 <button type="button" onclick="submitManualSMSPayment()" style="padding: 12px 24px; background: #4caf50; color: white; border: none; border-radius: 4px; font-size: 14px; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 8px;">
-                    <span class="material-icons">send</span>
+                    <span class="mi mi-send"></span>
                     Submit Payment
                 </button>
             </div>
@@ -2078,7 +2078,7 @@ function showCopySuccess() {
     const button = event.target.closest('button');
     const originalContent = button.innerHTML;
     
-    button.innerHTML = '<span class="material-icons">check</span>Copied!';
+    button.innerHTML = '<span class="mi mi-check"></span>Copied!';
     button.style.background = '#4caf50';
     
     setTimeout(function() {
@@ -2134,7 +2134,7 @@ function submitManualSMSPayment() {
             form.innerHTML = `
                 <div style="text-align: center; padding: 40px 20px;">
                     <div style="background: #e8f5e9; width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 24px;">
-                        <span class="material-icons" style="font-size: 40px; color: #4caf50;">check_circle</span>
+                        <span class="mi mi-check_circle" style="font-size: 40px; color: #4caf50;"></span>
                     </div>
                     <h4 style="margin: 0 0 16px 0; font-size: 20px; color: #202124; font-weight: 500;">Payment Submitted Successfully!</h4>
                     <p style="margin: 0 0 24px 0; color: #5f6368; font-size: 14px; line-height: 1.5;">
@@ -2172,7 +2172,7 @@ function submitManualSMSPayment() {
             <div class="modal-footer">
                 <button type="button" onclick="closeRechargeModal()" class="btn" style="background: #f5f5f5; color: #202124;">Cancel</button>
                 <button type="submit" class="btn btn-primary">
-                    <span class="material-icons">add_shopping_cart</span>
+                    <span class="mi mi-add_shopping_cart"></span>
                     Purchase Credits
                 </button>
             </div>

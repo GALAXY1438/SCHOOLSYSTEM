@@ -439,7 +439,7 @@ include 'includes/header.php';
     justify-content: center;
 }
 
-.stats-icon .material-icons {
+.stats-icon .mi {
     font-size: 24px;
 }
 
@@ -579,7 +579,7 @@ include 'includes/header.php';
     margin-bottom: 4px;
 }
 
-.phone-number .material-icons, .emergency-contact .material-icons {
+.phone-number .mi, .emergency-contact .mi {
     font-size: 14px;
 }
 
@@ -671,7 +671,7 @@ include 'includes/header.php';
     background: #f0f0f0;
 }
 
-.action-btn .material-icons {
+.action-btn .mi {
     font-size: 18px;
 }
 
@@ -872,7 +872,7 @@ include 'includes/header.php';
     margin-bottom: 16px;
 }
 
-.info-box .material-icons {
+.info-box .mi {
     color: #1976d2;
     font-size: 20px;
     margin-top: 2px;
@@ -918,7 +918,7 @@ include 'includes/header.php';
     border-left: 4px solid #f44336;
 }
 
-.material-alert .material-icons {
+.material-alert .mi {
     margin-right: 12px;
     font-size: 20px;
 }
@@ -929,7 +929,7 @@ include 'includes/header.php';
     color: #5f6368;
 }
 
-.empty-state .material-icons {
+.empty-state .mi {
     font-size: 64px;
     color: #e0e0e0;
     margin-bottom: 16px;
@@ -1036,7 +1036,7 @@ include 'includes/header.php';
     background: rgba(255, 255, 255, 0.1);
 }
 
-.snackbar-close .material-icons {
+.snackbar-close .mi {
     font-size: 18px;
 }
 
@@ -1080,7 +1080,7 @@ include 'includes/header.php';
         height: 28px;
     }
     
-    .action-btn .material-icons {
+    .action-btn .mi {
         font-size: 16px;
     }
     
@@ -1128,7 +1128,7 @@ include 'includes/header.php';
 
 .pp-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 30px; padding: 0 12px; font-family: inherit; font-size: 12px; font-weight: 500; color: var(--mono-text); background: transparent; border: 1px solid var(--mono-border-strong); border-radius: 6px; cursor: pointer; text-decoration: none; }
 .pp-btn:hover { background: var(--mono-hover); }
-.pp-btn .material-icons { font-size: 16px; }
+.pp-btn .mi { font-size: 16px; }
 .pp-btn-sm { height: 28px; padding: 0 10px; }
 .pp-btn-primary { background: var(--mono-solid); border-color: var(--mono-solid); color: var(--mono-on-solid); }
 .pp-btn-primary:hover { background: var(--mono-solid); color: var(--mono-on-solid); opacity: .9; }
@@ -1146,14 +1146,14 @@ include 'includes/header.php';
 
 .pp-filters { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 14px; background: var(--mono-surface-2); border-bottom: 1px solid var(--mono-border); }
 .pp-search { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 200px; height: 32px; padding: 0 10px; background: var(--mono-surface); border: 1px solid var(--mono-border); border-radius: 6px; }
-.pp-search .material-icons { font-size: 16px; color: var(--mono-muted); }
+.pp-search .mi { font-size: 16px; color: var(--mono-muted); }
 .pp-search input { flex: 1; min-width: 0; border: none; outline: none; background: transparent; font-family: inherit; font-size: 12.5px; color: var(--mono-text); }
 .pp-search-clear { display: none; padding: 2px; border: none; border-radius: 4px; background: none; color: var(--mono-muted); cursor: pointer; }
 .pp-search-clear:hover { background: var(--mono-hover); color: var(--mono-text); }
-.pp-search-clear .material-icons { font-size: 16px; }
+.pp-search-clear .mi { font-size: 16px; }
 .pp-select { height: 32px; padding: 0 8px; font-family: inherit; font-size: 12.5px; color: var(--mono-text); background: var(--mono-surface); border: 1px solid var(--mono-border); border-radius: 6px; cursor: pointer; }
 .pp-no-results { display: none; align-items: center; gap: 4px; font-size: 12px; color: var(--mono-muted); }
-.pp-no-results .material-icons { font-size: 15px; }
+.pp-no-results .mi { font-size: 15px; }
 
 .pp-table-wrap { overflow-x: auto; }
 .pp-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
@@ -1167,7 +1167,7 @@ include 'includes/header.php';
 .pp-sub { margin-top: 1px; font-size: 11.5px; color: var(--mono-muted); }
 .pp-line { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--mono-text-2); }
 .pp-line + .pp-line { margin-top: 2px; }
-.pp-line .material-icons { font-size: 14px; color: var(--mono-muted); }
+.pp-line .mi { font-size: 14px; color: var(--mono-muted); }
 .pp-line-muted { color: var(--mono-muted); }
 .pp-amount { font-size: 12.5px; font-weight: 600; }
 .pp-muted { font-size: 12px; color: var(--mono-muted); }
@@ -1178,9 +1178,9 @@ include 'includes/header.php';
 .parents-page .bulk-actions { display: flex; gap: 6px; }
 
 .pp-alert { display: flex; align-items: center; gap: 8px; padding: 9px 12px; margin-bottom: 12px; font-size: 12.5px; background: var(--mono-surface); border: 1px solid var(--mono-border-strong); border-left-width: 3px; border-radius: 8px; }
-.pp-alert .material-icons { font-size: 18px; }
+.pp-alert .mi { font-size: 18px; }
 .pp-empty { padding: 48px 20px; text-align: center; color: var(--mono-muted); background: var(--mono-surface); border: 1px dashed var(--mono-border-strong); border-radius: 10px; }
-.pp-empty .material-icons { font-size: 34px; }
+.pp-empty .mi { font-size: 34px; }
 .pp-empty h3 { margin: 8px 0 4px; font-size: 14px; color: var(--mono-text); }
 .pp-empty p { margin: 0; font-size: 12px; }
 
@@ -1188,12 +1188,12 @@ include 'includes/header.php';
 .parents-page .row-actions { position: relative; display: inline-block; }
 .parents-page .row-actions-btn { display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 10px; font-family: inherit; font-size: 12px; font-weight: 500; color: var(--mono-text); background: transparent; border: 1px solid var(--mono-border); border-radius: 6px; cursor: pointer; }
 .parents-page .row-actions-btn:hover { background: var(--mono-hover); border-color: var(--mono-border-strong); }
-.parents-page .row-actions-btn .material-icons { font-size: 16px; }
+.parents-page .row-actions-btn .mi { font-size: 16px; }
 .parents-page .row-actions.open .row-actions-btn { background: var(--mono-solid); color: var(--mono-on-solid); border-color: var(--mono-solid); }
 .parents-page .row-actions-menu { position: fixed; top: 0; left: 0; z-index: 3000; display: none; min-width: 200px; padding: 6px; background: var(--mono-surface); border: 1px solid var(--mono-border); border-radius: 8px; box-shadow: var(--mono-shadow); }
 .parents-page .row-actions.open .row-actions-menu { display: block; }
 .parents-page .row-action-item { display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 10px; border: none; border-radius: 6px; background: transparent; color: var(--mono-text); font-family: inherit; font-size: 12.5px; text-align: left; cursor: pointer; }
-.parents-page .row-action-item .material-icons { font-size: 16px; color: var(--mono-text-2); }
+.parents-page .row-action-item .mi { font-size: 16px; color: var(--mono-text-2); }
 .parents-page .row-action-item:hover { background: var(--mono-hover); }
 .parents-page .row-action-divider { height: 1px; margin: 4px 2px; background: var(--mono-border); }
 
@@ -1205,7 +1205,7 @@ include 'includes/header.php';
 .pp-modal-head h3 { margin: 0; font-size: 14px; font-weight: 600; color: var(--mono-text); }
 .pp-close { display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border: none; border-radius: 6px; background: transparent; color: var(--mono-text-2); cursor: pointer; }
 .pp-close:hover { background: var(--mono-hover); }
-.pp-close .material-icons { font-size: 18px; }
+.pp-close .mi { font-size: 18px; }
 .pp-modal-body { padding: 14px; }
 .pp-field { margin-bottom: 12px; }
 .pp-field label { display: block; margin-bottom: 5px; font-size: 10.5px; font-weight: 600; letter-spacing: .5px; text-transform: uppercase; color: var(--mono-muted); }
@@ -1235,7 +1235,7 @@ include 'includes/header.php';
 <div class="parents-page">
 <?php if ($message): ?>
 <div class="pp-alert <?php echo $message_type; ?>">
-    <span class="material-icons"><?php echo $message_type == 'success' ? 'check_circle' : 'error'; ?></span>
+    <span class="mi <?php echo 'mi-' . ($message_type == 'success' ? 'check_circle' : 'error'); ?>"></span>
     <span><?php echo htmlspecialchars($message); ?></span>
 </div>
 <?php endif; ?>
@@ -1247,15 +1247,15 @@ include 'includes/header.php';
     </div>
     <div class="pp-head-actions">
         <button onclick="openBulkSMSModal()" class="pp-btn pp-btn-primary">
-            <span class="material-icons">sms</span>
+            <span class="mi mi-sms"></span>
             <span>Send SMS</span>
         </button>
         <button onclick="openFeeReminderModal()" class="pp-btn">
-            <span class="material-icons">account_balance_wallet</span>
+            <span class="mi mi-account_balance_wallet"></span>
             <span>Fee reminders</span>
         </button>
         <button onclick="openExamReportModal()" class="pp-btn">
-            <span class="material-icons">assessment</span>
+            <span class="mi mi-assessment"></span>
             <span>Exam reports</span>
         </button>
     </div>
@@ -1282,7 +1282,7 @@ include 'includes/header.php';
 
 <?php if (empty($parents)): ?>
 <div class="pp-empty">
-    <span class="material-icons">family_restroom</span>
+    <span class="mi mi-family_restroom"></span>
     <h3>No parents yet</h3>
     <p>Parents are added automatically when students are registered.</p>
 </div>
@@ -1295,11 +1295,11 @@ include 'includes/header.php';
         </div>
         <div class="pp-toolbar-actions">
             <button class="pp-btn pp-btn-sm" onclick="selectAllParents()">
-                <span class="material-icons">select_all</span>
+                <span class="mi mi-select_all"></span>
                 <span>Select all</span>
             </button>
             <button class="pp-btn pp-btn-sm" onclick="exportParents()">
-                <span class="material-icons">download</span>
+                <span class="mi mi-download"></span>
                 <span>Export</span>
             </button>
         </div>
@@ -1307,10 +1307,10 @@ include 'includes/header.php';
 
     <div class="pp-filters">
         <div class="pp-search" id="searchBox">
-            <span class="material-icons">search</span>
+            <span class="mi mi-search"></span>
             <input type="text" id="parentSearch" placeholder="Search name, email or phone" oninput="filterParents()">
             <button type="button" onclick="clearSearch()" id="clearBtn" class="pp-search-clear" aria-label="Clear search">
-                <span class="material-icons">close</span>
+                <span class="mi mi-close"></span>
             </button>
         </div>
         <select id="statusFilter" onchange="filterParents()" class="pp-select">
@@ -1324,7 +1324,7 @@ include 'includes/header.php';
             <option value="without">Without children</option>
         </select>
         <span id="noResultsMsg" class="pp-no-results">
-            <span class="material-icons">search_off</span>
+            <span class="mi mi-search_off"></span>
             No matches
         </span>
     </div>
@@ -1367,13 +1367,13 @@ include 'includes/header.php';
                     <td>
                         <?php if ($parent['phone']): ?>
                         <div class="pp-line">
-                            <span class="material-icons">phone</span>
+                            <span class="mi mi-phone"></span>
                             <?php echo htmlspecialchars($parent['phone']); ?>
                         </div>
                         <?php endif; ?>
                         <?php if ($parent['emergency_contact']): ?>
                         <div class="pp-line pp-line-muted">
-                            <span class="material-icons">emergency</span>
+                            <span class="mi mi-emergency"></span>
                             <?php echo htmlspecialchars($parent['emergency_contact']); ?>
                         </div>
                         <?php endif; ?>
@@ -1406,24 +1406,24 @@ include 'includes/header.php';
                         <div class="row-actions">
                             <button type="button" class="row-actions-btn" onclick="toggleParentActions(this, event)" aria-haspopup="true" aria-expanded="false" title="Parent actions">
                                 <span>Actions</span>
-                                <span class="material-icons">expand_more</span>
+                                <span class="mi mi-expand_more"></span>
                             </button>
                             <div class="row-actions-menu" role="menu">
                                 <button type="button" class="row-action-item" role="menuitem" onclick="parentRowAction('view', <?php echo $parent['id']; ?>)">
-                                    <span class="material-icons">visibility</span>
+                                    <span class="mi mi-visibility"></span>
                                     <span>View details</span>
                                 </button>
                                 <button type="button" class="row-action-item" role="menuitem" onclick="parentRowAction('edit', <?php echo $parent['id']; ?>)">
-                                    <span class="material-icons">edit</span>
+                                    <span class="mi mi-edit"></span>
                                     <span>Edit parent</span>
                                 </button>
                                 <button type="button" class="row-action-item" role="menuitem" onclick="parentRowAction('sms', <?php echo $parent['id']; ?>)">
-                                    <span class="material-icons">sms</span>
+                                    <span class="mi mi-sms"></span>
                                     <span>Send SMS</span>
                                 </button>
                                 <div class="row-action-divider"></div>
                                 <button type="button" class="row-action-item is-danger" role="menuitem" onclick="parentRowAction('delete', <?php echo $parent['id']; ?>)">
-                                    <span class="material-icons">delete</span>
+                                    <span class="mi mi-delete"></span>
                                     <span>Delete parent</span>
                                 </button>
                             </div>
@@ -1439,11 +1439,11 @@ include 'includes/header.php';
         <div><span id="selectedCount">0</span> selected &middot; showing <?php echo count($parents); ?> of <?php echo count($parents); ?> parents</div>
         <div class="bulk-actions" id="bulkActions" style="display: none;">
             <button onclick="bulkSendSMS()" class="pp-btn pp-btn-sm pp-btn-primary">
-                <span class="material-icons">sms</span>
+                <span class="mi mi-sms"></span>
                 <span>Send SMS</span>
             </button>
             <button onclick="bulkFeeReminder()" class="pp-btn pp-btn-sm">
-                <span class="material-icons">account_balance_wallet</span>
+                <span class="mi mi-account_balance_wallet"></span>
                 <span>Fee reminder</span>
             </button>
         </div>
@@ -1456,7 +1456,7 @@ include 'includes/header.php';
         <div class="pp-modal-head">
             <h3>Send SMS</h3>
             <button onclick="closeBulkSMSModal()" class="pp-close" aria-label="Close">
-                <span class="material-icons">close</span>
+                <span class="mi mi-close"></span>
             </button>
         </div>
         <form id="bulkSMSForm" method="POST" class="pp-modal-body">
@@ -1504,7 +1504,7 @@ include 'includes/header.php';
             <div class="pp-modal-actions">
                 <button type="button" onclick="closeBulkSMSModal()" class="pp-btn">Cancel</button>
                 <button type="submit" class="pp-btn pp-btn-primary">
-                    <span class="material-icons">send</span>
+                    <span class="mi mi-send"></span>
                     <span>Send</span>
                 </button>
             </div>
@@ -1518,7 +1518,7 @@ include 'includes/header.php';
         <div class="pp-modal-head">
             <h3>Fee reminders</h3>
             <button onclick="closeFeeReminderModal()" class="pp-close" aria-label="Close">
-                <span class="material-icons">close</span>
+                <span class="mi mi-close"></span>
             </button>
         </div>
         <form id="feeReminderForm" method="POST" class="pp-modal-body">
@@ -1553,7 +1553,7 @@ include 'includes/header.php';
             <div class="pp-modal-actions">
                 <button type="button" onclick="closeFeeReminderModal()" class="pp-btn">Cancel</button>
                 <button type="submit" class="pp-btn pp-btn-primary">
-                    <span class="material-icons">send</span>
+                    <span class="mi mi-send"></span>
                     <span>Send reminders</span>
                 </button>
             </div>
@@ -1567,7 +1567,7 @@ include 'includes/header.php';
         <div class="pp-modal-head">
             <h3>Exam reports</h3>
             <button onclick="closeExamReportModal()" class="pp-close" aria-label="Close">
-                <span class="material-icons">close</span>
+                <span class="mi mi-close"></span>
             </button>
         </div>
         <form id="examReportForm" method="POST" class="pp-modal-body">
@@ -1611,7 +1611,7 @@ include 'includes/header.php';
             <div class="pp-modal-actions">
                 <button type="button" onclick="closeExamReportModal()" class="pp-btn">Cancel</button>
                 <button type="submit" class="pp-btn pp-btn-primary">
-                    <span class="material-icons">send</span>
+                    <span class="mi mi-send"></span>
                     <span>Send reports</span>
                 </button>
             </div>
@@ -1622,11 +1622,11 @@ include 'includes/header.php';
 <!-- Notification Snackbar -->
 <div id="notificationSnackbar" class="snackbar">
     <div class="snackbar-content">
-        <span class="snackbar-icon material-icons">info</span>
+        <span class="snackbar-icon mi mi-info"></span>
         <span class="snackbar-message">Action completed successfully</span>
     </div>
     <button class="snackbar-close" onclick="closeNotification()">
-        <span class="material-icons">close</span>
+        <span class="mi mi-close"></span>
     </button>
 </div>
 

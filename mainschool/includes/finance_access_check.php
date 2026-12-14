@@ -31,7 +31,7 @@ if (!isFinanceAccessGranted()) {
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Finance Access Required</title>
-        <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+        <link href="assets/css/icons.css?v=1" rel="stylesheet">
         <style>
             * {
                 margin: 0;
@@ -40,7 +40,7 @@ if (!isFinanceAccessGranted()) {
             }
             
             body {
-                font-family: 'Roboto', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;
                 background: #f5f5f5;
                 min-height: 100vh;
                 display: flex;
@@ -72,7 +72,7 @@ if (!isFinanceAccessGranted()) {
                 margin: 0 auto 20px;
             }
             
-            .finance-icon .material-icons {
+            .finance-icon .mi {
                 font-size: 32px;
             }
             
@@ -220,7 +220,7 @@ if (!isFinanceAccessGranted()) {
                 gap: 8px;
             }
             
-            .contact-item .material-icons {
+            .contact-item .mi {
                 font-size: 18px;
                 color: #1976d2;
             }
@@ -244,7 +244,7 @@ if (!isFinanceAccessGranted()) {
     <body>
         <div class="finance-access-container">
             <div class="finance-icon">
-                <span class="material-icons">security</span>
+                <span class="mi mi-security"></span>
             </div>
             
             <h1>Finance Access Required</h1>
@@ -262,7 +262,7 @@ if (!isFinanceAccessGranted()) {
             <form method="POST" class="access-form">
                 <div class="form-group">
                     <label for="finance_access_key">
-                        <span class="material-icons" style="vertical-align: middle; margin-right: 4px; font-size: 18px;">vpn_key</span>
+                        <span class="mi mi-vpn_key" style="vertical-align: middle; margin-right: 4px; font-size: 18px;"></span>
                         Access Key
                     </label>
                     <div class="input-container">
@@ -276,14 +276,14 @@ if (!isFinanceAccessGranted()) {
                 </div>
                 
                 <button type="submit" class="btn-access">
-                    <span class="material-icons">lock_open</span>
+                    <span class="mi mi-lock_open"></span>
                     Access Finance Module
                 </button>
             </form>
             
             <div class="info-box">
                 <h4>
-                    <span class="material-icons">info</span>
+                    <span class="mi mi-info"></span>
                     Access Information
                 </h4>
                 <p>
@@ -295,11 +295,11 @@ if (!isFinanceAccessGranted()) {
                 <h5>Need Access?</h5>
                 <div class="contact-details">
                     <div class="contact-item">
-                        <span class="material-icons">phone</span>
+                        <span class="mi mi-phone"></span>
                         <span>0706039116</span>
                     </div>
                     <div class="contact-item">
-                        <span class="material-icons">email</span>
+                        <span class="mi mi-email"></span>
                         <span>dantech1438@gmail.com</span>
                     </div>
                 </div>
@@ -322,7 +322,7 @@ if (!isFinanceAccessGranted()) {
                 // Show loading state
                 const submitBtn = document.querySelector('.btn-access');
                 const originalText = submitBtn.innerHTML;
-                submitBtn.innerHTML = '<span class="material-icons">hourglass_empty</span> Verifying...';
+                submitBtn.innerHTML = '<span class="mi mi-hourglass_empty"></span> Verifying...';
                 submitBtn.disabled = true;
                 
                 // Re-enable button after a delay if form doesn't submit

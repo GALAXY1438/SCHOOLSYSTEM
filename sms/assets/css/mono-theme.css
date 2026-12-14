@@ -167,7 +167,7 @@ body, .sidebar, .top-bar, .main-content, .content-area,
     color: var(--mono-on-solid) !important;
     border-left-color: var(--mono-border-strong) !important;
 }
-.sidebar .nav-item.active .material-icons { color: var(--mono-on-solid) !important; }
+.sidebar .nav-item.active .mi { color: var(--mono-on-solid) !important; }
 
 .tb-btn, .theme-toggle { color: var(--mono-text-2) !important; }
 .tb-btn:hover, .theme-toggle:hover { background: var(--mono-hover) !important; color: var(--mono-text) !important; }
@@ -283,14 +283,14 @@ input[type="submit"], .btn.btn-primary, .btn-login, .save-btn {
     text-shadow: none !important;
     vertical-align: middle;
 }
-.btn .material-icons, .material-btn .material-icons, .mbtn .material-icons,
-.action-btn .material-icons, .modal-btn .material-icons,
-.btn-primary .material-icons, .btn-secondary .material-icons,
-.btn-success .material-icons, .btn-danger .material-icons,
-.btn-outlined .material-icons, .btn-icon .material-icons,
-.btn-archive .material-icons, .btn-filter .material-icons,
-.btn-edit .material-icons, .btn-action .material-icons,
-.btn-view .material-icons, .btn-back .material-icons {
+.btn .mi, .material-btn .mi, .mbtn .mi,
+.action-btn .mi, .modal-btn .mi,
+.btn-primary .mi, .btn-secondary .mi,
+.btn-success .mi, .btn-danger .mi,
+.btn-outlined .mi, .btn-icon .mi,
+.btn-archive .mi, .btn-filter .mi,
+.btn-edit .mi, .btn-action .mi,
+.btn-view .mi, .btn-back .mi {
     font-size: 16px !important;
     line-height: 1;
     margin: 0;
@@ -303,7 +303,7 @@ input[type="submit"], .btn.btn-primary, .btn-login, .save-btn {
     font-size: 12px !important;
     border-radius: 6px !important;
 }
-.btn-sm .material-icons { font-size: 15px !important; }
+.btn-sm .mi { font-size: 15px !important; }
 .btn-icon {
     min-width: 28px;
     height: 28px !important;
@@ -413,8 +413,8 @@ body .modal .modal-title, body .modal .modal-header h2, body .modal .modal-heade
     background: var(--mono-hover) !important;
     color: var(--mono-text) !important;
 }
-.modal .close-btn .material-icons,
-.modal .modal-close .material-icons { font-size: 18px !important; margin: 0; }
+.modal .close-btn .mi,
+.modal .modal-close .mi { font-size: 18px !important; margin: 0; }
 
 /* Modal forms */
 .modal .form-group { margin-bottom: 10px !important; }
@@ -660,8 +660,8 @@ p, span, div, li, td, th { border-color: var(--mono-border); }
     background: var(--mono-surface-2) !important;
     color: var(--mono-text) !important;
 }
-.stat-icon .material-icons, .icon-circle .material-icons,
-.icon-badge .material-icons, .round-icon .material-icons {
+.stat-icon .mi, .icon-circle .mi,
+.icon-badge .mi, .round-icon .mi {
     color: inherit !important;
     background: none !important;
 }
@@ -683,9 +683,9 @@ p, span, div, li, td, th { border-color: var(--mono-border); }
 .profile-header h1, .profile-header h2, .header-card h1 {
     color: var(--mono-on-solid) !important;
 }
-.dashboard-header .material-icons, .welcome-banner .material-icons,
-.hero-banner .material-icons, .page-banner .material-icons,
-.header-card .material-icons { color: var(--mono-on-solid) !important; }
+.dashboard-header .mi, .welcome-banner .mi,
+.hero-banner .mi, .page-banner .mi,
+.header-card .mi { color: var(--mono-on-solid) !important; }
 
 /* Stat cards: neutralise coloured top bars and icon tiles */
 .stat-card::before { background: var(--mono-solid) !important; }
@@ -860,8 +860,8 @@ hr, .divider { border-color: var(--mono-border) !important; background: var(--mo
     color: var(--mono-text) !important;
     border: 1px solid var(--mono-border) !important;
 }
-.detail-row .material-icons, .info-row .material-icons,
-.page-header .material-icons { color: var(--mono-text-2) !important; }
+.detail-row .mi, .info-row .mi,
+.page-header .mi { color: var(--mono-text-2) !important; }
 .page-header, .page-header h1, .page-header h2 { color: var(--mono-text) !important; }
 [data-theme="dark"] .page-header {
     background: var(--mono-surface) !important;
@@ -916,7 +916,7 @@ hr, .divider { border-color: var(--mono-border) !important; background: var(--mo
     padding-bottom: 8px !important;
     border-bottom: 1px solid var(--mono-border) !important;
 }
-.content-section .section-title .material-icons {
+.content-section .section-title .mi {
     font-size: 16px !important;
     color: var(--mono-muted) !important;
 }
@@ -943,7 +943,7 @@ body .welcome-banner, body .hero-banner, body .doc-sidebar {
 }
 body .doc-hero h1, body .doc-hero h2, body .doc-hero h3, body .doc-hero p,
 body .doc-sidebar h3, body .doc-sidebar p, body .doc-sidebar .section-label,
-body .doc-sidebar a, body .doc-sidebar .material-icons,
+body .doc-sidebar a, body .doc-sidebar .mi,
 body .dashboard-header h1, body .dashboard-header p,
 body .fee-header h1, body .fee-header p {
     color: var(--mono-on-solid) !important;
@@ -981,7 +981,7 @@ body .current-day { background: var(--mono-surface-2) !important; }
     background: var(--mono-solid) !important;
     color: var(--mono-on-solid) !important;
 }
-.logo-icon .material-icons { color: var(--mono-on-solid) !important; }
+.logo-icon .mi { color: var(--mono-on-solid) !important; }
 .login-container { color: var(--mono-text) !important; }
 .subtitle { color: var(--mono-muted) !important; }
 .back-link { border-top-color: var(--mono-border) !important; }
@@ -1012,7 +1012,7 @@ body .current-day { background: var(--mono-surface-2) !important; }
 }
 .mono-theme-toggle:hover { background: var(--mono-solid) !important; color: var(--mono-on-solid) !important; }
 .mono-theme-toggle:active { transform: scale(.94); }
-.mono-theme-toggle .material-icons { font-size: 20px; }
+.mono-theme-toggle .mi { font-size: 20px; }
 
 @media (min-width: 769px) {
     .mono-theme-toggle { bottom: 24px; right: 24px; }
@@ -1028,9 +1028,9 @@ body .current-day { background: var(--mono-surface-2) !important; }
 }
 .page-header-section h1, .page-header-section h2, .page-header-section h3,
 .page-header-section p, .page-header-section span, .page-header-section small,
-.page-header-section strong, .page-header-section .material-icons,
+.page-header-section strong, .page-header-section .mi,
 .sidebar-header h1, .sidebar-header h2, .sidebar-header h3,
-.sidebar-header p, .sidebar-header span, .sidebar-header .material-icons {
+.sidebar-header p, .sidebar-header span, .sidebar-header .mi {
     color: var(--mono-on-solid) !important;
 }
 
@@ -1040,8 +1040,8 @@ body .current-day { background: var(--mono-surface-2) !important; }
     color: var(--mono-on-solid) !important;
     box-shadow: none !important;
 }
-.report-icon .material-icons, .child-avatar .material-icons,
-.mobile-action-icon .material-icons, .send-btn .material-icons {
+.report-icon .mi, .child-avatar .mi,
+.mobile-action-icon .mi, .send-btn .mi {
     color: var(--mono-on-solid) !important;
 }
 

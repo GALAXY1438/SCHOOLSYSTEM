@@ -466,7 +466,7 @@ include 'includes/header.php';
     margin-right: 16px;
 }
 
-.file-icon .material-icons {
+.file-icon .mi {
     font-size: 32px;
     color: #1976d2;
 }
@@ -533,7 +533,7 @@ include 'includes/header.php';
     color: var(--mono-on-solid) !important;
     border-color: var(--mono-border-strong) !important;
 }
-.tab-button .material-icons { font-size: 16px; }
+.tab-button .mi { font-size: 16px; }
 .calendar-widget {
     padding: 16px;
     border: 1px solid var(--mono-border);
@@ -558,7 +558,7 @@ include 'includes/header.php';
     color: var(--mono-text);
 }
 .calendar-nav button:hover { background: var(--mono-hover); }
-.calendar-nav .material-icons { font-size: 18px; }
+.calendar-nav .mi { font-size: 18px; }
 .calendar-table th {
     padding: 8px;
     font-size: 10.5px;
@@ -598,7 +598,7 @@ include 'includes/header.php';
 }
 .event-meta { gap: 10px; margin-top: 8px; }
 .meta-item { font-size: 11.5px; color: var(--mono-muted); }
-.meta-item .material-icons { font-size: 14px; }
+.meta-item .mi { font-size: 14px; }
 #upcomingEvents > div {
     padding: 10px 12px !important;
     border-radius: 8px !important;
@@ -616,7 +616,7 @@ include 'includes/header.php';
     border: 1px solid var(--mono-border);
     border-radius: 10px;
 }
-.cal-empty .material-icons {
+.cal-empty .mi {
     font-size: 44px;
     color: var(--mono-muted);
 }
@@ -642,7 +642,7 @@ include 'includes/header.php';
     align-items: center;
     justify-content: center;
 }
-.file-icon .material-icons {
+.file-icon .mi {
     font-size: 20px;
     color: var(--mono-text);
 }
@@ -651,18 +651,18 @@ include 'includes/header.php';
 <div class="calendar-container">
     <?php if ($message): ?>
     <div class="alert alert-<?php echo $message_type; ?>">
-        <span class="material-icons"><?php echo $message_type == 'success' ? 'check_circle' : 'error'; ?></span>
+        <span class="mi <?php echo 'mi-' . ($message_type == 'success' ? 'check_circle' : 'error'); ?>"></span>
         <span><?php echo htmlspecialchars($message); ?></span>
     </div>
     <?php endif; ?>
 
     <div class="calendar-tabs">
         <button class="tab-button <?php echo $activeTab == 'events' ? 'active' : ''; ?>" onclick="switchTab('events')">
-            <span class="material-icons">event</span>
+            <span class="mi mi-event"></span>
             <span>Manage Events</span>
         </button>
         <button class="tab-button <?php echo $activeTab == 'newsletters' ? 'active' : ''; ?>" onclick="switchTab('newsletters')">
-            <span class="material-icons">article</span>
+            <span class="mi mi-article"></span>
             <span>Newsletters</span>
         </button>
     </div>
@@ -677,10 +677,10 @@ include 'includes/header.php';
                     <h3 style="margin: 0;" id="currentMonth"></h3>
                     <div class="calendar-nav">
                         <button onclick="previousMonth()">
-                            <span class="material-icons">chevron_left</span>
+                            <span class="mi mi-chevron_left"></span>
                         </button>
                         <button onclick="nextMonth()">
-                            <span class="material-icons">chevron_right</span>
+                            <span class="mi mi-chevron_right"></span>
                         </button>
                     </div>
                 </div>
@@ -719,7 +719,7 @@ include 'includes/header.php';
                         <div style="padding: 12px; border-left: 3px solid #2e7d32; background: #f8f9fa; margin-bottom: 12px; border-radius: 4px;">
                             <div style="font-weight: 500; margin-bottom: 4px;"><?php echo htmlspecialchars($event['title']); ?></div>
                             <div style="font-size: 13px; color: #5f6368;">
-                                <span class="material-icons" style="font-size: 14px; vertical-align: middle;">event</span>
+                                <span class="mi mi-event" style="font-size: 14px; vertical-align: middle;"></span>
                                 <?php echo date('M d, Y', strtotime($event['event_date'])); ?>
                                 <?php if ($event['event_time']): ?>
                                     at <?php echo date('g:i A', strtotime($event['event_time'])); ?>
@@ -735,14 +735,14 @@ include 'includes/header.php';
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
             <h3 style="margin: 0;">All Events</h3>
             <button onclick="openAddEventModal()" class="btn btn-primary">
-                <span class="material-icons">add</span>
+                <span class="mi mi-add"></span>
                 Add Event
             </button>
         </div>
         
         <?php if (empty($events)): ?>
         <div class="cal-empty">
-            <span class="material-icons">event_busy</span>
+            <span class="mi mi-event_busy"></span>
             <h3>No Events Yet</h3>
             <p>Start by adding your first event</p>
         </div>
@@ -754,24 +754,24 @@ include 'includes/header.php';
                         <h4 class="event-title"><?php echo htmlspecialchars($event['title']); ?></h4>
                         <div class="event-meta">
                             <div class="meta-item">
-                                <span class="material-icons">event</span>
+                                <span class="mi mi-event"></span>
                                 <span><?php echo date('M d, Y', strtotime($event['event_date'])); ?></span>
                             </div>
                             <?php if ($event['event_time']): ?>
                             <div class="meta-item">
-                                <span class="material-icons">schedule</span>
+                                <span class="mi mi-schedule"></span>
                                 <span><?php echo date('g:i A', strtotime($event['event_time'])); ?></span>
                             </div>
                             <?php endif; ?>
                             <?php if ($event['location']): ?>
                             <div class="meta-item">
-                                <span class="material-icons">place</span>
+                                <span class="mi mi-place"></span>
                                 <span><?php echo htmlspecialchars($event['location']); ?></span>
                             </div>
                             <?php endif; ?>
                             <?php if ($event['event_type']): ?>
                             <div class="meta-item">
-                                <span class="material-icons">label</span>
+                                <span class="mi mi-label"></span>
                                 <span><?php echo htmlspecialchars($event['event_type']); ?></span>
                             </div>
                             <?php endif; ?>
@@ -785,10 +785,10 @@ include 'includes/header.php';
                     </div>
                     <div class="event-actions">
                         <button onclick='editEvent(<?php echo json_encode($event); ?>)' class="btn btn-warning">
-                            <span class="material-icons">edit</span>
+                            <span class="mi mi-edit"></span>
                         </button>
                         <button onclick="deleteEvent(<?php echo $event['id']; ?>, '<?php echo htmlspecialchars($event['title']); ?>')" class="btn btn-danger">
-                            <span class="material-icons">delete</span>
+                            <span class="mi mi-delete"></span>
                         </button>
                     </div>
                 </div>
@@ -804,14 +804,14 @@ include 'includes/header.php';
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
             <h3 style="margin: 0;">Newsletter(s)</h3>
             <button onclick="openAddNewsletterModal()" class="btn btn-primary">
-                <span class="material-icons">add</span>
+                <span class="mi mi-add"></span>
                 Add Newsletter
             </button>
         </div>
         
         <?php if (empty($newsletters)): ?>
         <div class="cal-empty">
-            <span class="material-icons">article</span>
+            <span class="mi mi-article"></span>
             <h3>No Newsletters Yet</h3>
             <p>Start by adding your first newsletter</p>
         </div>
@@ -820,7 +820,7 @@ include 'includes/header.php';
             <div class="newsletter-card">
                 <div class="newsletter-content">
                     <div class="file-icon">
-                        <span class="material-icons">
+                        <span class="mi">
                             <?php 
                             if ($newsletter['file_path']) {
                                 $ext = pathinfo($newsletter['file_path'], PATHINFO_EXTENSION);
@@ -845,12 +845,12 @@ include 'includes/header.php';
                             <div class="newsletter-actions">
                                 <?php if ($newsletter['file_path']): ?>
                                 <a href="<?php echo htmlspecialchars($newsletter['file_path']); ?>" target="_blank" class="btn btn-info">
-                                    <span class="material-icons">visibility</span>
+                                    <span class="mi mi-visibility"></span>
                                     View
                                 </a>
                                 <?php endif; ?>
                                 <button onclick="deleteNewsletter(<?php echo $newsletter['id']; ?>, '<?php echo htmlspecialchars($newsletter['title']); ?>')" class="btn btn-danger">
-                                    <span class="material-icons">delete</span>
+                                    <span class="mi mi-delete"></span>
                                     Delete
                                 </button>
                             </div>

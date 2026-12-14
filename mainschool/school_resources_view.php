@@ -25,7 +25,7 @@ $active_tab = $_GET['tab'] ?? 'videos';
 
 <style>
 body {
-    font-family: 'Roboto', sans-serif;
+    font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;
     background: #f5f5f5;
     padding-bottom: 70px;
 }
@@ -185,7 +185,7 @@ body {
     color: #9e9e9e;
 }
 
-.empty-state .material-icons {
+.empty-state .mi {
     font-size: 64px;
     color: #e0e0e0;
     margin-bottom: 16px;
@@ -295,34 +295,34 @@ body {
 
 <div class="resources-container">
     <a href="<?php echo $_SESSION['role'] === 'parent' ? 'parent_dashboard.php' : 'student_dashboard.php'; ?>" class="back-btn">
-        <span class="material-icons">arrow_back</span>
+        <span class="mi mi-arrow_back"></span>
         Back to Dashboard
     </a>
     
     <div class="tabs-container">
         <div class="tabs">
             <a href="?tab=videos" class="tab <?php echo $active_tab === 'videos' ? 'active' : ''; ?>">
-                <span class="material-icons">play_circle</span>
+                <span class="mi mi-play_circle"></span>
                 Videos
             </a>
             <a href="?tab=books" class="tab <?php echo $active_tab === 'books' ? 'active' : ''; ?>">
-                <span class="material-icons">menu_book</span>
+                <span class="mi mi-menu_book"></span>
                 Books
             </a>
             <a href="?tab=gallery" class="tab <?php echo $active_tab === 'gallery' ? 'active' : ''; ?>">
-                <span class="material-icons">photo_library</span>
+                <span class="mi mi-photo_library"></span>
                 Gallery
             </a>
             <a href="?tab=history" class="tab <?php echo $active_tab === 'history' ? 'active' : ''; ?>">
-                <span class="material-icons">history_edu</span>
+                <span class="mi mi-history_edu"></span>
                 History
             </a>
             <a href="?tab=performers" class="tab <?php echo $active_tab === 'performers' ? 'active' : ''; ?>">
-                <span class="material-icons">emoji_events</span>
+                <span class="mi mi-emoji_events"></span>
                 Top Performers
             </a>
             <a href="?tab=awards" class="tab <?php echo $active_tab === 'awards' ? 'active' : ''; ?>">
-                <span class="material-icons">military_tech</span>
+                <span class="mi mi-military_tech"></span>
                 Awards
             </a>
         </div>
@@ -339,7 +339,7 @@ body {
             
             <?php if (empty($videos)): ?>
                 <div class="empty-state">
-                    <span class="material-icons">videocam_off</span>
+                    <span class="mi mi-videocam_off"></span>
                     <p>No videos available yet</p>
                 </div>
             <?php else: ?>
@@ -350,16 +350,16 @@ body {
                                 <img src="<?php echo htmlspecialchars($video['thumbnail_url']); ?>" class="resource-image" alt="<?php echo htmlspecialchars($video['title']); ?>">
                             <?php else: ?>
                                 <div class="resource-image" style="display: flex; align-items: center; justify-content: center;">
-                                    <span class="material-icons" style="font-size: 64px; color: #9e9e9e;">play_circle</span>
+                                    <span class="mi mi-play_circle" style="font-size: 64px; color: #9e9e9e;"></span>
                                 </div>
                             <?php endif; ?>
                             <div class="resource-content">
                                 <h3 class="resource-title"><?php echo htmlspecialchars($video['title']); ?></h3>
                                 <p class="resource-description"><?php echo htmlspecialchars($video['description']); ?></p>
                                 <div class="resource-meta">
-                                    <span><span class="material-icons" style="font-size: 16px;">visibility</span> <?php echo number_format($video['views']); ?> views</span>
+                                    <span><span class="mi mi-visibility" style="font-size: 16px;"></span> <?php echo number_format($video['views']); ?> views</span>
                                     <?php if ($video['category']): ?>
-                                        <span><span class="material-icons" style="font-size: 16px;">label</span> <?php echo htmlspecialchars($video['category']); ?></span>
+                                        <span><span class="mi mi-label" style="font-size: 16px;"></span> <?php echo htmlspecialchars($video['category']); ?></span>
                                     <?php endif; ?>
                                 </div>
                             </div>
@@ -380,7 +380,7 @@ body {
             
             <?php if (empty($books)): ?>
                 <div class="empty-state">
-                    <span class="material-icons">book</span>
+                    <span class="mi mi-book"></span>
                     <p>No books available yet</p>
                 </div>
             <?php else: ?>
@@ -388,19 +388,19 @@ body {
                     <?php foreach ($books as $book): ?>
                         <div class="resource-card">
                             <div class="resource-image" style="display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
-                                <span class="material-icons" style="font-size: 64px; color: white;">menu_book</span>
+                                <span class="mi mi-menu_book" style="font-size: 64px; color: white;"></span>
                             </div>
                             <div class="resource-content">
                                 <h3 class="resource-title"><?php echo htmlspecialchars($book['title']); ?></h3>
                                 <p class="resource-description"><?php echo htmlspecialchars($book['description']); ?></p>
                                 <div class="resource-meta" style="margin-bottom: 12px;">
-                                    <span><span class="material-icons" style="font-size: 16px;">download</span> <?php echo number_format($book['downloads']); ?> downloads</span>
+                                    <span><span class="mi mi-download" style="font-size: 16px;"></span> <?php echo number_format($book['downloads']); ?> downloads</span>
                                     <?php if ($book['file_size']): ?>
-                                        <span><span class="material-icons" style="font-size: 16px;">insert_drive_file</span> <?php echo htmlspecialchars($book['file_size']); ?></span>
+                                        <span><span class="mi mi-insert_drive_file" style="font-size: 16px;"></span> <?php echo htmlspecialchars($book['file_size']); ?></span>
                                     <?php endif; ?>
                                 </div>
                                 <a href="<?php echo htmlspecialchars($book['file_url']); ?>" class="btn-download" download>
-                                    <span class="material-icons" style="font-size: 18px;">download</span>
+                                    <span class="mi mi-download" style="font-size: 18px;"></span>
                                     Download
                                 </a>
                             </div>
@@ -421,7 +421,7 @@ body {
             
             <?php if (empty($photos)): ?>
                 <div class="empty-state">
-                    <span class="material-icons">photo</span>
+                    <span class="mi mi-photo"></span>
                     <p>No photos available yet</p>
                 </div>
             <?php else: ?>
@@ -434,10 +434,10 @@ body {
                                 <p class="resource-description"><?php echo htmlspecialchars($photo['description']); ?></p>
                                 <div class="resource-meta">
                                     <?php if ($photo['event_date']): ?>
-                                        <span><span class="material-icons" style="font-size: 16px;">event</span> <?php echo date('M j, Y', strtotime($photo['event_date'])); ?></span>
+                                        <span><span class="mi mi-event" style="font-size: 16px;"></span> <?php echo date('M j, Y', strtotime($photo['event_date'])); ?></span>
                                     <?php endif; ?>
                                     <?php if ($photo['category']): ?>
-                                        <span><span class="material-icons" style="font-size: 16px;">label</span> <?php echo htmlspecialchars($photo['category']); ?></span>
+                                        <span><span class="mi mi-label" style="font-size: 16px;"></span> <?php echo htmlspecialchars($photo['category']); ?></span>
                                     <?php endif; ?>
                                 </div>
                             </div>
@@ -458,7 +458,7 @@ body {
             
             <?php if (empty($history)): ?>
                 <div class="empty-state">
-                    <span class="material-icons">history</span>
+                    <span class="mi mi-history"></span>
                     <p>No history records available yet</p>
                 </div>
             <?php else: ?>
@@ -497,7 +497,7 @@ body {
             
             <?php if (empty($performers)): ?>
                 <div class="empty-state">
-                    <span class="material-icons">emoji_events</span>
+                    <span class="mi mi-emoji_events"></span>
                     <p>No top performers records available yet</p>
                 </div>
             <?php else: ?>
@@ -508,7 +508,7 @@ body {
                                 <img src="<?php echo htmlspecialchars($performer['photo_url']); ?>" class="resource-image" alt="<?php echo htmlspecialchars($performer['first_name'] . ' ' . $performer['last_name']); ?>">
                             <?php else: ?>
                                 <div class="resource-image" style="display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
-                                    <span class="material-icons" style="font-size: 64px; color: white;">person</span>
+                                    <span class="mi mi-person" style="font-size: 64px; color: white;"></span>
                                 </div>
                             <?php endif; ?>
                             <div class="resource-content">
@@ -544,7 +544,7 @@ body {
             
             <?php if (empty($awards)): ?>
                 <div class="empty-state">
-                    <span class="material-icons">military_tech</span>
+                    <span class="mi mi-military_tech"></span>
                     <p>No awards records available yet</p>
                 </div>
             <?php else: ?>
@@ -554,7 +554,7 @@ body {
                             <img src="<?php echo htmlspecialchars($award['image_url']); ?>" class="award-image" alt="<?php echo htmlspecialchars($award['award_name']); ?>">
                         <?php else: ?>
                             <div class="award-image" style="display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);">
-                                <span class="material-icons" style="font-size: 48px; color: #f57c00;">emoji_events</span>
+                                <span class="mi mi-emoji_events" style="font-size: 48px; color: #f57c00;"></span>
                             </div>
                         <?php endif; ?>
                         <div class="award-content">
@@ -575,7 +575,7 @@ body {
                             </p>
                             <?php if ($award['certificate_url']): ?>
                                 <a href="<?php echo htmlspecialchars($award['certificate_url']); ?>" class="btn-download" target="_blank" style="margin-top: 8px;">
-                                    <span class="material-icons" style="font-size: 18px;">description</span>
+                                    <span class="mi mi-description" style="font-size: 18px;"></span>
                                     View Certificate
                                 </a>
                             <?php endif; ?>
@@ -593,19 +593,19 @@ if ($_SESSION['role'] === 'parent') {
     ?>
     <div class="mobile-nav" style="position: fixed; bottom: 0; left: 0; right: 0; background: white; display: flex; justify-content: space-around; padding: 8px 0; box-shadow: 0 -2px 10px rgba(0,0,0,0.1); z-index: 9999;">
         <a href="parent_dashboard.php" class="mobile-nav-item" style="display: flex; flex-direction: column; align-items: center; text-decoration: none; color: #5f6368; font-size: 12px; padding: 4px 12px;">
-            <span class="material-icons" style="font-size: 24px; margin-bottom: 4px;">dashboard</span>
+            <span class="mi mi-dashboard" style="font-size: 24px; margin-bottom: 4px;"></span>
             <span>Dashboard</span>
         </a>
         <a href="fee_statements.php" class="mobile-nav-item" style="display: flex; flex-direction: column; align-items: center; text-decoration: none; color: #5f6368; font-size: 12px; padding: 4px 12px;">
-            <span class="material-icons" style="font-size: 24px; margin-bottom: 4px;">receipt</span>
+            <span class="mi mi-receipt" style="font-size: 24px; margin-bottom: 4px;"></span>
             <span>Fees</span>
         </a>
         <a href="school_resources_view.php" class="mobile-nav-item active" style="display: flex; flex-direction: column; align-items: center; text-decoration: none; color: #1976d2; font-size: 12px; padding: 4px 12px;">
-            <span class="material-icons" style="font-size: 24px; margin-bottom: 4px;">library_books</span>
+            <span class="mi mi-library_books" style="font-size: 24px; margin-bottom: 4px;"></span>
             <span>Resources</span>
         </a>
         <a href="parent_chat.php" class="mobile-nav-item" style="display: flex; flex-direction: column; align-items: center; text-decoration: none; color: #5f6368; font-size: 12px; padding: 4px 12px;">
-            <span class="material-icons" style="font-size: 24px; margin-bottom: 4px;">chat</span>
+            <span class="mi mi-chat" style="font-size: 24px; margin-bottom: 4px;"></span>
             <span>Chat</span>
         </a>
     </div>

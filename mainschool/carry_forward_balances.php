@@ -321,21 +321,21 @@ include 'includes/header.php';
             <p style="color: #5f6368; font-size: 14px; margin: 0;">Transfer unpaid balances from previous terms to current term</p>
         </div>
         <a href="finance.php" class="btn btn-primary">
-            <span class="material-icons">arrow_back</span>
+            <span class="mi mi-arrow_back"></span>
             Back to Finance
         </a>
     </div>
 
     <?php if ($message): ?>
     <div class="alert alert-<?php echo $message_type; ?>">
-        <span class="material-icons"><?php echo $message_type == 'success' ? 'check_circle' : 'error'; ?></span>
+        <span class="mi <?php echo 'mi-' . ($message_type == 'success' ? 'check_circle' : 'error'); ?>"></span>
         <span><?php echo htmlspecialchars($message); ?></span>
     </div>
     <?php endif; ?>
 
     <div class="info-box">
         <h4 style="margin: 0 0 12px 0; display: flex; align-items: center; gap: 8px;">
-            <span class="material-icons">info</span>
+            <span class="mi mi-info"></span>
             How Carry Forward Works
         </h4>
         <ul style="margin: 0; padding-left: 20px; line-height: 1.8;">
@@ -349,7 +349,7 @@ include 'includes/header.php';
 
     <div class="warning-box">
         <h4 style="margin: 0 0 12px 0; display: flex; align-items: center; gap: 8px;">
-            <span class="material-icons">warning</span>
+            <span class="mi mi-warning"></span>
             Important Notes
         </h4>
         <ul style="margin: 0; padding-left: 20px; line-height: 1.8;">
@@ -406,7 +406,7 @@ include 'includes/header.php';
             </div>
             
             <button type="submit" class="btn btn-warning">
-                <span class="material-icons">preview</span>
+                <span class="mi mi-preview"></span>
                 Preview Students
             </button>
         </form>
@@ -448,7 +448,7 @@ include 'includes/header.php';
             <input type="hidden" name="from_term" value="<?php echo htmlspecialchars($_GET['term']); ?>">
             
             <button type="submit" class="btn btn-success">
-                <span class="material-icons">forward</span>
+                <span class="mi mi-forward"></span>
                 Carry Forward These Balances
             </button>
         </form>

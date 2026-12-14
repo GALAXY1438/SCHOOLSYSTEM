@@ -46,7 +46,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['activation_key'])) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Activate School</title>
-    <link href="assets/css/material-icons.css?v=1" rel="stylesheet">
+    <link href="assets/css/icons.css?v=1" rel="stylesheet">
     <style>
         * {
             margin: 0;
@@ -87,7 +87,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['activation_key'])) {
             margin-bottom: 8px;
         }
         
-        .header-title .material-icons {
+        .header-title .mi {
             font-size: 28px;
             color: var(--mono-text);
         }
@@ -134,7 +134,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['activation_key'])) {
             border-left: 4px dashed var(--mono-border-strong);
         }
         
-        .alert .material-icons {
+        .alert .mi {
             font-size: 20px;
         }
         
@@ -203,7 +203,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['activation_key'])) {
             border: 1px dashed var(--mono-border-strong);
         }
         
-        .badge .material-icons {
+        .badge .mi {
             font-size: 16px;
         }
         
@@ -230,14 +230,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['activation_key'])) {
             padding: 14px 16px;
             border: 1px solid var(--mono-border);
             border-radius: 4px;
-            font-size: 16px;
+            font-size: 14px;
             font-family: 'Roboto', monospace;
-            letter-spacing: 2px;
+            letter-spacing: 1px;
             text-align: center;
             text-transform: uppercase;
             background: var(--mono-surface);
             color: var(--mono-text);
             transition: all 0.2s ease;
+            word-break: break-all;
         }
         
         .form-control:focus {
@@ -281,7 +282,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['activation_key'])) {
             box-shadow: none;
         }
         
-        .btn-activate .material-icons {
+        .btn-activate .mi {
             font-size: 18px;
         }
         
@@ -364,7 +365,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['activation_key'])) {
             color: var(--mono-text);
         }
         
-        .feature-item .material-icons {
+        .feature-item .mi {
             font-size: 18px;
             color: var(--mono-text);
         }
@@ -388,12 +389,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['activation_key'])) {
 </head>
 <body>
     <button class="mono-theme-toggle" onclick="toggleTheme()" id="themeToggleBtn" title="Switch theme" aria-label="Switch theme">
-        <span class="material-icons" id="themeIcon">dark_mode</span>
+        <span class="mi mi-dark_mode" id="themeIcon"></span>
     </button>
     <div class="activation-container">
         <div class="activation-header">
             <div class="header-title">
-                <span class="material-icons">vpn_key</span>
+                <span class="mi mi-vpn_key"></span>
                 <h1>School Activation</h1>
             </div>
             <p class="header-subtitle">Enter your activation key to unlock all features</p>
@@ -402,9 +403,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['activation_key'])) {
         <div class="activation-body">
             <?php if ($message): ?>
                 <div class="alert alert-<?php echo $message_type; ?>">
-                    <span class="material-icons">
-                        <?php echo $message_type === 'success' ? 'check_circle' : 'error'; ?>
-                    </span>
+                    <span class="mi <?php echo 'mi-' . ($message_type === 'success' ? 'check_circle' : 'error'); ?>"></span>
                     <?php echo htmlspecialchars($message); ?>
                 </div>
             <?php endif; ?>
@@ -420,9 +419,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['activation_key'])) {
                 <div class="status-item">
                     <span class="status-label">Activation Status</span>
                     <span class="status-badge <?php echo $activation_status['is_activated'] ? 'badge-success' : 'badge-error'; ?>">
-                        <span class="material-icons">
-                            <?php echo $activation_status['is_activated'] ? 'check_circle' : 'cancel'; ?>
-                        </span>
+                        <span class="mi <?php echo 'mi-' . ($activation_status['is_activated'] ? 'check_circle' : 'cancel'); ?>"></span>
                         <?php echo $activation_status['is_activated'] ? 'Activated' : 'Not Activated'; ?>
                     </span>
                 </div>
@@ -447,17 +444,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['activation_key'])) {
                         <input type="text" 
                                name="activation_key" 
                                class="form-control" 
-                               placeholder="XXXX-XXXX-XXXX-XXXX"
-                               maxlength="19"
-                               pattern="[A-Za-z0-9]{4}-[A-Za-z0-9]{4}-[A-Za-z0-9]{4}-[A-Za-z0-9]{4}"
+                               placeholder="XXXXX-XXXXX-XXXXX-..."
+                               autocomplete="off"
+                               spellcheck="false"
                                required
                                autofocus>
                     </div>
-                    <p class="form-hint">Enter the 16-character activation key provided by your administrator</p>
+                    <p class="form-hint">
+                        Paste the activation key provided by your administrator.
+                        It is bound to this school's name:
+                        <strong><?php echo htmlspecialchars($activation_status['school_name'] ?? 'Unknown'); ?></strong>
+                    </p>
                 </div>
                 
                 <button type="submit" class="btn-activate">
-                    <span class="material-icons">vpn_key</span>
+                    <span class="mi mi-vpn_key"></span>
                     Activate School
                 </button>
             </form>
@@ -469,11 +470,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['activation_key'])) {
             <?php else: ?>
             <div style="text-align: center; padding: 16px 0;">
                 <p style="color: #2e7d32; font-size: 16px; margin-bottom: 20px; display: flex; align-items: center; justify-content: center; gap: 8px;">
-                    <span class="material-icons" style="font-size: 24px;">check_circle</span>
+                    <span class="mi mi-check_circle" style="font-size: 24px;"></span>
                     Your school is activated and ready to use!
                 </p>
                 <a href="super_admin_dashboard.php" class="btn-dashboard">
-                    <span class="material-icons">dashboard</span>
+                    <span class="mi mi-dashboard"></span>
                     Go to Dashboard
                 </a>
             </div>
@@ -484,27 +485,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['activation_key'])) {
                 <h3>Features You'll Unlock</h3>
                 <div class="features-grid">
                     <div class="feature-item">
-                        <span class="material-icons">check</span>
+                        <span class="mi mi-check"></span>
                         <span>Student Management</span>
                     </div>
                     <div class="feature-item">
-                        <span class="material-icons">check</span>
+                        <span class="mi mi-check"></span>
                         <span>Teacher Management</span>
                     </div>
                     <div class="feature-item">
-                        <span class="material-icons">check</span>
+                        <span class="mi mi-check"></span>
                         <span>Fee Collection</span>
                     </div>
                     <div class="feature-item">
-                        <span class="material-icons">check</span>
+                        <span class="mi mi-check"></span>
                         <span>SMS Notifications</span>
                     </div>
                     <div class="feature-item">
-                        <span class="material-icons">check</span>
+                        <span class="mi mi-check"></span>
                         <span>Exam Management</span>
                     </div>
                     <div class="feature-item">
-                        <span class="material-icons">check</span>
+                        <span class="mi mi-check"></span>
                         <span>Attendance Tracking</span>
                     </div>
                 </div>
@@ -514,19 +515,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['activation_key'])) {
     </div>
     
     <script>
-        // Auto-format activation key input
+        // Normalise the activation key input (uppercase, alphanumeric + dashes).
         document.querySelector('.form-control')?.addEventListener('input', function(e) {
-            let value = e.target.value.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
-            let formatted = '';
-            
-            for (let i = 0; i < value.length && i < 16; i++) {
-                if (i > 0 && i % 4 === 0) {
-                    formatted += '-';
-                }
-                formatted += value[i];
-            }
-            
-            e.target.value = formatted;
+            e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, '');
         });
     </script>
 </body>

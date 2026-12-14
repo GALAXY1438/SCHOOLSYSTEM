@@ -318,7 +318,7 @@ table tr:hover {
 <div class="config-container">
     <?php if ($message): ?>
     <div class="alert alert-<?php echo $message_type; ?>">
-        <span class="material-icons"><?php echo $message_type == 'success' ? 'check_circle' : 'error'; ?></span>
+        <span class="mi <?php echo 'mi-' . ($message_type == 'success' ? 'check_circle' : 'error'); ?>"></span>
         <span><?php echo htmlspecialchars($message); ?></span>
     </div>
     <?php endif; ?>
@@ -327,15 +327,15 @@ table tr:hover {
 
     <div class="config-tabs">
         <button class="tab-button <?php echo $activeTab == 'grading' ? 'active' : ''; ?>" onclick="switchTab('grading')">
-            <span class="material-icons">grade</span>
+            <span class="mi mi-grade"></span>
             <span>Grading System</span>
         </button>
         <button class="tab-button <?php echo $activeTab == 'grade_scale' ? 'active' : ''; ?>" onclick="switchTab('grade_scale')">
-            <span class="material-icons">analytics</span>
+            <span class="mi mi-analytics"></span>
             <span>Grade Scale</span>
         </button>
         <button class="tab-button <?php echo $activeTab == 'subjects' ? 'active' : ''; ?>" onclick="switchTab('subjects')">
-            <span class="material-icons">subject</span>
+            <span class="mi mi-subject"></span>
             <span>Subject Settings</span>
         </button>
     </div>
@@ -364,7 +364,7 @@ table tr:hover {
                 </div>
                 
                 <button type="submit" class="btn btn-primary">
-                    <span class="material-icons">save</span>
+                    <span class="mi mi-save"></span>
                     Save Configuration
                 </button>
             </form>
@@ -423,7 +423,7 @@ table tr:hover {
                         <input type="number" name="grades[0][point]" value="7" step="0.1" required>
                         <input type="text" name="grades[0][description]" value="Exceptional mastery">
                         <button type="button" onclick="removeGrade(this)" class="btn" style="padding: 8px; background: #f44336; color: white;">
-                            <span class="material-icons">delete</span>
+                            <span class="mi mi-delete"></span>
                         </button>
                     </div>
                     <div class="grade-row">
@@ -434,7 +434,7 @@ table tr:hover {
                         <input type="number" name="grades[1][point]" value="6.5" step="0.1" required>
                         <input type="text" name="grades[1][description]" value="Exceeding expectations">
                         <button type="button" onclick="removeGrade(this)" class="btn" style="padding: 8px; background: #f44336; color: white;">
-                            <span class="material-icons">delete</span>
+                            <span class="mi mi-delete"></span>
                         </button>
                     </div>
                     <div class="grade-row">
@@ -445,7 +445,7 @@ table tr:hover {
                         <input type="number" name="grades[2][point]" value="6" step="0.1" required>
                         <input type="text" name="grades[2][description]" value="Meeting expectations">
                         <button type="button" onclick="removeGrade(this)" class="btn" style="padding: 8px; background: #f44336; color: white;">
-                            <span class="material-icons">delete</span>
+                            <span class="mi mi-delete"></span>
                         </button>
                     </div>
                     <div class="grade-row">
@@ -456,7 +456,7 @@ table tr:hover {
                         <input type="number" name="grades[3][point]" value="5" step="0.1" required>
                         <input type="text" name="grades[3][description]" value="Meeting expectations">
                         <button type="button" onclick="removeGrade(this)" class="btn" style="padding: 8px; background: #f44336; color: white;">
-                            <span class="material-icons">delete</span>
+                            <span class="mi mi-delete"></span>
                         </button>
                     </div>
                     <div class="grade-row">
@@ -467,7 +467,7 @@ table tr:hover {
                         <input type="number" name="grades[4][point]" value="4" step="0.1" required>
                         <input type="text" name="grades[4][description]" value="Approaching expectations">
                         <button type="button" onclick="removeGrade(this)" class="btn" style="padding: 8px; background: #f44336; color: white;">
-                            <span class="material-icons">delete</span>
+                            <span class="mi mi-delete"></span>
                         </button>
                     </div>
                     <div class="grade-row">
@@ -478,7 +478,7 @@ table tr:hover {
                         <input type="number" name="grades[5][point]" value="3" step="0.1" required>
                         <input type="text" name="grades[5][description]" value="Approaching expectations">
                         <button type="button" onclick="removeGrade(this)" class="btn" style="padding: 8px; background: #f44336; color: white;">
-                            <span class="material-icons">delete</span>
+                            <span class="mi mi-delete"></span>
                         </button>
                     </div>
                     <div class="grade-row">
@@ -489,7 +489,7 @@ table tr:hover {
                         <input type="number" name="grades[6][point]" value="2" step="0.1" required>
                         <input type="text" name="grades[6][description]" value="Below expectations">
                         <button type="button" onclick="removeGrade(this)" class="btn" style="padding: 8px; background: #f44336; color: white;">
-                            <span class="material-icons">delete</span>
+                            <span class="mi mi-delete"></span>
                         </button>
                     </div>
                     <div class="grade-row">
@@ -500,7 +500,7 @@ table tr:hover {
                         <input type="number" name="grades[7][point]" value="1" step="0.1" required>
                         <input type="text" name="grades[7][description]" value="Needs support">
                         <button type="button" onclick="removeGrade(this)" class="btn" style="padding: 8px; background: #f44336; color: white;">
-                            <span class="material-icons">delete</span>
+                            <span class="mi mi-delete"></span>
                         </button>
                     </div>
                     <?php else: ?>
@@ -513,7 +513,7 @@ table tr:hover {
                         <input type="number" name="grades[<?php echo $index; ?>][point]" value="<?php echo $grade['grade_point']; ?>" step="0.1" required>
                         <input type="text" name="grades[<?php echo $index; ?>][description]" value="<?php echo htmlspecialchars($grade['description']); ?>">
                         <button type="button" onclick="removeGrade(this)" class="btn" style="padding: 8px; background: #f44336; color: white;">
-                            <span class="material-icons">delete</span>
+                            <span class="mi mi-delete"></span>
                         </button>
                     </div>
                     <?php endforeach; ?>
@@ -522,13 +522,13 @@ table tr:hover {
                 
                 <div style="margin: 20px 0;">
                     <button type="button" onclick="addGrade()" class="btn btn-secondary">
-                        <span class="material-icons">add</span>
+                        <span class="mi mi-add"></span>
                         Add Grade
                     </button>
                 </div>
                 
                 <button type="submit" class="btn btn-primary">
-                    <span class="material-icons">save</span>
+                    <span class="mi mi-save"></span>
                     Save Grade Scale
                 </button>
             </form>
@@ -547,7 +547,7 @@ table tr:hover {
             <!-- Grade Filter -->
             <div style="margin: 20px 0; padding: 16px; background: #f8f9fa; border-radius: 8px;">
                 <label for="grade_filter" style="display: block; font-weight: 500; margin-bottom: 8px; color: #202124;">
-                    <span class="material-icons" style="vertical-align: middle; font-size: 20px;">school</span>
+                    <span class="mi mi-school" style="vertical-align: middle; font-size: 20px;"></span>
                     Select Grade to Configure Subjects:
                 </label>
                 <select id="grade_filter" onchange="filterSubjectsByGrade()" style="width: 100%; max-width: 400px; padding: 12px; border: 1px solid #dadce0; border-radius: 4px; font-size: 14px;">
@@ -562,7 +562,7 @@ table tr:hover {
             
             <!-- No Grade Selected Message -->
             <div id="no_grade_selected" style="text-align: center; padding: 60px 20px; color: #5f6368;">
-                <span class="material-icons" style="font-size: 64px; color: #e0e0e0; display: block; margin-bottom: 16px;">school</span>
+                <span class="mi mi-school" style="font-size: 64px; color: #e0e0e0; display: block; margin-bottom: 16px;"></span>
                 <p style="font-size: 16px; margin: 0;">Please select a grade to configure subjects</p>
                 <p style="font-size: 14px; margin: 8px 0 0 0;">Choose a grade from the dropdown above to see assigned subjects</p>
             </div>
@@ -585,7 +585,7 @@ table tr:hover {
                 </table>
                 
                 <div id="no_subjects_message" style="display: none; text-align: center; padding: 40px 20px; color: #5f6368;">
-                    <span class="material-icons" style="font-size: 48px; color: #e0e0e0; display: block; margin-bottom: 12px;">subject</span>
+                    <span class="mi mi-subject" style="font-size: 48px; color: #e0e0e0; display: block; margin-bottom: 12px;"></span>
                     <p style="font-size: 14px; margin: 0;">No subjects assigned to this grade</p>
                     <p style="font-size: 13px; margin: 8px 0 0 0;">Go to Subjects → Grade Subjects to assign subjects to this grade</p>
                 </div>
@@ -647,7 +647,7 @@ function filterSubjectsByGrade() {
                 </td>
                 <td>
                     <button type="submit" class="btn btn-primary" style="padding: 6px 12px;">
-                        <span class="material-icons" style="font-size: 18px;">save</span>
+                        <span class="mi mi-save" style="font-size: 18px;"></span>
                         Save
                     </button>
                 </td>
@@ -684,7 +684,7 @@ function addGrade() {
         <input type="number" name="grades[${gradeIndex}][point]" step="0.1" required>
         <input type="text" name="grades[${gradeIndex}][description]">
         <button type="button" onclick="removeGrade(this)" class="btn" style="padding: 8px; background: #f44336; color: white;">
-            <span class="material-icons">delete</span>
+            <span class="mi mi-delete"></span>
         </button>
     `;
     container.appendChild(newRow);

@@ -133,7 +133,7 @@ include 'includes/header.php';
     justify-content: center;
 }
 
-.app-icon .material-icons {
+.app-icon .mi {
     font-size: 36px;
 }
 
@@ -303,7 +303,7 @@ include 'includes/header.php';
     border-bottom: none;
 }
 
-.feature-list .material-icons {
+.feature-list .mi {
     color: #4caf50;
     font-size: 20px;
 }
@@ -332,7 +332,7 @@ include 'includes/header.php';
     color: var(--mono-on-solid) !important;
     border-radius: 8px !important;
 }
-.app-icon .material-icons { font-size: 20px !important; color: var(--mono-on-solid) !important; }
+.app-icon .mi { font-size: 20px !important; color: var(--mono-on-solid) !important; }
 .app-info h2 { font-size: 14px !important; font-weight: 600 !important; color: var(--mono-text) !important; margin-bottom: 1px !important; }
 .app-info p { font-size: 12px !important; color: var(--mono-muted) !important; opacity: 1 !important; }
 .app-card-body { padding: 14px 16px !important; }
@@ -347,7 +347,7 @@ include 'includes/header.php';
     background: var(--mono-surface) !important;
     color: var(--mono-text) !important;
 }
-.feature-list .material-icons { color: var(--mono-muted) !important; }
+.feature-list .mi { color: var(--mono-muted) !important; }
 </style>
 
 <div class="config-container">
@@ -358,9 +358,7 @@ include 'includes/header.php';
     
     <?php if ($message): ?>
         <div class="alert alert-<?php echo $message_type; ?>">
-            <span class="material-icons">
-                <?php echo $message_type === 'success' ? 'check_circle' : 'error'; ?>
-            </span>
+            <span class="mi <?php echo 'mi-' . ($message_type === 'success' ? 'check_circle' : 'error'); ?>"></span>
             <span><?php echo htmlspecialchars($message); ?></span>
         </div>
     <?php endif; ?>
@@ -370,7 +368,7 @@ include 'includes/header.php';
         <div class="app-card">
             <div class="app-card-header parent">
                 <div class="app-icon">
-                    <span class="material-icons">family_restroom</span>
+                    <span class="mi mi-family_restroom"></span>
                 </div>
                 <div class="app-info">
                     <h2>Parent App</h2>
@@ -427,30 +425,30 @@ include 'includes/header.php';
                         <label>Features</label>
                         <ul class="feature-list">
                             <li>
-                                <span class="material-icons">check_circle</span>
+                                <span class="mi mi-check_circle"></span>
                                 <span>View Children Information</span>
                             </li>
                             <li>
-                                <span class="material-icons">check_circle</span>
+                                <span class="mi mi-check_circle"></span>
                                 <span>Exam Results & Transcripts</span>
                             </li>
                             <li>
-                                <span class="material-icons">check_circle</span>
+                                <span class="mi mi-check_circle"></span>
                                 <span>Assignments & Homework</span>
                             </li>
                             <li>
-                                <span class="material-icons">check_circle</span>
+                                <span class="mi mi-check_circle"></span>
                                 <span>Attendance Reports</span>
                             </li>
                             <li>
-                                <span class="material-icons">check_circle</span>
+                                <span class="mi mi-check_circle"></span>
                                 <span>Fee Statements</span>
                             </li>
                         </ul>
                     </div>
                     
                     <button type="submit" class="btn btn-primary">
-                        <span class="material-icons">save</span>
+                        <span class="mi mi-save"></span>
                         Save Parent App Settings
                     </button>
                 </form>
@@ -461,7 +459,7 @@ include 'includes/header.php';
         <div class="app-card">
             <div class="app-card-header teacher">
                 <div class="app-icon">
-                    <span class="material-icons">school</span>
+                    <span class="mi mi-school"></span>
                 </div>
                 <div class="app-info">
                     <h2>Teacher App</h2>
@@ -518,30 +516,30 @@ include 'includes/header.php';
                         <label>Features</label>
                         <ul class="feature-list">
                             <li>
-                                <span class="material-icons">check_circle</span>
+                                <span class="mi mi-check_circle"></span>
                                 <span>Class Management</span>
                             </li>
                             <li>
-                                <span class="material-icons">check_circle</span>
+                                <span class="mi mi-check_circle"></span>
                                 <span>Student Information</span>
                             </li>
                             <li>
-                                <span class="material-icons">check_circle</span>
+                                <span class="mi mi-check_circle"></span>
                                 <span>Mark Attendance</span>
                             </li>
                             <li>
-                                <span class="material-icons">check_circle</span>
+                                <span class="mi mi-check_circle"></span>
                                 <span>Create Assignments</span>
                             </li>
                             <li>
-                                <span class="material-icons">check_circle</span>
+                                <span class="mi mi-check_circle"></span>
                                 <span>Grade Management</span>
                             </li>
                         </ul>
                     </div>
                     
                     <button type="submit" class="btn btn-primary">
-                        <span class="material-icons">save</span>
+                        <span class="mi mi-save"></span>
                         Save Teacher App Settings
                     </button>
                 </form>

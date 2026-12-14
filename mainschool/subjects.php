@@ -556,7 +556,7 @@ include 'includes/header.php';
     color: #5f6368;
 }
 
-.info-item .material-icons {
+.info-item .mi {
     font-size: 18px;
     color: #9aa0a6;
 }
@@ -662,7 +662,7 @@ include 'includes/header.php';
     border: 1px solid #dadce0;
     border-radius: 4px;
     font-size: 14px;
-    font-family: 'Roboto', sans-serif;
+    font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;
     transition: border-color 0.2s;
     box-sizing: border-box;
 }
@@ -707,7 +707,7 @@ include 'includes/header.php';
     border-left: 4px solid #f44336;
 }
 
-.material-alert .material-icons {
+.material-alert .mi {
     margin-right: 12px;
     font-size: 20px;
 }
@@ -718,7 +718,7 @@ include 'includes/header.php';
     color: #5f6368;
 }
 
-.empty-state .material-icons {
+.empty-state .mi {
     font-size: 64px;
     color: #e0e0e0;
     margin-bottom: 16px;
@@ -736,7 +736,7 @@ include 'includes/header.php';
     align-items: center;
     gap: 8px;
     text-decoration: none;
-    font-family: 'Roboto', sans-serif;
+    font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;
 }
 
 .material-btn:hover {
@@ -921,7 +921,7 @@ include 'includes/header.php';
     height: 36px;
 }
 
-.btn-sm .material-icons {
+.btn-sm .mi {
     font-size: 18px;
 }
 
@@ -1061,7 +1061,7 @@ include 'includes/header.php';
     gap: 4px;
 }
 
-.multiple-assignments-indicator .material-icons {
+.multiple-assignments-indicator .mi {
     color: #ff9800;
     animation: pulse 2s infinite;
 }
@@ -1238,7 +1238,7 @@ include 'includes/header.php';
     height: 100px;
 }
 
-.btn-sm .material-icons {
+.btn-sm .mi {
     font-size: 18px;
     position: relative;
     z-index: 1;
@@ -1444,7 +1444,7 @@ include 'includes/header.php';
 </style>
 <?php if ($message): ?>
 <div class="material-alert <?php echo $message_type; ?>">
-    <span class="material-icons"><?php echo $message_type == 'success' ? 'check_circle' : 'error'; ?></span>
+    <span class="mi <?php echo 'mi-' . ($message_type == 'success' ? 'check_circle' : 'error'); ?>"></span>
     <span><?php echo htmlspecialchars($message); ?></span>
 </div>
 <?php endif; ?>
@@ -1472,15 +1472,15 @@ include 'includes/header.php';
 <div class="tabs-container">
     <div class="tabs-header">
         <button class="tab-button active" onclick="switchTab('subjects')">
-            <span class="material-icons" style="margin-right: 8px;">subject</span>
+            <span class="mi mi-subject" style="margin-right: 8px;"></span>
             All Subjects
         </button>
         <button class="tab-button" onclick="switchTab('grade-subjects')">
-            <span class="material-icons" style="margin-right: 8px;">school</span>
+            <span class="mi mi-school" style="margin-right: 8px;"></span>
             Grade Subjects
         </button>
         <button class="tab-button" onclick="switchTab('teacher-assignments')">
-            <span class="material-icons" style="margin-right: 8px;">assignment_ind</span>
+            <span class="mi mi-assignment_ind" style="margin-right: 8px;"></span>
             Teacher Assignments
         </button>
     </div>
@@ -1491,15 +1491,15 @@ include 'includes/header.php';
             <h3 style="margin: 0; font-size: 18px; font-weight: 500;">All Subjects (<?php echo count($subjects); ?>)</h3>
             <div style="display: flex; gap: 12px;">
                 <button onclick="printSubjects()" class="material-btn" style="background: #d32f2f; color: white;">
-                    <span class="material-icons">print</span>
+                    <span class="mi mi-print"></span>
                     <span>Print PDF</span>
                 </button>
                 <button onclick="exportSubjects()" class="material-btn" style="background: #2e7d32; color: white;">
-                    <span class="material-icons">download</span>
+                    <span class="mi mi-download"></span>
                     <span>Export to Excel</span>
                 </button>
                 <button onclick="openAddSubjectModal()" class="material-btn" style="background: #1976d2; color: white;">
-                    <span class="material-icons">add</span>
+                    <span class="mi mi-add"></span>
                     <span>Add Subject</span>
                 </button>
             </div>
@@ -1507,11 +1507,11 @@ include 'includes/header.php';
         
         <?php if (empty($subjects)): ?>
         <div class="empty-state">
-            <span class="material-icons">subject</span>
+            <span class="mi mi-subject"></span>
             <h3 style="margin: 0 0 8px 0; font-size: 18px; font-weight: 500;">No Subjects Found</h3>
             <p style="margin: 0 0 20px 0;">Start by adding your first subject to the system.</p>
             <button onclick="openAddSubjectModal()" class="material-btn" style="background: #1976d2; color: white;">
-                <span class="material-icons">add</span>
+                <span class="mi mi-add"></span>
                 <span>Add First Subject</span>
             </button>
         </div>
@@ -1536,7 +1536,7 @@ include 'includes/header.php';
                         <td>
                             <?php if ($subject['parent_subject_id']): ?>
                                 <div style="display: flex; align-items: center; gap: 8px; padding-left: 24px;">
-                                    <span class="material-icons" style="font-size: 16px; color: #9aa0a6;">subdirectory_arrow_right</span>
+                                    <span class="mi mi-subdirectory_arrow_right" style="font-size: 16px; color: #9aa0a6;"></span>
                                     <strong><?php echo htmlspecialchars($subject['subject_name']); ?></strong>
                                 </div>
                                 <div style="padding-left: 48px; font-size: 11px; color: #5f6368;">
@@ -1564,7 +1564,7 @@ include 'includes/header.php';
                         <td>
                             <?php if ($subject['component_count'] > 0): ?>
                                 <div style="display: flex; align-items: center; gap: 4px;">
-                                    <span class="material-icons" style="font-size: 16px; color: #1976d2;">account_tree</span>
+                                    <span class="mi mi-account_tree" style="font-size: 16px; color: #1976d2;"></span>
                                     <span style="font-weight: 500; color: #1976d2;"><?php echo $subject['component_count']; ?></span>
                                 </div>
                             <?php else: ?>
@@ -1573,23 +1573,23 @@ include 'includes/header.php';
                         </td>
                         <td>
                             <div style="display: flex; align-items: center; gap: 4px;">
-                                <span class="material-icons" style="font-size: 16px; color: #5f6368;">school</span>
+                                <span class="mi mi-school" style="font-size: 16px; color: #5f6368;"></span>
                                 <span><?php echo $subject['assigned_grades']; ?></span>
                             </div>
                         </td>
                         <td>
                             <div style="display: flex; align-items: center; gap: 4px;">
-                                <span class="material-icons" style="font-size: 16px; color: #5f6368;">person</span>
+                                <span class="mi mi-person" style="font-size: 16px; color: #5f6368;"></span>
                                 <span><?php echo $subject['assigned_teachers']; ?></span>
                             </div>
                         </td>
                         <td>
                             <div class="table-actions">
                                 <button onclick="editSubject(<?php echo $subject['id']; ?>)" class="btn-sm btn-primary" title="Edit Subject">
-                                    <span class="material-icons">edit</span>
+                                    <span class="mi mi-edit"></span>
                                 </button>
                                 <button onclick="deleteSubject(<?php echo $subject['id']; ?>, '<?php echo htmlspecialchars($subject['subject_name']); ?>')" class="btn-sm btn-danger" title="Delete Subject">
-                                    <span class="material-icons">delete</span>
+                                    <span class="mi mi-delete"></span>
                                 </button>
                             </div>
                         </td>
@@ -1606,18 +1606,18 @@ include 'includes/header.php';
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
             <h3 style="margin: 0; font-size: 18px; font-weight: 500;">Grade Subject Assignments</h3>
             <button onclick="openAssignGradeSubjectsModal()" class="material-btn" style="background: #1976d2; color: white;">
-                <span class="material-icons">add</span>
+                <span class="mi mi-add"></span>
                 <span>Assign Subjects to Grade</span>
             </button>
         </div>
         
         <?php if (empty($grade_subjects)): ?>
         <div class="empty-state">
-            <span class="material-icons">school</span>
+            <span class="mi mi-school"></span>
             <h3 style="margin: 0 0 8px 0; font-size: 18px; font-weight: 500;">No Grade Assignments Found</h3>
             <p style="margin: 0 0 20px 0;">Start by assigning subjects to grades.</p>
             <button onclick="openAssignGradeSubjectsModal()" class="material-btn" style="background: #1976d2; color: white;">
-                <span class="material-icons">add</span>
+                <span class="mi mi-add"></span>
                 <span>Assign First Subjects</span>
             </button>
         </div>
@@ -1635,11 +1635,11 @@ include 'includes/header.php';
                     <h4 class="assignment-title"><?php echo htmlspecialchars($assignment['grade_name']); ?> Subjects</h4>
                     <div style="display: flex; gap: 8px;">
                         <button onclick="editGradeSubjects(<?php echo $assignment['grade_id']; ?>, '<?php echo htmlspecialchars($assignment['grade_name']); ?>')" class="btn-sm btn-primary">
-                            <span class="material-icons">edit</span>
+                            <span class="mi mi-edit"></span>
                             <span>Edit</span>
                         </button>
                         <button onclick="deleteGradeSubjects(<?php echo $assignment['grade_id']; ?>, '<?php echo htmlspecialchars($assignment['grade_name']); ?>')" class="btn-sm" style="background: #d32f2f; color: white;">
-                            <span class="material-icons">delete</span>
+                            <span class="mi mi-delete"></span>
                             <span>Delete</span>
                         </button>
                     </div>
@@ -1660,7 +1660,7 @@ include 'includes/header.php';
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
             <h3 style="margin: 0; font-size: 18px; font-weight: 500;">Teacher Subject Assignments</h3>
             <button onclick="openAssignTeacherSubjectModal()" class="material-btn" style="background: #1976d2; color: white;">
-                <span class="material-icons">assignment_add</span>
+                <span class="mi mi-assignment_add"></span>
                 <span>Bulk Assign Teacher</span>
             </button>
         </div>
@@ -1682,7 +1682,7 @@ include 'includes/header.php';
                 <div class="stats-number"><?php echo $total_assignments; ?></div>
                 <div class="stats-label">Total Assignments</div>
                 <div style="margin-top: 8px; font-size: 12px; color: #5f6368;">
-                    <span class="material-icons" style="font-size: 14px; vertical-align: middle;">assignment</span>
+                    <span class="mi mi-assignment" style="font-size: 14px; vertical-align: middle;"></span>
                     Active teaching assignments
                 </div>
             </div>
@@ -1690,7 +1690,7 @@ include 'includes/header.php';
                 <div class="stats-number"><?php echo $unique_teachers; ?></div>
                 <div class="stats-label">Active Teachers</div>
                 <div style="margin-top: 8px; font-size: 12px; color: #5f6368;">
-                    <span class="material-icons" style="font-size: 14px; vertical-align: middle;">person</span>
+                    <span class="mi mi-person" style="font-size: 14px; vertical-align: middle;"></span>
                     Teachers with assignments
                 </div>
             </div>
@@ -1698,7 +1698,7 @@ include 'includes/header.php';
                 <div class="stats-number"><?php echo $unique_subjects; ?></div>
                 <div class="stats-label">Subjects Taught</div>
                 <div style="margin-top: 8px; font-size: 12px; color: #5f6368;">
-                    <span class="material-icons" style="font-size: 14px; vertical-align: middle;">subject</span>
+                    <span class="mi mi-subject" style="font-size: 14px; vertical-align: middle;"></span>
                     Different subjects covered
                 </div>
             </div>
@@ -1706,7 +1706,7 @@ include 'includes/header.php';
                 <div class="stats-number"><?php echo $teachers_with_multiple; ?></div>
                 <div class="stats-label">Multi-Subject Teachers</div>
                 <div style="margin-top: 8px; font-size: 12px; color: #5f6368;">
-                    <span class="material-icons" style="font-size: 14px; vertical-align: middle;">star</span>
+                    <span class="mi mi-star" style="font-size: 14px; vertical-align: middle;"></span>
                     Teachers with multiple subjects
                 </div>
             </div>
@@ -1715,11 +1715,11 @@ include 'includes/header.php';
         
         <?php if (empty($teacher_assignments)): ?>
         <div class="empty-state">
-            <span class="material-icons">assignment_ind</span>
+            <span class="mi mi-assignment_ind"></span>
             <h3 style="margin: 0 0 8px 0; font-size: 18px; font-weight: 500;">No Teacher Assignments Found</h3>
             <p style="margin: 0 0 20px 0;">Start by assigning teachers to subjects and classes.</p>
             <button onclick="openAssignTeacherSubjectModal()" class="material-btn" style="background: #1976d2; color: white;">
-                <span class="material-icons">assignment_add</span>
+                <span class="mi mi-assignment_add"></span>
                 <span>Bulk Assign Teacher</span>
             </button>
         </div>
@@ -1730,7 +1730,7 @@ include 'includes/header.php';
             <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
                 <div style="flex: 1; min-width: 250px;">
                     <label style="display: block; margin-bottom: 8px; font-weight: 500; color: #202124; font-size: 14px;">
-                        <span class="material-icons" style="font-size: 18px; vertical-align: middle; margin-right: 4px;">person</span>
+                        <span class="mi mi-person" style="font-size: 18px; vertical-align: middle; margin-right: 4px;"></span>
                         Filter by Teacher
                     </label>
                     <select id="teacherFilter" onchange="filterByTeacher()" style="width: 100%; padding: 10px 12px; border: 1px solid #dadce0; border-radius: 4px; font-size: 14px; background: white;">
@@ -1752,7 +1752,7 @@ include 'includes/header.php';
                 </div>
                 <div style="display: flex; gap: 8px; align-items: flex-end;">
                     <button onclick="resetFilter()" class="material-btn" style="background: #5f6368; color: white; padding: 10px 16px;">
-                        <span class="material-icons" style="font-size: 18px;">refresh</span>
+                        <span class="mi mi-refresh" style="font-size: 18px;"></span>
                         <span>Reset</span>
                     </button>
                 </div>
@@ -1822,10 +1822,10 @@ include 'includes/header.php';
                         <td>
                             <div class="table-actions">
                                 <button onclick="viewTeacherAssignment(<?php echo $assignment['id']; ?>)" class="btn-sm btn-success" title="View Assignment">
-                                    <span class="material-icons">visibility</span>
+                                    <span class="mi mi-visibility"></span>
                                 </button>
                                 <button onclick="deleteTeacherAssignment(<?php echo $assignment['id']; ?>, '<?php echo htmlspecialchars($assignment['teacher_name']); ?>', '<?php echo htmlspecialchars($assignment['subject_name']); ?>', '<?php echo htmlspecialchars($assignment['class_name']); ?>')" class="btn-sm btn-danger" title="Remove Assignment">
-                                    <span class="material-icons">delete</span>
+                                    <span class="mi mi-delete"></span>
                                 </button>
                             </div>
                         </td>
@@ -1840,7 +1840,7 @@ include 'includes/header.php';
         <div style="margin-top: 32px;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
                 <h4 style="margin: 0; font-size: 20px; font-weight: 600; color: #202124; display: flex; align-items: center; gap: 8px;">
-                    <span class="material-icons" style="color: #1976d2;">groups</span>
+                    <span class="mi mi-groups" style="color: #1976d2;"></span>
                     Teacher Assignment Overview
                 </h4>
                 <span style="color: #5f6368; font-weight: 400; font-size: 14px; background: #f8f9fa; padding: 8px 16px; border-radius: 20px; border: 1px solid #e0e0e0;">
@@ -1852,11 +1852,11 @@ include 'includes/header.php';
                 <div class="teacher-summary-card <?php echo count($teacher_data['assignments']) > 1 ? 'multiple-assignments' : ''; ?>">
                     <div class="assignment-header">
                         <h5>
-                            <span class="material-icons" style="color: #1976d2; margin-right: 4px;">person</span>
+                            <span class="mi mi-person" style="color: #1976d2; margin-right: 4px;"></span>
                             <?php echo htmlspecialchars($teacher_data['teacher_name']); ?>
                             <?php if (count($teacher_data['assignments']) > 1): ?>
                             <span class="multiple-assignments-indicator" title="Multiple Assignments">
-                                <span class="material-icons" style="font-size: 18px; color: #ff9800;">star</span>
+                                <span class="mi mi-star" style="font-size: 18px; color: #ff9800;"></span>
                             </span>
                             <?php endif; ?>
                         </h5>
@@ -1870,7 +1870,7 @@ include 'includes/header.php';
                             <div style="display: flex; justify-content: space-between; align-items: center;">
                                 <div style="display: flex; flex-direction: column; gap: 6px; flex: 1;">
                                     <div style="display: flex; align-items: center; gap: 8px;">
-                                        <span class="material-icons" style="font-size: 16px; color: #1976d2;">subject</span>
+                                        <span class="mi mi-subject" style="font-size: 16px; color: #1976d2;"></span>
                                         <span style="font-size: 15px; font-weight: 600; color: #202124;">
                                             <?php echo htmlspecialchars($assignment['subject_name']); ?>
                                         </span>
@@ -1880,21 +1880,21 @@ include 'includes/header.php';
                                     </div>
                                     <div style="display: flex; align-items: center; gap: 16px; font-size: 13px; color: #5f6368;">
                                         <span style="display: flex; align-items: center; gap: 4px;">
-                                            <span class="material-icons" style="font-size: 14px;">class</span>
+                                            <span class="mi mi-class" style="font-size: 14px;"></span>
                                             <?php echo htmlspecialchars($assignment['class_name']); ?>
                                         </span>
                                         <span style="display: flex; align-items: center; gap: 4px;">
-                                            <span class="material-icons" style="font-size: 14px;">calendar_today</span>
+                                            <span class="mi mi-calendar_today" style="font-size: 14px;"></span>
                                             <?php echo htmlspecialchars($assignment['academic_year']); ?>
                                         </span>
                                     </div>
                                 </div>
                                 <div style="display: flex; gap: 6px; margin-left: 12px;">
                                     <button onclick="viewTeacherAssignment(<?php echo $assignment['id']; ?>)" class="btn-sm btn-success" title="View Assignment">
-                                        <span class="material-icons">visibility</span>
+                                        <span class="mi mi-visibility"></span>
                                     </button>
                                     <button onclick="deleteTeacherAssignment(<?php echo $assignment['id']; ?>, '<?php echo htmlspecialchars($assignment['teacher_name']); ?>', '<?php echo htmlspecialchars($assignment['subject_name']); ?>', '<?php echo htmlspecialchars($assignment['class_name']); ?>')" class="btn-sm btn-danger" title="Remove Assignment">
-                                        <span class="material-icons">delete</span>
+                                        <span class="mi mi-delete"></span>
                                     </button>
                                 </div>
                             </div>
@@ -1914,7 +1914,7 @@ include 'includes/header.php';
         <div class="modal-header">
             <h3 class="modal-title">Add New Subject</h3>
             <button class="close-btn" onclick="closeModal('addSubjectModal')">
-                <span class="material-icons">close</span>
+                <span class="mi mi-close"></span>
             </button>
         </div>
         <form method="POST" action="">
@@ -1994,7 +1994,7 @@ include 'includes/header.php';
         <div class="modal-header">
             <h3 class="modal-title">Edit Subject</h3>
             <button class="close-btn" onclick="closeModal('editSubjectModal')">
-                <span class="material-icons">close</span>
+                <span class="mi mi-close"></span>
             </button>
         </div>
         <form method="POST" action="">
@@ -2065,7 +2065,7 @@ include 'includes/header.php';
         <div class="modal-header">
             <h3 class="modal-title">Assign Subjects to Grade</h3>
             <button class="close-btn" onclick="closeModal('assignGradeSubjectsModal')">
-                <span class="material-icons">close</span>
+                <span class="mi mi-close"></span>
             </button>
         </div>
         <form method="POST" action="">
@@ -2116,7 +2116,7 @@ include 'includes/header.php';
         <div class="modal-header">
             <h3 class="modal-title">Assign Teacher to Subjects & Classes</h3>
             <button class="close-btn" onclick="closeModal('assignTeacherSubjectModal')">
-                <span class="material-icons">close</span>
+                <span class="mi mi-close"></span>
             </button>
         </div>
         <form method="POST" action="" id="bulkAssignmentForm">
@@ -2223,11 +2223,11 @@ include 'includes/header.php';
             <div class="form-actions">
                 <button type="button" onclick="closeModal('assignTeacherSubjectModal')" class="material-btn outlined">Cancel</button>
                 <button type="button" onclick="previewAssignments()" class="material-btn" style="background: #ff9800; color: white;">
-                    <span class="material-icons">preview</span>
+                    <span class="mi mi-preview"></span>
                     <span>Preview Assignments</span>
                 </button>
                 <button type="submit" class="material-btn" style="background: #1976d2; color: white;">
-                    <span class="material-icons">assignment_add</span>
+                    <span class="mi mi-assignment_add"></span>
                     <span>Create Assignments</span>
                 </button>
             </div>
@@ -2241,7 +2241,7 @@ include 'includes/header.php';
         <div class="modal-header">
             <h3 class="modal-title">Teacher Assignment Details</h3>
             <button class="close-btn" onclick="closeModal('viewTeacherAssignmentModal')">
-                <span class="material-icons">close</span>
+                <span class="mi mi-close"></span>
             </button>
         </div>
         
@@ -2424,7 +2424,7 @@ function viewTeacherAssignment(assignmentId) {
         const content = `
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-bottom: 20px;">
                 <div class="info-item">
-                    <span class="material-icons">person</span>
+                    <span class="mi mi-person"></span>
                     <div>
                         <strong>Teacher:</strong><br>
                         ${assignment.teacher_name}
@@ -2432,7 +2432,7 @@ function viewTeacherAssignment(assignmentId) {
                     </div>
                 </div>
                 <div class="info-item">
-                    <span class="material-icons">subject</span>
+                    <span class="mi mi-subject"></span>
                     <div>
                         <strong>Subject:</strong><br>
                         ${assignment.subject_name}
@@ -2440,14 +2440,14 @@ function viewTeacherAssignment(assignmentId) {
                     </div>
                 </div>
                 <div class="info-item">
-                    <span class="material-icons">class</span>
+                    <span class="mi mi-class"></span>
                     <div>
                         <strong>Class:</strong><br>
                         ${assignment.class_name}
                     </div>
                 </div>
                 <div class="info-item">
-                    <span class="material-icons">calendar_today</span>
+                    <span class="mi mi-calendar_today"></span>
                     <div>
                         <strong>Academic Year:</strong><br>
                         ${assignment.academic_year}

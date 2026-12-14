@@ -28,10 +28,7 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
     <link rel="icon" type="image/png" sizes="32x32" href="assets/images/icon-96x96.png">
     <link rel="apple-touch-icon" href="assets/images/icon-192x192.png">
     
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link href="assets/css/icons.css?v=1" rel="stylesheet">
     
     <!-- Register Service Worker -->
     <script>
@@ -58,6 +55,9 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
            CSS VARIABLES — Light theme (default)
            ═══════════════════════════════════════════════════ */
         :root {
+            --font-sans: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system,
+                         BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
             --bg-page:          #f5f5f5;
             --bg-sidebar:       #ffffff;
             --bg-topbar:        #ffffff;
@@ -126,7 +126,7 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: 'Roboto', sans-serif;
+            font-family: var(--font-sans);
         }
 
         /* Smooth transition when switching themes */
@@ -249,7 +249,7 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
             border-left-color: var(--color-primary);
         }
         
-        .nav-item .material-icons {
+        .nav-item .mi {
             font-size: 20px;
             margin-right: 16px;
             width: 20px;
@@ -336,7 +336,7 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
             background: var(--bg-hover);
             color: var(--text-primary);
         }
-        .tb-btn .material-icons {
+        .tb-btn .mi {
             font-size: 20px;
         }
 
@@ -408,7 +408,7 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
             background: var(--bg-hover);
             color: var(--text-primary);
         }
-        .theme-toggle .material-icons { font-size: 20px; }
+        .theme-toggle .mi { font-size: 20px; }
         .theme-toggle .theme-label { display: none; }
 
         /* Divider between icon groups */
@@ -528,7 +528,7 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
             border-color: var(--color-primary);
             color: var(--color-primary);
         }
-        .theme-toggle .material-icons {
+        .theme-toggle .mi {
             font-size: 18px;
         }
         /* Hide text label on small screens */
@@ -704,59 +704,59 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
             <div class="nav-menu">
                 <!-- Main Navigation -->
                 <a href="<?php echo $_SESSION['role']; ?>_dashboard.php" class="nav-item <?php echo $current_page == $_SESSION['role'].'_dashboard' ? 'active' : ''; ?>">
-                    <span class="material-icons">dashboard</span>
+                    <span class="mi mi-dashboard"></span>
                     <span>Dashboard</span>
                 </a>
                 
                 <?php if ($_SESSION['role'] == 'super_admin'): ?>
                 <!-- Admin Menu Items -->
                 <a href="calendar.php" class="nav-item <?php echo $current_page == 'calendar' ? 'active' : ''; ?>">
-                    <span class="material-icons">event</span>
+                    <span class="mi mi-event"></span>
                     <span>Calendar</span>
                 </a>
                 
                 <a href="classes.php" class="nav-item <?php echo $current_page == 'classes' ? 'active' : ''; ?>">
-                    <span class="material-icons">school</span>
+                    <span class="mi mi-school"></span>
                     <span>Classes</span>
                 </a>
                 
                 <a href="students.php" class="nav-item <?php echo $current_page == 'students' ? 'active' : ''; ?>">
-                    <span class="material-icons">groups</span>
+                    <span class="mi mi-groups"></span>
                     <span>Students</span>
                 </a>
                 
                 <a href="teachers.php" class="nav-item <?php echo $current_page == 'teachers' ? 'active' : ''; ?>">
-                    <span class="material-icons">people</span>
+                    <span class="mi mi-people"></span>
                     <span>Teachers</span>
                 </a>
                 
                 <a href="subjects.php" class="nav-item <?php echo $current_page == 'subjects' ? 'active' : ''; ?>">
-                    <span class="material-icons">subject</span>
+                    <span class="mi mi-subject"></span>
                     <span>Subjects</span>
                 </a>
                 
                 <a href="parents.php" class="nav-item <?php echo $current_page == 'parents' ? 'active' : ''; ?>">
-                    <span class="material-icons">family_restroom</span>
+                    <span class="mi mi-family_restroom"></span>
                     <span>Parents</span>
                 </a>
                 
                 <a href="staff.php" class="nav-item <?php echo $current_page == 'staff' ? 'active' : ''; ?>">
-                    <span class="material-icons">badge</span>
+                    <span class="mi mi-badge"></span>
                     <span>Staff</span>
                 </a>
                 
                 <a href="manage_credentials.php" class="nav-item <?php echo $current_page == 'manage_credentials' ? 'active' : ''; ?>">
-                    <span class="material-icons">vpn_key</span>
+                    <span class="mi mi-vpn_key"></span>
                     <span>Login Credentials</span>
                 </a>
                 
                 <a href="new_exams.php" class="nav-item <?php echo $current_page == 'new_exams' ? 'active' : ''; ?>">
-                    <span class="material-icons">quiz</span>
+                    <span class="mi mi-quiz"></span>
                     <span>Exams</span>
                 </a>
                 
                 <a href="printouts.php" class="nav-item <?php echo $current_page == 'printouts' ? 'active' : ''; ?>">
-                    <span class="material-icons">print</span>
+                    <span class="mi mi-print"></span>
                     <span>Printouts</span>
                 </a>
                 
@@ -765,22 +765,22 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
                     <div class="nav-section-title">School Management</div>
                     
                     <a href="teacher_analytics.php" class="nav-item <?php echo $current_page == 'teacher_analytics' ? 'active' : ''; ?>">
-                        <span class="material-icons">analytics</span>
+                        <span class="mi mi-analytics"></span>
                         <span>Teacher Analytics</span>
                     </a>
                     
                     <a href="timetable.php" class="nav-item <?php echo $current_page == 'timetable' ? 'active' : ''; ?>">
-                        <span class="material-icons">schedule</span>
+                        <span class="mi mi-schedule"></span>
                         <span>Timetable</span>
                     </a>
                     
                     <a href="learning.php" class="nav-item <?php echo $current_page == 'learning' ? 'active' : ''; ?>">
-                        <span class="material-icons">menu_book</span>
+                        <span class="mi mi-menu_book"></span>
                         <span>Learning</span>
                     </a>
                     
                     <a href="shop.php" class="nav-item <?php echo $current_page == 'shop' ? 'active' : ''; ?>">
-                        <span class="material-icons">store</span>
+                        <span class="mi mi-store"></span>
                         <span>Shop</span>
                     </a>
                 </div>
@@ -790,22 +790,22 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
                     <div class="nav-section-title">Communication</div>
                     
                     <a href="announcements.php" class="nav-item <?php echo $current_page == 'announcements' ? 'active' : ''; ?>">
-                        <span class="material-icons">campaign</span>
+                        <span class="mi mi-campaign"></span>
                         <span>Announcements</span>
                     </a>
                     
                     <a href="sms.php" class="nav-item <?php echo $current_page == 'sms' ? 'active' : ''; ?>">
-                        <span class="material-icons">sms</span>
+                        <span class="mi mi-sms"></span>
                         <span>SMS</span>
                     </a>
                     
                     <a href="email.php" class="nav-item <?php echo $current_page == 'email' ? 'active' : ''; ?>">
-                        <span class="material-icons">email</span>
+                        <span class="mi mi-email"></span>
                         <span>Email</span>
                     </a>
                     
                     <a href="whatsapp.php" class="nav-item <?php echo $current_page == 'whatsapp' ? 'active' : ''; ?>">
-                        <span class="material-icons">chat</span>
+                        <span class="mi mi-chat"></span>
                         <span>WhatsApp</span>
                     </a>
                 </div>
@@ -815,50 +815,50 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
                     <div class="nav-section-title">Settings & Tools</div>
                     
                     <a href="my_account.php" class="nav-item <?php echo $current_page == 'my_account' ? 'active' : ''; ?>">
-                        <span class="material-icons">account_circle</span>
+                        <span class="mi mi-account_circle"></span>
                         <span>My Account</span>
                     </a>
                     
                     <a href="users.php" class="nav-item <?php echo $current_page == 'users' ? 'active' : ''; ?>">
-                        <span class="material-icons">manage_accounts</span>
+                        <span class="mi mi-manage_accounts"></span>
                         <span>Users</span>
                     </a>
                     
                     <a href="finance.php" class="nav-item <?php echo $current_page == 'finance' ? 'active' : ''; ?>">
-                        <span class="material-icons">account_balance</span>
+                        <span class="mi mi-account_balance"></span>
                         <span>Finance</span>
                     </a>
                     
                     <a href="permissions.php" class="nav-item <?php echo $current_page == 'permissions' ? 'active' : ''; ?>">
-                        <span class="material-icons">lock</span>
+                        <span class="mi mi-lock"></span>
                         <span>Permissions</span>
                     </a>
                     
                     <a href="boarding_management.php" class="nav-item <?php echo $current_page == 'boarding_management' ? 'active' : ''; ?>">
-                        <span class="material-icons">hotel</span>
+                        <span class="mi mi-hotel"></span>
                         <span>Boarding Management</span>
                     </a>
                     
                     <a href="app_config.php" class="nav-item <?php echo $current_page == 'app_config' ? 'active' : ''; ?>">
-                        <span class="material-icons">phone_android</span>
+                        <span class="mi mi-phone_android"></span>
                         <span>App Config</span>
                     </a>
                     
                     <a href="settings.php" class="nav-item <?php echo $current_page == 'settings' ? 'active' : ''; ?>">
-                        <span class="material-icons">settings</span>
+                        <span class="mi mi-settings"></span>
                         <span>Settings</span>
                     </a>
                     
                     <a href="backup.php" class="nav-item <?php echo $current_page == 'backup' ? 'active' : ''; ?>">
-                        <span class="material-icons">backup</span>
+                        <span class="mi mi-backup"></span>
                         <span>Backup</span>
                     </a>
                     <a href="backup_settings.php" class="nav-item <?php echo $current_page == 'backup_settings' ? 'active' : ''; ?>">
-                        <span class="material-icons">backup_table</span>
+                        <span class="mi mi-backup_table"></span>
                         <span>Backup Settings</span>
                     </a>
                     <a href="documentation.php" class="nav-item <?php echo $current_page == 'documentation' ? 'active' : ''; ?>">
-                        <span class="material-icons">menu_book</span>
+                        <span class="mi mi-menu_book"></span>
                         <span>Documentation</span>
                     </a>
                 </div>
@@ -892,78 +892,78 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
                 
                 <?php if ($hasPermission('view_finance') || $hasPermission('manage_finance')): ?>
                 <a href="finance.php" class="nav-item <?php echo $current_page == 'finance' ? 'active' : ''; ?>">
-                    <span class="material-icons">account_balance</span>
+                    <span class="mi mi-account_balance"></span>
                     <span>Finance</span>
                 </a>
                 <?php endif; ?>
                 
                 <?php if ($hasPermission('view_exams') || $hasPermission('manage_exams')): ?>
                 <a href="new_exams.php" class="nav-item <?php echo $current_page == 'new_exams' ? 'active' : ''; ?>">
-                    <span class="material-icons">quiz</span>
+                    <span class="mi mi-quiz"></span>
                     <span>Exams</span>
                 </a>
                 <?php endif; ?>
                 
                 <?php if ($hasPermission('view_students') || $hasPermission('manage_students')): ?>
                 <a href="students.php" class="nav-item <?php echo $current_page == 'students' ? 'active' : ''; ?>">
-                    <span class="material-icons">groups</span>
+                    <span class="mi mi-groups"></span>
                     <span>Students</span>
                 </a>
                 <?php endif; ?>
                 
                 <?php if ($hasPermission('view_teachers') || $hasPermission('manage_teachers')): ?>
                 <a href="teachers.php" class="nav-item <?php echo $current_page == 'teachers' ? 'active' : ''; ?>">
-                    <span class="material-icons">people</span>
+                    <span class="mi mi-people"></span>
                     <span>Teachers</span>
                 </a>
                 
                 <a href="teacher_analytics.php" class="nav-item <?php echo $current_page == 'teacher_analytics' ? 'active' : ''; ?>">
-                    <span class="material-icons">analytics</span>
+                    <span class="mi mi-analytics"></span>
                     <span>Teacher Analytics</span>
                 </a>
                 <?php endif; ?>
                 
                 <?php if ($hasPermission('view_classes') || $hasPermission('manage_classes')): ?>
                 <a href="classes.php" class="nav-item <?php echo $current_page == 'classes' ? 'active' : ''; ?>">
-                    <span class="material-icons">school</span>
+                    <span class="mi mi-school"></span>
                     <span>Classes</span>
                 </a>
                 <?php endif; ?>
                 
                 <a href="my_account.php" class="nav-item <?php echo $current_page == 'my_account' ? 'active' : ''; ?>">
-                    <span class="material-icons">account_circle</span>
+                    <span class="mi mi-account_circle"></span>
                     <span>My Account</span>
                 </a>
                 
                 <?php elseif ($_SESSION['role'] == 'teacher'): ?>
                 <!-- Teacher Menu Items -->
                 <a href="my_classes.php" class="nav-item <?php echo $current_page == 'my_classes' ? 'active' : ''; ?>">
-                    <span class="material-icons">school</span>
+                    <span class="mi mi-school"></span>
                     <span>My Classes</span>
                 </a>
                 
                 <a href="my_students.php" class="nav-item <?php echo $current_page == 'my_students' ? 'active' : ''; ?>">
-                    <span class="material-icons">groups</span>
+                    <span class="mi mi-groups"></span>
                     <span>My Students</span>
                 </a>
                 
                 <a href="teacher_assignments.php" class="nav-item <?php echo $current_page == 'teacher_assignments' ? 'active' : ''; ?>">
-                    <span class="material-icons">assignment</span>
+                    <span class="mi mi-assignment"></span>
                     <span>Assignments</span>
                 </a>
                 
                 <a href="attendance.php" class="nav-item <?php echo $current_page == 'attendance' ? 'active' : ''; ?>">
-                    <span class="material-icons">how_to_reg</span>
+                    <span class="mi mi-how_to_reg"></span>
                     <span>Attendance</span>
                 </a>
                 
                 <a href="grades.php" class="nav-item <?php echo $current_page == 'grades' ? 'active' : ''; ?>">
-                    <span class="material-icons">grade</span>
+                    <span class="mi mi-grade"></span>
                     <span>Grades</span>
                 </a>
                 
                 <a href="my_timetable.php" class="nav-item <?php echo $current_page == 'my_timetable' ? 'active' : ''; ?>">
-                    <span class="material-icons">schedule</span>
+                    <span class="mi mi-schedule"></span>
                     <span>My Timetable</span>
                 </a>
                 
@@ -972,17 +972,17 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
                     <div class="nav-section-title">Settings & Tools</div>
                     
                     <a href="my_account.php" class="nav-item <?php echo $current_page == 'my_account' ? 'active' : ''; ?>">
-                        <span class="material-icons">account_circle</span>
+                        <span class="mi mi-account_circle"></span>
                         <span>My Account</span>
                     </a>
                     
                     <a href="teacher_tools.php" class="nav-item <?php echo $current_page == 'teacher_tools' ? 'active' : ''; ?>">
-                        <span class="material-icons">build</span>
+                        <span class="mi mi-build"></span>
                         <span>Teacher Tools</span>
                     </a>
                     
                     <a href="settings.php" class="nav-item <?php echo $current_page == 'settings' ? 'active' : ''; ?>">
-                        <span class="material-icons">settings</span>
+                        <span class="mi mi-settings"></span>
                         <span>Settings</span>
                     </a>
                 </div>
@@ -990,32 +990,32 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
                 <?php elseif ($_SESSION['role'] == 'parent'): ?>
                 <!-- Parent Menu Items -->
                 <a href="my_children.php" class="nav-item <?php echo $current_page == 'my_children' ? 'active' : ''; ?>">
-                    <span class="material-icons">groups</span>
+                    <span class="mi mi-groups"></span>
                     <span>My Children</span>
                 </a>
                 
                 <a href="parent_assignments.php" class="nav-item <?php echo $current_page == 'parent_assignments' ? 'active' : ''; ?>">
-                    <span class="material-icons">assignment</span>
+                    <span class="mi mi-assignment"></span>
                     <span>Assignments</span>
                 </a>
                 
                 <a href="attendance_reports.php" class="nav-item <?php echo $current_page == 'attendance_reports' ? 'active' : ''; ?>">
-                    <span class="material-icons">how_to_reg</span>
+                    <span class="mi mi-how_to_reg"></span>
                     <span>Attendance</span>
                 </a>
                 
                 <a href="grade_reports.php" class="nav-item <?php echo $current_page == 'grade_reports' ? 'active' : ''; ?>">
-                    <span class="material-icons">grade</span>
+                    <span class="mi mi-grade"></span>
                     <span>Grades</span>
                 </a>
                 
                 <a href="fee_payments.php" class="nav-item <?php echo $current_page == 'fee_payments' ? 'active' : ''; ?>">
-                    <span class="material-icons">account_balance_wallet</span>
+                    <span class="mi mi-account_balance_wallet"></span>
                     <span>Fee Payments</span>
                 </a>
                 
                 <a href="parent_reports.php" class="nav-item <?php echo $current_page == 'parent_reports' ? 'active' : ''; ?>">
-                    <span class="material-icons">print</span>
+                    <span class="mi mi-print"></span>
                     <span>Reports</span>
                 </a>
                 
@@ -1024,12 +1024,12 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
                     <div class="nav-section-title">Settings & Tools</div>
                     
                     <a href="my_account.php" class="nav-item <?php echo $current_page == 'my_account' ? 'active' : ''; ?>">
-                        <span class="material-icons">account_circle</span>
+                        <span class="mi mi-account_circle"></span>
                         <span>My Account</span>
                     </a>
                     
                     <a href="settings.php" class="nav-item <?php echo $current_page == 'settings' ? 'active' : ''; ?>">
-                        <span class="material-icons">settings</span>
+                        <span class="mi mi-settings"></span>
                         <span>Settings</span>
                     </a>
                 </div>
@@ -1046,7 +1046,7 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
             <div class="top-bar">
                 <div style="display: flex; align-items: center; gap: 12px;">
                     <button class="mobile-menu-toggle tb-btn" onclick="toggleSidebar()">
-                        <span class="material-icons">menu</span>
+                        <span class="mi mi-menu"></span>
                     </button>
                     <h1 class="page-title"><?php echo $page_title ?? 'Dashboard'; ?></h1>
                 </div>
@@ -1088,7 +1088,7 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
 
                     <!-- Notifications -->
                     <button class="tb-btn" onclick="toggleNotifications()" title="Notifications">
-                        <span class="material-icons">notifications_none</span>
+                        <span class="mi mi-notifications_none"></span>
                         <?php if ($unread_count_header > 0): ?>
                         <span class="notification-badge"><?php echo $unread_count_header; ?></span>
                         <?php endif; ?>
@@ -1096,7 +1096,7 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
 
                     <!-- Settings / My Account -->
                     <a href="my_account.php" class="tb-btn" title="My Account & Settings">
-                        <span class="material-icons">manage_accounts</span>
+                        <span class="mi mi-manage_accounts"></span>
                     </a>
 
                     <div class="tb-divider"></div>
@@ -1119,12 +1119,12 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
 
                     <!-- Theme toggle -->
                     <button class="theme-toggle" onclick="toggleTheme()" id="themeToggleBtn" title="Switch theme">
-                        <span class="material-icons" id="themeIcon">dark_mode</span>
+                        <span class="mi mi-dark_mode" id="themeIcon"></span>
                     </button>
 
                     <!-- Logout -->
                     <a href="logout.php" class="tb-btn" title="Logout">
-                        <span class="material-icons">logout</span>
+                        <span class="mi mi-logout"></span>
                     </a>
                 </div>
             </div>
@@ -1142,7 +1142,7 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
                 <?php if (!empty($upcoming_events_header)): ?>
                 <div style="padding: 12px 20px; background: #e8f5e9; border-bottom: 1px solid #c8e6c9;">
                     <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
-                        <span class="material-icons" style="font-size: 18px; color: #2e7d32;">event</span>
+                        <span class="mi mi-event" style="font-size: 18px; color: #2e7d32;"></span>
                         <span style="font-weight: 500; font-size: 13px; color: #2e7d32;">Upcoming Events</span>
                     </div>
                     <?php foreach ($upcoming_events_header as $event): ?>
@@ -1176,13 +1176,13 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
                 <div class="notification-list">
                     <?php if (empty($recent_notifications)): ?>
                     <div style="padding: 40px 20px; text-align: center; color: #9aa0a6;">
-                        <span class="material-icons" style="font-size: 48px; display: block; margin-bottom: 8px;">notifications_none</span>
+                        <span class="mi mi-notifications_none" style="font-size: 48px; display: block; margin-bottom: 8px;"></span>
                         <p style="margin: 0; font-size: 14px;">No notifications</p>
                     </div>
                     <?php else: ?>
                         <?php foreach ($recent_notifications as $notif): ?>
                         <div class="notification-item <?php echo !$notif['is_read'] ? 'unread' : ''; ?>" onclick="window.location.href='notifications.php?mark_read=<?php echo $notif['id']; ?>'">
-                            <span class="material-icons" style="color: <?php 
+                            <span class="mi" style="color: <?php 
                                 echo $notif['type'] == 'success' ? '#2e7d32' : 
                                     ($notif['type'] == 'warning' ? '#f57c00' : 
                                     ($notif['type'] == 'error' ? '#d32f2f' : '#1976d2')); 
@@ -1282,10 +1282,10 @@ function applyTheme(theme) {
     const icon  = document.getElementById('themeIcon');
     const label = document.getElementById('themeLabel');
     if (theme === 'dark') {
-        if (icon)  icon.textContent  = 'light_mode';
+        if (icon)  icon.className    = 'mi mi-light_mode';
         if (label) label.textContent = 'Light';
     } else {
-        if (icon)  icon.textContent  = 'dark_mode';
+        if (icon)  icon.className    = 'mi mi-dark_mode';
         if (label) label.textContent = 'Dark';
     }
 }

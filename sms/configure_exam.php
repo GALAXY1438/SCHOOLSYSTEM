@@ -165,9 +165,7 @@ include 'includes/header.php';
 <!-- Success/Error Messages -->
 <?php if ($message): ?>
 <div class="material-alert <?php echo $message_type; ?>">
-    <span class="material-icons">
-        <?php echo $message_type === 'success' ? 'check_circle' : 'error'; ?>
-    </span>
+    <span class="mi <?php echo 'mi-' . ($message_type === 'success' ? 'check_circle' : 'error'); ?>"></span>
     <span><?php echo htmlspecialchars($message); ?></span>
 </div>
 <?php endif; ?>
@@ -325,7 +323,7 @@ include 'includes/header.php';
     color: #5f6368;
 }
 
-.empty-state .material-icons {
+.empty-state .mi {
     font-size: 64px;
     color: #e0e0e0;
     margin-bottom: 16px;
@@ -434,7 +432,7 @@ include 'includes/header.php';
         <div class="header-content">
             <div class="header-left">
                 <a href="new_exams.php" class="back-btn">
-                    <span class="material-icons">arrow_back</span>
+                    <span class="mi mi-arrow_back"></span>
                 </a>
                 <div>
                     <h1><?php echo htmlspecialchars($exam['exam_name']); ?></h1>
@@ -500,7 +498,7 @@ include 'includes/header.php';
                 <div class="card-content">
                     <?php if (empty($exam_subjects)): ?>
                         <div class="empty-state">
-                            <span class="material-icons">subject</span>
+                            <span class="mi mi-subject"></span>
                             <h4>No Subjects Found</h4>
                             <p>No subjects are configured for this exam.</p>
                         </div>
@@ -534,7 +532,7 @@ include 'includes/header.php';
                                     </div>
                                     
                                     <button type="submit" class="material-btn small">
-                                        <span class="material-icons">save</span>
+                                        <span class="mi mi-save"></span>
                                         Update
                                     </button>
                                 </form>
@@ -592,11 +590,11 @@ include 'includes/header.php';
                         
                         <div class="form-actions" style="margin-top: 20px; text-align: center;">
                             <button type="submit" class="material-btn" style="background: #1976d2; color: white;">
-                                <span class="material-icons">save</span>
+                                <span class="mi mi-save"></span>
                                 Update Grade Scale
                             </button>
                             <button type="button" onclick="resetToDefault()" class="material-btn outlined" style="margin-left: 12px;">
-                                <span class="material-icons">refresh</span>
+                                <span class="mi mi-refresh"></span>
                                 Reset to Default
                             </button>
                         </div>

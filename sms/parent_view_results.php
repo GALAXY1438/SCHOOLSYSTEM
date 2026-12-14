@@ -172,7 +172,7 @@ body {
     color: var(--mono-text, #0f0f0f);
 }
 
-.back-btn .material-icons {
+.back-btn .mi {
     font-size: 18px;
 }
 
@@ -319,7 +319,7 @@ body {
     color: var(--mono-on-solid, #ffffff);
 }
 
-.btn-print .material-icons {
+.btn-print .mi {
     font-size: 16px;
 }
 
@@ -439,7 +439,7 @@ body {
     color: var(--mono-muted, #7c7c7c);
 }
 
-.no-results .material-icons {
+.no-results .mi {
     font-size: 56px;
     color: var(--mono-border, #dedede);
     margin-bottom: 14px;
@@ -572,7 +572,7 @@ function switchExamTab(examId) {
 
 <div class="results-container">
     <a href="parent_dashboard.php" class="back-btn">
-        <span class="material-icons">arrow_back</span>
+        <span class="mi mi-arrow_back"></span>
         Back to Dashboard
     </a>
 
@@ -592,7 +592,7 @@ function switchExamTab(examId) {
     <?php if (empty($exam_data)): ?>
         <div class="exam-card">
             <div class="no-results">
-                <span class="material-icons">assessment</span>
+                <span class="mi mi-assessment"></span>
                 <h3>No Exam Results Available</h3>
                 <p>Exam results will appear here once they are published by the school.</p>
             </div>
@@ -621,7 +621,7 @@ function switchExamTab(examId) {
                             <p><?php echo htmlspecialchars($exam['term_name'] . ' - ' . $exam['year_name']); ?> | <?php echo date('M j, Y', strtotime($exam['exam_date'])); ?></p>
                         </div>
                         <a href="print_transcript.php?admission_number=<?php echo urlencode($student['admission_number']); ?>&exam_id=<?php echo (int)$exam['exam_id']; ?>" target="_blank" class="btn-print">
-                            <span class="material-icons">print</span>
+                            <span class="mi mi-print"></span>
                             Print Transcript
                         </a>
                     </div>

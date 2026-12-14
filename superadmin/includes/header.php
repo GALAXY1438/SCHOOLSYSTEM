@@ -7,7 +7,7 @@
 
     <!-- PWA Meta Tags -->
     <meta name="description" content="Super Admin - Manage schools, API integrations and system settings">
-    <meta name="theme-color" content="#1976d2">
+    <meta name="theme-color" content="#ffffff">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Super Admin">
@@ -39,8 +39,16 @@
         }
     </script>
 
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <!-- Mono theme boot (apply saved light/dark before paint) -->
+    <script>
+        (function() {
+            var t = localStorage.getItem('sms_theme') || 'light';
+            document.documentElement.classList.add('theme-booting');
+            document.documentElement.setAttribute('data-theme', t);
+        })();
+    </script>
+
+    <link rel="stylesheet" href="assets/css/icons.css?v=1">
     <style>
         * {
             margin: 0;
@@ -49,16 +57,15 @@
         }
         
         body {
-            font-family: 'Roboto', sans-serif;
-            background: #f5f5f5;
-            color: #202124;
+            font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f4f4f4;
+            color: #0f0f0f;
         }
         
-        /* Material UI Topbar */
         .topbar {
-            background: #1976d2;
+            background: #111111;
             height: 64px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            box-shadow: 0 1px 0 rgba(0,0,0,0.12);
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -85,7 +92,7 @@
             padding: 8px;
         }
         
-        .menu-toggle .material-icons {
+        .menu-toggle .mi {
             font-size: 28px;
         }
         
@@ -100,7 +107,7 @@
             letter-spacing: 0.5px;
         }
         
-        .logo .material-icons {
+        .logo .mi {
             font-size: 32px;
         }
         
@@ -132,7 +139,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            color: #1976d2;
+            color: #111111;
             font-weight: 600;
             font-size: 16px;
         }
@@ -163,7 +170,6 @@
             background: rgba(255,255,255,0.3);
         }
         
-        /* Material UI Sidebar */
         .sidebar {
             position: fixed;
             left: 0;
@@ -182,7 +188,7 @@
             align-items: center;
             gap: 16px;
             padding: 12px 24px;
-            color: #5f6368;
+            color: #4a4a4a;
             text-decoration: none;
             transition: all 0.2s ease;
             font-size: 14px;
@@ -190,17 +196,17 @@
         }
         
         .nav-item:hover {
-            background: #f5f5f5;
-            color: #1976d2;
+            background: #ededed;
+            color: #0f0f0f;
         }
         
         .nav-item.active {
-            background: #e3f2fd;
-            color: #1976d2;
-            border-right: 3px solid #1976d2;
+            background: #111111;
+            color: #ffffff;
+            border-right: 3px solid #111111;
         }
         
-        .nav-item .material-icons {
+        .nav-item .mi {
             font-size: 24px;
         }
         
@@ -215,7 +221,7 @@
             padding: 16px 24px 8px 24px;
             font-size: 11px;
             font-weight: 600;
-            color: #9aa0a6;
+            color: #7c7c7c;
             text-transform: uppercase;
             letter-spacing: 1px;
         }
@@ -240,16 +246,24 @@
             }
         }
     </style>
+
+    <!-- Mono theme (black & white UI, matches the school app) -->
+    <link rel="stylesheet" href="assets/css/mono-theme.css?v=1">
 </head>
 <body>
+    <!-- Mono theme toggle -->
+    <button class="mono-theme-toggle" onclick="toggleTheme()" id="themeToggleBtn" title="Switch theme" aria-label="Switch theme">
+        <span class="mi mi-dark_mode" id="themeIcon"></span>
+    </button>
+
     <!-- Top Bar -->
     <div class="topbar">
         <div class="topbar-left">
             <button class="menu-toggle" onclick="toggleSidebar()">
-                <span class="material-icons">menu</span>
+                <span class="mi mi-menu"></span>
             </button>
             <a href="index.php" class="logo">
-                <span class="material-icons">admin_panel_settings</span>
+                <span class="mi mi-admin_panel_settings"></span>
                 <span>Super Admin</span>
             </a>
         </div>
@@ -263,7 +277,7 @@
             </div>
             
             <a href="logout.php" class="btn-logout">
-                <span class="material-icons" style="font-size: 18px;">logout</span>
+                <span class="mi mi-logout" style="font-size: 18px;"></span>
                 Logout
             </a>
         </div>
@@ -272,53 +286,53 @@
     <!-- Sidebar -->
     <div class="sidebar" id="sidebar">
         <a href="index.php" class="nav-item <?php echo basename($_SERVER['PHP_SELF']) == 'index.php' ? 'active' : ''; ?>">
-            <span class="material-icons">dashboard</span>
+            <span class="mi mi-dashboard"></span>
             <span>Dashboard</span>
         </a>
         
         <div class="nav-section">School Management</div>
         
         <a href="schools.php" class="nav-item <?php echo basename($_SERVER['PHP_SELF']) == 'schools.php' ? 'active' : ''; ?>">
-            <span class="material-icons">school</span>
+            <span class="mi mi-school"></span>
             <span>All Schools</span>
         </a>
         
         <a href="schools_api.php" class="nav-item <?php echo basename($_SERVER['PHP_SELF']) == 'schools_api.php' ? 'active' : ''; ?>">
-            <span class="material-icons">add_circle</span>
+            <span class="mi mi-add_circle"></span>
             <span>Register School</span>
         </a>
         
         <div class="nav-section">API Management</div>
         
         <a href="payment_api.php" class="nav-item <?php echo basename($_SERVER['PHP_SELF']) == 'payment_api.php' ? 'active' : ''; ?>">
-            <span class="material-icons">payment</span>
+            <span class="mi mi-payment"></span>
             <span>Payment API</span>
         </a>
         
         <a href="sms_api.php" class="nav-item <?php echo basename($_SERVER['PHP_SELF']) == 'sms_api.php' ? 'active' : ''; ?>">
-            <span class="material-icons">sms</span>
+            <span class="mi mi-sms"></span>
             <span>SMS API</span>
         </a>
         
         <a href="sms_management.php" class="nav-item <?php echo basename($_SERVER['PHP_SELF']) == 'sms_management.php' ? 'active' : ''; ?>">
-            <span class="material-icons">account_balance_wallet</span>
+            <span class="mi mi-account_balance_wallet"></span>
             <span>SMS Management</span>
         </a>
         
         <a href="sms_payment_settings.php" class="nav-item <?php echo basename($_SERVER['PHP_SELF']) == 'sms_payment_settings.php' ? 'active' : ''; ?>">
-            <span class="material-icons">settings</span>
+            <span class="mi mi-settings"></span>
             <span>SMS Payment Settings</span>
         </a>
         
         <a href="schools_api.php" class="nav-item <?php echo basename($_SERVER['PHP_SELF']) == 'schools_api.php' ? 'active' : ''; ?>">
-            <span class="material-icons">api</span>
+            <span class="mi mi-api"></span>
             <span>Schools API</span>
         </a>
         
         <div class="nav-section">Settings</div>
         
         <a href="settings.php" class="nav-item <?php echo basename($_SERVER['PHP_SELF']) == 'settings.php' ? 'active' : ''; ?>">
-            <span class="material-icons">settings</span>
+            <span class="mi mi-settings"></span>
             <span>System Settings</span>
         </a>
     </div>

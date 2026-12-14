@@ -198,7 +198,7 @@ include 'includes/parent_material_header.php';
     color: #5f6368;
 }
 
-.meta-item .material-icons {
+.meta-item .mi {
     font-size: 18px;
 }
 
@@ -326,7 +326,7 @@ include 'includes/parent_material_header.php';
     color: #5f6368;
 }
 
-.empty-state .material-icons {
+.empty-state .mi {
     font-size: 64px;
     color: #dadce0;
     margin-bottom: 16px;
@@ -380,14 +380,14 @@ include 'includes/parent_material_header.php';
     
     <div class="content-wrapper">
         <a href="parent_dashboard.php" class="back-btn">
-            <span class="material-icons">arrow_back</span>
+            <span class="mi mi-arrow_back"></span>
             Back to Dashboard
         </a>
         
         <?php if (count($children) > 1): ?>
         <div class="student-selector">
             <label>
-                <span class="material-icons" style="vertical-align: middle; margin-right: 4px;">person</span>
+                <span class="mi mi-person" style="vertical-align: middle; margin-right: 4px;"></span>
                 Select Child
             </label>
             <select onchange="window.location.href='parent_assignments.php?student_id=' + this.value">
@@ -405,7 +405,7 @@ include 'includes/parent_material_header.php';
         
         <?php if (empty($assignments)): ?>
         <div class="empty-state">
-            <span class="material-icons">assignment</span>
+            <span class="mi mi-assignment"></span>
         <h3>No Assignments Yet</h3>
         <p>Assignments will appear here when teachers post them</p>
     </div>
@@ -434,12 +434,8 @@ include 'includes/parent_material_header.php';
                     <h2 class="assignment-title"><?php echo htmlspecialchars($assignment['title']); ?></h2>
                     <div style="display: flex; gap: 8px; flex-wrap: wrap;">
                         <span class="status-badge status-<?php echo $submission_status; ?>">
-                            <span class="material-icons" style="font-size: 16px;">
-                                <?php 
-                                echo $submission_status === 'graded' ? 'check_circle' : 
-                                     ($submission_status === 'submitted' ? 'upload' : 'pending'); 
-                                ?>
-                            </span>
+                            <span class="mi <?php echo 'mi-' . ($submission_status === 'graded' ? 'check_circle' : 
+                                     ($submission_status === 'submitted' ? 'upload' : 'pending')); ?>" style="font-size: 16px;"></span>
                             <?php echo ucfirst($submission_status); ?>
                         </span>
                         <span class="due-badge <?php echo $due_class; ?>">
@@ -451,19 +447,19 @@ include 'includes/parent_material_header.php';
             
             <div class="assignment-meta">
                 <div class="meta-item">
-                    <span class="material-icons">book</span>
+                    <span class="mi mi-book"></span>
                     <span><?php echo htmlspecialchars($assignment['subject_name']); ?></span>
                 </div>
                 <div class="meta-item">
-                    <span class="material-icons">person</span>
+                    <span class="mi mi-person"></span>
                     <span><?php echo htmlspecialchars($assignment['teacher_name']); ?></span>
                 </div>
                 <div class="meta-item">
-                    <span class="material-icons">event</span>
+                    <span class="mi mi-event"></span>
                     <span>Due: <?php echo date('M j, Y', strtotime($assignment['due_date'])); ?></span>
                 </div>
                 <div class="meta-item">
-                    <span class="material-icons">grade</span>
+                    <span class="mi mi-grade"></span>
                     <span>Total Marks: <?php echo $assignment['total_marks']; ?></span>
                 </div>
             </div>
@@ -477,13 +473,13 @@ include 'includes/parent_material_header.php';
             
             <?php if ($assignment['file_path']): ?>
             <div style="padding: 12px; background: #e8f5e9; border-radius: 6px; margin: 12px 0; display: flex; align-items: center; gap: 12px; border-left: 3px solid #4caf50;">
-                <span class="material-icons" style="color: #4caf50; font-size: 24px;">attach_file</span>
+                <span class="mi mi-attach_file" style="color: #4caf50; font-size: 24px;"></span>
                 <div style="flex: 1;">
                     <div style="font-weight: 500; color: #2e7d32; font-size: 14px;">Attachment Available</div>
                     <div style="font-size: 12px; color: #5f6368;"><?php echo basename($assignment['file_path']); ?></div>
                 </div>
                 <a href="<?php echo htmlspecialchars($assignment['file_path']); ?>" download class="download-btn">
-                    <span class="material-icons">download</span>
+                    <span class="mi mi-download"></span>
                     Download
                 </a>
             </div>

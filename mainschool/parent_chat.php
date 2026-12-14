@@ -111,7 +111,7 @@ include 'includes/parent_material_header.php';
 }
 
 body {
-    font-family: 'Roboto', sans-serif;
+    font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;
     background: #f5f5f5;
 }
 
@@ -171,7 +171,7 @@ body {
     box-shadow: 0 2px 8px rgba(0,0,0,0.1);
 }
 
-.sidebar-header .material-icons {
+.sidebar-header .mi {
     font-size: 28px;
 }
 
@@ -211,7 +211,7 @@ body {
     gap: 8px;
 }
 
-.teacher-name .material-icons {
+.teacher-name .mi {
     font-size: 20px;
     color: #9c27b0;
 }
@@ -225,7 +225,7 @@ body {
     margin-top: 4px;
 }
 
-.teacher-subject .material-icons {
+.teacher-subject .mi {
     font-size: 16px;
     color: #9e9e9e;
 }
@@ -316,7 +316,7 @@ body {
     gap: 4px;
 }
 
-.message-time .material-icons {
+.message-time .mi {
     font-size: 14px;
 }
 
@@ -388,7 +388,7 @@ body {
     color: #9e9e9e;
 }
 
-.empty-state .material-icons {
+.empty-state .mi {
     font-size: 80px;
     color: #e0e0e0;
     margin-bottom: 20px;
@@ -512,7 +512,7 @@ body {
         height: 40px;
     }
     
-    .send-btn .material-icons {
+    .send-btn .mi {
         font-size: 20px;
     }
 }
@@ -528,7 +528,7 @@ body {
         <!-- Teachers Sidebar -->
         <div class="teachers-sidebar">
             <div class="sidebar-header">
-                <span class="material-icons" style="vertical-align: middle; margin-right: 8px;">school</span>
+                <span class="mi mi-school" style="vertical-align: middle; margin-right: 8px;"></span>
                 Teachers
             </div>
             <?php if (empty($teachers)): ?>
@@ -540,11 +540,11 @@ body {
                 <a href="?teacher_id=<?php echo $teacher['id']; ?>" 
                    class="teacher-item <?php echo $teacher['id'] == $selected_teacher_id ? 'active' : ''; ?>">
                     <div class="teacher-name">
-                        <span class="material-icons">person</span>
+                        <span class="mi mi-person"></span>
                         <?php echo htmlspecialchars($teacher['teacher_name']); ?>
                     </div>
                     <div class="teacher-subject">
-                        <span class="material-icons">book</span>
+                        <span class="mi mi-book"></span>
                         <?php echo htmlspecialchars($teacher['subject_name']); ?>
                     </div>
                 </a>
@@ -571,7 +571,7 @@ body {
                             <?php echo htmlspecialchars($current_teacher['teacher_name'] ?? 'Teacher'); ?>
                         </div>
                         <div class="teacher-subject" style="display: flex; align-items: center; gap: 6px;">
-                            <span class="material-icons" style="font-size: 16px;">book</span>
+                            <span class="mi mi-book" style="font-size: 16px;"></span>
                             <?php echo htmlspecialchars($current_teacher['subject_name'] ?? ''); ?>
                         </div>
                     </div>
@@ -581,7 +581,7 @@ body {
             <div class="messages-container" id="messagesContainer">
                 <?php if (empty($messages)): ?>
                 <div class="empty-state">
-                    <span class="material-icons" style="font-size: 64px; color: #dadce0;">chat_bubble_outline</span>
+                    <span class="mi mi-chat_bubble_outline" style="font-size: 64px; color: #dadce0;"></span>
                     <h3>No messages yet</h3>
                     <p>Start a conversation with your child's teacher</p>
                 </div>
@@ -608,13 +608,13 @@ body {
                     <textarea name="message" id="messageInput" class="message-input" rows="1" 
                               placeholder="Type your message..." required></textarea>
                     <button type="submit" class="send-btn">
-                        <span class="material-icons">send</span>
+                        <span class="mi mi-send"></span>
                     </button>
                 </form>
             </div>
             <?php else: ?>
             <div class="empty-state">
-                <span class="material-icons" style="font-size: 64px; color: #dadce0;">chat</span>
+                <span class="mi mi-chat" style="font-size: 64px; color: #dadce0;"></span>
                 <h3>Select a teacher</h3>
                 <p>Choose a teacher from the sidebar to start chatting</p>
             </div>
@@ -674,7 +674,7 @@ async function refreshMessages() {
                 if (data.messages.length === 0) {
                     container.innerHTML = `
                         <div class="empty-state">
-                            <span class="material-icons" style="font-size: 64px; color: #dadce0;">chat_bubble_outline</span>
+                            <span class="mi mi-chat_bubble_outline" style="font-size: 64px; color: #dadce0;"></span>
                             <h3>No messages yet</h3>
                             <p>Start a conversation with your child's teacher</p>
                         </div>

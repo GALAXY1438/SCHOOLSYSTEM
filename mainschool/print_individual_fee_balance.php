@@ -324,10 +324,10 @@ $school_settings = $db->query("SELECT * FROM school_settings LIMIT 1")->fetch(PD
 <body>
     <div class="no-print" style="text-align: center;">
         <button onclick="window.print()" class="print-btn">
-            🖨️ Print Statement
+            Print Statement
         </button>
         <button onclick="window.close()" class="print-btn close">
-            ✕ Close
+            Close
         </button>
     </div>
 

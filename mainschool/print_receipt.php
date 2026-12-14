@@ -215,7 +215,7 @@ $school_settings = $db->query("SELECT * FROM school_settings LIMIT 1")->fetch(PD
     </style>
 </head>
 <body>
-    <button onclick="window.print()" class="print-button no-print">🖨️ Print Receipt</button>
+    <button onclick="window.print()" class="print-button no-print">Print Receipt</button>
     
     <div class="receipt">
         <div class="header">

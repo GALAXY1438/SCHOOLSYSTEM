@@ -315,7 +315,7 @@ include 'includes/teacher_material_header.php';
     color: #e65100;
 }
 
-.status-btn .material-icons {
+.status-btn .mi {
     font-size: 18px;
 }
 
@@ -393,7 +393,7 @@ include 'includes/teacher_material_header.php';
     color: #5f6368;
 }
 
-.empty-state .material-icons {
+.empty-state .mi {
     font-size: 64px;
     color: #dadce0;
     margin-bottom: 16px;
@@ -412,7 +412,7 @@ include 'includes/teacher_material_header.php';
     gap: 6px;
 }
 
-.stat-item .material-icons {
+.stat-item .mi {
     font-size: 18px;
 }
 
@@ -508,7 +508,7 @@ include 'includes/teacher_material_header.php';
 <div class="attendance-container">
     <?php if ($message): ?>
     <div class="alert alert-<?php echo $message_type; ?>">
-        <span class="material-icons"><?php echo $message_type === 'success' ? 'check_circle' : 'error'; ?></span>
+        <span class="mi <?php echo 'mi-' . ($message_type === 'success' ? 'check_circle' : 'error'); ?>"></span>
         <span><?php echo htmlspecialchars($message); ?></span>
     </div>
     <?php endif; ?>
@@ -537,7 +537,7 @@ include 'includes/teacher_material_header.php';
             </div>
             
             <button type="submit" class="btn-filter">
-                <span class="material-icons">search</span>
+                <span class="mi mi-search"></span>
                 Load Students
             </button>
         </div>
@@ -546,7 +546,7 @@ include 'includes/teacher_material_header.php';
     <?php if (empty($students)): ?>
     <div class="attendance-card">
         <div class="empty-state">
-            <span class="material-icons">groups</span>
+            <span class="mi mi-groups"></span>
             <h3>No Students Found</h3>
             <p>Select a class to mark attendance</p>
         </div>
@@ -561,7 +561,7 @@ include 'includes/teacher_material_header.php';
             <div class="card-header">
                 <h2>Students (<?php echo count($students); ?>)</h2>
                 <div class="date-display">
-                    <span class="material-icons">event</span>
+                    <span class="mi mi-event"></span>
                     <span><?php echo date('l, F j, Y', strtotime($attendance_date)); ?></span>
                 </div>
             </div>
@@ -596,17 +596,17 @@ include 'includes/teacher_material_header.php';
                             <div class="status-buttons">
                                 <label class="status-btn <?php echo $current_status === 'present' ? 'present' : ''; ?>" onclick="selectStatus(this, <?php echo $student['id']; ?>, 'present')">
                                     <input type="radio" name="attendance[<?php echo $student['id']; ?>]" value="present" <?php echo $current_status === 'present' ? 'checked' : ''; ?>>
-                                    <span class="material-icons">check_circle</span>
+                                    <span class="mi mi-check_circle"></span>
                                     Present
                                 </label>
                                 <label class="status-btn <?php echo $current_status === 'absent' ? 'absent' : ''; ?>" onclick="selectStatus(this, <?php echo $student['id']; ?>, 'absent')">
                                     <input type="radio" name="attendance[<?php echo $student['id']; ?>]" value="absent" <?php echo $current_status === 'absent' ? 'checked' : ''; ?>>
-                                    <span class="material-icons">cancel</span>
+                                    <span class="mi mi-cancel"></span>
                                     Absent
                                 </label>
                                 <label class="status-btn <?php echo $current_status === 'late' ? 'late' : ''; ?>" onclick="selectStatus(this, <?php echo $student['id']; ?>, 'late')">
                                     <input type="radio" name="attendance[<?php echo $student['id']; ?>]" value="late" <?php echo $current_status === 'late' ? 'checked' : ''; ?>>
-                                    <span class="material-icons">schedule</span>
+                                    <span class="mi mi-schedule"></span>
                                     Late
                                 </label>
                             </div>
@@ -624,7 +624,7 @@ include 'includes/teacher_material_header.php';
                 </div>
                 
                 <button type="submit" class="btn-submit">
-                    <span class="material-icons">save</span>
+                    <span class="mi mi-save"></span>
                     Save Attendance
                 </button>
             </div>

@@ -39,10 +39,7 @@
         }
     </script>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link href="assets/css/icons.css?v=1" rel="stylesheet">
     <style>
         * {
             margin: 0;
@@ -52,7 +49,7 @@
         }
         
         html, body {
-            font-family: 'Roboto', sans-serif;
+            font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;
             background: #f5f5f5;
             color: #212121;
             overflow-x: hidden;
@@ -124,7 +121,7 @@
             border-color: #ff9800;
         }
         
-        .icon-button .material-icons {
+        .icon-button .mi {
             font-size: 20px;
         }
         
@@ -192,7 +189,7 @@
             <div style="flex: 1; display: flex; align-items: center; gap: 16px;">
                 <?php if (isset($show_back_button) && $show_back_button): ?>
                 <button class="icon-button" onclick="window.location.href='<?php echo htmlspecialchars($back_url ?? 'parent_dashboard.php'); ?>'" title="Back" style="background: #f3e5f5; border-color: #9c27b0; color: #9c27b0;">
-                    <span class="material-icons">arrow_back</span>
+                    <span class="mi mi-arrow_back"></span>
                 </button>
                 <?php endif; ?>
                 <div style="flex: 1;">
@@ -202,13 +199,13 @@
             </div>
             <div class="toolbar-actions">
                 <button class="icon-button" onclick="window.location.href='view_announcements.php'" title="Announcements">
-                    <span class="material-icons">campaign</span>
+                    <span class="mi mi-campaign"></span>
                 </button>
                 <button class="icon-button" onclick="window.location.href='profile.php'" title="My Profile">
-                    <span class="material-icons">account_circle</span>
+                    <span class="mi mi-account_circle"></span>
                 </button>
                 <button class="icon-button" onclick="if(confirm('Are you sure you want to logout?')) window.location.href='logout.php'" title="Logout" style="background: #ffebee; border-color: #ffcdd2; color: #d32f2f;">
-                    <span class="material-icons">logout</span>
+                    <span class="mi mi-logout"></span>
                 </button>
             </div>
         </div>

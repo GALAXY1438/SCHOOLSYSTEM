@@ -4,10 +4,12 @@
  * This file contains settings for connecting to the SuperAdmin API
  */
 
-// SuperAdmin API Configuration
-define('SUPERADMIN_API_URL', 'http://localhost/schoolmanagementsystem/superadmin/api');
+// SuperAdmin API Configuration (legacy/optional fallback — offline keys are primary)
+define('SUPERADMIN_API_URL', 'http://127.0.0.1:8090/api');
 define('SUPERADMIN_CHECK_ACTIVATION_URL', SUPERADMIN_API_URL . '/check_activation.php');
 define('SUPERADMIN_VALIDATE_ACTIVATION_URL', SUPERADMIN_API_URL . '/validate_activation.php');
+
+require_once __DIR__ . '/license.php';
 
 // School Database Name - follows the configured database for each school
 if (!class_exists('Env', false)) {
@@ -89,18 +91,82 @@ function checkSchoolActivation() {
 }
 
 /**
+ * Persist a successful activation into the school's own database.
+ *
+ * @param string $activation_key The key that was accepted
+ * @param string $expiry         Expiry date (Y-m-d)
+ * @return bool
+ */
+function storeLocalActivation($activation_key, $expiry) {
+    try {
+        require_once __DIR__ . '/database.php';
+        $localDb = (new Database())->connect();
+        $stmt = $localDb->prepare(
+            "UPDATE school_settings
+                SET is_activated = 1,
+                    activated_at = NOW(),
+                    activation_key = ?,
+                    activation_expiry = ?,
+                    subscription_active = 1,
+                    subscription_expiry = ?
+              WHERE id = 1"
+        );
+        $stmt->execute([$activation_key, $expiry, $expiry]);
+        return true;
+    } catch (Throwable $e) {
+        error_log('Failed to store local activation: ' . $e->getMessage());
+        return false;
+    }
+}
+
+/**
  * Validate activation key
+ *
+ * Offline-first: a signed key is verified locally against this school's own
+ * name — no server or database connection required. Only if the key is not a
+ * valid offline key do we fall back to the legacy SuperAdmin API.
+ *
  * @param string $activation_key The activation key to validate
  * @return array Validation result
  */
 function validateActivationKey($activation_key) {
+    // Read the school's own name (the key is bound to it).
+    $schoolName = '';
+    try {
+        require_once __DIR__ . '/database.php';
+        $localDb = (new Database())->connect();
+        $schoolName = (string)$localDb
+            ->query("SELECT school_name FROM school_settings WHERE id = 1 LIMIT 1")
+            ->fetchColumn();
+    } catch (Throwable $e) {
+        $schoolName = '';
+    }
+
+    // 1) Offline validation.
+    $offline = sms_license_validate($activation_key, $schoolName);
+    if ($offline['valid']) {
+        $stored = storeLocalActivation($activation_key, $offline['expiry']);
+        return [
+            'success' => true,
+            'message' => 'Activation successful! Licensed until ' . date('M d, Y', strtotime($offline['expiry'])) . '.',
+            'data' => [
+                'is_activated' => true,
+                'is_active' => true,
+                'activation_expiry' => $offline['expiry'],
+                'stored' => $stored,
+            ],
+        ];
+    }
+
+    // 2) Legacy fallback: SuperAdmin API (used only when the key is not an
+    //    offline signed key, e.g. an older server-issued key).
     $url = SUPERADMIN_VALIDATE_ACTIVATION_URL;
-    
+
     $data = json_encode([
         'activation_key' => $activation_key,
         'db_name' => SCHOOL_DB_NAME
     ]);
-    
+
     $ch = curl_init($url);
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     curl_setopt($ch, CURLOPT_POST, true);
@@ -110,21 +176,26 @@ function validateActivationKey($activation_key) {
         'Content-Type: application/json',
         'Content-Length: ' . strlen($data)
     ]);
-    
+
     $response = curl_exec($ch);
-    $http_code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
     curl_close($ch);
-    
+
     if ($response) {
         $result = json_decode($response, true);
-        if ($result) {
+        if (is_array($result) && !empty($result['success'])) {
+            $expiry = $result['data']['activation_expiry']
+                ?? $result['data']['expiry']
+                ?? date('Y-m-d', strtotime('+365 days'));
+            storeLocalActivation($activation_key, $expiry);
+            $result['message'] = $result['message'] ?? 'Activation successful!';
             return $result;
         }
     }
-    
+
+    // Nothing worked: surface the offline validation reason (most specific).
     return [
         'success' => false,
-        'message' => 'Unable to connect to activation server'
+        'message' => $offline['message'] ?? 'Unable to validate the activation key.',
     ];
 }
 

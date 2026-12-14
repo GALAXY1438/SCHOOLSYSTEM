@@ -43,7 +43,7 @@
     ];
 
     function iconNameOf(el) {
-        var ic = el.querySelector ? el.querySelector('.material-icons') : null;
+        var ic = el.querySelector ? el.querySelector('.mi') : null;
         return ic ? ic.textContent.trim() : '';
     }
 
@@ -54,7 +54,7 @@
 
         var icon = iconNameOf(el);
         var clone = el.cloneNode(true);
-        clone.querySelectorAll('.material-icons').forEach(function (n) { n.parentNode.removeChild(n); });
+        clone.querySelectorAll('.mi').forEach(function (n) { n.parentNode.removeChild(n); });
         var text = (clone.textContent || '').replace(/\s+/g, ' ').trim();
         if (text) return text;
         if (icon && ICON_LABEL[icon]) return ICON_LABEL[icon];
@@ -124,7 +124,7 @@
         btn.setAttribute('aria-haspopup', 'true');
         btn.setAttribute('aria-expanded', 'false');
         btn.title = 'Row actions';
-        btn.innerHTML = '<span>Actions</span><span class="material-icons">expand_more</span>';
+        btn.innerHTML = '<span>Actions</span><span class="mi mi-expand_more"></span>';
         btn.addEventListener('click', function (e) {
             e.preventDefault();
             e.stopPropagation();
@@ -152,7 +152,7 @@
             item.className = 'ra-item' + (danger ? ' is-danger' : '');
             item.setAttribute('role', 'menuitem');
             var icon = document.createElement('span');
-            icon.className = 'material-icons';
+            icon.className = 'mi';
             icon.textContent = iconFor(orig, label);
             var text = document.createElement('span');
             text.className = 'ra-item-label';

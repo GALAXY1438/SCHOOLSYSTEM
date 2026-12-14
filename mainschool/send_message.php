@@ -141,7 +141,7 @@ include 'includes/header.php';
     gap: 16px;
 }
 
-.composer-header .material-icons { font-size: 36px; opacity: .9; }
+.composer-header .mi { font-size: 36px; opacity: .9; }
 
 .composer-header h2 { margin: 0; font-size: 20px; font-weight: 500; }
 .composer-header p  { margin: 4px 0 0; font-size: 13px; opacity: .85; }
@@ -201,7 +201,7 @@ include 'includes/header.php';
     border: 1px solid #dadce0;
     border-radius: 4px;
     font-size: 14px;
-    font-family: 'Roboto', sans-serif;
+    font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;
     background: #fafafa;
     box-sizing: border-box;
     transition: border-color .2s, box-shadow .2s;
@@ -240,7 +240,7 @@ textarea.form-control { resize: vertical; min-height: 120px; line-height: 1.6; }
     font-size: 12px;
     cursor: pointer;
     color: #5f6368;
-    font-family: 'Roboto', sans-serif;
+    font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;
     transition: all .2s;
 }
 .tpl-btn:hover { background: #e3f2fd; border-color: #90caf9; color: #1976d2; }
@@ -251,7 +251,7 @@ textarea.form-control { resize: vertical; min-height: 120px; line-height: 1.6; }
     border-radius: 4px;
     font-size: 14px;
     font-weight: 500;
-    font-family: 'Roboto', sans-serif;
+    font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
@@ -282,16 +282,14 @@ textarea.form-control { resize: vertical; min-height: 120px; line-height: 1.6; }
 
     <?php if ($message_text): ?>
     <div class="alert <?php echo $message_type; ?>">
-        <span class="material-icons" style="font-size:20px;flex-shrink:0;">
-            <?php echo $message_type === 'success' ? 'check_circle' : 'error'; ?>
-        </span>
+        <span class="mi <?php echo 'mi-' . ($message_type === 'success' ? 'check_circle' : 'error'); ?>" style="font-size:20px;flex-shrink:0;"></span>
         <span><?php echo htmlspecialchars($message_text); ?></span>
     </div>
     <?php endif; ?>
 
     <?php if (!$student && $student_id > 0): ?>
     <div class="alert error">
-        <span class="material-icons" style="font-size:20px;flex-shrink:0;">error</span>
+        <span class="mi mi-error" style="font-size:20px;flex-shrink:0;"></span>
         <span>Student not found. <a href="students.php">Go back to students</a>.</span>
     </div>
     <?php endif; ?>
@@ -300,7 +298,7 @@ textarea.form-control { resize: vertical; min-height: 120px; line-height: 1.6; }
 
         <!-- Header -->
         <div class="composer-header">
-            <span class="material-icons">sms</span>
+            <span class="mi mi-sms"></span>
             <div>
                 <h2>Send SMS Message</h2>
                 <p>Send a direct SMS to a student's parent / guardian</p>
@@ -325,7 +323,7 @@ textarea.form-control { resize: vertical; min-height: 120px; line-height: 1.6; }
                 </span>
             </div>
             <div class="balance-pill">
-                <span class="material-icons" style="font-size:16px;">account_balance_wallet</span>
+                <span class="mi mi-account_balance_wallet" style="font-size:16px;"></span>
                 <?php echo number_format($sms_balance); ?> credits
             </div>
         </div>
@@ -384,18 +382,18 @@ textarea.form-control { resize: vertical; min-height: 120px; line-height: 1.6; }
                 <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;">
                     <button type="submit" class="btn btn-primary"
                             <?php echo $sms_balance <= 0 ? 'disabled style="opacity:.5;cursor:not-allowed;"' : ''; ?>>
-                        <span class="material-icons">send</span>
+                        <span class="mi mi-send"></span>
                         Send SMS
                     </button>
                     <a href="students.php" class="btn btn-back">
-                        <span class="material-icons">arrow_back</span>
+                        <span class="mi mi-arrow_back"></span>
                         Back to Students
                     </a>
                 </div>
 
                 <?php if ($sms_balance <= 0): ?>
                 <p style="color:#d32f2f;font-size:13px;margin-top:12px;display:flex;align-items:center;gap:6px;">
-                    <span class="material-icons" style="font-size:16px;">warning</span>
+                    <span class="mi mi-warning" style="font-size:16px;"></span>
                     No SMS credits. Ask your super admin to recharge the balance.
                 </p>
                 <?php endif; ?>

@@ -203,7 +203,7 @@ body {
     border-bottom: 2px solid #e3f2fd;
 }
 
-.info-card-title .material-icons {
+.info-card-title .mi {
     color: #1976d2;
 }
 
@@ -331,7 +331,7 @@ body {
     color: #5f6368;
 }
 
-.empty-state .material-icons {
+.empty-state .mi {
     font-size: 80px;
     color: #dadce0;
     margin-bottom: 16px;
@@ -388,7 +388,7 @@ body {
     color: var(--mono-text);
     box-shadow: none;
 }
-.back-btn .material-icons { font-size: 16px; }
+.back-btn .mi { font-size: 16px; }
 
 .student-header {
     background: var(--mono-surface);
@@ -409,7 +409,7 @@ body {
     font-size: 30px;
     box-shadow: none;
 }
-.photo-placeholder-large .material-icons { font-size: 30px !important; }
+.photo-placeholder-large .mi { font-size: 30px !important; }
 .student-name {
     font-size: 20px;
     font-weight: 600;
@@ -436,7 +436,7 @@ body {
     text-transform: uppercase;
     box-shadow: none;
 }
-.status-badge .material-icons { font-size: 13px !important; }
+.status-badge .mi { font-size: 13px !important; }
 .status-badge.status-active {
     background: var(--mono-solid);
     border-color: var(--mono-border-strong);
@@ -471,7 +471,7 @@ body {
     padding-bottom: 8px;
     border-bottom: 1px solid var(--mono-border);
 }
-.info-card-title .material-icons { font-size: 16px; color: var(--mono-muted); }
+.info-card-title .mi { font-size: 16px; color: var(--mono-muted); }
 .info-row { padding: 7px 0; border-bottom: 1px solid var(--mono-border); }
 .info-label {
     min-width: 130px;
@@ -509,7 +509,7 @@ body {
     background: var(--mono-solid);
     color: var(--mono-on-solid);
 }
-.document-icon .material-icons { font-size: 18px; }
+.document-icon .mi { font-size: 18px; }
 .document-title { font-size: 12.5px; font-weight: 600; color: var(--mono-text); margin-bottom: 2px; }
 .document-meta { font-size: 11px; color: var(--mono-muted); margin-bottom: 8px; }
 .doc-btn {
@@ -531,12 +531,12 @@ body {
 }
 .doc-btn-secondary:hover { background: var(--mono-hover); }
 .empty-state { padding: 36px 20px; }
-.empty-state .material-icons { font-size: 44px; color: var(--mono-muted); margin-bottom: 8px; }
+.empty-state .mi { font-size: 44px; color: var(--mono-muted); margin-bottom: 8px; }
 </style>
 
 <div class="details-container">
     <a href="students.php" class="back-btn">
-        <span class="material-icons">arrow_back</span>
+        <span class="mi mi-arrow_back"></span>
         Back to Students
     </a>
     
@@ -547,7 +547,7 @@ body {
                 <img src="<?php echo htmlspecialchars($student['photo']); ?>" alt="Student Photo" class="student-photo-large">
             <?php else: ?>
                 <div class="photo-placeholder-large">
-                    <span class="material-icons" style="font-size: 64px;">person</span>
+                    <span class="mi mi-person" style="font-size: 64px;"></span>
                 </div>
             <?php endif; ?>
         </div>
@@ -558,21 +558,17 @@ body {
             
             <div class="status-badges">
                 <span class="status-badge <?php echo $student['status'] === 'active' ? 'status-active' : 'status-inactive'; ?>">
-                    <span class="material-icons" style="font-size: 16px;">
-                        <?php echo $student['status'] === 'active' ? 'check_circle' : 'cancel'; ?>
-                    </span>
+                    <span class="mi <?php echo 'mi-' . ($student['status'] === 'active' ? 'check_circle' : 'cancel'); ?>" style="font-size: 16px;"></span>
                     <?php echo ucfirst($student['status']); ?>
                 </span>
                 
                 <span class="status-badge" style="background: #e3f2fd; color: #1976d2;">
-                    <span class="material-icons" style="font-size: 16px;">school</span>
+                    <span class="mi mi-school" style="font-size: 16px;"></span>
                     <?php echo htmlspecialchars($student['class_name'] ?? 'No Class'); ?>
                 </span>
                 
                 <span class="status-badge" style="background: #fff3e0; color: #f57c00;">
-                    <span class="material-icons" style="font-size: 16px;">
-                        <?php echo $student['student_type'] === 'Boarding' ? 'hotel' : 'home'; ?>
-                    </span>
+                    <span class="mi <?php echo 'mi-' . ($student['student_type'] === 'Boarding' ? 'hotel' : 'home'); ?>" style="font-size: 16px;"></span>
                     <?php echo htmlspecialchars($student['student_type']); ?>
                 </span>
             </div>
@@ -584,7 +580,7 @@ body {
         <!-- Personal Information -->
         <div class="info-card">
             <h3 class="info-card-title">
-                <span class="material-icons">person</span>
+                <span class="mi mi-person"></span>
                 Personal Information
             </h3>
             
@@ -622,7 +618,7 @@ body {
         <!-- Academic Information -->
         <div class="info-card">
             <h3 class="info-card-title">
-                <span class="material-icons">school</span>
+                <span class="mi mi-school"></span>
                 Academic Information
             </h3>
             
@@ -660,7 +656,7 @@ body {
         <!-- Parent/Guardian Information -->
         <div class="info-card">
             <h3 class="info-card-title">
-                <span class="material-icons">family_restroom</span>
+                <span class="mi mi-family_restroom"></span>
                 Parent/Guardian Information
             </h3>
             
@@ -698,7 +694,7 @@ body {
         <!-- Contact & Address -->
         <div class="info-card">
             <h3 class="info-card-title">
-                <span class="material-icons">location_on</span>
+                <span class="mi mi-location_on"></span>
                 Contact & Address
             </h3>
             
@@ -729,13 +725,13 @@ body {
     <!-- Documents Section -->
     <div class="documents-section">
         <h3 class="info-card-title">
-            <span class="material-icons">folder</span>
+            <span class="mi mi-folder"></span>
             Documents (<?php echo count($documents); ?>)
         </h3>
         
         <?php if (empty($documents)): ?>
         <div class="empty-state">
-            <span class="material-icons">folder_open</span>
+            <span class="mi mi-folder_open"></span>
             <p>No documents uploaded yet</p>
         </div>
         <?php else: ?>
@@ -743,7 +739,7 @@ body {
             <?php foreach ($documents as $doc): ?>
             <div class="document-card">
                 <div class="document-icon">
-                    <span class="material-icons">description</span>
+                    <span class="mi mi-description"></span>
                 </div>
                 
                 <div class="document-title"><?php echo htmlspecialchars($doc['document_title']); ?></div>
@@ -757,11 +753,11 @@ body {
                 
                 <div class="document-actions">
                     <a href="<?php echo htmlspecialchars($doc['file_path']); ?>" target="_blank" class="doc-btn doc-btn-secondary">
-                        <span class="material-icons" style="font-size: 16px;">visibility</span>
+                        <span class="mi mi-visibility" style="font-size: 16px;"></span>
                         View
                     </a>
                     <a href="<?php echo htmlspecialchars($doc['file_path']); ?>" download class="doc-btn doc-btn-primary">
-                        <span class="material-icons" style="font-size: 16px;">download</span>
+                        <span class="mi mi-download" style="font-size: 16px;"></span>
                         Download
                     </a>
                 </div>

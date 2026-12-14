@@ -161,7 +161,7 @@ include 'includes/header.php';
     border: 1px solid #dadce0;
     border-radius: 4px;
     font-size: 14px;
-    font-family: 'Roboto', sans-serif;
+    font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;
     transition: border-color 0.2s;
     box-sizing: border-box;
 }
@@ -254,7 +254,7 @@ include 'includes/header.php';
     align-items: center;
     gap: 8px;
     text-decoration: none;
-    font-family: 'Roboto', sans-serif;
+    font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;
 }
 
 .btn-primary {
@@ -314,7 +314,7 @@ include 'includes/header.php';
 <div class="settings-container">
     <?php if ($message): ?>
     <div class="alert <?php echo $message_type; ?>">
-        <span class="material-icons"><?php echo $message_type == 'success' ? 'check_circle' : 'error'; ?></span>
+        <span class="mi <?php echo $message_type == 'success' ? 'mi-check_circle' : 'mi-error'; ?>"></span>
         <?php echo htmlspecialchars($message); ?>
     </div>
     <?php endif; ?>
@@ -322,7 +322,7 @@ include 'includes/header.php';
     <!-- Page Header -->
     <div class="card">
         <div class="card-header">
-            <span class="material-icons" style="color: #1976d2; font-size: 28px;">settings</span>
+            <span class="mi mi-settings" style="color: #1976d2; font-size: 28px;"></span>
             <div>
                 <h1 class="card-title">SMS Payment Settings</h1>
                 <p class="card-subtitle">Configure callback URLs and payment gateway settings for SMS credit purchases</p>
@@ -333,7 +333,7 @@ include 'includes/header.php';
     <!-- Important Notice -->
     <div class="info-card">
         <h4>
-            <span class="material-icons">info</span>
+            <span class="mi mi-info"></span>
             Important for Online Hosting
         </h4>
         <p>When you host your system online, you MUST update the callback URL to match your domain. The callback URL is where PayHero sends payment notifications after MPESA transactions.</p>
@@ -417,11 +417,11 @@ include 'includes/header.php';
 
             <div class="form-actions">
                 <a href="sms_management.php" class="btn btn-secondary">
-                    <span class="material-icons">arrow_back</span>
+                    <span class="mi mi-arrow_back"></span>
                     Back to SMS Management
                 </a>
                 <button type="submit" class="btn btn-primary">
-                    <span class="material-icons">save</span>
+                    <span class="mi mi-save"></span>
                     Save Settings
                 </button>
             </div>
@@ -431,7 +431,7 @@ include 'includes/header.php';
     <!-- Test Connection Card -->
     <div class="card">
         <div class="card-header">
-            <span class="material-icons" style="color: #f57c00;">network_check</span>
+            <span class="mi mi-network_check" style="color: #f57c00;"></span>
             <div>
                 <h3 class="card-title">Test Connection</h3>
                 <p class="card-subtitle">Verify your PayHero API settings</p>
@@ -440,7 +440,7 @@ include 'includes/header.php';
 
         <div style="text-align: center; padding: 20px 0;">
             <button type="button" onclick="testConnection()" class="btn btn-primary" id="testBtn">
-                <span class="material-icons">play_arrow</span>
+                <span class="mi mi-play_arrow"></span>
                 Test PayHero Connection
             </button>
             <div id="testResult" style="margin-top: 16px;"></div>
@@ -465,7 +465,7 @@ function testConnection() {
     if (!apiUrl || !authToken || !channelId) {
         testResult.innerHTML = '<div style="color: #d32f2f; padding: 12px; background: #ffebee; border-radius: 4px;">Please fill in all required fields first.</div>';
         testBtn.disabled = false;
-        testBtn.innerHTML = '<span class="material-icons">play_arrow</span>Test PayHero Connection';
+        testBtn.innerHTML = '<span class="mi mi-play_arrow"></span>Test PayHero Connection';
         return;
     }
     
@@ -484,7 +484,7 @@ function testConnection() {
     .then(response => response.json())
     .then(data => {
         testBtn.disabled = false;
-        testBtn.innerHTML = '<span class="material-icons">play_arrow</span>Test PayHero Connection';
+        testBtn.innerHTML = '<span class="mi mi-play_arrow"></span>Test PayHero Connection';
         
         if (data.success) {
             testResult.innerHTML = '<div style="color: #2e7d32; padding: 12px; background: #e8f5e9; border-radius: 4px; border-left: 4px solid #4caf50;"><strong>✓ Connection Successful!</strong><br>PayHero API is responding correctly.</div>';
@@ -494,7 +494,7 @@ function testConnection() {
     })
     .catch(error => {
         testBtn.disabled = false;
-        testBtn.innerHTML = '<span class="material-icons">play_arrow</span>Test PayHero Connection';
+        testBtn.innerHTML = '<span class="mi mi-play_arrow"></span>Test PayHero Connection';
         testResult.innerHTML = '<div style="color: #d32f2f; padding: 12px; background: #ffebee; border-radius: 4px; border-left: 4px solid #f44336;"><strong>✗ Network Error</strong><br>Unable to test connection. Please check your internet connection.</div>';
     });
 }

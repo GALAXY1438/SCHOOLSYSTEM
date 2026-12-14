@@ -143,7 +143,7 @@ include 'includes/header.php';
     gap: 16px;
 }
 
-.composer-header .material-icons { font-size: 36px; opacity: .9; }
+.composer-header .mi { font-size: 36px; opacity: .9; }
 
 .composer-header h2 { margin: 0; font-size: 20px; font-weight: 500; }
 .composer-header p  { margin: 4px 0 0; font-size: 13px; opacity: .85; }
@@ -294,7 +294,7 @@ textarea.form-control { resize: vertical; min-height: 120px; line-height: 1.6; }
     gap: 12px !important;
     color: var(--mono-text) !important;
 }
-.composer-header .material-icons { font-size: 20px !important; color: var(--mono-muted) !important; opacity: 1 !important; }
+.composer-header .mi { font-size: 20px !important; color: var(--mono-muted) !important; opacity: 1 !important; }
 .composer-header h2 { font-size: 14px !important; font-weight: 600 !important; color: var(--mono-text) !important; }
 .composer-header p { font-size: 12.5px !important; color: var(--mono-muted) !important; opacity: 1 !important; }
 .student-info-bar {
@@ -359,16 +359,14 @@ textarea.form-control { min-height: 96px !important; padding: 8px 10px !importan
 
     <?php if ($message_text): ?>
     <div class="alert <?php echo $message_type; ?>">
-        <span class="material-icons" style="font-size:20px;flex-shrink:0;">
-            <?php echo $message_type === 'success' ? 'check_circle' : 'error'; ?>
-        </span>
+        <span class="mi <?php echo 'mi-' . ($message_type === 'success' ? 'check_circle' : 'error'); ?>" style="font-size:20px;flex-shrink:0;"></span>
         <span><?php echo htmlspecialchars($message_text); ?></span>
     </div>
     <?php endif; ?>
 
     <?php if (!$student && $student_id > 0): ?>
     <div class="alert error">
-        <span class="material-icons" style="font-size:20px;flex-shrink:0;">error</span>
+        <span class="mi mi-error" style="font-size:20px;flex-shrink:0;"></span>
         <span>Student not found. <a href="students.php">Go back to students</a>.</span>
     </div>
     <?php endif; ?>
@@ -377,7 +375,7 @@ textarea.form-control { min-height: 96px !important; padding: 8px 10px !importan
 
         <!-- Header -->
         <div class="composer-header">
-            <span class="material-icons">sms</span>
+            <span class="mi mi-sms"></span>
             <div>
                 <h2>Send SMS Message</h2>
                 <p>Send a direct SMS to a student's parent / guardian</p>
@@ -402,7 +400,7 @@ textarea.form-control { min-height: 96px !important; padding: 8px 10px !importan
                 </span>
             </div>
             <div class="balance-pill">
-                <span class="material-icons" style="font-size:16px;">account_balance_wallet</span>
+                <span class="mi mi-account_balance_wallet" style="font-size:16px;"></span>
                 <?php echo number_format($sms_balance); ?> credits
             </div>
         </div>
@@ -461,18 +459,18 @@ textarea.form-control { min-height: 96px !important; padding: 8px 10px !importan
                 <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;">
                     <button type="submit" class="btn btn-primary"
                             <?php echo $sms_balance <= 0 ? 'disabled style="opacity:.5;cursor:not-allowed;"' : ''; ?>>
-                        <span class="material-icons">send</span>
+                        <span class="mi mi-send"></span>
                         Send SMS
                     </button>
                     <a href="students.php" class="btn btn-back">
-                        <span class="material-icons">arrow_back</span>
+                        <span class="mi mi-arrow_back"></span>
                         Back to Students
                     </a>
                 </div>
 
                 <?php if ($sms_balance <= 0): ?>
                 <p style="color:#d32f2f;font-size:13px;margin-top:12px;display:flex;align-items:center;gap:6px;">
-                    <span class="material-icons" style="font-size:16px;">warning</span>
+                    <span class="mi mi-warning" style="font-size:16px;"></span>
                     No SMS credits. Ask your super admin to recharge the balance.
                 </p>
                 <?php endif; ?>

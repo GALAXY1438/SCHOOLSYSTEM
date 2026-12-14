@@ -274,7 +274,7 @@ include 'includes/teacher_material_header.php';
     background: #c8e6c9;
 }
 
-.btn-action .material-icons {
+.btn-action .mi {
     font-size: 16px;
 }
 
@@ -284,7 +284,7 @@ include 'includes/teacher_material_header.php';
     color: #5f6368;
 }
 
-.empty-state .material-icons {
+.empty-state .mi {
     font-size: 64px;
     color: #dadce0;
     margin-bottom: 16px;
@@ -321,7 +321,7 @@ include 'includes/teacher_material_header.php';
     color: white;
 }
 
-.stat-icon .material-icons {
+.stat-icon .mi {
     font-size: 32px;
 }
 
@@ -383,7 +383,7 @@ include 'includes/teacher_material_header.php';
     <div class="stats-summary">
         <div class="stat-card">
             <div class="stat-icon green">
-                <span class="material-icons">groups</span>
+                <span class="mi mi-groups"></span>
             </div>
             <div class="stat-info">
                 <h3><?php echo count($students); ?></h3>
@@ -392,7 +392,7 @@ include 'includes/teacher_material_header.php';
         </div>
         <div class="stat-card">
             <div class="stat-icon green">
-                <span class="material-icons">school</span>
+                <span class="mi mi-school"></span>
             </div>
             <div class="stat-info">
                 <h3><?php echo count($teacher_classes); ?></h3>
@@ -420,7 +420,7 @@ include 'includes/teacher_material_header.php';
         </div>
         
         <button type="submit" class="btn-filter">
-            <span class="material-icons">search</span>
+            <span class="mi mi-search"></span>
             Filter
         </button>
     </form>
@@ -428,7 +428,7 @@ include 'includes/teacher_material_header.php';
     <?php if (empty($students)): ?>
     <div class="students-table-container">
         <div class="empty-state">
-            <span class="material-icons">groups</span>
+            <span class="mi mi-groups"></span>
             <h3>No Students Found</h3>
             <p>No students match your search criteria</p>
         </div>
@@ -485,7 +485,7 @@ include 'includes/teacher_material_header.php';
                     </td>
                     <td>
                         <a href="student_profile.php?id=<?php echo $student['id']; ?>" class="btn-action btn-view">
-                            <span class="material-icons">visibility</span>
+                            <span class="mi mi-visibility"></span>
                             View
                         </a>
                     </td>

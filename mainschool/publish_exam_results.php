@@ -167,7 +167,7 @@ include 'includes/header.php';
 <div class="publish-container">
     <?php if ($message): ?>
     <div class="alert alert-<?php echo $message_type; ?>">
-        <span class="material-icons"><?php echo $message_type == 'success' ? 'check_circle' : 'error'; ?></span>
+        <span class="mi <?php echo 'mi-' . ($message_type == 'success' ? 'check_circle' : 'error'); ?>"></span>
         <span><?php echo htmlspecialchars($message); ?></span>
     </div>
     <?php endif; ?>
@@ -178,7 +178,7 @@ include 'includes/header.php';
     
     <?php if (empty($completed_exams)): ?>
     <div style="text-align: center; padding: 60px 20px; background: white; border-radius: 8px; margin-bottom: 32px;">
-        <span class="material-icons" style="font-size: 64px; color: #e0e0e0;">assignment_turned_in</span>
+        <span class="mi mi-assignment_turned_in" style="font-size: 64px; color: #e0e0e0;"></span>
         <h3 style="margin: 16px 0 8px 0; color: #5f6368;">No Completed Exams</h3>
         <p style="margin: 0; color: #9aa0a6;">All exams have been published or are still in progress</p>
     </div>
@@ -188,8 +188,8 @@ include 'includes/header.php';
             <div class="exam-info">
                 <h4><?php echo htmlspecialchars($exam['exam_name']); ?></h4>
                 <div class="exam-meta">
-                    <span><span class="material-icons" style="font-size: 16px; vertical-align: middle;">school</span> <?php echo htmlspecialchars($exam['class_name']); ?></span>
-                    <span><span class="material-icons" style="font-size: 16px; vertical-align: middle;">event</span> <?php echo date('M d, Y', strtotime($exam['exam_date'])); ?></span>
+                    <span><span class="mi mi-school" style="font-size: 16px; vertical-align: middle;"></span> <?php echo htmlspecialchars($exam['class_name']); ?></span>
+                    <span><span class="mi mi-event" style="font-size: 16px; vertical-align: middle;"></span> <?php echo date('M d, Y', strtotime($exam['exam_date'])); ?></span>
                     <span class="status-badge status-completed">Completed</span>
                 </div>
             </div>
@@ -197,7 +197,7 @@ include 'includes/header.php';
             <form method="POST" style="margin: 0;">
                 <input type="hidden" name="exam_id" value="<?php echo $exam['id']; ?>">
                 <button type="submit" name="publish_exam" class="btn btn-success" onclick="return confirm('Publish results and notify parents?')">
-                    <span class="material-icons">publish</span>
+                    <span class="mi mi-publish"></span>
                     Publish Results
                 </button>
             </form>
@@ -217,9 +217,9 @@ include 'includes/header.php';
             <div class="exam-info">
                 <h4><?php echo htmlspecialchars($exam['exam_name']); ?></h4>
                 <div class="exam-meta">
-                    <span><span class="material-icons" style="font-size: 16px; vertical-align: middle;">school</span> <?php echo htmlspecialchars($exam['class_name']); ?></span>
-                    <span><span class="material-icons" style="font-size: 16px; vertical-align: middle;">event</span> <?php echo date('M d, Y', strtotime($exam['exam_date'])); ?></span>
-                    <span><span class="material-icons" style="font-size: 16px; vertical-align: middle;">schedule</span> Published: <?php echo date('M d, Y g:i A', strtotime($exam['updated_at'])); ?></span>
+                    <span><span class="mi mi-school" style="font-size: 16px; vertical-align: middle;"></span> <?php echo htmlspecialchars($exam['class_name']); ?></span>
+                    <span><span class="mi mi-event" style="font-size: 16px; vertical-align: middle;"></span> <?php echo date('M d, Y', strtotime($exam['exam_date'])); ?></span>
+                    <span><span class="mi mi-schedule" style="font-size: 16px; vertical-align: middle;"></span> Published: <?php echo date('M d, Y g:i A', strtotime($exam['updated_at'])); ?></span>
                     <span class="status-badge status-published">Published</span>
                 </div>
             </div>

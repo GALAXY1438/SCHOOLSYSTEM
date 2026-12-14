@@ -234,11 +234,11 @@ include 'includes/header.php';
         
         <div style="margin-top: 32px; display: flex; gap: 12px;">
             <a href="print_fee_structure.php?id=<?php echo $fee['id']; ?>" target="_blank" class="btn btn-primary">
-                <span class="material-icons">print</span>
+                <span class="mi mi-print"></span>
                 Print
             </a>
             <a href="finance.php?tab=configuration" class="btn btn-secondary">
-                <span class="material-icons">arrow_back</span>
+                <span class="mi mi-arrow_back"></span>
                 Back to Finance
             </a>
         </div>

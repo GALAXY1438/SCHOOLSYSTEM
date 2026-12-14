@@ -33,8 +33,7 @@ if (empty($activation_status['is_activated']) || empty($activation_status['is_ac
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Activation Required</title>
-        <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
-        <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+        <link href="assets/css/icons.css?v=1" rel="stylesheet">
         <style>
             * {
                 margin: 0;
@@ -43,7 +42,7 @@ if (empty($activation_status['is_activated']) || empty($activation_status['is_ac
             }
             
             body {
-                font-family: 'Roboto', sans-serif;
+                font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;
                 background: #f5f5f5;
             }
             
@@ -100,7 +99,7 @@ if (empty($activation_status['is_activated']) || empty($activation_status['is_ac
                 margin-bottom: 8px;
             }
             
-            .dialog-title .material-icons {
+            .dialog-title .mi {
                 font-size: 28px;
                 color: #1976d2;
             }
@@ -157,7 +156,7 @@ if (empty($activation_status['is_activated']) || empty($activation_status['is_ac
                 gap: 8px;
             }
             
-            .status-label .material-icons {
+            .status-label .mi {
                 font-size: 20px;
                 color: rgba(0, 0, 0, 0.54);
             }
@@ -180,7 +179,7 @@ if (empty($activation_status['is_activated']) || empty($activation_status['is_ac
                 color: #c62828;
             }
             
-            .status-badge .material-icons {
+            .status-badge .mi {
                 font-size: 16px;
             }
             
@@ -209,7 +208,7 @@ if (empty($activation_status['is_activated']) || empty($activation_status['is_ac
                 border-radius: 4px;
             }
             
-            .feature-item .material-icons {
+            .feature-item .mi {
                 font-size: 20px;
                 color: #4caf50;
             }
@@ -254,7 +253,7 @@ if (empty($activation_status['is_activated']) || empty($activation_status['is_ac
                 box-shadow: 0 2px 4px rgba(0,0,0,0.2);
             }
             
-            .btn-activate .material-icons {
+            .btn-activate .mi {
                 font-size: 18px;
             }
             
@@ -278,7 +277,7 @@ if (empty($activation_status['is_activated']) || empty($activation_status['is_ac
             <div class="activation-dialog">
                 <div class="dialog-header">
                     <div class="dialog-title">
-                        <span class="material-icons">lock</span>
+                        <span class="mi mi-lock"></span>
                         <h2>Activation Required</h2>
                     </div>
                     <p class="dialog-subtitle">Enter your activation key to unlock all features</p>
@@ -289,7 +288,7 @@ if (empty($activation_status['is_activated']) || empty($activation_status['is_ac
                         <h3>Current Status</h3>
                         <div class="status-item">
                             <div class="status-label">
-                                <span class="material-icons">school</span>
+                                <span class="mi mi-school"></span>
                                 <span>School Name</span>
                             </div>
                             <div class="status-value">
@@ -298,11 +297,11 @@ if (empty($activation_status['is_activated']) || empty($activation_status['is_ac
                         </div>
                         <div class="status-item">
                             <div class="status-label">
-                                <span class="material-icons">verified_user</span>
+                                <span class="mi mi-verified_user"></span>
                                 <span>Status</span>
                             </div>
                             <span class="status-badge">
-                                <span class="material-icons">cancel</span>
+                                <span class="mi mi-cancel"></span>
                                 Not Activated
                             </span>
                         </div>
@@ -312,27 +311,27 @@ if (empty($activation_status['is_activated']) || empty($activation_status['is_ac
                         <h3>Features You'll Unlock</h3>
                         <div class="features-list">
                             <div class="feature-item">
-                                <span class="material-icons">check_circle</span>
+                                <span class="mi mi-check_circle"></span>
                                 <span>Student Management</span>
                             </div>
                             <div class="feature-item">
-                                <span class="material-icons">check_circle</span>
+                                <span class="mi mi-check_circle"></span>
                                 <span>Teacher Management</span>
                             </div>
                             <div class="feature-item">
-                                <span class="material-icons">check_circle</span>
+                                <span class="mi mi-check_circle"></span>
                                 <span>Fee Collection</span>
                             </div>
                             <div class="feature-item">
-                                <span class="material-icons">check_circle</span>
+                                <span class="mi mi-check_circle"></span>
                                 <span>SMS Notifications</span>
                             </div>
                             <div class="feature-item">
-                                <span class="material-icons">check_circle</span>
+                                <span class="mi mi-check_circle"></span>
                                 <span>Exam Management</span>
                             </div>
                             <div class="feature-item">
-                                <span class="material-icons">check_circle</span>
+                                <span class="mi mi-check_circle"></span>
                                 <span>Attendance Tracking</span>
                             </div>
                         </div>
@@ -341,7 +340,7 @@ if (empty($activation_status['is_activated']) || empty($activation_status['is_ac
                 
                 <div class="dialog-actions">
                     <a href="activate_school.php" class="btn-activate">
-                        <span class="material-icons">vpn_key</span>
+                        <span class="mi mi-vpn_key"></span>
                         Activate Now
                     </a>
                 </div>

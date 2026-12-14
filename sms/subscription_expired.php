@@ -34,7 +34,7 @@ $expiry_formatted = $expiry_date ? date('d M Y', strtotime($expiry_date)) : 'Unk
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Subscription Expired</title>
-    <link href="assets/css/material-icons.css?v=1" rel="stylesheet">
+    <link href="assets/css/icons.css?v=1" rel="stylesheet">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -59,7 +59,7 @@ $expiry_formatted = $expiry_date ? date('d M Y', strtotime($expiry_date)) : 'Unk
             padding: 32px 24px;
             text-align: center;
         }
-        .card-header .material-icons { font-size: 64px; display: block; margin-bottom: 12px; }
+        .card-header .mi { font-size: 64px; display: block; margin-bottom: 12px; }
         .card-header h1 { font-size: 24px; font-weight: 500; }
         .card-body { padding: 32px 24px; text-align: center; }
         .card-body p {
@@ -103,7 +103,7 @@ $expiry_formatted = $expiry_date ? date('d M Y', strtotime($expiry_date)) : 'Unk
 <body>
     <div class="card">
         <div class="card-header">
-            <span class="material-icons">lock</span>
+            <span class="mi mi-lock"></span>
             <h1>Subscription Expired</h1>
         </div>
         <div class="card-body">
@@ -118,12 +118,12 @@ $expiry_formatted = $expiry_date ? date('d M Y', strtotime($expiry_date)) : 'Unk
             </div>
 
             <a href="subscription_payment.php" class="btn btn-primary">
-                <span class="material-icons">payment</span>
+                <span class="mi mi-payment"></span>
                 Renew Subscription Now
             </a>
 
             <a href="manual_subscription_payment.php" class="btn btn-secondary">
-                <span class="material-icons">account_balance</span>
+                <span class="mi mi-account_balance"></span>
                 Pay Manually via Till
             </a>
 

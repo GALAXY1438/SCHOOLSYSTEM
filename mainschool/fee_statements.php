@@ -44,7 +44,7 @@ include 'includes/parent_material_header.php';
 }
 
 body {
-    font-family: 'Roboto', sans-serif;
+    font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;
     background: #f5f5f5;
     padding-bottom: 70px;
 }

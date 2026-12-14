@@ -6,6 +6,22 @@ requireSuperAdminLogin();
 
 $db = (new SuperAdminDatabase())->connect();
 
+// Ensure the settings table exists (self-healing, prevents fatal errors on a fresh DB)
+try {
+    $db->exec("CREATE TABLE IF NOT EXISTS payment_api_settings (
+        id SERIAL PRIMARY KEY,
+        provider_name VARCHAR(50) UNIQUE NOT NULL,
+        api_username VARCHAR(255),
+        api_password VARCHAR(255),
+        account_id VARCHAR(100),
+        auth_token TEXT,
+        callback_url VARCHAR(500),
+        is_active SMALLINT DEFAULT 1,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )");
+} catch (Exception $e) {}
+
 $message = '';
 $message_type = '';
 
@@ -27,20 +43,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                 // Update existing
                 $stmt = $db->prepare("
                     UPDATE payment_api_settings 
-                    SET api_key = ?, 
-                        api_secret = ?, 
-                        callback_url = ?
+                    SET api_username = ?, 
+                        api_password = ?, 
+                        account_id = ?, 
+                        auth_token = ?, 
+                        callback_url = ?,
+                        updated_at = CURRENT_TIMESTAMP
                     WHERE provider_name = 'PayHero'
                 ");
-                $stmt->execute([$api_username, $api_password, $callback_url]);
+                $stmt->execute([$api_username, $api_password, $account_id, $auth_token, $callback_url]);
             } else {
                 // Insert new
                 $stmt = $db->prepare("
                     INSERT INTO payment_api_settings 
-                    (provider_name, api_key, api_secret, callback_url, is_active, created_at)
-                    VALUES ('PayHero', ?, ?, ?, 1, NOW())
+                    (provider_name, api_username, api_password, account_id, auth_token, callback_url, is_active, created_at)
+                    VALUES ('PayHero', ?, ?, ?, ?, ?, 1, NOW())
                 ");
-                $stmt->execute([$api_username, $api_password, $callback_url]);
+                $stmt->execute([$api_username, $api_password, $account_id, $auth_token, $callback_url]);
             }
             
             $message = 'PayHero API credentials saved successfully!';
@@ -245,7 +264,7 @@ include 'includes/header.php';
     justify-content: center;
 }
 
-.api-icon .material-icons {
+.api-icon .mi {
     font-size: 36px;
     color: white;
 }
@@ -289,7 +308,7 @@ include 'includes/header.php';
     border: 1px solid #dadce0;
     border-radius: 4px;
     font-size: 15px;
-    font-family: 'Roboto', sans-serif;
+    font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;
     transition: all 0.2s ease;
     background: #fafafa;
 }
@@ -333,7 +352,7 @@ include 'includes/header.php';
     box-shadow: 0 4px 8px rgba(0,0,0,0.3);
 }
 
-.btn .material-icons {
+.btn .mi {
     font-size: 20px;
 }
 
@@ -371,7 +390,7 @@ include 'includes/header.php';
     border-left: 4px solid #f44336;
 }
 
-.alert .material-icons {
+.alert .mi {
     font-size: 24px;
 }
 
@@ -437,7 +456,7 @@ include 'includes/header.php';
 
     <?php if ($message): ?>
         <div class="alert alert-<?php echo $message_type; ?>">
-            <span class="material-icons"><?php echo $message_type === 'success' ? 'check_circle' : 'error'; ?></span>
+            <span class="mi <?php echo $message_type === 'success' ? 'mi-check_circle' : 'mi-error'; ?>"></span>
             <?php echo htmlspecialchars($message); ?>
         </div>
     <?php endif; ?>
@@ -446,7 +465,7 @@ include 'includes/header.php';
     <div class="api-card">
         <div class="api-header">
             <div class="api-icon">
-                <span class="material-icons">payment</span>
+                <span class="mi mi-payment"></span>
             </div>
             <div class="api-title">
                 <h2>PayHero API</h2>
@@ -455,7 +474,7 @@ include 'includes/header.php';
             <?php if ($payhero): ?>
                 <div style="margin-left: auto;">
                     <span class="status-badge status-active">
-                        <span class="material-icons" style="font-size: 16px;">check_circle</span>
+                        <span class="mi mi-check_circle" style="font-size: 16px;"></span>
                         Configured
                     </span>
                 </div>
@@ -481,7 +500,7 @@ include 'includes/header.php';
                                placeholder="Enter API password" required>
                         <button type="button" onclick="togglePassword()" 
                                 style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; padding: 8px; display: flex; align-items: center;">
-                            <span class="material-icons" id="password_icon" style="color: #5f6368; font-size: 20px;">visibility</span>
+                            <span class="mi mi-visibility" id="password_icon" style="color: #5f6368; font-size: 20px;"></span>
                         </button>
                     </div>
                 </div>
@@ -515,13 +534,13 @@ include 'includes/header.php';
 
             <div style="display: flex; gap: 12px; margin-top: 32px;">
                 <button type="submit" class="btn btn-primary">
-                    <span class="material-icons">save</span>
+                    <span class="mi mi-save"></span>
                     Save Configuration
                 </button>
                 
                 <?php if ($payhero && isset($payhero['id'])): ?>
                 <a href="test_payhero_connection.php" target="_blank" class="btn" style="background: #4caf50; text-decoration: none;">
-                    <span class="material-icons">check_circle</span>
+                    <span class="mi mi-check_circle"></span>
                     Test Connection
                 </a>
                 <?php endif; ?>
@@ -533,7 +552,7 @@ include 'includes/header.php';
     <div class="api-card">
         <div class="api-header">
             <div class="api-icon" style="background: linear-gradient(135deg, #4caf50 0%, #388e3c 100%);">
-                <span class="material-icons">account_balance</span>
+                <span class="mi mi-account_balance"></span>
             </div>
             <div class="api-title">
                 <h2>Payment Channels</h2>
@@ -589,7 +608,7 @@ include 'includes/header.php';
 
             <div style="display: flex; gap: 12px; margin-top: 24px;">
                 <button type="submit" class="btn btn-primary" style="background: #4caf50;">
-                    <span class="material-icons">add_circle</span>
+                    <span class="mi mi-add_circle"></span>
                     Register Channel
                 </button>
             </div>
@@ -684,13 +703,13 @@ include 'includes/header.php';
                                 elseif ($channel['channel_type'] === 'paybill') echo 'background: #f3e5f5; color: #7b1fa2;';
                                 else echo 'background: #e8f5e9; color: #388e3c;';
                                 ?>">
-                                <span class="material-icons" style="font-size: 14px;">
+                                <span class="mi 
                                     <?php 
-                                    if ($channel['channel_type'] === 'till') echo 'store';
-                                    elseif ($channel['channel_type'] === 'paybill') echo 'receipt';
-                                    else echo 'account_balance';
+                                    if ($channel['channel_type'] === 'till') echo 'mi-store';
+                                    elseif ($channel['channel_type'] === 'paybill') echo 'mi-receipt';
+                                    else echo 'mi-account_balance';
                                     ?>
-                                </span>
+                                " style="font-size: 14px;"></span>
                                 <?php echo htmlspecialchars($channel['channel_type']); ?>
                             </span>
                         </td>
@@ -708,9 +727,9 @@ include 'includes/header.php';
                         </td>
                         <td style="padding: 12px;">
                             <span class="status-badge <?php echo $channel['is_active'] ? 'status-active' : 'status-inactive'; ?>">
-                                <span class="material-icons" style="font-size: 14px;">
-                                    <?php echo $channel['is_active'] ? 'check_circle' : 'cancel'; ?>
-                                </span>
+                                <span class="mi 
+                                    <?php echo $channel['is_active'] ? 'mi-check_circle' : 'mi-cancel'; ?>
+                                " style="font-size: 14px;"></span>
                                 <?php echo $channel['is_active'] ? 'Active' : 'Inactive'; ?>
                             </span>
                         </td>
@@ -720,7 +739,7 @@ include 'includes/header.php';
                         <td style="padding: 12px;">
                             <button onclick='openEditModal(<?php echo json_encode($channel); ?>)' 
                                     style="background: #1976d2; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500;">
-                                <span class="material-icons" style="font-size: 16px;">edit</span>
+                                <span class="mi mi-edit" style="font-size: 16px;"></span>
                                 Edit
                             </button>
                         </td>
@@ -808,7 +827,7 @@ include 'includes/header.php';
         <div style="padding: 24px; border-bottom: 1px solid #e0e0e0; display: flex; justify-content: space-between; align-items: center;">
             <h3 style="margin: 0; font-size: 20px; font-weight: 500; color: #202124;">Edit Payment Channel</h3>
             <button onclick="closeEditModal()" style="background: none; border: none; cursor: pointer; padding: 8px;">
-                <span class="material-icons" style="color: #5f6368;">close</span>
+                <span class="mi mi-close" style="color: #5f6368;"></span>
             </button>
         </div>
         
@@ -866,7 +885,7 @@ include 'includes/header.php';
                     Cancel
                 </button>
                 <button type="submit" class="btn btn-primary">
-                    <span class="material-icons">save</span>
+                    <span class="mi mi-save"></span>
                     Save Changes
                 </button>
             </div>
@@ -881,10 +900,10 @@ function togglePassword() {
     
     if (passwordInput.type === 'password') {
         passwordInput.type = 'text';
-        passwordIcon.textContent = 'visibility_off';
+        passwordIcon.className = 'mi mi-visibility_off';
     } else {
         passwordInput.type = 'password';
-        passwordIcon.textContent = 'visibility';
+        passwordIcon.className = 'mi mi-visibility';
     }
 }
 

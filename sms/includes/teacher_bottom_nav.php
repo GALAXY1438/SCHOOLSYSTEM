@@ -33,7 +33,7 @@
         color: #673ab7;
     }
     
-    .teacher-bottom-nav .nav-item .material-icons {
+    .teacher-bottom-nav .nav-item .mi {
         font-size: 24px;
     }
     
@@ -62,23 +62,23 @@
 
 <div class="teacher-bottom-nav">
     <a href="teacher_dashboard.php" class="nav-item <?php echo (basename($_SERVER['PHP_SELF']) == 'teacher_dashboard.php') ? 'active' : ''; ?>">
-        <span class="material-icons">home</span>
+        <span class="mi mi-home"></span>
         <span>Home</span>
     </a>
     <a href="my_classes.php" class="nav-item <?php echo (basename($_SERVER['PHP_SELF']) == 'my_classes.php') ? 'active' : ''; ?>">
-        <span class="material-icons">class</span>
+        <span class="mi mi-class"></span>
         <span>Classes</span>
     </a>
     <a href="mark_attendance.php" class="nav-item <?php echo (basename($_SERVER['PHP_SELF']) == 'mark_attendance.php') ? 'active' : ''; ?>">
-        <span class="material-icons">how_to_reg</span>
+        <span class="mi mi-how_to_reg"></span>
         <span>Attend</span>
     </a>
     <a href="teacher_parent_chat.php" class="nav-item <?php echo (basename($_SERVER['PHP_SELF']) == 'teacher_parent_chat.php') ? 'active' : ''; ?>">
-        <span class="material-icons">chat</span>
+        <span class="mi mi-chat"></span>
         <span>Chat</span>
     </a>
     <a href="my_account.php" class="nav-item <?php echo (basename($_SERVER['PHP_SELF']) == 'my_account.php') ? 'active' : ''; ?>">
-        <span class="material-icons">person</span>
+        <span class="mi mi-person"></span>
         <span>Profile</span>
     </a>
 </div>
@@ -101,7 +101,7 @@
     font-family: 'Roboto', sans-serif;
 ">
     <div style="width:40px;height:40px;background:#673ab7;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-        <span class="material-icons" style="color:white;font-size:22px;">cast_for_education</span>
+        <span class="mi mi-cast_for_education" style="color:white;font-size:22px;"></span>
     </div>
     <div style="flex:1;min-width:0;">
         <div style="font-size:13px;font-weight:600;color:#202124;">Install Teacher App</div>

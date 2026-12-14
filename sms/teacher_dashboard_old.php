@@ -92,7 +92,7 @@ include 'includes/header.php';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo $page_title; ?> - SMS</title>
-    <link href="assets/css/material-icons.css?v=1" rel="stylesheet">
+    <link href="assets/css/icons.css?v=1" rel="stylesheet">
     <style>
         * {
             margin: 0;
@@ -297,7 +297,7 @@ include 'includes/header.php';
             background: #e9ecef;
         }
         
-        .action-btn .material-icons {
+        .action-btn .mi {
             font-size: 28px;
             color: #667eea;
         }
@@ -327,7 +327,7 @@ include 'includes/header.php';
             opacity: 0.95;
         }
         
-        .info-row .material-icons {
+        .info-row .mi {
             font-size: 18px;
             margin-top: 1px;
         }
@@ -374,7 +374,7 @@ include 'includes/header.php';
             transform: scale(0.95);
         }
         
-        .nav-item .material-icons {
+        .nav-item .mi {
             font-size: 26px;
         }
         
@@ -405,7 +405,7 @@ include 'includes/header.php';
             transform: scale(0.95);
         }
         
-        .logout-btn .material-icons {
+        .logout-btn .mi {
             font-size: 18px;
         }
         
@@ -502,10 +502,10 @@ include 'includes/header.php';
             </div>
             <div class="header-actions">
                 <button class="icon-btn" onclick="window.location.href='notifications.php'" title="Notifications">
-                    <span class="material-icons">notifications</span>
+                    <span class="mi mi-notifications"></span>
                 </button>
                 <button class="icon-btn" onclick="if(confirm('Are you sure you want to logout?')) window.location.href='logout.php'" title="Logout">
-                    <span class="material-icons">logout</span>
+                    <span class="mi mi-logout"></span>
                 </button>
             </div>
         </div>
@@ -517,11 +517,11 @@ include 'includes/header.php';
         <div class="teacher-info">
             <h3>Teacher Information</h3>
             <div class="info-row">
-                <span class="material-icons">badge</span>
+                <span class="mi mi-badge"></span>
                 <div><strong>ID:</strong> <?php echo htmlspecialchars($teacher['teacher_id'] ?? 'Not assigned'); ?></div>
             </div>
             <div class="info-row">
-                <span class="material-icons">book</span>
+                <span class="mi mi-book"></span>
                 <div><strong>Subjects:</strong> 
                     <?php 
                     if (!empty($assigned_subjects)) {
@@ -536,7 +536,7 @@ include 'includes/header.php';
                 </div>
             </div>
             <div class="info-row">
-                <span class="material-icons">class</span>
+                <span class="mi mi-class"></span>
                 <div><strong>Classes:</strong> 
                     <?php 
                     if (!empty($assigned_classes)) {
@@ -551,7 +551,7 @@ include 'includes/header.php';
                 </div>
             </div>
             <div class="info-row">
-                <span class="material-icons">email</span>
+                <span class="mi mi-email"></span>
                 <div><?php echo htmlspecialchars($teacher['email']); ?></div>
             </div>
         </div>
@@ -561,7 +561,7 @@ include 'includes/header.php';
         <div class="stats-grid">
             <div class="stat-card classes">
                 <div class="stat-icon">
-                    <span class="material-icons">class</span>
+                    <span class="mi mi-class"></span>
                 </div>
                 <div class="stat-number"><?php echo number_format($stats['my_classes']); ?></div>
                 <div class="stat-label">My Classes</div>
@@ -569,7 +569,7 @@ include 'includes/header.php';
             
             <div class="stat-card students">
                 <div class="stat-icon">
-                    <span class="material-icons">groups</span>
+                    <span class="mi mi-groups"></span>
                 </div>
                 <div class="stat-number"><?php echo number_format($stats['my_students']); ?></div>
                 <div class="stat-label">My Students</div>
@@ -577,7 +577,7 @@ include 'includes/header.php';
             
             <div class="stat-card subjects">
                 <div class="stat-icon">
-                    <span class="material-icons">book</span>
+                    <span class="mi mi-book"></span>
                 </div>
                 <div class="stat-number"><?php echo number_format($stats['my_subjects']); ?></div>
                 <div class="stat-label">Subjects</div>
@@ -585,7 +585,7 @@ include 'includes/header.php';
             
             <div class="stat-card attendance">
                 <div class="stat-icon">
-                    <span class="material-icons">how_to_reg</span>
+                    <span class="mi mi-how_to_reg"></span>
                 </div>
                 <div class="stat-number"><?php echo number_format($stats['today_attendance']); ?></div>
                 <div class="stat-label">Today</div>
@@ -599,27 +599,27 @@ include 'includes/header.php';
             </div>
             <div class="quick-actions">
                 <a href="my_classes.php" class="action-btn">
-                    <span class="material-icons">class</span>
+                    <span class="mi mi-class"></span>
                     <span>Classes</span>
                 </a>
                 <a href="teacher_assignments.php" class="action-btn">
-                    <span class="material-icons">assignment</span>
+                    <span class="mi mi-assignment"></span>
                     <span>Assignments</span>
                 </a>
                 <a href="mark_attendance.php" class="action-btn">
-                    <span class="material-icons">how_to_reg</span>
+                    <span class="mi mi-how_to_reg"></span>
                     <span>Attendance</span>
                 </a>
                 <a href="enter_grades.php" class="action-btn">
-                    <span class="material-icons">grade</span>
+                    <span class="mi mi-grade"></span>
                     <span>Grades</span>
                 </a>
                 <a href="my_timetable.php" class="action-btn">
-                    <span class="material-icons">schedule</span>
+                    <span class="mi mi-schedule"></span>
                     <span>Timetable</span>
                 </a>
                 <a href="student_reports.php" class="action-btn">
-                    <span class="material-icons">assessment</span>
+                    <span class="mi mi-assessment"></span>
                     <span>Reports</span>
                 </a>
             </div>
@@ -632,23 +632,23 @@ include 'includes/header.php';
     <!-- Bottom Navigation (Mobile) -->
     <div class="bottom-nav">
         <a href="teacher_dashboard.php" class="nav-item active">
-            <span class="material-icons">home</span>
+            <span class="mi mi-home"></span>
             <span>Home</span>
         </a>
         <a href="my_classes.php" class="nav-item">
-            <span class="material-icons">class</span>
+            <span class="mi mi-class"></span>
             <span>Classes</span>
         </a>
         <a href="mark_attendance.php" class="nav-item">
-            <span class="material-icons">how_to_reg</span>
+            <span class="mi mi-how_to_reg"></span>
             <span>Attendance</span>
         </a>
         <a href="teacher_assignments.php" class="nav-item">
-            <span class="material-icons">assignment</span>
+            <span class="mi mi-assignment"></span>
             <span>Tasks</span>
         </a>
         <a href="my_account.php" class="nav-item">
-            <span class="material-icons">person</span>
+            <span class="mi mi-person"></span>
             <span>Profile</span>
         </a>
     </div>

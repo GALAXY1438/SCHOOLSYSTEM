@@ -4,14 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SMS System Status</title>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link href="assets/css/icons.css?v=1" rel="stylesheet">
     <style>
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: 'Roboto', sans-serif;
+            font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;
         }
         
         body {
@@ -72,16 +71,16 @@
             border-left: 4px solid #ff9800;
         }
         
-        .status-item .material-icons {
+        .status-item .mi {
             font-size: 32px;
             margin-right: 16px;
         }
         
-        .status-item.success .material-icons {
+        .status-item.success .mi {
             color: #4caf50;
         }
         
-        .status-item.warning .material-icons {
+        .status-item.warning .mi {
             color: #ff9800;
         }
         
@@ -212,7 +211,7 @@ try {
 
 <div class="container">
     <div class="header">
-        <h1>📱 SMS System Status</h1>
+        <h1>SMS System Status</h1>
         <p>Exam Results SMS Integration</p>
     </div>
     
@@ -220,7 +219,7 @@ try {
         <h2 style="margin-bottom: 20px; color: #202124;">System Components</h2>
         
         <div class="status-item success">
-            <span class="material-icons">check_circle</span>
+            <span class="mi mi-check_circle"></span>
             <div class="status-content">
                 <div class="status-title">SMS Interface</div>
                 <div class="status-desc">Fully functional with selection and preview</div>
@@ -228,7 +227,7 @@ try {
         </div>
         
         <div class="status-item success">
-            <span class="material-icons">check_circle</span>
+            <span class="mi mi-check_circle"></span>
             <div class="status-content">
                 <div class="status-title">Phone Numbers</div>
                 <div class="status-desc"><?php echo number_format($students_with_phones); ?> students with parent phone numbers</div>
@@ -236,7 +235,7 @@ try {
         </div>
         
         <div class="status-item success">
-            <span class="material-icons">check_circle</span>
+            <span class="mi mi-check_circle"></span>
             <div class="status-content">
                 <div class="status-title">Message Format</div>
                 <div class="status-desc">Complete with position, marks, and grades</div>
@@ -244,7 +243,7 @@ try {
         </div>
         
         <div class="status-item <?php echo $sms_configured ? 'success' : 'warning'; ?>">
-            <span class="material-icons"><?php echo $sms_configured ? 'check_circle' : 'warning'; ?></span>
+            <span class="mi <?php echo 'mi-' . ($sms_configured ? 'check_circle' : 'warning'); ?>"></span>
             <div class="status-content">
                 <div class="status-title">BlessedTexts API</div>
                 <div class="status-desc">
@@ -261,7 +260,7 @@ try {
         </div>
         
         <div class="status-item success">
-            <span class="material-icons">check_circle</span>
+            <span class="mi mi-check_circle"></span>
             <div class="status-content">
                 <div class="status-title">Integration</div>
                 <div class="status-desc">Connected to existing BlessedTexts SMS system</div>
@@ -271,7 +270,7 @@ try {
     
     <?php if ($sms_configured): ?>
     <div class="status-card" style="background: #e8f5e9; border-left: 4px solid #4caf50;">
-        <h2 style="color: #2e7d32; margin-bottom: 16px;">✅ Ready to Send SMS!</h2>
+        <h2 style="color: #2e7d32; margin-bottom: 16px;">Ready to Send SMS!</h2>
         <p style="color: #5f6368; margin-bottom: 20px;">
             Your system is fully configured and ready to send exam results via SMS. 
             <?php if ($sms_balance !== null): ?>
@@ -281,37 +280,37 @@ try {
         
         <div class="action-buttons">
             <a href="new_exams.php" class="btn btn-primary">
-                <span class="material-icons">send</span>
+                <span class="mi mi-send"></span>
                 Send Exam Results SMS
             </a>
             <a href="verify_parent_phones.php" class="btn btn-secondary">
-                <span class="material-icons">phone</span>
+                <span class="mi mi-phone"></span>
                 Verify Phone Numbers
             </a>
             <a href="sms.php" class="btn btn-secondary">
-                <span class="material-icons">settings</span>
+                <span class="mi mi-settings"></span>
                 SMS Settings
             </a>
             <a href="BLESSEDTEXTS_SMS_READY.md" class="btn btn-secondary">
-                <span class="material-icons">description</span>
+                <span class="mi mi-description"></span>
                 Documentation
             </a>
         </div>
     </div>
     <?php else: ?>
     <div class="status-card" style="background: #fff3e0; border-left: 4px solid #ff9800;">
-        <h2 style="color: #f57c00; margin-bottom: 16px;">⚠️ Configuration Required</h2>
+        <h2 style="color: #f57c00; margin-bottom: 16px;">Configuration Required</h2>
         <p style="color: #5f6368; margin-bottom: 20px;">
             Please configure your BlessedTexts API credentials to enable SMS sending.
         </p>
         
         <div class="action-buttons">
             <a href="sms.php" class="btn btn-primary">
-                <span class="material-icons">settings</span>
+                <span class="mi mi-settings"></span>
                 Configure SMS API
             </a>
             <a href="verify_parent_phones.php" class="btn btn-secondary">
-                <span class="material-icons">phone</span>
+                <span class="mi mi-phone"></span>
                 Verify Phone Numbers
             </a>
         </div>
@@ -319,7 +318,7 @@ try {
     <?php endif; ?>
     
     <div class="info-box">
-        <h3>💡 How to Send Exam Results SMS</h3>
+        <h3>How to Send Exam Results SMS</h3>
         <ol style="margin-left: 20px; color: #5f6368; line-height: 1.8;">
             <li>Go to <strong>Exam Management</strong> → <strong>Send SMS</strong> tab</li>
             <li>Select the exam you want to send results for</li>

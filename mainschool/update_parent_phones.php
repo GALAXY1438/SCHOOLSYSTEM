@@ -51,7 +51,7 @@ $parents = $stmt->fetchAll(PDO::FETCH_ASSOC);
 <html>
 <head>
     <title>Update Parent Phone Numbers</title>
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link href="assets/css/icons.css?v=1" rel="stylesheet">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f5f5f5; padding: 20px; }
@@ -80,7 +80,7 @@ $parents = $stmt->fetchAll(PDO::FETCH_ASSOC);
 <body>
     <div class="container">
         <a href="finance.php?tab=sms" class="back-btn">
-            <span class="material-icons">arrow_back</span>
+            <span class="mi mi-arrow_back"></span>
             Back to Finance
         </a>
         
@@ -123,7 +123,7 @@ $parents = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                        pattern="[0-9]{10,13}"
                                        title="Enter 10-13 digit phone number">
                                 <button type="submit" class="btn">
-                                    <span class="material-icons" style="font-size: 18px;">save</span>
+                                    <span class="mi mi-save" style="font-size: 18px;"></span>
                                     Save
                                 </button>
                             </form>

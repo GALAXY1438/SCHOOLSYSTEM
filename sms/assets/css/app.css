@@ -170,14 +170,13 @@ body {
     border-left-color: var(--color-primary);
 }
 
-.nav-item .material-icons {
-    font-family: 'Material Icons';
+.nav-item .mi {
     font-size: 20px;
     margin-right: 16px;
     width: 20px;
 }
 
-.nav-item > span:not(.material-icons) {
+.nav-item > span:not(.mi) {
     font-family: 'Roboto', 'Segoe UI', Arial, sans-serif;
     font-size: 13px;
     font-weight: 500;
@@ -236,7 +235,7 @@ body {
     padding-left: 54px;
 }
 
-.nav-submenu .nav-item .material-icons {
+.nav-submenu .nav-item .mi {
     font-size: 18px;
     width: 18px;
     margin-right: 12px;
@@ -305,7 +304,7 @@ body {
     background: var(--bg-hover);
     color: var(--text-primary);
 }
-.tb-btn .material-icons {
+.tb-btn .mi {
     font-size: 20px;
 }
 
@@ -421,7 +420,7 @@ body {
     background: var(--bg-hover);
 }
 
-.account-menu-item .material-icons {
+.account-menu-item .mi {
     font-size: 18px;
     color: var(--text-secondary);
 }
@@ -495,7 +494,7 @@ body {
     background: var(--bg-hover);
     color: var(--text-primary);
 }
-.theme-toggle .material-icons { font-size: 20px; }
+.theme-toggle .mi { font-size: 20px; }
 .theme-toggle .theme-label { display: none; }
 
 /* Divider between icon groups */
@@ -620,7 +619,7 @@ body {
     border-color: var(--color-primary);
     color: var(--color-primary);
 }
-.theme-toggle .material-icons {
+.theme-toggle .mi {
     font-size: 18px;
 }
 /* Hide text label on small screens */

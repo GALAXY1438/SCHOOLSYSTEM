@@ -175,7 +175,7 @@ include 'includes/header.php';
     color: #5f6368;
 }
 
-.info-item .material-icons {
+.info-item .mi {
     font-size: 20px;
     color: #2e7d32;
 }
@@ -295,7 +295,7 @@ include 'includes/header.php';
     background: #1b5e20;
 }
 
-.btn-grade .material-icons {
+.btn-grade .mi {
     font-size: 16px;
 }
 
@@ -425,14 +425,14 @@ textarea.form-control {
 <div class="students-container">
     <?php if ($message): ?>
     <div class="alert alert-<?php echo $message_type; ?>">
-        <span class="material-icons"><?php echo $message_type === 'success' ? 'check_circle' : 'error'; ?></span>
+        <span class="mi <?php echo 'mi-' . ($message_type === 'success' ? 'check_circle' : 'error'); ?>"></span>
         <span><?php echo htmlspecialchars($message); ?></span>
     </div>
     <?php endif; ?>
     
     <div class="page-header">
         <a href="teacher_assignments.php" class="back-btn">
-            <span class="material-icons">arrow_back</span>
+            <span class="mi mi-arrow_back"></span>
             Back to Assignments
         </a>
         
@@ -440,19 +440,19 @@ textarea.form-control {
             <h1><?php echo htmlspecialchars($assignment['title']); ?></h1>
             <div class="info-grid">
                 <div class="info-item">
-                    <span class="material-icons">book</span>
+                    <span class="mi mi-book"></span>
                     <span><?php echo htmlspecialchars($assignment['subject_name']); ?></span>
                 </div>
                 <div class="info-item">
-                    <span class="material-icons">class</span>
+                    <span class="mi mi-class"></span>
                     <span><?php echo htmlspecialchars($assignment['class_name']); ?></span>
                 </div>
                 <div class="info-item">
-                    <span class="material-icons">event</span>
+                    <span class="mi mi-event"></span>
                     <span>Due: <?php echo date('M j, Y', strtotime($assignment['due_date'])); ?></span>
                 </div>
                 <div class="info-item">
-                    <span class="material-icons">grade</span>
+                    <span class="mi mi-grade"></span>
                     <span>Total Marks: <?php echo $assignment['total_marks']; ?></span>
                 </div>
             </div>
@@ -509,7 +509,7 @@ textarea.form-control {
                     </td>
                     <td>
                         <button class="btn-grade" onclick="openGradeModal(<?php echo $student['id']; ?>, '<?php echo htmlspecialchars($student['first_name'] . ' ' . $student['last_name']); ?>', <?php echo $student['marks_obtained'] ?? 0; ?>, '<?php echo htmlspecialchars($student['feedback'] ?? ''); ?>')">
-                            <span class="material-icons">grade</span>
+                            <span class="mi mi-grade"></span>
                             Grade
                         </button>
                     </td>
@@ -526,7 +526,7 @@ textarea.form-control {
         <div class="modal-header">
             <h2>Grade Assignment</h2>
             <button onclick="closeGradeModal()" class="close-btn">
-                <span class="material-icons">close</span>
+                <span class="mi mi-close"></span>
             </button>
         </div>
         
@@ -554,7 +554,7 @@ textarea.form-control {
                     Cancel
                 </button>
                 <button type="submit" class="btn-primary">
-                    <span class="material-icons">save</span>
+                    <span class="mi mi-save"></span>
                     Save Grade
                 </button>
             </div>

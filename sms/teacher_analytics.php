@@ -161,7 +161,7 @@ include 'includes/header.php';
         color: var(--mono-on-solid, #fff);
         flex-shrink: 0;
     }
-    .ta-title-icon .material-icons { font-size: 22px; }
+    .ta-title-icon .mi { font-size: 22px; }
     .ta-title h1 {
         margin: 0;
         font-size: 18px;
@@ -188,7 +188,7 @@ include 'includes/header.php';
         color: var(--mono-text-2, #374151);
         cursor: pointer;
     }
-    .ta-toggle .material-icons { font-size: 18px; }
+    .ta-toggle .mi { font-size: 18px; }
 
     .ta-kpis {
         display: grid;
@@ -217,7 +217,7 @@ include 'includes/header.php';
         justify-content: center;
         flex-shrink: 0;
     }
-    .ta-kpi-icon .material-icons { font-size: 20px; }
+    .ta-kpi-icon .mi { font-size: 20px; }
     .ta-kpi-label {
         font-size: 11.5px;
         font-weight: 600;
@@ -320,7 +320,7 @@ include 'includes/header.php';
         text-align: center;
         color: var(--mono-muted, #6b7280);
     }
-    .ta-empty .material-icons { font-size: 34px; color: var(--mono-border-strong, #d1d5db); display: block; margin: 0 auto 8px; }
+    .ta-empty .mi { font-size: 34px; color: var(--mono-border-strong, #d1d5db); display: block; margin: 0 auto 8px; }
     .ta-empty p { margin: 0; font-size: 13px; }
 
     .ta-bars { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
@@ -357,21 +357,21 @@ include 'includes/header.php';
 
         <div class="ta-topbar">
             <div class="ta-title">
-                <div class="ta-title-icon"><span class="material-icons">insights</span></div>
+                <div class="ta-title-icon"><span class="mi mi-insights"></span></div>
                 <div>
                     <h1>Teacher Performance Analytics</h1>
                     <p>Teaching staff, class results and exam trends</p>
                 </div>
             </div>
             <button type="button" class="ta-toggle" onclick="toggleTaKpis()">
-                <span class="material-icons" id="taKpiIcon">visibility_off</span>
+                <span class="mi mi-visibility_off" id="taKpiIcon"></span>
                 <span id="taKpiLabel">Hide KPIs</span>
             </button>
         </div>
 
         <div class="ta-kpis" id="taKpiGrid">
             <div class="ta-kpi">
-                <div class="ta-kpi-icon"><span class="material-icons">school</span></div>
+                <div class="ta-kpi-icon"><span class="mi mi-school"></span></div>
                 <div>
                     <div class="ta-kpi-label">Teachers</div>
                     <div class="ta-kpi-value"><?php echo number_format($teacher_count); ?></div>
@@ -379,7 +379,7 @@ include 'includes/header.php';
                 </div>
             </div>
             <div class="ta-kpi">
-                <div class="ta-kpi-icon"><span class="material-icons">groups</span></div>
+                <div class="ta-kpi-icon"><span class="mi mi-groups"></span></div>
                 <div>
                     <div class="ta-kpi-label">Students</div>
                     <div class="ta-kpi-value"><?php echo number_format($student_count); ?></div>
@@ -387,7 +387,7 @@ include 'includes/header.php';
                 </div>
             </div>
             <div class="ta-kpi">
-                <div class="ta-kpi-icon"><span class="material-icons">assignment</span></div>
+                <div class="ta-kpi-icon"><span class="mi mi-assignment"></span></div>
                 <div>
                     <div class="ta-kpi-label">Exams Recorded</div>
                     <div class="ta-kpi-value"><?php echo number_format($exam_count); ?></div>
@@ -395,7 +395,7 @@ include 'includes/header.php';
                 </div>
             </div>
             <div class="ta-kpi">
-                <div class="ta-kpi-icon"><span class="material-icons">trending_up</span></div>
+                <div class="ta-kpi-icon"><span class="mi mi-trending_up"></span></div>
                 <div>
                     <div class="ta-kpi-label">Average Score</div>
                     <div class="ta-kpi-value"><?php echo $avg_percentage !== null ? number_format((float)$avg_percentage, 1) . '%' : '—'; ?></div>
@@ -413,7 +413,7 @@ include 'includes/header.php';
                 <div class="ta-card-body">
                     <?php if (empty($teachers)): ?>
                         <div class="ta-empty">
-                            <span class="material-icons">badge</span>
+                            <span class="mi mi-badge"></span>
                             <p>No teacher accounts yet. Add teaching staff under User Management to see them here.</p>
                         </div>
                     <?php else: ?>
@@ -449,7 +449,7 @@ include 'includes/header.php';
                 <div class="ta-card-body">
                     <?php if (empty($term_performance)): ?>
                         <div class="ta-empty">
-                            <span class="material-icons">event_busy</span>
+                            <span class="mi mi-event_busy"></span>
                             <p>No terms recorded.</p>
                         </div>
                     <?php else: ?>
@@ -494,7 +494,7 @@ include 'includes/header.php';
             <div class="ta-card-body">
                 <?php if (empty($class_performance)): ?>
                     <div class="ta-empty">
-                        <span class="material-icons">class</span>
+                        <span class="mi mi-class"></span>
                         <p>No classes found.</p>
                     </div>
                 <?php else: ?>
@@ -544,7 +544,7 @@ include 'includes/header.php';
                 <div class="ta-card-body">
                     <?php if (empty($recent_exams)): ?>
                         <div class="ta-empty">
-                            <span class="material-icons">assignment_late</span>
+                            <span class="mi mi-assignment_late"></span>
                             <p>No exams recorded yet.</p>
                         </div>
                     <?php else: ?>
@@ -587,7 +587,7 @@ include 'includes/header.php';
                 </div>
                 <?php if (empty($trend)): ?>
                     <div class="ta-empty">
-                        <span class="material-icons">show_chart</span>
+                        <span class="mi mi-show_chart"></span>
                         <p>No exam results to chart yet.</p>
                     </div>
                 <?php else: ?>

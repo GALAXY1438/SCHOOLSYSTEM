@@ -45,7 +45,7 @@ if (!empty($announcements_widget)):
     border-bottom: 2px solid #e0e0e0;
 }
 
-.widget-header .material-icons {
+.widget-header .mi {
     font-size: 28px;
     color: #ff9800;
 }
@@ -141,7 +141,7 @@ if (!empty($announcements_widget)):
 
 <div class="announcements-widget">
     <div class="widget-header">
-        <span class="material-icons">campaign</span>
+        <span class="mi mi-campaign"></span>
         <h2>School Announcements</h2>
     </div>
     

@@ -220,7 +220,7 @@ body {
     gap: 12px;
 }
 
-.sidebar-header .material-icons {
+.sidebar-header .mi {
     font-size: 28px;
 }
 
@@ -238,7 +238,7 @@ body {
     justify-content: center;
 }
 
-.toggle-sidebar-btn .material-icons {
+.toggle-sidebar-btn .mi {
     font-size: 20px;
 }
 
@@ -272,7 +272,7 @@ body {
     position: relative;
 }
 
-.search-wrapper .material-icons {
+.search-wrapper .mi {
     position: absolute;
     left: 12px;
     top: 50%;
@@ -351,7 +351,7 @@ body {
     gap: 8px;
 }
 
-.parent-name .material-icons {
+.parent-name .mi {
     font-size: 20px;
     color: #667eea;
 }
@@ -365,7 +365,7 @@ body {
     margin-top: 4px;
 }
 
-.children-names .material-icons {
+.children-names .mi {
     font-size: 16px;
     color: #9e9e9e;
 }
@@ -456,7 +456,7 @@ body {
     gap: 4px;
 }
 
-.message-time .material-icons {
+.message-time .mi {
     font-size: 14px;
 }
 
@@ -528,7 +528,7 @@ body {
     color: #9e9e9e;
 }
 
-.empty-state .material-icons {
+.empty-state .mi {
     font-size: 80px;
     color: #e0e0e0;
     margin-bottom: 20px;
@@ -646,7 +646,7 @@ body {
         gap: 8px;
     }
     
-    .sidebar-header .material-icons {
+    .sidebar-header .mi {
         font-size: 22px;
     }
     
@@ -702,7 +702,7 @@ body {
         margin-bottom: 2px;
     }
     
-    .parent-name .material-icons {
+    .parent-name .mi {
         display: none;
     }
     
@@ -714,7 +714,7 @@ body {
         text-overflow: ellipsis;
     }
     
-    .children-names .material-icons {
+    .children-names .mi {
         font-size: 14px;
         vertical-align: middle;
     }
@@ -752,7 +752,7 @@ body {
         cursor: pointer;
     }
     
-    .back-to-contacts .material-icons {
+    .back-to-contacts .mi {
         font-size: 22px;
     }
     
@@ -848,7 +848,7 @@ body {
         border-radius: 50%;
     }
     
-    .send-btn .material-icons {
+    .send-btn .mi {
         font-size: 22px;
     }
     
@@ -856,7 +856,7 @@ body {
         padding: 60px 20px;
     }
     
-    .empty-state .material-icons {
+    .empty-state .mi {
         font-size: 64px;
     }
     
@@ -881,18 +881,18 @@ body {
         <div class="parents-sidebar" id="parentsSidebar">
             <div class="sidebar-header">
                 <div class="sidebar-header-left">
-                    <span class="material-icons">family_restroom</span>
+                    <span class="mi mi-family_restroom"></span>
                     <span>Parents</span>
                 </div>
                 <button class="toggle-sidebar-btn" onclick="toggleSidebar()">
-                    <span class="material-icons" id="toggleIcon">expand_less</span>
+                    <span class="mi mi-expand_less" id="toggleIcon"></span>
                 </button>
             </div>
             
             <!-- Search Box -->
             <div class="search-box">
                 <div class="search-wrapper">
-                    <span class="material-icons">search</span>
+                    <span class="mi mi-search"></span>
                     <input type="text" id="searchInput" class="search-input" placeholder="Search parents or students...">
                 </div>
             </div>
@@ -918,11 +918,11 @@ body {
                     </div>
                     <div class="parent-info">
                         <div class="parent-name">
-                            <span class="material-icons">account_circle</span>
+                            <span class="mi mi-account_circle"></span>
                             <?php echo htmlspecialchars($parent_item['parent_name']); ?>
                         </div>
                         <div class="children-names">
-                            <span class="material-icons">child_care</span>
+                            <span class="mi mi-child_care"></span>
                             <?php echo htmlspecialchars($parent_item['children_names']); ?>
                         </div>
                     </div>
@@ -945,7 +945,7 @@ body {
             ?>
             <div class="chat-header">
                 <button class="back-to-contacts" onclick="goBackToContacts()">
-                    <span class="material-icons">arrow_back</span>
+                    <span class="mi mi-arrow_back"></span>
                 </button>
                 <div style="display: flex; align-items: center; gap: 12px; flex: 1;">
                     <div style="width: 40px; height: 40px; border-radius: 50%; background: white; display: flex; align-items: center; justify-content: center; color: #667eea; font-size: 16px; font-weight: 600;">
@@ -968,7 +968,7 @@ body {
             <div class="messages-container" id="messagesContainer">
                 <?php if (empty($messages)): ?>
                 <div class="empty-state">
-                    <span class="material-icons" style="font-size: 64px; color: #dadce0;">chat_bubble_outline</span>
+                    <span class="mi mi-chat_bubble_outline" style="font-size: 64px; color: #dadce0;"></span>
                     <h3>No messages yet</h3>
                     <p>No conversation with this parent</p>
                 </div>
@@ -995,13 +995,13 @@ body {
                     <textarea name="message" id="messageInput" class="message-input" rows="1" 
                               placeholder="Type your message..." required></textarea>
                     <button type="submit" class="send-btn">
-                        <span class="material-icons">send</span>
+                        <span class="mi mi-send"></span>
                     </button>
                 </form>
             </div>
             <?php else: ?>
             <div class="empty-state">
-                <span class="material-icons" style="font-size: 64px; color: #dadce0;">chat</span>
+                <span class="mi mi-chat" style="font-size: 64px; color: #dadce0;"></span>
                 <h3>Select a parent</h3>
                 <p>Choose a parent from the sidebar to start chatting</p>
             </div>
@@ -1166,7 +1166,7 @@ async function refreshMessages() {
                 if (data.messages.length === 0) {
                     container.innerHTML = `
                         <div class="empty-state">
-                            <span class="material-icons" style="font-size: 64px; color: #dadce0;">chat_bubble_outline</span>
+                            <span class="mi mi-chat_bubble_outline" style="font-size: 64px; color: #dadce0;"></span>
                             <h3>No messages yet</h3>
                             <p>No conversation with this parent</p>
                         </div>

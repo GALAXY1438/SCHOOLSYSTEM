@@ -95,7 +95,7 @@ include 'includes/teacher_material_header.php';
             box-shadow: 0 2px 12px rgba(0,0,0,0.08);
         }
         
-        .empty-state .material-icons {
+        .empty-state .mi {
             font-size: 80px;
             color: #e0e0e0;
             margin-bottom: 20px;
@@ -149,7 +149,7 @@ include 'includes/teacher_material_header.php';
             box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
         }
         
-        .class-icon .material-icons {
+        .class-icon .mi {
             font-size: 36px;
             color: white;
         }
@@ -189,7 +189,7 @@ include 'includes/teacher_material_header.php';
             color: #5f6368;
         }
         
-        .class-detail .material-icons {
+        .class-detail .mi {
             font-size: 22px;
             color: #667eea;
         }
@@ -246,7 +246,7 @@ include 'includes/teacher_material_header.php';
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
         }
         
-        .action-button .material-icons {
+        .action-button .mi {
             font-size: 20px;
         }
         
@@ -329,7 +329,7 @@ include 'includes/teacher_material_header.php';
         <?php if (empty($classes)): ?>
             <!-- Empty State -->
             <div class="empty-state">
-                <span class="material-icons">school</span>
+                <span class="mi mi-school"></span>
                 <h3>No Classes Assigned</h3>
                 <p>You don't have any classes assigned yet. Please contact the administrator.</p>
             </div>
@@ -340,7 +340,7 @@ include 'includes/teacher_material_header.php';
                 <div class="class-card">
                     <div class="class-header">
                         <div class="class-icon">
-                            <span class="material-icons">school</span>
+                            <span class="mi mi-school"></span>
                         </div>
                         <div class="class-info">
                             <div class="class-name"><?php echo htmlspecialchars($class['class_name']); ?></div>
@@ -350,23 +350,23 @@ include 'includes/teacher_material_header.php';
                     
                     <div class="class-body">
                         <div class="class-detail">
-                            <span class="material-icons">groups</span>
+                            <span class="mi mi-groups"></span>
                             <span><strong><?php echo number_format($class['student_count']); ?></strong> Students</span>
                         </div>
                         
                         <div class="class-detail">
-                            <span class="material-icons">book</span>
+                            <span class="mi mi-book"></span>
                             <span><strong>Subjects:</strong> <?php echo htmlspecialchars($class['subjects'] ?: 'None'); ?></span>
                         </div>
                     </div>
                     
                     <div class="class-actions">
                         <a href="my_students.php?class_id=<?php echo $class['class_id']; ?>" class="action-button">
-                            <span class="material-icons">groups</span>
+                            <span class="mi mi-groups"></span>
                             <span>View Students</span>
                         </a>
                         <a href="mark_attendance.php?class_id=<?php echo $class['class_id']; ?>" class="action-button secondary">
-                            <span class="material-icons">how_to_reg</span>
+                            <span class="mi mi-how_to_reg"></span>
                             <span>Attendance</span>
                         </a>
                     </div>

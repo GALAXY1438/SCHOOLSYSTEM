@@ -1,0 +1,65 @@
+{
+  "name": "school-management-system-desktop",
+  "productName": "School Management System",
+  "version": "1.0.0",
+  "description": "Offline desktop edition of the School Management System. Each school install runs its own local copy with its own empty database and a license key issued from the SuperAdmin dashboard.",
+  "main": "main.js",
+  "author": "School Management System",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis",
+    "pack": "electron-builder --dir"
+  },
+  "devDependencies": {
+    "electron": "^32.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.schoolms.desktop",
+    "productName": "School Management System",
+    "files": [
+      "main.js",
+      "preload.js",
+      "lib/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "../mainschool",
+        "to": "app",
+        "filter": [
+          "**/*",
+          "!node_modules/**",
+          "!.git/**",
+          "!**/*.md"
+        ]
+      },
+      {
+        "from": "runtime",
+        "to": "runtime",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "win": {
+      "signAndEditExecutable": false,
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  }
+}

@@ -323,7 +323,7 @@ include 'includes/header.php';
     color: #5f6368;
 }
 
-.info-item .material-icons {
+.info-item .mi {
     font-size: 18px;
     color: #9aa0a6;
 }
@@ -475,7 +475,7 @@ include 'includes/header.php';
     border-left: 4px solid #f44336;
 }
 
-.material-alert .material-icons {
+.material-alert .mi {
     margin-right: 12px;
     font-size: 20px;
 }
@@ -486,7 +486,7 @@ include 'includes/header.php';
     color: #5f6368;
 }
 
-.empty-state .material-icons {
+.empty-state .mi {
     font-size: 64px;
     color: #e0e0e0;
     margin-bottom: 16px;
@@ -637,7 +637,7 @@ include 'includes/header.php';
     height: 36px;
 }
 
-.btn-sm .material-icons {
+.btn-sm .mi {
     font-size: 18px;
 }
 
@@ -741,12 +741,12 @@ body .card { background: var(--mono-surface) !important; border: 1px solid var(-
 
 body .material-btn, body .mbtn { height: 30px; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-family: inherit; font-size: 12px; font-weight: 500; border-radius: 6px; background: transparent !important; color: var(--mono-text) !important; border: 1px solid var(--mono-border-strong) !important; box-shadow: none !important; cursor: pointer; text-decoration: none; }
 body .material-btn:hover, body .mbtn:hover { background: var(--mono-hover) !important; }
-body .material-btn .material-icons, body .mbtn .material-icons { font-size: 16px; }
+body .material-btn .mi, body .mbtn .mi { font-size: 16px; }
 body .material-btn.primary, body .mbtn.primary { background: var(--mono-solid) !important; color: var(--mono-on-solid) !important; border-color: var(--mono-solid) !important; }
 body .material-btn.ghost, body .mbtn.ghost { border-color: var(--mono-border) !important; }
 
 .sf-search { position: relative; flex: 1; min-width: 220px; }
-.sf-search .material-icons { position: absolute; left: 9px; top: 50%; transform: translateY(-50%); font-size: 17px; color: var(--mono-muted); }
+.sf-search .mi { position: absolute; left: 9px; top: 50%; transform: translateY(-50%); font-size: 17px; color: var(--mono-muted); }
 .sf-search input { width: 100%; height: 30px; padding: 0 10px 0 32px; border: 1px solid var(--mono-border); border-radius: 6px; font-family: inherit; font-size: 12px; background: var(--mono-surface); color: var(--mono-text); box-sizing: border-box; }
 .sf-select { height: 30px; padding: 0 8px; border: 1px solid var(--mono-border); border-radius: 6px; font-family: inherit; font-size: 12px; background: var(--mono-surface); color: var(--mono-text); }
 .sf-search input:focus, .sf-select:focus { outline: none; border-color: var(--mono-border-strong); box-shadow: 0 0 0 2px var(--mono-ring); }
@@ -766,17 +766,17 @@ body .material-table td div[style*="color: #5f6368"], body .material-table td sp
 .table-actions { display: flex; gap: 6px; align-items: center; }
 body .btn-sm { width: 28px; height: 28px; min-width: 28px; padding: 0 !important; border: 1px solid var(--mono-border) !important; border-radius: 6px !important; background: transparent !important; color: var(--mono-text) !important; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
 body .btn-sm:hover { background: var(--mono-hover) !important; }
-body .btn-sm .material-icons { font-size: 16px; }
+body .btn-sm .mi { font-size: 16px; }
 
 body .status-badge { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 10px !important; font-weight: 600; letter-spacing: .4px; text-transform: uppercase; background: transparent !important; color: var(--mono-text-2) !important; border: 1px solid var(--mono-border) !important; }
 body .status-badge.status-active { color: var(--mono-text) !important; border-color: var(--mono-border-strong) !important; }
 body .status-badge.status-inactive { border-style: dashed !important; }
 
 body .material-alert { padding: 10px 12px; border-radius: 8px; margin-bottom: 12px; font-size: 12.5px; background: var(--mono-surface-2) !important; color: var(--mono-text) !important; border: 1px solid var(--mono-border) !important; border-left: 3px solid var(--mono-border-strong) !important; }
-body .material-alert .material-icons { font-size: 16px; margin-right: 8px; }
+body .material-alert .mi { font-size: 16px; margin-right: 8px; }
 
 body .empty-state { padding: 40px 20px; color: var(--mono-muted); }
-body .empty-state .material-icons { font-size: 44px; color: var(--mono-muted); margin-bottom: 10px; }
+body .empty-state .mi { font-size: 44px; color: var(--mono-muted); margin-bottom: 10px; }
 body .empty-state h3 { margin: 0 0 4px; font-size: 14px !important; font-weight: 600; color: var(--mono-text); }
 body .empty-state p { margin: 0 0 14px; font-size: 12px; }
 
@@ -786,7 +786,7 @@ body .modal-header { margin: 0 !important; padding: 12px 14px !important; border
 body .modal-title { font-size: 14px !important; font-weight: 600 !important; color: var(--mono-text) !important; }
 body .close-btn { width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; border-radius: 6px; color: var(--mono-text-2); }
 body .close-btn:hover { background: var(--mono-hover); }
-body .close-btn .material-icons { font-size: 17px; }
+body .close-btn .mi { font-size: 17px; }
 body .modal-content form { padding: 14px; }
 body .form-group { margin-bottom: 10px; }
 body .form-group label { display: block; margin-bottom: 4px; font-weight: 600; font-size: 10.5px !important; letter-spacing: .4px; text-transform: uppercase; color: var(--mono-muted) !important; }
@@ -804,7 +804,7 @@ body .material-btn.outlined, body .mbtn.outlined { background: transparent !impo
 
 <?php if ($message): ?>
 <div class="material-alert <?php echo $message_type; ?>">
-    <span class="material-icons"><?php echo $message_type == 'success' ? 'check_circle' : 'error'; ?></span>
+    <span class="mi <?php echo 'mi-' . ($message_type == 'success' ? 'check_circle' : 'error'); ?>"></span>
     <span><?php echo htmlspecialchars($message); ?></span>
 </div>
 <?php endif; ?>
@@ -829,20 +829,20 @@ body .material-btn.outlined, body .mbtn.outlined { background: transparent !impo
                 <h3 class="card-title">Teaching staff (<span id="teacherCount"><?php echo count($teachers); ?></span>)</h3>
                 <div class="toolbar-actions">
                     <button onclick="printTeachers()" class="mbtn ghost">
-                        <span class="material-icons">print</span> Print
+                        <span class="mi mi-print"></span> Print
                     </button>
                     <button onclick="exportTeachers()" class="mbtn ghost">
-                        <span class="material-icons">download</span> Export
+                        <span class="mi mi-download"></span> Export
                     </button>
                     <button onclick="openAddTeacherModal()" class="mbtn primary">
-                        <span class="material-icons">add</span> Add teacher
+                        <span class="mi mi-add"></span> Add teacher
                     </button>
                 </div>
             </div>
 
             <div class="search-filter-section card-toolbar">
                 <div class="sf-search">
-                    <span class="material-icons">search</span>
+                    <span class="mi mi-search"></span>
                     <input type="text" id="teacherSearch" placeholder="Search name, email, phone or subject" onkeyup="filterTeachers()">
                 </div>
                 <select id="statusFilter" class="sf-select" onchange="filterTeachers()">
@@ -860,17 +860,17 @@ body .material-btn.outlined, body .mbtn.outlined { background: transparent !impo
                     <?php endforeach; ?>
                 </select>
                 <button onclick="clearFilters()" class="mbtn ghost">
-                    <span class="material-icons">filter_alt_off</span> Clear
+                    <span class="mi mi-filter_alt_off"></span> Clear
                 </button>
             </div>
         
         <?php if (empty($teachers)): ?>
         <div class="empty-state">
-            <span class="material-icons">person</span>
+            <span class="mi mi-person"></span>
             <h3>No teachers yet</h3>
             <p>Add your first teacher to start assigning classes.</p>
             <button onclick="openAddTeacherModal()" class="mbtn primary">
-                <span class="material-icons">add</span> Add teacher
+                <span class="mi mi-add"></span> Add teacher
             </button>
         </div>
         <?php else: ?>
@@ -905,12 +905,12 @@ body .material-btn.outlined, body .mbtn.outlined { background: transparent !impo
                         <td>
                             <div style="font-size: 13px;">
                                 <div style="display: flex; align-items: center; gap: 4px; margin-bottom: 2px;">
-                                    <span class="material-icons" style="font-size: 14px; color: #5f6368;">email</span>
+                                    <span class="mi mi-email" style="font-size: 14px; color: #5f6368;"></span>
                                     <span><?php echo htmlspecialchars($teacher['email']); ?></span>
                                 </div>
                                 <?php if ($teacher['phone']): ?>
                                 <div style="display: flex; align-items: center; gap: 4px;">
-                                    <span class="material-icons" style="font-size: 14px; color: #5f6368;">phone</span>
+                                    <span class="mi mi-phone" style="font-size: 14px; color: #5f6368;"></span>
                                     <span><?php echo htmlspecialchars($teacher['phone']); ?></span>
                                 </div>
                                 <?php endif; ?>
@@ -928,7 +928,7 @@ body .material-btn.outlined, body .mbtn.outlined { background: transparent !impo
                         </td>
                         <td>
                             <div style="display: flex; align-items: center; gap: 4px;">
-                                <span class="material-icons" style="font-size: 16px; color: #5f6368;">class</span>
+                                <span class="mi mi-class" style="font-size: 16px; color: #5f6368;"></span>
                                 <span><?php echo $teacher['assigned_classes']; ?></span>
                             </div>
                         </td>
@@ -940,10 +940,10 @@ body .material-btn.outlined, body .mbtn.outlined { background: transparent !impo
                         <td>
                             <div class="table-actions">
                                 <button onclick="editTeacher(<?php echo $teacher['id']; ?>)" class="btn-sm btn-primary" title="Edit Teacher">
-                                    <span class="material-icons">edit</span>
+                                    <span class="mi mi-edit"></span>
                                 </button>
                                 <button onclick="deleteTeacher(<?php echo $teacher['id']; ?>, '<?php echo htmlspecialchars($teacher['full_name']); ?>')" class="btn-sm btn-danger" title="Delete Teacher">
-                                    <span class="material-icons">delete</span>
+                                    <span class="mi mi-delete"></span>
                                 </button>
                             </div>
                         </td>
@@ -963,7 +963,7 @@ body .material-btn.outlined, body .mbtn.outlined { background: transparent !impo
         <div class="modal-header">
             <h3 class="modal-title">Add New Teacher</h3>
             <button class="close-btn" onclick="closeModal('addTeacherModal')">
-                <span class="material-icons">close</span>
+                <span class="mi mi-close"></span>
             </button>
         </div>
         <form method="POST" action="">
@@ -1016,7 +1016,7 @@ body .material-btn.outlined, body .mbtn.outlined { background: transparent !impo
         <div class="modal-header">
             <h3 class="modal-title">Edit Teacher</h3>
             <button class="close-btn" onclick="closeModal('editTeacherModal')">
-                <span class="material-icons">close</span>
+                <span class="mi mi-close"></span>
             </button>
         </div>
         <form method="POST" action="">

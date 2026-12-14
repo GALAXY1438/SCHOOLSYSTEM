@@ -1,0 +1,1188 @@
+/* ============================================================
+   MONO THEME — black & white UI with light/dark toggle
+   Loaded last (footer / login pages) so it overrides page styles.
+   ============================================================ */
+
+:root {
+    --mono-bg:            #f4f4f4;
+    --mono-surface:       #ffffff;
+    --mono-surface-2:     #f0f0f0;
+    --mono-text:          #0f0f0f;
+    --mono-text-2:        #4a4a4a;
+    --mono-muted:         #7c7c7c;
+    --mono-border:        #dedede;
+    --mono-border-strong: #111111;
+    --mono-solid:         #111111;
+    --mono-on-solid:      #ffffff;
+    --mono-hover:         #ededed;
+    --mono-ring:          rgba(0, 0, 0, 0.16);
+    --mono-shadow:        0 1px 2px rgba(0, 0, 0, 0.06), 0 10px 28px rgba(0, 0, 0, 0.07);
+
+    /* Re-map the app's own variables to the monochrome palette */
+    --bg-page:            var(--mono-bg);
+    --bg-sidebar:         var(--mono-surface);
+    --bg-topbar:          var(--mono-surface);
+    --bg-card:            var(--mono-surface);
+    --bg-hover:           var(--mono-hover);
+    --bg-active-nav:      var(--mono-solid);
+    --bg-notif-unread:    var(--mono-surface-2);
+    --bg-notif-unread-hover: var(--mono-hover);
+    --bg-notif-btn-hover: var(--mono-hover);
+    --bg-input:           var(--mono-surface);
+
+    --text-primary:       var(--mono-text);
+    --text-secondary:     var(--mono-text-2);
+    --text-muted:         var(--mono-muted);
+    --text-active-nav:    var(--mono-on-solid);
+
+    --border-color:       var(--mono-border);
+    --border-light:       var(--mono-surface-2);
+    --border-input:       var(--mono-border);
+
+    --shadow-sidebar:     1px 0 0 var(--mono-border);
+    --shadow-topbar:      0 1px 0 var(--mono-border);
+    --shadow-dropdown:    0 12px 32px rgba(0, 0, 0, 0.14);
+    --shadow-card:        var(--mono-shadow);
+
+    --color-primary:      var(--mono-solid);
+    --color-success:      #2f2f2f;
+    --color-danger:       #0f0f0f;
+}
+
+[data-theme="dark"] {
+    --mono-bg:            #0a0a0a;
+    --mono-surface:       #141414;
+    --mono-surface-2:     #1d1d1d;
+    --mono-text:          #f5f5f5;
+    --mono-text-2:        #c7c7c7;
+    --mono-muted:         #8d8d8d;
+    --mono-border:        #2b2b2b;
+    --mono-border-strong: #f5f5f5;
+    --mono-solid:         #f5f5f5;
+    --mono-on-solid:      #0a0a0a;
+    --mono-hover:         #232323;
+    --mono-ring:          rgba(255, 255, 255, 0.18);
+    --mono-shadow:        0 1px 2px rgba(0, 0, 0, 0.55), 0 10px 28px rgba(0, 0, 0, 0.45);
+
+    --bg-page:            var(--mono-bg);
+    --bg-sidebar:         var(--mono-surface);
+    --bg-topbar:          var(--mono-surface);
+    --bg-card:            var(--mono-surface);
+    --bg-hover:           var(--mono-hover);
+    --bg-active-nav:      var(--mono-solid);
+    --bg-notif-unread:    var(--mono-surface-2);
+    --bg-notif-unread-hover: #2a2a2a;
+    --bg-notif-btn-hover: var(--mono-hover);
+    --bg-input:           #1a1a1a;
+
+    --text-primary:       var(--mono-text);
+    --text-secondary:     var(--mono-text-2);
+    --text-muted:         var(--mono-muted);
+    --text-active-nav:    var(--mono-on-solid);
+
+    --border-color:       var(--mono-border);
+    --border-light:       #202020;
+    --border-input:       #333333;
+
+    --shadow-sidebar:     1px 0 0 var(--mono-border);
+    --shadow-topbar:      0 1px 0 var(--mono-border);
+    --shadow-dropdown:    0 12px 32px rgba(0, 0, 0, 0.75);
+    --shadow-card:        var(--mono-shadow);
+
+    --color-primary:      var(--mono-solid);
+    --color-success:      #d6d6d6;
+    --color-danger:       #ffffff;
+}
+
+/* ---------- Base surfaces ---------- */
+html.theme-booting, html.theme-booting *,
+html.theme-booting *::before, html.theme-booting *::after {
+    transition: none !important;
+}
+
+html, body {
+    background: var(--mono-bg) !important;
+    color: var(--mono-text) !important;
+}
+
+/* ---------- Unified typography (matches dashboard) ---------- */
+html, body {
+    font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif !important;
+}
+
+body {
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+body :where(p, li, td, label, a, button, input, select, textarea,
+           h1, h2, h3, h4, h5, h6, small, strong, em, blockquote, figcaption) {
+    font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif !important;
+}
+
+/* Keep code/pre blocks monospace */
+body :where(pre, code, kbd, samp) {
+    font-family: 'Consolas', 'Courier New', monospace !important;
+}
+
+/* Consistent type scale */
+h1 { font-size: 22px; font-weight: 600; line-height: 1.3; letter-spacing: -0.2px; }
+h2 { font-size: 18px; font-weight: 600; line-height: 1.3; }
+h3 { font-size: 16px; font-weight: 600; line-height: 1.35; }
+h4 { font-size: 14px; font-weight: 600; line-height: 1.4; }
+h5 { font-size: 13px; font-weight: 600; line-height: 1.4; }
+h6 { font-size: 12px; font-weight: 600; line-height: 1.4; text-transform: uppercase; letter-spacing: 0.6px; }
+
+table th { font-size: 12px; font-weight: 600; letter-spacing: 0.5px; }
+table td { font-size: 13px; }
+
+button, input, select, textarea { font-size: 14px; }
+
+body, .sidebar, .top-bar, .main-content, .content-area,
+.notification-dropdown, .nav-item, .material-btn, .card,
+.stat-card, .table-container, .login-container, .form-container {
+    transition: background-color .25s ease, color .25s ease,
+                border-color .25s ease, box-shadow .25s ease;
+}
+
+.sidebar {
+    background: var(--mono-surface) !important;
+    border-right: 1px solid var(--mono-border) !important;
+    box-shadow: none !important;
+}
+.content-area, .main-content { background: var(--mono-bg) !important; }
+.sidebar-nav { background: transparent !important; }
+.top-bar {
+    background: var(--mono-surface) !important;
+    border-bottom: 1px solid var(--mono-border) !important;
+    box-shadow: none !important;
+}
+.sidebar-brand-name h2 { color: var(--mono-text) !important; }
+.nav-section-title { color: var(--mono-muted) !important; }
+
+.sidebar .nav-item { color: var(--mono-text-2) !important; border-left-color: transparent !important; }
+.sidebar .nav-item:hover { background: var(--mono-hover) !important; color: var(--mono-text) !important; }
+.sidebar .nav-item.active {
+    background: var(--mono-solid) !important;
+    color: var(--mono-on-solid) !important;
+    border-left-color: var(--mono-border-strong) !important;
+}
+.sidebar .nav-item.active .mi { color: var(--mono-on-solid) !important; }
+
+.tb-btn, .theme-toggle { color: var(--mono-text-2) !important; }
+.tb-btn:hover, .theme-toggle:hover { background: var(--mono-hover) !important; color: var(--mono-text) !important; }
+.tb-divider { background: var(--mono-border) !important; }
+
+/* ---------- Cards / containers ---------- */
+.card, .stat-card, .action-card, .chart-card, .form-card,
+.data-table-container, .table-container, .modal-content, .dialog,
+.white-card, .summary-card, .feat-card, .doc-card, .settings-card,
+.login-container, .form-container, .content-card, .section-card,
+.profile-card, .info-card, .panel, .box, .tile,
+.sms-main, .stats-card, .stat-box, .metric-card {
+    background: var(--mono-surface) !important;
+    color: var(--mono-text) !important;
+    border: 1px solid var(--mono-border) !important;
+    box-shadow: var(--mono-shadow) !important;
+}
+
+.card-header, .table-header, .card-footer,
+.settings-tabs, .tabs-container, .tab-nav, .tab-bar {
+    border-color: var(--mono-border) !important;
+    background: transparent !important;
+}
+.settings-tabs, .tabs-container, .tab-nav, .tab-bar {
+    background: var(--mono-surface) !important;
+}
+.card h1, .card h2, .card h3, .card h4, .card h5,
+.form-card h1, .form-card h2, .form-card h3,
+.modal-content h2, .modal-content h3, .dialog h2, .dialog h3 {
+    color: var(--mono-text) !important;
+}
+
+/* ---------- Buttons ---------- */
+.btn, .material-btn, .btn-primary, .btn-success, .btn-info,
+.action-btn, .print-btn, .export-btn, .add-btn, .submit-btn,
+input[type="submit"], .btn.btn-primary, .btn-login, .save-btn {
+    background: var(--mono-solid) !important;
+    color: var(--mono-on-solid) !important;
+    border: 1px solid var(--mono-border-strong) !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+}
+.btn:hover, .material-btn:hover, .btn-primary:hover, .btn-success:hover,
+.btn-info:hover, .action-btn:hover, .print-btn:hover, .export-btn:hover,
+.add-btn:hover, .submit-btn:hover, .btn-login:hover, .save-btn:hover {
+    background: var(--mono-text-2) !important;
+    color: var(--mono-surface) !important;
+}
+
+.btn-secondary, .btn-outline, .btn-light, .btn-default, .outline-btn,
+.btn-cancel, .btn-ghost, .secondary-btn, .cancel-btn {
+    background: transparent !important;
+    color: var(--mono-text) !important;
+    border: 1px solid var(--mono-border-strong) !important;
+    box-shadow: none !important;
+}
+.btn-secondary:hover, .btn-outline:hover, .btn-light:hover, .btn-default:hover,
+.outline-btn:hover, .btn-cancel:hover, .btn-ghost:hover, .secondary-btn:hover,
+.cancel-btn:hover {
+    background: var(--mono-hover) !important;
+    color: var(--mono-text) !important;
+}
+
+.btn-danger, .btn-warning, .delete-btn, .btn-delete {
+    background: transparent !important;
+    color: var(--mono-text) !important;
+    border: 1px dashed var(--mono-border-strong) !important;
+    box-shadow: none !important;
+}
+.btn-danger:hover, .btn-warning:hover, .delete-btn:hover, .btn-delete:hover {
+    background: var(--mono-solid) !important;
+    color: var(--mono-on-solid) !important;
+}
+
+.btn-sm, .btn-icon { box-shadow: none !important; }
+
+/* Ghost variants used across modules */
+.btn-outlined, .btn-outline, .btn-ghost,
+.material-btn.outlined, .mbtn.ghost {
+    background: transparent !important;
+    color: var(--mono-text) !important;
+    border: 1px solid var(--mono-border-strong) !important;
+    box-shadow: none !important;
+}
+.btn-outlined:hover, .btn-outline:hover, .btn-ghost:hover,
+.material-btn.outlined:hover, .mbtn.ghost:hover {
+    background: var(--mono-hover) !important;
+    color: var(--mono-text) !important;
+}
+
+/* ---------- System-wide button standard (30px) ---------- */
+.btn, .material-btn, .mbtn, .action-btn, .modal-btn,
+.btn-primary, .btn-secondary, .btn-success, .btn-info,
+.btn-danger, .btn-warning, .btn-outline, .btn-outlined,
+.btn-login, .submit-btn, .save-btn, .add-btn, .export-btn,
+.print-btn, .btn-filter, .btn-edit, .btn-action, .btn-view,
+.btn-submit, .btn-print, .btn-download, .btn-back, .btn-cancel,
+.btn-icon, .btn-archive, .btn-setup, .btn-quick, .btn-pay {
+    height: 30px !important;
+    min-height: 30px;
+    padding: 0 12px !important;
+    border-radius: 6px !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+    line-height: 1 !important;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    vertical-align: middle;
+}
+.btn .mi, .material-btn .mi, .mbtn .mi,
+.action-btn .mi, .modal-btn .mi,
+.btn-primary .mi, .btn-secondary .mi,
+.btn-success .mi, .btn-danger .mi,
+.btn-outlined .mi, .btn-icon .mi,
+.btn-archive .mi, .btn-filter .mi,
+.btn-edit .mi, .btn-action .mi,
+.btn-view .mi, .btn-back .mi {
+    font-size: 16px !important;
+    line-height: 1;
+    margin: 0;
+}
+.btn-sm, .btn-sm.btn-primary, .btn-sm.btn-danger, .btn-sm.btn-success {
+    height: 28px !important;
+    min-height: 28px;
+    min-width: 28px;
+    padding: 0 10px !important;
+    font-size: 12px !important;
+    border-radius: 6px !important;
+}
+.btn-sm .mi { font-size: 15px !important; }
+.btn-icon {
+    min-width: 28px;
+    height: 28px !important;
+}
+.icon-btn {
+    width: 28px;
+    min-width: 28px;
+    height: 28px !important;
+    padding: 0 !important;
+}
+
+/* ---------- Modal standard ---------- */
+.modal {
+    padding: 16px !important;
+    background: rgba(0, 0, 0, 0.45) !important;
+}
+.modal .modal-content, .modal-content {
+    padding: 14px !important;
+    border-radius: 10px !important;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+.modal .modal-content:has(> .modal-header),
+.modal .modal-content:has(> .modal-body) {
+    padding: 0 !important;
+}
+.modal .modal-content > form { padding: 0 !important; }
+.modal .modal-content:has(> .modal-header) > form { padding: 14px !important; }
+.modal .modal-content > h2, .modal .modal-content > h3 {
+    margin: 0 0 10px !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    color: var(--mono-text) !important;
+}
+.modal .modal-header, .modal-content .modal-header,
+.modal .modal-head {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 0 !important;
+    padding: 12px 14px !important;
+    border-bottom: 1px solid var(--mono-border) !important;
+    background: transparent !important;
+}
+.modal .modal-title, .modal .modal-header h2, .modal .modal-header h3,
+.modal .modal-head h2, .modal .modal-head h3,
+.modal-content .modal-title, .modal-content .modal-header h2,
+.modal-content .modal-header h3,
+body .modal .modal-title, body .modal .modal-header h2, body .modal .modal-header h3 {
+    margin: 0 !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    line-height: 1.3 !important;
+    color: var(--mono-text) !important;
+}
+.modal .modal-body { padding: 14px !important; }
+.modal .modal-content:has(> .modal-header) > form { padding: 14px !important; }
+.modal .modal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    margin: 0 !important;
+    padding: 12px 14px !important;
+    border-top: 1px solid var(--mono-border) !important;
+    background: transparent !important;
+}
+.modal .form-actions, .modal .modal-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    margin: 12px 0 0 !important;
+    padding: 12px 0 0 !important;
+    border-top: 1px solid var(--mono-border) !important;
+    background: transparent !important;
+}
+.modal .modal-btn:not(.modal-btn-primary) {
+    background: transparent !important;
+    color: var(--mono-text) !important;
+    border-color: var(--mono-border-strong) !important;
+}
+.modal .modal-btn-primary {
+    background: var(--mono-solid) !important;
+    color: var(--mono-on-solid) !important;
+    border-color: var(--mono-border-strong) !important;
+}
+.modal .close-btn, .modal .modal-close, .modal .modal-header .close,
+.modal .modal-content > div:first-child > button {
+    width: 28px !important;
+    min-width: 28px;
+    height: 28px !important;
+    padding: 0 !important;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    background: transparent !important;
+    border: 1px solid transparent !important;
+    border-radius: 6px !important;
+    color: var(--mono-muted) !important;
+    cursor: pointer;
+}
+.modal .close-btn:hover, .modal .modal-close:hover,
+.modal .modal-header .close:hover,
+.modal .modal-content > div:first-child > button:hover {
+    background: var(--mono-hover) !important;
+    color: var(--mono-text) !important;
+}
+.modal .close-btn .mi,
+.modal .modal-close .mi { font-size: 18px !important; margin: 0; }
+
+/* Modal forms */
+.modal .form-group { margin-bottom: 10px !important; }
+.modal .form-group > label, .modal label.form-label {
+    display: block;
+    margin-bottom: 4px !important;
+    font-size: 10.5px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.4px !important;
+    text-transform: uppercase !important;
+    color: var(--mono-muted) !important;
+}
+.modal .form-control,
+.modal input[type="text"], .modal input[type="number"],
+.modal input[type="email"], .modal input[type="date"],
+.modal input[type="datetime-local"], .modal input[type="password"],
+.modal input[type="tel"], .modal select {
+    width: 100%;
+    height: 34px !important;
+    padding: 0 10px !important;
+    font-size: 12.5px !important;
+    border: 1px solid var(--mono-border) !important;
+    border-radius: 6px !important;
+    background: var(--mono-surface) !important;
+    color: var(--mono-text) !important;
+    box-shadow: none !important;
+}
+.modal textarea, .modal textarea.form-control {
+    height: auto !important;
+    min-height: 76px;
+    padding: 8px 10px !important;
+    font-size: 12.5px !important;
+    line-height: 1.5;
+    border: 1px solid var(--mono-border) !important;
+    border-radius: 6px !important;
+    background: var(--mono-surface) !important;
+    color: var(--mono-text) !important;
+    resize: vertical;
+}
+.modal .form-control:focus,
+.modal input:focus, .modal select:focus, .modal textarea:focus {
+    border-color: var(--mono-border-strong) !important;
+    box-shadow: 0 0 0 2px var(--mono-ring) !important;
+    outline: none !important;
+}
+.modal input[type="color"] {
+    width: 48px;
+    height: 30px !important;
+    padding: 2px !important;
+    border: 1px solid var(--mono-border) !important;
+    border-radius: 6px !important;
+    background: var(--mono-surface) !important;
+}
+
+/* Modal option cards (radio tiles) */
+.modal .radio-group { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+.modal .radio-option { position: relative; }
+.modal .radio-option input[type="radio"] { position: absolute; opacity: 0; pointer-events: none; }
+.modal .radio-option label {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px !important;
+    background: var(--mono-surface-2) !important;
+    border: 1px solid var(--mono-border) !important;
+    border-radius: 8px !important;
+    cursor: pointer;
+    transition: background-color .15s ease, border-color .15s ease;
+}
+.modal .radio-option label:hover {
+    background: var(--mono-hover) !important;
+    border-color: var(--mono-border-strong) !important;
+}
+.modal .radio-option input[type="radio"]:checked + label {
+    background: var(--mono-surface) !important;
+    border: 2px solid var(--mono-border-strong) !important;
+    padding: 9px 11px !important;
+}
+.modal .radio-button {
+    width: 18px !important;
+    height: 18px !important;
+    margin-top: 1px;
+    border: 2px solid var(--mono-border-strong) !important;
+    border-radius: 50% !important;
+    background: var(--mono-surface) !important;
+    flex-shrink: 0;
+    position: relative;
+}
+.modal .radio-option input[type="radio"]:checked + label .radio-button {
+    background: var(--mono-solid) !important;
+    border-color: var(--mono-border-strong) !important;
+}
+.modal .radio-option input[type="radio"]:checked + label .radio-button::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    background: var(--mono-on-solid) !important;
+}
+.modal .radio-label { display: flex; flex-direction: column; gap: 2px; }
+.modal .radio-label strong {
+    font-size: 12.5px !important;
+    font-weight: 600 !important;
+    color: var(--mono-text) !important;
+}
+.modal .radio-label small {
+    font-size: 11.5px !important;
+    line-height: 1.4;
+    color: var(--mono-muted) !important;
+}
+.modal .radio-option input[type="radio"]:checked + label .radio-label strong {
+    color: var(--mono-text) !important;
+}
+
+/* ---------- Tabs / pills / filters ---------- */
+.tab-button, .tab, .nav-tab, .filter-tab, .filter-btn,
+.pill, .chip, .tag, .badge, .status-badge, .type-chip {
+    background: transparent !important;
+    color: var(--mono-text-2) !important;
+    border: 1px solid var(--mono-border) !important;
+    box-shadow: none !important;
+}
+.tab-button.active, .tab.active, .nav-tab.active,
+.filter-tab.active, .filter-btn.active {
+    background: var(--mono-solid) !important;
+    color: var(--mono-on-solid) !important;
+    border-color: var(--mono-border-strong) !important;
+}
+.badge, .status-badge, .pill, .chip, .tag, .type-chip {
+    background: var(--mono-surface-2) !important;
+    color: var(--mono-text) !important;
+}
+.badge-success, .badge-active, .badge-paid, .badge-present,
+.status-success, .status-active, .status-paid, .status-present {
+    background: var(--mono-solid) !important;
+    color: var(--mono-on-solid) !important;
+    border-color: var(--mono-border-strong) !important;
+}
+.badge-danger, .badge-inactive, .badge-overdue, .badge-absent,
+.status-danger, .status-inactive, .status-overdue, .status-absent {
+    background: transparent !important;
+    color: var(--mono-text) !important;
+    border: 1px dashed var(--mono-border-strong) !important;
+}
+
+/* Coloured order/status pills used by shop, finance and orders */
+.status-pending, .status-approved, .status-completed, .status-cancelled,
+.status-processing, .status-shipped, .status-rejected {
+    background: var(--mono-surface-2) !important;
+    color: var(--mono-text) !important;
+    border: 1px solid var(--mono-border) !important;
+}
+.status-cancelled, .status-rejected {
+    background: transparent !important;
+    border-style: dashed !important;
+    border-color: var(--mono-border-strong) !important;
+}
+
+/* ---------- Tables ---------- */
+table th, .data-table th, .table-container th {
+    background: var(--mono-surface-2) !important;
+    color: var(--mono-text) !important;
+    border-color: var(--mono-border) !important;
+}
+table td, .data-table td, .table-container td {
+    background: transparent !important;
+    color: var(--mono-text) !important;
+    border-color: var(--mono-border) !important;
+}
+table tr:nth-child(even) td { background: color-mix(in srgb, var(--mono-surface-2) 55%, transparent) !important; }
+table tr:hover td { background: var(--mono-hover) !important; }
+table { border-color: var(--mono-border) !important; }
+thead, thead tr { background: var(--mono-surface-2) !important; background-image: none !important; color: var(--mono-text) !important; }
+
+/* ---------- Forms ---------- */
+input:not([type="checkbox"]):not([type="radio"]), select, textarea {
+    background: var(--mono-surface) !important;
+    color: var(--mono-text) !important;
+    border-color: var(--mono-border) !important;
+    box-shadow: none !important;
+}
+input:focus, select:focus, textarea:focus {
+    border-color: var(--mono-border-strong) !important;
+    box-shadow: 0 0 0 2px var(--mono-ring) !important;
+    outline: none !important;
+}
+input::placeholder, textarea::placeholder { color: var(--mono-muted) !important; }
+.input-icon, .field-icon, .search-icon { color: var(--mono-muted) !important; }
+label, .form-label { color: var(--mono-text) !important; }
+.checkbox-label, .radio-label { color: var(--mono-text-2) !important; }
+
+/* ---------- Links & text ---------- */
+a { color: var(--mono-text); }
+a:hover { color: var(--mono-text-2); }
+.page-title, h1, h2, h3, h4, h5, h6 { color: var(--mono-text) !important; }
+p, span, div, li, td, th { border-color: var(--mono-border); }
+.subtitle, .text-muted, .muted, .hint, .help-text, .description {
+    color: var(--mono-muted) !important;
+}
+.breadcrumb a, .breadcrumb span { color: var(--mono-text-2) !important; }
+.breadcrumb .active { color: var(--mono-text) !important; }
+
+/* ---------- Alerts ---------- */
+.alert, .material-alert, .alert-info, .alert-success,
+.alert-danger, .alert-error, .alert-warning, .notice, .message-box {
+    background: var(--mono-surface-2) !important;
+    color: var(--mono-text) !important;
+    border: 1px solid var(--mono-border) !important;
+    border-left: 4px solid var(--mono-border-strong) !important;
+    box-shadow: none !important;
+}
+.alert-success, .alert-danger, .alert-error, .alert-warning {
+    border-style: solid !important;
+}
+
+/* ---------- Dropdowns / menus ---------- */
+.notification-dropdown, .dropdown-menu, .table-actions-menu,
+.user-dropdown, .menu-dropdown, .context-menu {
+    background: var(--mono-surface) !important;
+    color: var(--mono-text) !important;
+    border: 1px solid var(--mono-border) !important;
+    box-shadow: var(--mono-shadow) !important;
+}
+.notification-item { color: var(--mono-text) !important; }
+.notification-badge {
+    background: var(--mono-solid) !important;
+    color: var(--mono-on-solid) !important;
+}
+.notification-header a, .notification-header button { color: var(--mono-text) !important; }
+.notification-item.unread { background: var(--mono-surface-2) !important; }
+.notification-item:hover { background: var(--mono-hover) !important; }
+.dropdown-menu a, .table-actions-menu a, .context-menu a { color: var(--mono-text) !important; }
+.dropdown-menu a:hover, .table-actions-menu a:hover, .context-menu a:hover {
+    background: var(--mono-hover) !important;
+}
+
+/* ---------- Icons / stats / progress ---------- */
+.stat-icon, .icon-circle, .icon-badge, .round-icon {
+    background: var(--mono-surface-2) !important;
+    color: var(--mono-text) !important;
+}
+.stat-icon .mi, .icon-circle .mi,
+.icon-badge .mi, .round-icon .mi {
+    color: inherit !important;
+    background-color: currentColor !important;
+}
+
+/* Gradient hero / banner blocks used by standalone dashboards */
+.dashboard-header, .welcome-banner, .hero-banner, .page-banner,
+.profile-header, .header-card {
+    background: var(--mono-solid) !important;
+    color: var(--mono-on-solid) !important;
+    padding: 16px 18px !important;
+    border-radius: 10px !important;
+    box-shadow: none !important;
+}
+.profile-header h1, .profile-header h2, .profile-header h3 { font-size: 20px !important; font-weight: 600 !important; }
+.profile-header p, .profile-header span { font-size: 12.5px !important; }
+.dashboard-header h1, .dashboard-header p, .dashboard-header span,
+.welcome-banner h1, .welcome-banner p, .welcome-banner span,
+.hero-banner h1, .hero-banner p, .page-banner h1, .page-banner p,
+.profile-header h1, .profile-header h2, .header-card h1 {
+    color: var(--mono-on-solid) !important;
+}
+.dashboard-header .mi, .welcome-banner .mi,
+.hero-banner .mi, .page-banner .mi,
+.header-card .mi { color: var(--mono-on-solid) !important; }
+
+/* Stat cards: neutralise coloured top bars and icon tiles */
+.stat-card::before { background: var(--mono-solid) !important; }
+.stat-card .stat-icon { background: var(--mono-solid) !important; color: var(--mono-on-solid) !important; }
+.stat-card .stat-number { color: var(--mono-text) !important; }
+.stat-value { color: var(--mono-text) !important; }
+.stat-label { color: var(--mono-muted) !important; }
+.progress-bar, .progress-track, .bar-track { background: var(--mono-surface-2) !important; }
+.progress-fill, .bar-fill, .meter-fill {
+    background: var(--mono-solid) !important;
+}
+.empty-state, .empty-state p { color: var(--mono-muted) !important; }
+.empty-state h3 { color: var(--mono-text) !important; }
+hr, .divider { border-color: var(--mono-border) !important; background: var(--mono-border) !important; }
+
+/* ---------- Scrollbars ---------- */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--mono-bg); }
+::-webkit-scrollbar-thumb { background: var(--mono-muted); border-radius: 6px; border: 2px solid var(--mono-bg); }
+::-webkit-scrollbar-thumb:hover { background: var(--mono-text-2); }
+
+/* ============================================================
+   Inline-style neutraliser — maps hard-coded brand colours in
+   style="" attributes to the monochrome palette.
+   ============================================================ */
+
+/* Text-only inline colours */
+[style*="#1976d2" i]:not([style*="background" i]),
+[style*="#1565c0" i]:not([style*="background" i]),
+[style*="#2196f3" i]:not([style*="background" i]),
+[style*="#0d47a1" i]:not([style*="background" i]),
+[style*="#2e7d32" i]:not([style*="background" i]),
+[style*="#4caf50" i]:not([style*="background" i]),
+[style*="#388e3c" i]:not([style*="background" i]),
+[style*="#1b5e20" i]:not([style*="background" i]),
+[style*="#d32f2f" i]:not([style*="background" i]),
+[style*="#c62828" i]:not([style*="background" i]),
+[style*="#f44336" i]:not([style*="background" i]),
+[style*="#e53935" i]:not([style*="background" i]),
+[style*="#f57c00" i]:not([style*="background" i]),
+[style*="#e65100" i]:not([style*="background" i]),
+[style*="#ff9800" i]:not([style*="background" i]),
+[style*="#ffc107" i]:not([style*="background" i]),
+[style*="#673ab7" i]:not([style*="background" i]),
+[style*="#7b1fa2" i]:not([style*="background" i]),
+[style*="#009688" i]:not([style*="background" i]),
+[style*="#667eea" i]:not([style*="background" i]),
+[style*="green" i]:not([style*="background" i]),
+[style*="blue" i]:not([style*="background" i]),
+[style*="red" i]:not([style*="background" i]),
+[style*="orange" i]:not([style*="background" i]) {
+    color: var(--mono-text) !important;
+}
+
+/* Solid inline backgrounds */
+[style*="background" i][style*="#1976d2" i],
+[style*="background" i][style*="#1565c0" i],
+[style*="background" i][style*="#2196f3" i],
+[style*="background" i][style*="#2e7d32" i],
+[style*="background" i][style*="#4caf50" i],
+[style*="background" i][style*="#388e3c" i],
+[style*="background" i][style*="#1b5e20" i],
+[style*="background" i][style*="#d32f2f" i],
+[style*="background" i][style*="#c62828" i],
+[style*="background" i][style*="#f44336" i],
+[style*="background" i][style*="#f57c00" i],
+[style*="background" i][style*="#e65100" i],
+[style*="background" i][style*="#ff9800" i],
+[style*="background" i][style*="#673ab7" i],
+[style*="background" i][style*="#667eea" i],
+[style*="background" i][style*="linear-gradient" i] {
+    background: var(--mono-solid) !important;
+    color: var(--mono-on-solid) !important;
+    border-color: var(--mono-border-strong) !important;
+}
+
+/* Inline border colours */
+[style*="border" i][style*="#e0e0e0" i],
+[style*="border" i][style*="#dadce0" i],
+[style*="border" i][style*="#f0f0f0" i],
+[style*="border" i][style*="#eee" i] {
+    border-color: var(--mono-border) !important;
+}
+[style*="border" i][style*="#1976d2" i],
+[style*="border" i][style*="#111" i],
+[style*="border" i][style*="#2e7d32" i],
+[style*="border" i][style*="#4caf50" i],
+[style*="border" i][style*="#388e3c" i] {
+    border-color: var(--mono-border-strong) !important;
+}
+
+/* Light tint inline backgrounds */
+[style*="background" i][style*="#e3f2fd" i],
+[style*="background" i][style*="#e8f5e9" i],
+[style*="background" i][style*="#ffebee" i],
+[style*="background" i][style*="#fff3e0" i],
+[style*="background" i][style*="#f3e5f5" i],
+[style*="background" i][style*="#e0f2f1" i],
+[style*="background" i][style*="#e8eaf6" i],
+[style*="background" i][style*="#fce4ec" i],
+[style*="background" i][style*="#fff8e1" i],
+[style*="background" i][style*="#f1f8e9" i],
+[style*="background" i][style*="#f8f9fa" i],
+[style*="background" i][style*="#fafafa" i],
+[style*="background" i][style*="#f9f9f9" i] {
+    background: var(--mono-surface-2) !important;
+    color: var(--mono-text) !important;
+    border-color: var(--mono-border) !important;
+}
+
+/* Inline white / off-white backgrounds: keep light in light mode, dark in dark mode */
+[data-theme="dark"] [style*="background: white" i],
+[data-theme="dark"] [style*="background:white" i],
+[data-theme="dark"] [style*="background: #fff" i],
+[data-theme="dark"] [style*="background:#fff" i],
+[data-theme="dark"] [style*="background: #f5f5f5" i],
+[data-theme="dark"] [style*="background:#f5f5f5" i],
+[data-theme="dark"] [style*="background: #f8f9fa" i],
+[data-theme="dark"] [style*="background:#f8f9fa" i],
+[data-theme="dark"] [style*="background: #fafafa" i],
+[data-theme="dark"] [style*="background:#fafafa" i],
+[data-theme="dark"] [style*="background: #f5f7fa" i],
+[data-theme="dark"] [style*="background:#f5f7fa" i] {
+    background: var(--mono-surface-2) !important;
+    color: var(--mono-text) !important;
+}
+
+/* App bars / bottom navigation used by the parent & teacher portals */
+.app-bar, .parent-bottom-nav, .parent-top-nav, .bottom-nav,
+.mobile-nav, .mobile-bottom-nav, .header {
+    background: var(--mono-surface) !important;
+    color: var(--mono-text) !important;
+    border-color: var(--mono-border) !important;
+    box-shadow: none !important;
+}
+.header h1, .header h2, .header-subtitle,
+.app-bar h1, .app-bar .title, .app-bar span {
+    color: var(--mono-text) !important;
+}
+.parent-bottom-nav a, .bottom-nav a, .mobile-nav a, .mobile-bottom-nav a {
+    color: var(--mono-text-2) !important;
+}
+.parent-bottom-nav a.active, .bottom-nav a.active,
+.mobile-nav a.active, .mobile-bottom-nav a.active {
+    color: var(--mono-text) !important;
+    font-weight: 700;
+}
+.logout-btn {
+    background: transparent !important;
+    color: var(--mono-text) !important;
+    border: 1px solid var(--mono-border-strong) !important;
+}
+
+/* ---------- Other common columns in parent/teacher portals ---------- */
+.section-card, .info-row, .list-item, .menu-item, .quick-action, .mobile-action-item,
+.child-card, .child-header, .student-card, .fee-card, .assignment-card,
+.notification-card, .report-card, .gate-card {
+    background: var(--mono-surface) !important;
+    color: var(--mono-text) !important;
+    border-color: var(--mono-border) !important;
+}
+.mobile-action-icon, .icon-button, .back-btn, .back-button,
+.icon-btn, .child-photo, .student-photo, .avatar-circle {
+    background: var(--mono-surface-2) !important;
+    color: var(--mono-text) !important;
+    border: 1px solid var(--mono-border) !important;
+}
+.mobile-action-item:hover, .menu-item:hover, .list-item:hover, .quick-action:hover,
+.child-card:hover, .student-card:hover { background: var(--mono-hover) !important; }
+.admission-badge, .gender-badge, .class-badge, .status-badge {
+    background: var(--mono-surface-2) !important;
+    color: var(--mono-text) !important;
+    border: 1px solid var(--mono-border) !important;
+}
+.detail-row .mi, .info-row .mi,
+.page-header .mi { color: var(--mono-text-2) !important; }
+.page-header, .page-header h1, .page-header h2 { color: var(--mono-text) !important; }
+[data-theme="dark"] .page-header {
+    background: var(--mono-surface) !important;
+    border-color: var(--mono-border) !important;
+}
+.page-subtitle { color: var(--mono-muted) !important; }
+
+/* ---------- Student profile pages (details, records, attendance, parent results) ---------- */
+.student-header {
+    background: var(--mono-surface) !important;
+    color: var(--mono-text) !important;
+    border: 1px solid var(--mono-border);
+    border-radius: 10px;
+    box-shadow: none !important;
+    padding: 16px 18px !important;
+}
+.student-header h1, .student-header .student-name {
+    font-size: 20px !important;
+    font-weight: 600 !important;
+    line-height: 1.3 !important;
+    color: var(--mono-text) !important;
+    margin: 0 0 2px !important;
+}
+.student-header p, .student-header .student-info,
+.student-header .student-admission {
+    font-size: 12.5px !important;
+    color: var(--mono-muted) !important;
+    opacity: 1 !important;
+}
+.student-avatar {
+    width: 44px !important;
+    height: 44px !important;
+    border-radius: 10px !important;
+    background: var(--mono-solid) !important;
+    color: var(--mono-on-solid) !important;
+    font-size: 16px !important;
+    font-weight: 600 !important;
+}
+.content-section {
+    padding: 14px 16px !important;
+    border: 1px solid var(--mono-border) !important;
+    border-radius: 10px !important;
+    box-shadow: none !important;
+    background: var(--mono-surface) !important;
+    color: var(--mono-text) !important;
+}
+.content-section .section-title {
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    color: var(--mono-text) !important;
+    margin: 0 0 8px !important;
+    padding-bottom: 8px !important;
+    border-bottom: 1px solid var(--mono-border) !important;
+}
+.content-section .section-title .mi {
+    font-size: 16px !important;
+    color: var(--mono-muted) !important;
+}
+
+/* ---------- Specificity boost for pages that re-declare colours ---------- */
+body .card, body .stat-card, body .action-card, body .chart-card, body .form-card,
+body .table-container, body .data-table-container, body .modal-content,
+body .login-container, body .settings-card, body .doc-card, body .feat-card,
+body .summary-card, body .stats-card, body .sms-main {
+    background: var(--mono-surface) !important;
+    color: var(--mono-text) !important;
+    border-color: var(--mono-border) !important;
+}
+body .btn, body .btn-primary, body .btn-success, body .btn-info,
+body .material-btn, body .btn-login, body .save-btn, body .add-btn {
+    background: var(--mono-solid) !important;
+    color: var(--mono-on-solid) !important;
+    border-color: var(--mono-border-strong) !important;
+}
+body .doc-hero, body .fee-header, body .dashboard-header,
+body .welcome-banner, body .hero-banner, body .doc-sidebar {
+    background: var(--mono-solid) !important;
+    color: var(--mono-on-solid) !important;
+}
+body .doc-hero h1, body .doc-hero h2, body .doc-hero h3, body .doc-hero p,
+body .doc-sidebar h3, body .doc-sidebar p, body .doc-sidebar .section-label,
+body .doc-sidebar a, body .doc-sidebar .mi,
+body .dashboard-header h1, body .dashboard-header p,
+body .fee-header h1, body .fee-header p {
+    color: var(--mono-on-solid) !important;
+}
+body .doc-content {
+    background: var(--mono-surface) !important;
+    color: var(--mono-text) !important;
+}
+body .doc-content p, body .doc-content li, body .doc-content .doc-p,
+body .doc-content td, body .doc-content dd {
+    color: var(--mono-text-2) !important;
+}
+[data-theme="dark"] body .doc-hero,
+[data-theme="dark"] body .doc-sidebar,
+[data-theme="dark"] body .dashboard-header,
+[data-theme="dark"] body .welcome-banner,
+[data-theme="dark"] body .hero-banner,
+[data-theme="dark"] body .fee-header {
+    background: var(--mono-surface) !important;
+    color: var(--mono-text) !important;
+    border: 1px solid var(--mono-border) !important;
+}
+[data-theme="dark"] body .doc-hero *,
+[data-theme="dark"] body .doc-sidebar *,
+[data-theme="dark"] body .dashboard-header *,
+[data-theme="dark"] body .welcome-banner *,
+[data-theme="dark"] body .hero-banner *,
+[data-theme="dark"] body .fee-header * {
+    color: var(--mono-text) !important;
+}
+body .current-day { background: var(--mono-surface-2) !important; }
+
+/* ---------- Login pages ---------- */
+.logo-icon {
+    background: var(--mono-solid) !important;
+    color: var(--mono-on-solid) !important;
+}
+.logo-icon .mi { color: var(--mono-on-solid) !important; }
+.login-container { color: var(--mono-text) !important; }
+.subtitle { color: var(--mono-muted) !important; }
+.back-link { border-top-color: var(--mono-border) !important; }
+.back-link a { color: var(--mono-text) !important; }
+.forgot-password, .forgot-password a { color: var(--mono-text-2) !important; }
+.app-header { background: var(--mono-surface) !important; border-color: var(--mono-border) !important; }
+
+/* Floating theme toggle used on standalone pages */
+.mono-theme-toggle {
+    position: fixed;
+    top: auto;
+    bottom: 88px;
+    right: 16px;
+    z-index: 10000;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    background: var(--mono-surface) !important;
+    color: var(--mono-text) !important;
+    border: 1px solid var(--mono-border-strong) !important;
+    box-shadow: var(--mono-shadow);
+    transition: background .2s ease, color .2s ease, transform .15s ease;
+}
+.mono-theme-toggle:hover { background: var(--mono-solid) !important; color: var(--mono-on-solid) !important; }
+.mono-theme-toggle:active { transform: scale(.94); }
+.mono-theme-toggle .mi { font-size: 20px; }
+
+@media (min-width: 769px) {
+    .mono-theme-toggle { bottom: 24px; right: 24px; }
+}
+
+/* ---------- Parent portal coloured blocks (gradients → mono) ---------- */
+.page-header-section,
+.sidebar-header {
+    background: var(--mono-solid) !important;
+    color: var(--mono-on-solid) !important;
+    border-color: var(--mono-border-strong) !important;
+    box-shadow: none !important;
+}
+.page-header-section h1, .page-header-section h2, .page-header-section h3,
+.page-header-section p, .page-header-section span, .page-header-section small,
+.page-header-section strong, .page-header-section .mi,
+.sidebar-header h1, .sidebar-header h2, .sidebar-header h3,
+.sidebar-header p, .sidebar-header span, .sidebar-header .mi {
+    color: var(--mono-on-solid) !important;
+}
+
+/* Icon tiles / avatars that carried gradients */
+.report-icon, .child-avatar, .mobile-action-icon, .send-btn {
+    background: var(--mono-solid) !important;
+    color: var(--mono-on-solid) !important;
+    box-shadow: none !important;
+}
+.report-icon .mi, .child-avatar .mi,
+.mobile-action-icon .mi, .send-btn .mi {
+    color: var(--mono-on-solid) !important;
+}
+
+/* Buttons that carried gradients */
+.download-btn {
+    background: var(--mono-solid) !important;
+    color: var(--mono-on-solid) !important;
+    border: 1px solid var(--mono-border-strong) !important;
+    box-shadow: none !important;
+}
+
+/* Parent chat */
+.messages-container { background: var(--mono-bg) !important; }
+.teacher-item.active {
+    background: var(--mono-surface-2) !important;
+    border-color: var(--mono-border-strong) !important;
+    box-shadow: none !important;
+}
+.message.sent .message-bubble {
+    background: var(--mono-solid) !important;
+    color: var(--mono-on-solid) !important;
+}
+.message.received .message-bubble {
+    background: var(--mono-surface) !important;
+    color: var(--mono-text) !important;
+    border-color: var(--mono-border) !important;
+}
+.message-input:focus {
+    border-color: var(--mono-border-strong) !important;
+    box-shadow: 0 0 0 3px var(--mono-ring) !important;
+}
+
+@media print {
+    body { background: #fff !important; color: #000 !important; }
+    .mono-theme-toggle, .theme-toggle { display: none !important; }
+}
+
+/* ============================================================
+   SUPER ADMIN OVERRIDES
+   The SuperAdmin portal uses a few class names that differ from
+   the school app (e.g. .topbar instead of .top-bar) plus its own
+   page-specific cards. These rules map them onto the mono palette.
+   ============================================================ */
+
+/* --- Top bar / sidebar chrome --- */
+.topbar {
+    background: var(--mono-surface) !important;
+    border-bottom: 1px solid var(--mono-border) !important;
+    box-shadow: none !important;
+}
+.logo, .logo .mi { color: var(--mono-text) !important; }
+.menu-toggle { color: var(--mono-text-2) !important; }
+.user-info { background: var(--mono-surface-2) !important; }
+.user-info:hover { background: var(--mono-hover) !important; }
+.user-avatar { background: var(--mono-solid) !important; color: var(--mono-on-solid) !important; }
+.user-name { color: var(--mono-text) !important; }
+.btn-logout {
+    background: transparent !important;
+    color: var(--mono-text) !important;
+    border: 1px solid var(--mono-border-strong) !important;
+}
+.btn-logout:hover { background: var(--mono-hover) !important; }
+.nav-section { color: var(--mono-muted) !important; }
+
+/* --- Card / surface containers across SuperAdmin pages --- */
+.schools-card, .api-card, .form-card, .form-container, .settings-container,
+.settings-card, .info-box, .info-card, .tool-card, .school-card, .plan-card,
+.test-container, .test-item, .credentials, .overall-status, .stat-card,
+.sms-main, .panel, .content-card, .container {
+    background: var(--mono-surface) !important;
+    color: var(--mono-text) !important;
+    border: 1px solid var(--mono-border) !important;
+    box-shadow: var(--mono-shadow) !important;
+}
+.card-header, .form-header, .api-header, .test-header, .payhero-header,
+.tab-strip, .tabs, .current-value {
+    background: transparent !important;
+    border-color: var(--mono-border) !important;
+    color: var(--mono-text) !important;
+}
+.card-title, .section-title, .plan-name, .stat-content h3, .school-name,
+.tool-title, .status-title { color: var(--mono-text) !important; }
+.card-subtitle, .stat-content p, .school-db, .balance-label,
+.tool-description, .form-help, .plan-features, .balance-zero { color: var(--mono-muted) !important; }
+.balance-num { color: var(--mono-text) !important; }
+
+/* --- Solid hero / banner headers --- */
+.login-header, .page-banner, .dashboard-header, .welcome-banner, .sidebar-header {
+    background: var(--mono-solid) !important;
+    color: var(--mono-on-solid) !important;
+    border-color: var(--mono-border-strong) !important;
+    box-shadow: none !important;
+}
+.login-header *, .page-banner *, .dashboard-header *,
+.welcome-banner *, .sidebar-header * { color: var(--mono-on-solid) !important; }
+
+/* --- Icon tiles (gradients / brand colours) --- */
+.stat-icon, .stat-icon.total, .stat-icon.active, .stat-icon.inactive,
+.api-icon, .tool-icon, .page-banner-icon, .status-icon, .plan-check,
+.icon-blue, .icon-green, .icon-orange, .icon-red, .icon-purple {
+    background: var(--mono-solid) !important;
+    color: var(--mono-on-solid) !important;
+    box-shadow: none !important;
+}
+.stat-icon .mi, .api-icon .mi, .tool-icon .mi,
+.page-banner-icon .mi, .status-icon .mi {
+    color: var(--mono-on-solid) !important;
+}
+
+/* --- Alerts, notices and status chips --- */
+.alert, .s-alert, .message, .error-message, .reset-warning,
+.status-check, .status-test, .status-debug, .tool-status,
+.status-active, .status-inactive, .status-trial, .status-suspended, .status-expired {
+    background: var(--mono-surface-2) !important;
+    color: var(--mono-text) !important;
+    border: 1px solid var(--mono-border) !important;
+    border-left: 4px solid var(--mono-border-strong) !important;
+    box-shadow: none !important;
+}
+.alert-danger, .error-message, .reset-warning,
+.status-expired, .status-inactive { border-left-style: dashed !important; }
+
+/* --- Login page --- */
+.login-footer {
+    background: var(--mono-surface-2) !important;
+    color: var(--mono-muted) !important;
+    border-top: 1px solid var(--mono-border) !important;
+}
+.checkbox-wrapper label, .form-group label { color: var(--mono-text-2) !important; }
+
+/* --- Success / error / info blocks on setup pages --- */
+.success, .error, .info {
+    background: var(--mono-surface-2) !important;
+    color: var(--mono-text) !important;
+    border: 1px solid var(--mono-border) !important;
+}
+.step {
+    background: var(--mono-surface-2) !important;
+    border-left: 4px solid var(--mono-border-strong) !important;
+    color: var(--mono-text) !important;
+}
+
+/* Key display blocks stay monospace */
+code { color: var(--mono-text) !important; }

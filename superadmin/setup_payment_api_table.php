@@ -11,19 +11,17 @@ try {
     
     // Create payment_api_settings table
     $sql = "CREATE TABLE IF NOT EXISTS payment_api_settings (
-        id INT AUTO_INCREMENT PRIMARY KEY,
-        provider VARCHAR(50) NOT NULL UNIQUE,
-        api_username VARCHAR(255) NOT NULL,
-        api_password VARCHAR(255) NOT NULL,
-        account_id VARCHAR(100) NOT NULL,
-        auth_token TEXT NOT NULL,
-        callback_url VARCHAR(500) NOT NULL,
-        is_active TINYINT(1) DEFAULT 1,
+        id SERIAL PRIMARY KEY,
+        provider_name VARCHAR(50) NOT NULL UNIQUE,
+        api_username VARCHAR(255),
+        api_password VARCHAR(255),
+        account_id VARCHAR(100),
+        auth_token TEXT,
+        callback_url VARCHAR(500),
+        is_active SMALLINT DEFAULT 1,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-        INDEX idx_provider (provider),
-        INDEX idx_is_active (is_active)
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci";
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )";
     
     $db->exec($sql);
     

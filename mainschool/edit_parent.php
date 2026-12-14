@@ -127,14 +127,14 @@ include 'includes/header.php';
 }
 .fc {
     width: 100%; padding: 11px 14px; border: 1px solid #dadce0;
-    border-radius: 4px; font-size: 14px; font-family: 'Roboto', sans-serif;
+    border-radius: 4px; font-size: 14px; font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;
     background: #fafafa; box-sizing: border-box; transition: border-color .2s;
 }
 .fc:focus { outline: none; border-color: #1976d2; background: white; box-shadow: 0 0 0 3px rgba(25,118,210,.1); }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 @media (max-width: 600px) { .grid2 { grid-template-columns: 1fr; } }
 .btn { padding: 11px 22px; border: none; border-radius: 4px; font-size: 14px; font-weight: 500;
-       font-family: 'Roboto', sans-serif; cursor: pointer;
+       font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif; cursor: pointer;
        display: inline-flex; align-items: center; gap: 7px; transition: all .2s; text-decoration: none; }
 .btn-blue  { background: #1976d2; color: white; }
 .btn-blue:hover  { background: #1565c0; box-shadow: 0 2px 8px rgba(0,0,0,.2); }
@@ -261,7 +261,7 @@ include 'includes/header.php';
                     </div>
                     <div class="fg" style="display:flex;align-items:flex-end;">
                         <button type="button" onclick="setPhoneAsPassword()"
-                                style="background:#e3f2fd;border:1px solid #90caf9;color:#1565c0;border-radius:4px;padding:11px 14px;cursor:pointer;font-size:13px;font-family:'Roboto',sans-serif;display:flex;align-items:center;gap:6px;width:100%;justify-content:center;">
+                                style="background:#e3f2fd;border:1px solid #90caf9;color:#1565c0;border-radius:4px;padding:11px 14px;cursor:pointer;font-size:13px;font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;display:flex;align-items:center;gap:6px;width:100%;justify-content:center;">
                             <span class="material-icons" style="font-size:17px;">phone</span>
                             Use phone number as password
                         </button>

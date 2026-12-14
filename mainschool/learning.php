@@ -32,7 +32,7 @@ include 'includes/header.php';
         }
         
         body {
-            font-family: 'Roboto', sans-serif;
+            font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;
             background: #f5f5f5;
             color: #212121;
         }
@@ -76,7 +76,7 @@ include 'includes/header.php';
             justify-content: center;
         }
         
-        .stat-icon .material-icons {
+        .stat-icon .mi {
             font-size: 32px;
             color: #1976d2;
         }
@@ -176,7 +176,7 @@ include 'includes/header.php';
             justify-content: center;
         }
         
-        .card-media .material-icons {
+        .card-media .mi {
             font-size: 64px;
             color: white;
         }
@@ -271,7 +271,7 @@ include 'includes/header.php';
             padding: 80px 20px;
         }
         
-        .empty-state .material-icons {
+        .empty-state .mi {
             font-size: 96px;
             color: #bdbdbd;
             margin-bottom: 16px;
@@ -298,7 +298,7 @@ include 'includes/header.php';
         <div class="stats-grid">
             <div class="stat-card">
                 <div class="stat-icon">
-                    <span class="material-icons">school</span>
+                    <span class="mi mi-school"></span>
                 </div>
                 <div class="stat-content">
                     <div class="stat-value">0</div>
@@ -307,7 +307,7 @@ include 'includes/header.php';
             </div>
             <div class="stat-card">
                 <div class="stat-icon">
-                    <span class="material-icons">menu_book</span>
+                    <span class="mi mi-menu_book"></span>
                 </div>
                 <div class="stat-content">
                     <div class="stat-value">0</div>
@@ -316,7 +316,7 @@ include 'includes/header.php';
             </div>
             <div class="stat-card">
                 <div class="stat-icon">
-                    <span class="material-icons">assignment</span>
+                    <span class="mi mi-assignment"></span>
                 </div>
                 <div class="stat-content">
                     <div class="stat-value">0</div>
@@ -325,7 +325,7 @@ include 'includes/header.php';
             </div>
             <div class="stat-card">
                 <div class="stat-icon">
-                    <span class="material-icons">folder</span>
+                    <span class="mi mi-folder"></span>
                 </div>
                 <div class="stat-content">
                     <div class="stat-value">0</div>
@@ -338,23 +338,23 @@ include 'includes/header.php';
         <div class="tabs">
             <div class="tabs-wrapper">
                 <button class="tab active" onclick="switchTab('courses')">
-                    <span class="material-icons">school</span>
+                    <span class="mi mi-school"></span>
                     Courses
                 </button>
                 <button class="tab" onclick="switchTab('lessons')">
-                    <span class="material-icons">menu_book</span>
+                    <span class="mi mi-menu_book"></span>
                     Lessons
                 </button>
                 <button class="tab" onclick="switchTab('assignments')">
-                    <span class="material-icons">assignment</span>
+                    <span class="mi mi-assignment"></span>
                     Assignments
                 </button>
                 <button class="tab" onclick="switchTab('resources')">
-                    <span class="material-icons">folder</span>
+                    <span class="mi mi-folder"></span>
                     Resources
                 </button>
                 <button class="tab" onclick="switchTab('quizzes')">
-                    <span class="material-icons">quiz</span>
+                    <span class="mi mi-quiz"></span>
                     Quizzes
                 </button>
             </div>
@@ -363,12 +363,12 @@ include 'includes/header.php';
         <!-- Courses Tab -->
         <div id="courses" class="tab-content active">
             <div class="empty-state">
-                <span class="material-icons">school</span>
+                <span class="mi mi-school"></span>
                 <h3>No Courses Available</h3>
                 <p>Courses will appear here once they are created by teachers</p>
                 <?php if ($user_role === 'teacher'): ?>
                 <button class="btn btn-primary">
-                    <span class="material-icons">add</span>
+                    <span class="mi mi-add"></span>
                     Create Course
                 </button>
                 <?php endif; ?>
@@ -378,7 +378,7 @@ include 'includes/header.php';
         <!-- Lessons Tab -->
         <div id="lessons" class="tab-content">
             <div class="empty-state">
-                <span class="material-icons">menu_book</span>
+                <span class="mi mi-menu_book"></span>
                 <h3>No Lessons Available</h3>
                 <p>Lessons will appear here once courses are created</p>
             </div>
@@ -387,12 +387,12 @@ include 'includes/header.php';
         <!-- Assignments Tab -->
         <div id="assignments" class="tab-content">
             <div class="empty-state">
-                <span class="material-icons">assignment</span>
+                <span class="mi mi-assignment"></span>
                 <h3>No Assignments</h3>
                 <p>Assignments will appear here once they are posted</p>
                 <?php if ($user_role === 'teacher'): ?>
                 <a href="teacher_homework.php" class="btn btn-primary">
-                    <span class="material-icons">add</span>
+                    <span class="mi mi-add"></span>
                     Create Assignment
                 </a>
                 <?php endif; ?>
@@ -402,12 +402,12 @@ include 'includes/header.php';
         <!-- Resources Tab -->
         <div id="resources" class="tab-content">
             <div class="empty-state">
-                <span class="material-icons">folder</span>
+                <span class="mi mi-folder"></span>
                 <h3>No Resources Available</h3>
                 <p>Learning resources and materials will appear here</p>
                 <?php if ($user_role === 'teacher'): ?>
                 <button class="btn btn-primary">
-                    <span class="material-icons">upload</span>
+                    <span class="mi mi-upload"></span>
                     Upload Resource
                 </button>
                 <?php endif; ?>
@@ -417,12 +417,12 @@ include 'includes/header.php';
         <!-- Quizzes Tab -->
         <div id="quizzes" class="tab-content">
             <div class="empty-state">
-                <span class="material-icons">quiz</span>
+                <span class="mi mi-quiz"></span>
                 <h3>No Quizzes Available</h3>
                 <p>Online quizzes and tests will appear here</p>
                 <?php if ($user_role === 'teacher'): ?>
                 <button class="btn btn-primary">
-                    <span class="material-icons">add</span>
+                    <span class="mi mi-add"></span>
                     Create Quiz
                 </button>
                 <?php endif; ?>
@@ -433,7 +433,7 @@ include 'includes/header.php';
     <!-- Floating Action Button -->
     <?php if ($user_role === 'teacher'): ?>
     <button class="btn-fab" title="Create New">
-        <span class="material-icons">add</span>
+        <span class="mi mi-add"></span>
     </button>
     <?php endif; ?>
 

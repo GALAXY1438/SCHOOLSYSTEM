@@ -1128,7 +1128,7 @@ include 'includes/header.php';
     padding: 40px 20px;
     color: var(--mono-muted);
 }
-.shop-empty .material-icons {
+.shop-empty .mi {
     font-size: 44px;
     color: var(--mono-muted);
 }
@@ -1165,7 +1165,7 @@ include 'includes/header.php';
             <p style="margin: 0; color: #5f6368;">Purchase equipment and supplies for the school</p>
         </div>
         <button onclick="openRequestProductModal()" class="btn btn-primary">
-            <span class="material-icons">add_shopping_cart</span>
+            <span class="mi mi-add_shopping_cart"></span>
             Request Product
         </button>
     </div>
@@ -1200,7 +1200,7 @@ include 'includes/header.php';
     <div id="products-tab" class="tab-content active">
         <?php if (empty($products)): ?>
         <div class="shop-empty">
-            <span class="material-icons">shopping_cart</span>
+            <span class="mi mi-shopping_cart"></span>
             <h3>No Products Available</h3>
             <p>Add products to start shopping</p>
         </div>
@@ -1232,11 +1232,11 @@ include 'includes/header.php';
     <div id="requests-tab" class="tab-content">
         <?php if (empty($grouped_requests)): ?>
         <div class="shop-empty">
-            <span class="material-icons">request_quote</span>
+            <span class="mi mi-request_quote"></span>
             <h3>No Product Requests Yet</h3>
             <p>Request products that aren't in our catalog</p>
             <button onclick="openRequestProductModal()" class="btn btn-primary" style="margin-top: 12px;">
-                <span class="material-icons">add_shopping_cart</span>
+                <span class="mi mi-add_shopping_cart"></span>
                 Request Products
             </button>
         </div>
@@ -1253,19 +1253,19 @@ include 'includes/header.php';
                             </span>
                         </div>
                         <p style="color: #757575; font-size: 13px; margin: 0;">
-                            <span class="material-icons" style="font-size: 14px; vertical-align: middle;">schedule</span>
+                            <span class="mi mi-schedule" style="font-size: 14px; vertical-align: middle;"></span>
                             <?php echo date('F j, Y \a\t g:i a', strtotime($request_group['created_at'])); ?>
                         </p>
                     </div>
                     <div style="display: flex; gap: 8px;">
                         <button onclick="openEditRequestModal(<?php echo htmlspecialchars(json_encode($request_group['products'])); ?>, '<?php echo htmlspecialchars($request_group['description']); ?>', <?php echo $request_group['ids'][0]; ?>)" 
                                 class="btn" style="background: #1976d2; color: white; padding: 8px 16px;">
-                            <span class="material-icons" style="font-size: 18px;">edit</span>
+                            <span class="mi mi-edit" style="font-size: 18px;"></span>
                             Edit
                         </button>
                         <button onclick="deleteRequest(<?php echo $request_group['ids'][0]; ?>)" 
                                 class="btn-icon-delete" style="padding: 8px 16px;">
-                            <span class="material-icons" style="font-size: 18px;">delete</span>
+                            <span class="mi mi-delete" style="font-size: 18px;"></span>
                             Delete
                         </button>
                     </div>
@@ -1273,7 +1273,7 @@ include 'includes/header.php';
                 
                 <div style="background: #f5f5f5; padding: 16px; border-radius: 4px; margin-bottom: 12px;">
                     <h4 style="margin: 0 0 12px 0; color: #1976d2; font-size: 14px; text-transform: uppercase;">
-                        <span class="material-icons" style="font-size: 16px; vertical-align: middle;">shopping_basket</span>
+                        <span class="mi mi-shopping_basket" style="font-size: 16px; vertical-align: middle;"></span>
                         Requested Products (<?php echo count($request_group['products']); ?>)
                     </h4>
                     <div style="display: flex; flex-wrap: wrap; gap: 8px;">

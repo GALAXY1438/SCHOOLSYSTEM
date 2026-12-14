@@ -24,7 +24,7 @@
     white-space: nowrap;
 }
 .ra-btn:hover { background: var(--mono-hover); border-color: var(--mono-border-strong); }
-.ra-btn .material-icons { font-size: 16px; }
+.ra-btn .mi { font-size: 16px; }
 .ra-wrap.open .ra-btn {
     background: var(--mono-solid);
     color: var(--mono-on-solid);
@@ -63,9 +63,9 @@
     text-align: left;
     cursor: pointer;
 }
-.ra-item .material-icons { font-size: 16px; color: var(--mono-text-2); }
+.ra-item .mi { font-size: 16px; color: var(--mono-text-2); }
 .ra-item:hover { background: var(--mono-hover); }
-.ra-item.is-danger .material-icons { color: var(--mono-text); }
+.ra-item.is-danger .mi { color: var(--mono-text); }
 .ra-item-label { white-space: nowrap; }
 
 .ra-sep { height: 1px; margin: 4px 2px; background: var(--mono-border); }

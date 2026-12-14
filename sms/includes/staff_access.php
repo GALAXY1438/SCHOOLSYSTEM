@@ -278,7 +278,7 @@ if (!function_exists('denyStaffAccess')) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Access denied - School Management System</title>
-    <link href="assets/css/material-icons.css?v=1" rel="stylesheet">
+    <link href="assets/css/icons.css?v=1" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/mono-theme.css?v=7">
     <style>
         body { min-height: 100vh; margin: 0; display: flex; align-items: center; justify-content: center;
@@ -287,20 +287,20 @@ if (!function_exists('denyStaffAccess')) {
                    border-radius: 12px; padding: 26px; text-align: center; }
         .na-badge { width: 48px; height: 48px; margin: 0 auto 14px; border-radius: 12px; border: 1px solid var(--mono-border, #dedede);
                     background: var(--mono-surface-2, #f0f0f0); display: flex; align-items: center; justify-content: center; }
-        .na-badge .material-icons { font-size: 24px; }
+        .na-badge .mi { font-size: 24px; }
         h1 { font-size: 18px; font-weight: 600; margin: 0 0 6px; }
         p { font-size: 13px; line-height: 1.5; color: var(--mono-muted, #7c7c7c); margin: 0 0 18px; }
         a.btn { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 16px; border-radius: 8px;
                 background: var(--mono-solid, #111); color: var(--mono-on-solid, #fff); text-decoration: none; font-size: 13px; font-weight: 500; }
-        a.btn .material-icons { font-size: 17px; }
+        a.btn .mi { font-size: 17px; }
     </style>
 </head>
 <body>
     <div class="na-card">
-        <div class="na-badge"><span class="material-icons">lock</span></div>
+        <div class="na-badge"><span class="mi mi-lock"></span></div>
         <h1>Access denied</h1>
         <p>Your role does not have permission to open this page. If you believe this is a mistake, contact your administrator.</p>
-        <a class="btn" href="<?php echo $home; ?>"><span class="material-icons">arrow_back</span> Back to dashboard</a>
+        <a class="btn" href="<?php echo $home; ?>"><span class="mi mi-arrow_back"></span> Back to dashboard</a>
     </div>
 </body>
 </html>

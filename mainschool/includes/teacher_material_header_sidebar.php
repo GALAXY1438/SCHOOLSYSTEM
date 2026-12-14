@@ -39,10 +39,7 @@
         }
     </script>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link href="assets/css/icons.css?v=1" rel="stylesheet">
     <style>
         * {
             margin: 0;
@@ -52,7 +49,7 @@
         }
         
         html, body {
-            font-family: 'Roboto', sans-serif;
+            font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;
             background: #f5f5f5;
             color: #212121;
             overflow-x: hidden;
@@ -128,7 +125,7 @@
             padding-left: 16px;
         }
         
-        .nav-item .material-icons {
+        .nav-item .mi {
             font-size: 20px;
         }
         
@@ -273,39 +270,39 @@
             
             <div class="nav-menu">
                 <a href="teacher_dashboard.php" class="nav-item <?php echo basename($_SERVER['PHP_SELF']) == 'teacher_dashboard.php' ? 'active' : ''; ?>">
-                    <span class="material-icons">dashboard</span>
+                    <span class="mi mi-dashboard"></span>
                     <span>Dashboard</span>
                 </a>
                 <a href="my_classes.php" class="nav-item <?php echo basename($_SERVER['PHP_SELF']) == 'my_classes.php' ? 'active' : ''; ?>">
-                    <span class="material-icons">class</span>
+                    <span class="mi mi-class"></span>
                     <span>My Classes</span>
                 </a>
                 <a href="my_students.php" class="nav-item <?php echo basename($_SERVER['PHP_SELF']) == 'my_students.php' ? 'active' : ''; ?>">
-                    <span class="material-icons">groups</span>
+                    <span class="mi mi-groups"></span>
                     <span>My Students</span>
                 </a>
                 <a href="mark_attendance.php" class="nav-item <?php echo basename($_SERVER['PHP_SELF']) == 'mark_attendance.php' ? 'active' : ''; ?>">
-                    <span class="material-icons">how_to_reg</span>
+                    <span class="mi mi-how_to_reg"></span>
                     <span>Mark Attendance</span>
                 </a>
                 <a href="teacher_assignments.php" class="nav-item <?php echo basename($_SERVER['PHP_SELF']) == 'teacher_assignments.php' ? 'active' : ''; ?>">
-                    <span class="material-icons">assignment</span>
+                    <span class="mi mi-assignment"></span>
                     <span>Assignments</span>
                 </a>
                 <a href="my_timetable.php" class="nav-item <?php echo basename($_SERVER['PHP_SELF']) == 'my_timetable.php' ? 'active' : ''; ?>">
-                    <span class="material-icons">schedule</span>
+                    <span class="mi mi-schedule"></span>
                     <span>My Timetable</span>
                 </a>
                 <a href="student_reports.php" class="nav-item <?php echo basename($_SERVER['PHP_SELF']) == 'student_reports.php' ? 'active' : ''; ?>">
-                    <span class="material-icons">assessment</span>
+                    <span class="mi mi-assessment"></span>
                     <span>Reports</span>
                 </a>
                 <a href="notifications.php" class="nav-item <?php echo basename($_SERVER['PHP_SELF']) == 'notifications.php' ? 'active' : ''; ?>">
-                    <span class="material-icons">notifications</span>
+                    <span class="mi mi-notifications"></span>
                     <span>Notifications</span>
                 </a>
                 <a href="my_account.php" class="nav-item <?php echo basename($_SERVER['PHP_SELF']) == 'my_account.php' ? 'active' : ''; ?>">
-                    <span class="material-icons">person</span>
+                    <span class="mi mi-person"></span>
                     <span>My Account</span>
                 </a>
             </div>
@@ -322,10 +319,10 @@
                     </div>
                     <div class="toolbar-actions">
                         <button class="icon-button" onclick="window.location.href='notifications.php'" title="Notifications">
-                            <span class="material-icons">notifications</span>
+                            <span class="mi mi-notifications"></span>
                         </button>
                         <button class="icon-button" onclick="if(confirm('Are you sure you want to logout?')) window.location.href='logout.php'" title="Logout">
-                            <span class="material-icons">logout</span>
+                            <span class="mi mi-logout"></span>
                         </button>
                     </div>
                 </div>

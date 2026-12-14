@@ -480,7 +480,7 @@ textarea.form-control {
     box-shadow: none !important;
 }
 .back-btn:hover { background: var(--mono-hover) !important; color: var(--mono-text) !important; box-shadow: none !important; }
-.back-btn .material-icons { font-size: 16px !important; }
+.back-btn .mi { font-size: 16px !important; }
 .page-header {
     background: var(--mono-surface) !important;
     background-image: none !important;
@@ -510,7 +510,7 @@ textarea.form-control {
     box-shadow: none !important;
 }
 .photo-placeholder-large { background: var(--mono-surface) !important; color: var(--mono-muted) !important; font-size: 40px !important; }
-.photo-placeholder-large .material-icons { font-size: 40px !important; }
+.photo-placeholder-large .mi { font-size: 40px !important; }
 .upload-info h4 { font-size: 13px !important; font-weight: 600 !important; color: var(--mono-text) !important; margin-bottom: 4px !important; }
 .upload-info p { font-size: 12px !important; color: var(--mono-muted) !important; margin-bottom: 10px !important; }
 .upload-btn {
@@ -525,14 +525,14 @@ textarea.form-control {
     gap: 6px !important;
 }
 .upload-btn:hover { opacity: .85 !important; box-shadow: none !important; }
-.upload-btn .material-icons { font-size: 16px !important; }
+.upload-btn .mi { font-size: 16px !important; }
 .documents-section { background: var(--mono-surface-2) !important; border-radius: 8px !important; padding: 14px !important; }
 .documents-grid { gap: 10px !important; }
 </style>
 
 <div class="edit-container">
     <a href="students.php" class="back-btn">
-        <span class="material-icons">arrow_back</span>
+        <span class="mi mi-arrow_back"></span>
         Back to Students
     </a>
     
@@ -550,7 +550,7 @@ textarea.form-control {
             <!-- Student Photo Section -->
             <div class="form-section">
                 <h4 class="form-section-title">
-                    <span class="material-icons">photo_camera</span>
+                    <span class="mi mi-photo_camera"></span>
                     Student Photo
                 </h4>
                 <div class="photo-upload-section">
@@ -559,7 +559,7 @@ textarea.form-control {
                             <img src="<?php echo htmlspecialchars($student['photo']); ?>" alt="Student Photo" class="photo-preview-large" id="photoPreview">
                         <?php else: ?>
                             <div class="photo-placeholder-large" id="photoPreview">
-                                <span class="material-icons" style="font-size: 64px;">person</span>
+                                <span class="mi mi-person" style="font-size: 64px;"></span>
                             </div>
                         <?php endif; ?>
                     </div>
@@ -568,7 +568,7 @@ textarea.form-control {
                         <p>Choose a clear photo for the student's profile and ID card. Max size: 2MB. Formats: JPG, PNG, GIF</p>
                         <input type="file" name="photo" id="photoInput" class="file-input" accept="image/*" onchange="previewPhoto(this)">
                         <button type="button" onclick="document.getElementById('photoInput').click()" class="upload-btn">
-                            <span class="material-icons">upload</span>
+                            <span class="mi mi-upload"></span>
                             Change Photo
                         </button>
                     </div>
@@ -578,7 +578,7 @@ textarea.form-control {
             <!-- Student Information Section -->
             <div class="form-section">
                 <h4 class="form-section-title">
-                    <span class="material-icons">person</span>
+                    <span class="mi mi-person"></span>
                     Student Information
                 </h4>
                 
@@ -713,7 +713,7 @@ textarea.form-control {
             <!-- Parent Information Section -->
             <div class="form-section">
                 <h4 class="form-section-title">
-                    <span class="material-icons">family_restroom</span>
+                    <span class="mi mi-family_restroom"></span>
                     Parent/Guardian Information
                 </h4>
                 
@@ -767,7 +767,7 @@ textarea.form-control {
             <!-- Documents Section -->
             <div class="form-section">
                 <h4 class="form-section-title">
-                    <span class="material-icons">folder</span>
+                    <span class="mi mi-folder"></span>
                     Documents Management
                 </h4>
                 
@@ -779,7 +779,7 @@ textarea.form-control {
                         <div class="document-card" id="doc-<?php echo $doc['id']; ?>">
                             <div class="document-header">
                                 <div class="document-icon">
-                                    <span class="material-icons">description</span>
+                                    <span class="mi mi-description"></span>
                                 </div>
                                 <div class="document-info">
                                     <div class="document-title"><?php echo htmlspecialchars($doc['document_title']); ?></div>
@@ -792,11 +792,11 @@ textarea.form-control {
                             </div>
                             <div class="document-actions">
                                 <a href="<?php echo htmlspecialchars($doc['file_path']); ?>" target="_blank" class="doc-btn doc-btn-view">
-                                    <span class="material-icons" style="font-size: 16px;">visibility</span>
+                                    <span class="mi mi-visibility" style="font-size: 16px;"></span>
                                     View
                                 </a>
                                 <button type="button" onclick="deleteDocument(<?php echo $doc['id']; ?>)" class="doc-btn doc-btn-delete">
-                                    <span class="material-icons" style="font-size: 16px;">delete</span>
+                                    <span class="mi mi-delete" style="font-size: 16px;"></span>
                                     Delete
                                 </button>
                             </div>
@@ -813,7 +813,7 @@ textarea.form-control {
                     </div>
                     
                     <button type="button" onclick="addNewDocumentField()" class="material-btn outlined" style="width: 100%; margin-top: 12px;">
-                        <span class="material-icons">add</span>
+                        <span class="mi mi-add"></span>
                         <span>Add Document</span>
                     </button>
                     
@@ -826,11 +826,11 @@ textarea.form-control {
             <!-- Form Actions -->
             <div class="form-actions">
                 <a href="students.php" class="material-btn outlined">
-                    <span class="material-icons">close</span>
+                    <span class="mi mi-close"></span>
                     <span>Cancel</span>
                 </a>
                 <button type="submit" class="material-btn" style="background: #1976d2; color: white;">
-                    <span class="material-icons">save</span>
+                    <span class="mi mi-save"></span>
                     <span>Update Student</span>
                 </button>
             </div>
@@ -876,7 +876,7 @@ function addNewDocumentField() {
         <div class="document-item-header">
             <span class="document-item-title">Document ${newDocCounter}</span>
             <button type="button" class="remove-doc-btn" onclick="removeNewDocumentField(${newDocCounter})">
-                <span class="material-icons">close</span>
+                <span class="mi mi-close"></span>
             </button>
         </div>
         <div class="form-group" style="margin-bottom: 12px;">

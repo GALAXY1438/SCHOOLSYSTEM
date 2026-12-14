@@ -6,7 +6,7 @@
   "scope": "/schoolmanagementsystem/superadmin/",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#1976d2",
+  "theme_color": "#ffffff",
   "orientation": "portrait-primary",
   "lang": "en",
   "icons": [

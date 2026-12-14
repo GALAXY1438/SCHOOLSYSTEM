@@ -105,10 +105,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['initiate_payment'])) 
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Payment Gateway - PayHero</title>
     
-    <!-- Material Icons -->
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <!-- Icons -->
+    <link href="assets/css/icons.css?v=1" rel="stylesheet">
     <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
     
     <style>
         * { 
@@ -118,7 +117,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['initiate_payment'])) 
         }
         
         body {
-            font-family: 'Roboto', sans-serif;
+            font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;
             background: #f5f5f5;
             min-height: 100vh;
             padding: 20px;
@@ -159,7 +158,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['initiate_payment'])) 
             gap: 16px;
         }
         
-        .card-header .material-icons {
+        .card-header .mi {
             font-size: 48px;
         }
         
@@ -199,7 +198,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['initiate_payment'])) 
             }
         }
         
-        .alert .material-icons {
+        .alert .mi {
             font-size: 24px;
         }
         
@@ -235,7 +234,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['initiate_payment'])) 
             align-items: center;
         }
         
-        .input-wrapper .material-icons {
+        .input-wrapper .mi {
             position: absolute;
             left: 12px;
             color: rgba(0,0,0,0.54);
@@ -248,7 +247,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['initiate_payment'])) 
             border: 1px solid #e0e0e0;
             border-radius: 4px;
             font-size: 16px;
-            font-family: 'Roboto', sans-serif;
+            font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;
             transition: all 0.2s;
             background: #fafafa;
         }
@@ -360,13 +359,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['initiate_payment'])) 
 </head>
 <body>
     <div class="app-bar">
-        <span class="material-icons">payment</span>
+        <span class="mi mi-payment"></span>
         <h1>Payment Gateway System</h1>
     </div>
     
     <div class="container">
         <div class="card-header">
-            <span class="material-icons">account_balance_wallet</span>
+            <span class="mi mi-account_balance_wallet"></span>
             <div class="card-header-content">
                 <h2>MPESA Payment</h2>
                 <p>Secure payment processing via PayHero</p>
@@ -375,20 +374,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['initiate_payment'])) 
         
         <div class="card-body">
             <div class="mpesa-logo">
-                <span class="material-icons" style="color: #4caf50; font-size: 32px;">phone_android</span>
+                <span class="mi mi-phone_android" style="color: #4caf50; font-size: 32px;"></span>
                 <span>M-PESA STK Push</span>
             </div>
         
             <?php if ($message): ?>
                 <div class="alert alert-success">
-                    <span class="material-icons">check_circle</span>
+                    <span class="mi mi-check_circle"></span>
                     <div><?php echo htmlspecialchars($message); ?></div>
                 </div>
             <?php endif; ?>
             
             <?php if ($error): ?>
                 <div class="alert alert-error">
-                    <span class="material-icons">error</span>
+                    <span class="mi mi-error"></span>
                     <div><?php echo htmlspecialchars($error); ?></div>
                 </div>
             <?php endif; ?>
@@ -397,7 +396,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['initiate_payment'])) 
                 <div class="form-field">
                     <label for="phone_number">Phone Number</label>
                     <div class="input-wrapper">
-                        <span class="material-icons">phone</span>
+                        <span class="mi mi-phone"></span>
                         <input type="text" id="phone_number" name="phone_number" 
                                placeholder="0712345678" required 
                                pattern="[0-9]{10}" 
@@ -408,7 +407,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['initiate_payment'])) 
                 <div class="form-field">
                     <label for="amount">Amount (KES)</label>
                     <div class="input-wrapper">
-                        <span class="material-icons">payments</span>
+                        <span class="mi mi-payments"></span>
                         <input type="number" id="amount" name="amount" 
                                placeholder="100" required min="1" value="10">
                     </div>
@@ -417,7 +416,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['initiate_payment'])) 
                 <div class="form-field">
                     <label for="customer_name">Customer Name</label>
                     <div class="input-wrapper">
-                        <span class="material-icons">person</span>
+                        <span class="mi mi-person"></span>
                         <input type="text" id="customer_name" name="customer_name" 
                                placeholder="John Doe" required>
                     </div>
@@ -432,8 +431,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['initiate_payment'])) 
                 <div class="form-field">
                     <label for="bank_paybill">Select Bank (Optional - For Bank Payments)</label>
                     <div class="input-wrapper">
-                        <span class="material-icons">account_balance</span>
-                        <select id="bank_paybill" name="bank_paybill" style="width: 100%; padding: 16px 16px 16px 44px; border: 1px solid #e0e0e0; border-radius: 4px; font-size: 16px; font-family: 'Roboto', sans-serif; background: #fafafa; cursor: pointer;">
+                        <span class="mi mi-account_balance"></span>
+                        <select id="bank_paybill" name="bank_paybill" style="width: 100%; padding: 16px 16px 16px 44px; border: 1px solid #e0e0e0; border-radius: 4px; font-size: 16px; font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif; background: #fafafa; cursor: pointer;">
                             <option value="">-- Select Bank (Leave empty for Till) --</option>
                             <?php foreach ($bankPaybills as $bank): ?>
                                 <option value="<?php echo htmlspecialchars($bank['paybill']); ?>">
@@ -447,7 +446,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['initiate_payment'])) 
                 <div class="form-field">
                     <label for="account_number">Bank Account Number (Required if bank selected)</label>
                     <div class="input-wrapper">
-                        <span class="material-icons">credit_card</span>
+                        <span class="mi mi-credit_card"></span>
                         <input type="text" id="account_number" name="account_number" 
                                placeholder="Enter your bank account number">
                     </div>
@@ -457,7 +456,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['initiate_payment'])) 
                 </div>
                 
                 <button type="submit" name="initiate_payment" class="btn">
-                    <span class="material-icons">send</span>
+                    <span class="mi mi-send"></span>
                     Send Payment Request
                 </button>
             </form>
@@ -469,19 +468,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['initiate_payment'])) 
                 <div class="config-item">Channel ID: <?php echo PAYHERO_CHANNEL_ID; ?></div>
                 <div class="config-item" style="word-break: break-all;">Callback: <?php echo CALLBACK_URL; ?></div>
                 <div style="margin-top: 8px; font-size: 11px;">
-                    <span class="material-icons" style="font-size: 14px; vertical-align: middle;">info</span>
+                    <span class="mi mi-info" style="font-size: 14px; vertical-align: middle;"></span>
                     Check payment_debug.txt for detailed API responses
                 </div>
             </div>
             
             <div style="margin-top: 16px; text-align: center;">
                 <a href="register_channel.php" style="color: #1976d2; text-decoration: none; font-weight: 500; display: inline-flex; align-items: center; gap: 4px;">
-                    <span class="material-icons" style="font-size: 18px;">add_circle</span>
+                    <span class="mi mi-add_circle" style="font-size: 18px;"></span>
                     Register New Payment Channel
                 </a>
                 <span style="margin: 0 12px; color: #bdbdbd;">|</span>
                 <a href="get_channels.php" style="color: #1976d2; text-decoration: none; font-weight: 500; display: inline-flex; align-items: center; gap: 4px;">
-                    <span class="material-icons" style="font-size: 18px;">list</span>
+                    <span class="mi mi-list" style="font-size: 18px;"></span>
                     View All Channels
                 </a>
             </div>

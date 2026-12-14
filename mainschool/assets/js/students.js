@@ -19,56 +19,56 @@ function viewStudent(studentId) {
         const content = `
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-bottom: 20px;">
                 <div class="info-item">
-                    <span class="material-icons">person</span>
+                    <span class="mi mi-person"></span>
                     <div>
                         <strong>Full Name:</strong><br>
                         ${student.first_name} ${student.last_name}
                     </div>
                 </div>
                 <div class="info-item">
-                    <span class="material-icons">badge</span>
+                    <span class="mi mi-badge"></span>
                     <div>
                         <strong>Admission Number:</strong><br>
                         ${student.admission_number}
                     </div>
                 </div>
                 <div class="info-item">
-                    <span class="material-icons">cake</span>
+                    <span class="mi mi-cake"></span>
                     <div>
                         <strong>Date of Birth:</strong><br>
                         ${student.date_of_birth ? new Date(student.date_of_birth).toLocaleDateString() : 'Not set'}
                     </div>
                 </div>
                 <div class="info-item">
-                    <span class="material-icons">person</span>
+                    <span class="mi mi-person"></span>
                     <div>
                         <strong>Gender:</strong><br>
                         ${student.gender || 'Not specified'}
                     </div>
                 </div>
                 <div class="info-item">
-                    <span class="material-icons">class</span>
+                    <span class="mi mi-class"></span>
                     <div>
                         <strong>Class:</strong><br>
                         ${student.class_name || 'No class assigned'}
                     </div>
                 </div>
                 <div class="info-item">
-                    <span class="material-icons">event</span>
+                    <span class="mi mi-event"></span>
                     <div>
                         <strong>Admission Date:</strong><br>
                         ${new Date(student.admission_date).toLocaleDateString()}
                     </div>
                 </div>
                 <div class="info-item">
-                    <span class="material-icons">info</span>
+                    <span class="mi mi-info"></span>
                     <div>
                         <strong>Status:</strong><br>
                         <span class="status-chip ${student.status}">${student.status.charAt(0).toUpperCase() + student.status.slice(1)}</span>
                     </div>
                 </div>
                 <div class="info-item">
-                    <span class="material-icons">family_restroom</span>
+                    <span class="mi mi-family_restroom"></span>
                     <div>
                         <strong>Parents:</strong><br>
                         ${student.parents || 'No parents assigned'}

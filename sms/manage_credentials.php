@@ -262,7 +262,7 @@ include 'includes/header.php';
     color: var(--mono-text, #0f0f0f);
 }
 
-.page-header h1 .material-icons {
+.page-header h1 .mi {
     font-size: 24px;
     color: var(--mono-text, #0f0f0f);
 }
@@ -290,7 +290,7 @@ include 'includes/header.php';
     margin-bottom: 14px;
 }
 
-.info-card-header .material-icons {
+.info-card-header .mi {
     color: var(--mono-text-2, #4a4a4a);
     font-size: 20px;
 }
@@ -311,7 +311,7 @@ include 'includes/header.php';
     gap: 8px;
 }
 
-.info-card-subtitle .material-icons {
+.info-card-subtitle .mi {
     font-size: 18px;
     color: var(--mono-text-2, #4a4a4a);
 }
@@ -387,7 +387,7 @@ include 'includes/header.php';
     font-weight: 600;
 }
 
-.nav-item .material-icons {
+.nav-item .mi {
     font-size: 19px;
 }
 
@@ -459,7 +459,7 @@ include 'includes/header.php';
     box-shadow: 0 0 0 3px var(--mono-ring, rgba(0,0,0,0.08));
 }
 
-.search-box .material-icons {
+.search-box .mi {
     position: absolute;
     left: 16px;
     top: 50%;
@@ -619,7 +619,7 @@ include 'includes/header.php';
     border: 1px solid var(--mono-border, #dedede);
 }
 
-.btn .material-icons {
+.btn .mi {
     font-size: 16px;
 }
 
@@ -674,7 +674,7 @@ include 'includes/header.php';
     border-bottom: 1px solid var(--mono-border, #dedede);
 }
 
-.modal-header .material-icons {
+.modal-header .mi {
     color: var(--mono-text, #0f0f0f);
     font-size: 26px;
 }
@@ -778,7 +778,7 @@ include 'includes/header.php';
     color: var(--mono-muted, #7c7c7c);
 }
 
-.empty-state .material-icons {
+.empty-state .mi {
     font-size: 64px;
     margin-bottom: 16px;
     opacity: 0.5;
@@ -872,12 +872,12 @@ include 'includes/header.php';
 .credentials-container .row-actions { position: relative; display: inline-block; }
 .credentials-container .row-actions-btn { display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 12px; font-family: inherit; font-size: 12.5px; font-weight: 500; color: var(--mono-text, #0f0f0f); background: var(--mono-surface, #ffffff); border: 1px solid var(--mono-border, #dedede); border-radius: 6px; cursor: pointer; white-space: nowrap; }
 .credentials-container .row-actions-btn:hover { background: var(--mono-hover, #f5f5f5); border-color: var(--mono-border-strong, #111111); }
-.credentials-container .row-actions-btn .material-icons { font-size: 16px; }
+.credentials-container .row-actions-btn .mi { font-size: 16px; }
 .credentials-container .row-actions.open .row-actions-btn { background: var(--mono-solid, #111111); color: var(--mono-on-solid, #ffffff); border-color: var(--mono-solid, #111111); }
 .credentials-container .row-actions-menu { position: fixed; top: 0; left: 0; z-index: 3000; display: none; min-width: 190px; padding: 6px; background: var(--mono-surface, #ffffff); border: 1px solid var(--mono-border, #dedede); border-radius: 8px; box-shadow: var(--mono-shadow, 0 8px 24px rgba(0,0,0,0.15)); }
 .credentials-container .row-actions.open .row-actions-menu { display: block; }
 .credentials-container .row-action-item { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 10px; border: none; border-radius: 6px; background: transparent; color: var(--mono-text, #0f0f0f); font-family: inherit; font-size: 12.5px; text-align: left; cursor: pointer; }
-.credentials-container .row-action-item .material-icons { font-size: 16px; color: var(--mono-text-2, #4a4a4a); }
+.credentials-container .row-action-item .mi { font-size: 16px; color: var(--mono-text-2, #4a4a4a); }
 .credentials-container .row-action-item:hover { background: var(--mono-hover, #f5f5f5); }
 .credentials-container .row-action-divider { height: 1px; margin: 4px 2px; background: var(--mono-border, #dedede); }
 
@@ -886,25 +886,25 @@ include 'includes/header.php';
 .toast { display: flex; align-items: flex-start; gap: 10px; min-width: 280px; max-width: 380px; padding: 14px 16px; border-radius: 10px; background: var(--mono-solid, #111111); color: var(--mono-on-solid, #ffffff); box-shadow: var(--mono-shadow, 0 12px 30px rgba(0,0,0,0.25)); font-size: 13.5px; opacity: 0; transform: translateY(-10px); transition: opacity .25s ease, transform .25s ease; }
 .toast.show { opacity: 1; transform: translateY(0); }
 .toast.is-error { background: #b3261e; }
-.toast > .material-icons { font-size: 18px; margin-top: 1px; }
+.toast > .mi { font-size: 18px; margin-top: 1px; }
 .toast .toast-text { flex: 1; line-height: 1.45; }
 .toast .toast-close { background: none; border: 0; padding: 0; color: inherit; cursor: pointer; opacity: .8; display: inline-flex; }
 .toast .toast-close:hover { opacity: 1; }
-.toast .toast-close .material-icons { font-size: 16px; }
+.toast .toast-close .mi { font-size: 16px; }
 @media (max-width: 480px) { .toast-container { top: 12px; left: 12px; right: 12px; } .toast { max-width: none; min-width: 0; } }
 </style>
 
 <div class="credentials-container">
     <?php if ($message): ?>
     <div class="alert alert-<?php echo $message_type; ?>">
-        <span class="material-icons"><?php echo $message_type == 'success' ? 'check_circle' : 'error'; ?></span>
+        <span class="mi <?php echo 'mi-' . ($message_type == 'success' ? 'check_circle' : 'error'); ?>"></span>
         <span><?php echo $message; ?></span>
     </div>
     <?php endif; ?>
 
     <div class="page-header">
         <h1>
-            <span class="material-icons">admin_panel_settings</span>
+            <span class="mi mi-admin_panel_settings"></span>
             Manage Login Credentials
         </h1>
         <p>Manage and reset login credentials for teachers and parents</p>
@@ -912,13 +912,13 @@ include 'includes/header.php';
 
     <div class="info-card">
         <div class="info-card-header">
-            <span class="material-icons">info</span>
+            <span class="mi mi-info"></span>
             <div class="info-card-title">Default Credentials Information</div>
         </div>
         <div class="info-grid">
             <div>
                 <h4 class="info-card-subtitle">
-                    <span class="material-icons">people</span>
+                    <span class="mi mi-people"></span>
                     Teachers
                 </h4>
                 <p class="info-card-text"><strong>Username:</strong> Teacher ID</p>
@@ -926,7 +926,7 @@ include 'includes/header.php';
             </div>
             <div>
                 <h4 class="info-card-subtitle">
-                    <span class="material-icons">family_restroom</span>
+                    <span class="mi mi-family_restroom"></span>
                     Parents
                 </h4>
                 <p class="info-card-text"><strong>Username:</strong> Student Admission Number</p>
@@ -938,12 +938,12 @@ include 'includes/header.php';
     <div class="credentials-grid">
         <div class="sidebar-nav">
             <div class="nav-item <?php echo $activeTab == 'teachers' ? 'active' : ''; ?>" onclick="switchTab('teachers', this)">
-                <span class="material-icons">people</span>
+                <span class="mi mi-people"></span>
                 <div class="nav-text">Teachers</div>
                 <div class="nav-count"><?php echo count($teachers); ?></div>
             </div>
             <div class="nav-item <?php echo $activeTab == 'parents' ? 'active' : ''; ?>" onclick="switchTab('parents', this)">
-                <span class="material-icons">family_restroom</span>
+                <span class="mi mi-family_restroom"></span>
                 <div class="nav-text">Parents</div>
                 <div class="nav-count"><?php echo count($parents); ?></div>
             </div>
@@ -954,11 +954,11 @@ include 'includes/header.php';
             <div id="teachers-tab" class="tab-content <?php echo $activeTab == 'teachers' ? 'active' : ''; ?>">
                 <div class="content-header">
                     <div class="content-title">
-                        <span class="material-icons">people</span>
+                        <span class="mi mi-people"></span>
                         Teacher Credentials
                     </div>
                     <div class="search-box">
-                        <span class="material-icons">search</span>
+                        <span class="mi mi-search"></span>
                         <input type="text" placeholder="Search teachers..." id="teacherSearch" onkeyup="filterTable('teachersTable', this.value)">
                     </div>
                 </div>
@@ -966,7 +966,7 @@ include 'includes/header.php';
                 <div class="table-container">
                     <?php if (empty($teachers)): ?>
                         <div class="empty-state">
-                            <span class="material-icons">people_outline</span>
+                            <span class="mi mi-people_outline"></span>
                             <h3>No Teachers Found</h3>
                             <p>No teachers have been added to the system yet.</p>
                         </div>
@@ -1009,9 +1009,7 @@ include 'includes/header.php';
                                     <td><?php echo htmlspecialchars($teacher['phone'] ?? ''); ?></td>
                                     <td>
                                         <span class="status-badge status-<?php echo htmlspecialchars($teacher['status'] ?? 'active'); ?>">
-                                            <span class="material-icons" style="font-size: 12px;">
-                                                <?php echo ($teacher['status'] ?? '') == 'active' ? 'check_circle' : 'cancel'; ?>
-                                            </span>
+                                            <span class="mi <?php echo 'mi-' . (($teacher['status'] ?? '') == 'active' ? 'check_circle' : 'cancel'); ?>" style="font-size: 12px;"></span>
                                             <?php echo ucfirst(htmlspecialchars($teacher['status'] ?? 'active')); ?>
                                         </span>
                                     </td>
@@ -1019,20 +1017,20 @@ include 'includes/header.php';
                                         <div class="row-actions">
                                             <button type="button" class="row-actions-btn" onclick="toggleRowActions(this, event)" aria-haspopup="true" aria-expanded="false" title="Teacher actions">
                                                 <span>Actions</span>
-                                                <span class="material-icons">expand_more</span>
+                                                <span class="mi mi-expand_more"></span>
                                             </button>
                                             <div class="row-actions-menu" role="menu">
                                                 <button type="button" class="row-action-item" role="menuitem" onclick='editTeacherCredentials(<?php echo json_encode($teacher); ?>)'>
-                                                    <span class="material-icons">edit</span>
+                                                    <span class="mi mi-edit"></span>
                                                     <span>Edit</span>
                                                 </button>
                                                 <button type="button" class="row-action-item" role="menuitem" onclick='resetTeacherPassword(<?php echo json_encode($teacher); ?>)'>
-                                                    <span class="material-icons">refresh</span>
+                                                    <span class="mi mi-refresh"></span>
                                                     <span>Reset</span>
                                                 </button>
                                                 <div class="row-action-divider"></div>
                                                 <button type="button" class="row-action-item" role="menuitem" onclick="sendCredentialsSMS(<?php echo (int)$teacher['user_id']; ?>, 'teacher', <?php echo htmlspecialchars(json_encode($teacher['phone'] ?? ''), ENT_QUOTES); ?>)">
-                                                    <span class="material-icons">sms</span>
+                                                    <span class="mi mi-sms"></span>
                                                     <span>Send SMS</span>
                                                 </button>
                                             </div>
@@ -1050,11 +1048,11 @@ include 'includes/header.php';
             <div id="parents-tab" class="tab-content <?php echo $activeTab == 'parents' ? 'active' : ''; ?>">
                 <div class="content-header">
                     <div class="content-title">
-                        <span class="material-icons">family_restroom</span>
+                        <span class="mi mi-family_restroom"></span>
                         Parent Credentials
                     </div>
                     <div class="search-box">
-                        <span class="material-icons">search</span>
+                        <span class="mi mi-search"></span>
                         <input type="text" placeholder="Search parents..." id="parentSearch" onkeyup="filterTable('parentsTable', this.value)">
                     </div>
                 </div>
@@ -1062,7 +1060,7 @@ include 'includes/header.php';
                 <div class="table-container">
                     <?php if (empty($parents)): ?>
                         <div class="empty-state">
-                            <span class="material-icons">family_restroom</span>
+                            <span class="mi mi-family_restroom"></span>
                             <h3>No Parents Found</h3>
                             <p>No parents have been added to the system yet.</p>
                         </div>
@@ -1105,9 +1103,7 @@ include 'includes/header.php';
                                     </td>
                                     <td>
                                         <span class="status-badge status-<?php echo htmlspecialchars($parent['status'] ?? 'active'); ?>">
-                                            <span class="material-icons" style="font-size: 12px;">
-                                                <?php echo ($parent['status'] ?? '') == 'active' ? 'check_circle' : 'cancel'; ?>
-                                            </span>
+                                            <span class="mi <?php echo 'mi-' . (($parent['status'] ?? '') == 'active' ? 'check_circle' : 'cancel'); ?>" style="font-size: 12px;"></span>
                                             <?php echo ucfirst(htmlspecialchars($parent['status'] ?? 'active')); ?>
                                         </span>
                                     </td>
@@ -1115,20 +1111,20 @@ include 'includes/header.php';
                                         <div class="row-actions">
                                             <button type="button" class="row-actions-btn" onclick="toggleRowActions(this, event)" aria-haspopup="true" aria-expanded="false" title="Parent actions">
                                                 <span>Actions</span>
-                                                <span class="material-icons">expand_more</span>
+                                                <span class="mi mi-expand_more"></span>
                                             </button>
                                             <div class="row-actions-menu" role="menu">
                                                 <button type="button" class="row-action-item" role="menuitem" onclick='editParentCredentials(<?php echo json_encode($parent); ?>)'>
-                                                    <span class="material-icons">edit</span>
+                                                    <span class="mi mi-edit"></span>
                                                     <span>Edit</span>
                                                 </button>
                                                 <button type="button" class="row-action-item" role="menuitem" onclick='resetParentPassword(<?php echo json_encode($parent); ?>)'>
-                                                    <span class="material-icons">refresh</span>
+                                                    <span class="mi mi-refresh"></span>
                                                     <span>Reset</span>
                                                 </button>
                                                 <div class="row-action-divider"></div>
                                                 <button type="button" class="row-action-item" role="menuitem" onclick="sendCredentialsSMS(<?php echo (int)$parent['user_id']; ?>, 'parent', <?php echo htmlspecialchars(json_encode($parent['phone'] ?? ''), ENT_QUOTES); ?>)">
-                                                    <span class="material-icons">sms</span>
+                                                    <span class="mi mi-sms"></span>
                                                     <span>Send SMS</span>
                                                 </button>
                                             </div>
@@ -1149,7 +1145,7 @@ include 'includes/header.php';
 <div id="editTeacherModal" class="modal">
     <div class="modal-content">
         <div class="modal-header">
-            <span class="material-icons">edit</span>
+            <span class="mi mi-edit"></span>
             <h3>Edit Teacher Credentials</h3>
         </div>
         
@@ -1181,11 +1177,11 @@ include 'includes/header.php';
             
             <div class="modal-actions">
                 <button type="button" onclick="closeEditTeacherModal()" class="btn btn-secondary">
-                    <span class="material-icons">close</span>
+                    <span class="mi mi-close"></span>
                     Cancel
                 </button>
                 <button type="submit" class="btn btn-primary">
-                    <span class="material-icons">save</span>
+                    <span class="mi mi-save"></span>
                     Update Credentials
                 </button>
             </div>
@@ -1197,7 +1193,7 @@ include 'includes/header.php';
 <div id="resetTeacherModal" class="modal">
     <div class="modal-content">
         <div class="modal-header">
-            <span class="material-icons">refresh</span>
+            <span class="mi mi-refresh"></span>
             <h3>Reset Teacher Password</h3>
         </div>
         
@@ -1215,11 +1211,11 @@ include 'includes/header.php';
             
             <div class="modal-actions">
                 <button type="button" onclick="closeResetTeacherModal()" class="btn btn-secondary">
-                    <span class="material-icons">close</span>
+                    <span class="mi mi-close"></span>
                     Cancel
                 </button>
                 <button type="submit" class="btn btn-warning">
-                    <span class="material-icons">refresh</span>
+                    <span class="mi mi-refresh"></span>
                     Reset Password
                 </button>
             </div>
@@ -1231,7 +1227,7 @@ include 'includes/header.php';
 <div id="editParentModal" class="modal">
     <div class="modal-content">
         <div class="modal-header">
-            <span class="material-icons">edit</span>
+            <span class="mi mi-edit"></span>
             <h3>Edit Parent Credentials</h3>
         </div>
         
@@ -1263,11 +1259,11 @@ include 'includes/header.php';
             
             <div class="modal-actions">
                 <button type="button" onclick="closeEditParentModal()" class="btn btn-secondary">
-                    <span class="material-icons">close</span>
+                    <span class="mi mi-close"></span>
                     Cancel
                 </button>
                 <button type="submit" class="btn btn-primary">
-                    <span class="material-icons">save</span>
+                    <span class="mi mi-save"></span>
                     Update Credentials
                 </button>
             </div>
@@ -1279,7 +1275,7 @@ include 'includes/header.php';
 <div id="resetParentModal" class="modal">
     <div class="modal-content">
         <div class="modal-header">
-            <span class="material-icons">refresh</span>
+            <span class="mi mi-refresh"></span>
             <h3>Reset Parent Password</h3>
         </div>
         
@@ -1297,11 +1293,11 @@ include 'includes/header.php';
             
             <div class="modal-actions">
                 <button type="button" onclick="closeResetParentModal()" class="btn btn-secondary">
-                    <span class="material-icons">close</span>
+                    <span class="mi mi-close"></span>
                     Cancel
                 </button>
                 <button type="submit" class="btn btn-warning">
-                    <span class="material-icons">refresh</span>
+                    <span class="mi mi-refresh"></span>
                     Reset Password
                 </button>
             </div>
@@ -1313,7 +1309,7 @@ include 'includes/header.php';
 <div id="sendSmsModal" class="modal">
     <div class="modal-content">
         <div class="modal-header">
-            <span class="material-icons">sms</span>
+            <span class="mi mi-sms"></span>
             <h3>Send Login Credentials</h3>
         </div>
 
@@ -1326,11 +1322,11 @@ include 'includes/header.php';
 
             <div class="modal-actions">
                 <button type="button" onclick="closeSendSmsModal()" class="btn btn-secondary">
-                    <span class="material-icons">close</span>
+                    <span class="mi mi-close"></span>
                     Cancel
                 </button>
                 <button type="submit" class="btn btn-primary">
-                    <span class="material-icons">sms</span>
+                    <span class="mi mi-sms"></span>
                     Send SMS
                 </button>
             </div>
@@ -1514,7 +1510,7 @@ function showToast(message, type) {
     toast.className = 'toast' + (type === 'error' ? ' is-error' : '');
 
     const icon = document.createElement('span');
-    icon.className = 'material-icons';
+    icon.className = 'mi';
     icon.textContent = type === 'error' ? 'error' : 'check_circle';
 
     const text = document.createElement('div');
@@ -1525,7 +1521,7 @@ function showToast(message, type) {
     close.type = 'button';
     close.className = 'toast-close';
     close.setAttribute('aria-label', 'Close');
-    close.innerHTML = '<span class="material-icons">close</span>';
+    close.innerHTML = '<span class="mi mi-close"></span>';
     close.addEventListener('click', function () { removeToast(toast); });
 
     toast.appendChild(icon);

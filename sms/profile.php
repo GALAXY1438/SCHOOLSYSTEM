@@ -271,7 +271,7 @@ body {
 
 <div class="profile-container">
     <a href="<?php echo $_SESSION['role']; ?>_dashboard.php" class="back-btn">
-        <span class="material-icons">arrow_back</span>
+        <span class="mi mi-arrow_back"></span>
         Back to Dashboard
     </a>
     
@@ -311,7 +311,7 @@ body {
                 </div>
                 
                 <button type="submit" class="btn btn-primary">
-                    <span class="material-icons" style="vertical-align: middle; font-size: 18px;">save</span>
+                    <span class="mi mi-save" style="vertical-align: middle; font-size: 18px;"></span>
                     Update Profile
                 </button>
             </form>
@@ -340,7 +340,7 @@ body {
                 </div>
                 
                 <button type="submit" class="btn btn-primary">
-                    <span class="material-icons" style="vertical-align: middle; font-size: 18px;">lock</span>
+                    <span class="mi mi-lock" style="vertical-align: middle; font-size: 18px;"></span>
                     Change Password
                 </button>
             </form>

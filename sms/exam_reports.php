@@ -84,7 +84,7 @@ include 'includes/header.php';
     font-weight: 500; text-decoration: none;
 }
 .report-back:hover { background: var(--mono-hover); }
-.report-back .material-icons { font-size: 16px; }
+.report-back .mi { font-size: 16px; }
 .report-header {
     background: var(--mono-surface); border: 1px solid var(--mono-border);
     border-radius: 10px; padding: 16px 18px; margin-bottom: 14px;
@@ -105,7 +105,7 @@ include 'includes/header.php';
     display: flex; align-items: center; justify-content: center;
     background: var(--mono-surface-2) !important;
 }
-.card-icon .material-icons { font-size: 18px; color: var(--mono-text) !important; }
+.card-icon .mi { font-size: 18px; color: var(--mono-text) !important; }
 .card-content h3 { font-size: 20px; font-weight: 600; margin: 0; color: var(--mono-text); line-height: 1.2; }
 .card-content p { font-size: 9.5px; text-transform: uppercase; letter-spacing: .5px; color: var(--mono-muted); margin: 2px 0 0; }
 .report-card {
@@ -133,7 +133,7 @@ include 'includes/header.php';
     background: var(--mono-surface-2); border: 1px solid var(--mono-border);
 }
 .empty-state { text-align: center; padding: 32px 16px; color: var(--mono-muted); }
-.empty-state .material-icons { font-size: 40px; color: var(--mono-muted); display: block; margin-bottom: 8px; }
+.empty-state .mi { font-size: 40px; color: var(--mono-muted); display: block; margin-bottom: 8px; }
 .alert-error {
     background: var(--mono-surface-2); border: 1px solid var(--mono-border-strong);
     border-radius: 8px; padding: 12px 14px; font-size: 12.5px; color: var(--mono-text);
@@ -143,7 +143,7 @@ include 'includes/header.php';
 
 <div class="reports-container">
     <a href="new_exams.php" class="report-back">
-        <span class="material-icons">arrow_back</span> Back to Exams
+        <span class="mi mi-arrow_back"></span> Back to Exams
     </a>
 
     <div class="report-header">
@@ -161,28 +161,28 @@ include 'includes/header.php';
 
     <div class="summary-cards">
         <div class="summary-card">
-            <div class="card-icon"><span class="material-icons">school</span></div>
+            <div class="card-icon"><span class="mi mi-school"></span></div>
             <div class="card-content">
                 <h3><?php echo count($students); ?></h3>
                 <p>Total Students</p>
             </div>
         </div>
         <div class="summary-card">
-            <div class="card-icon"><span class="material-icons">menu_book</span></div>
+            <div class="card-icon"><span class="mi mi-menu_book"></span></div>
             <div class="card-content">
                 <h3><?php echo $total_subjects; ?></h3>
                 <p>Subjects</p>
             </div>
         </div>
         <div class="summary-card">
-            <div class="card-icon"><span class="material-icons">leaderboard</span></div>
+            <div class="card-icon"><span class="mi mi-leaderboard"></span></div>
             <div class="card-content">
                 <h3><?php echo $ranked; ?></h3>
                 <p>Ranked Students</p>
             </div>
         </div>
         <div class="summary-card">
-            <div class="card-icon"><span class="material-icons">insights</span></div>
+            <div class="card-icon"><span class="mi mi-insights"></span></div>
             <div class="card-content">
                 <h3><?php echo $class_average !== null ? $class_average . '%' : '—'; ?></h3>
                 <p>Class Average</p>
@@ -194,7 +194,7 @@ include 'includes/header.php';
         <h2 class="section-title">Student Results</h2>
         <?php if (empty($students)): ?>
         <div class="empty-state">
-            <span class="material-icons">event_busy</span>
+            <span class="mi mi-event_busy"></span>
             No active students in this class.
         </div>
         <?php else: ?>

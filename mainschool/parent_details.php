@@ -94,7 +94,7 @@ include 'includes/header.php';
         <div class="header-content">
             <div class="header-left">
                 <a href="parents.php" class="back-btn">
-                    <span class="material-icons">arrow_back</span>
+                    <span class="mi mi-arrow_back"></span>
                 </a>
                 <div>
                     <h1><?php echo htmlspecialchars($parent['full_name']); ?></h1>
@@ -106,11 +106,11 @@ include 'includes/header.php';
             </div>
             <div class="header-actions">
                 <button onclick="sendSMSToParent(<?php echo $parent['id']; ?>)" class="material-btn" style="background: #1976d2; color: white;">
-                    <span class="material-icons">sms</span>
+                    <span class="mi mi-sms"></span>
                     <span>Send SMS</span>
                 </button>
                 <a href="parents.php?action=edit&id=<?php echo $parent['id']; ?>" class="material-btn" style="background: #388e3c; color: white;">
-                    <span class="material-icons">edit</span>
+                    <span class="mi mi-edit"></span>
                     <span>Edit Parent</span>
                 </a>
             </div>
@@ -123,7 +123,7 @@ include 'includes/header.php';
             <div class="profile-card">
                 <div class="profile-header">
                     <div class="parent-avatar">
-                        <span class="material-icons">person</span>
+                        <span class="mi mi-person"></span>
                     </div>
                     <div class="profile-info">
                         <h2><?php echo htmlspecialchars($parent['full_name']); ?></h2>
@@ -273,7 +273,7 @@ include 'includes/header.php';
                                 </td>
                                 <td>
                                     <a href="student_details.php?id=<?php echo $child['id']; ?>" class="btn-sm btn-primary" title="View Student">
-                                        <span class="material-icons">visibility</span>
+                                        <span class="mi mi-visibility"></span>
                                     </a>
                                 </td>
                             </tr>
@@ -303,7 +303,7 @@ include 'includes/header.php';
                             <tr>
                                 <td>
                                     <span class="type-badge type-sms">
-                                        <span class="material-icons">sms</span>
+                                        <span class="mi mi-sms"></span>
                                         <?php echo $comm['type']; ?>
                                     </span>
                                 </td>
@@ -362,7 +362,7 @@ include 'includes/header.php';
     color: #1976d2;
 }
 
-.parent-avatar .material-icons {
+.parent-avatar .mi {
     font-size: 32px;
 }
 
@@ -521,7 +521,7 @@ include 'includes/header.php';
     text-decoration: none;
 }
 
-.btn-sm .material-icons {
+.btn-sm .mi {
     font-size: 18px;
 }
 
@@ -549,7 +549,7 @@ include 'includes/header.php';
     color: #1976d2;
 }
 
-.type-badge .material-icons {
+.type-badge .mi {
     font-size: 14px;
 }
 

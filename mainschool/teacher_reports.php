@@ -118,7 +118,7 @@ include 'includes/teacher_material_header.php';
 
 body {
     background: #f5f5f5;
-    font-family: 'Roboto', sans-serif;
+    font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;
 }
 
 .reports-container {
@@ -145,7 +145,7 @@ body {
     gap: 10px;
 }
 
-.section-header .material-icons {
+.section-header .mi {
     color: #673ab7;
     font-size: 24px;
 }
@@ -189,7 +189,7 @@ body {
     gap: 6px;
 }
 
-.class-info .material-icons {
+.class-info .mi {
     font-size: 14px;
 }
 
@@ -244,7 +244,7 @@ body {
     gap: 8px;
 }
 
-.subject-section-title .material-icons {
+.subject-section-title .mi {
     color: #673ab7;
     font-size: 20px;
 }
@@ -320,7 +320,7 @@ body {
     color: #9e9e9e;
 }
 
-.empty-state .material-icons {
+.empty-state .mi {
     font-size: 64px;
     color: #e0e0e0;
     margin-bottom: 16px;
@@ -356,7 +356,7 @@ body {
     gap: 8px;
 }
 
-.filter-label .material-icons {
+.filter-label .mi {
     color: #673ab7;
     font-size: 20px;
 }
@@ -396,7 +396,7 @@ body {
         margin-bottom: 16px;
     }
     
-    .section-header .material-icons {
+    .section-header .mi {
         font-size: 20px;
     }
     
@@ -439,7 +439,7 @@ body {
         padding: 10px 12px;
     }
     
-    .subject-section-title .material-icons {
+    .subject-section-title .mi {
         font-size: 18px;
     }
     
@@ -491,7 +491,7 @@ body {
     <!-- Exam Filter -->
     <div class="exam-filter">
         <label class="filter-label">
-            <span class="material-icons">filter_list</span>
+            <span class="mi mi-filter_list"></span>
             Select Exam
         </label>
         <select class="exam-select" onchange="window.location.href='teacher_reports.php?exam_id=' + this.value">
@@ -510,13 +510,13 @@ body {
     <!-- Subject Performance Overview -->
     <div class="section-card">
         <div class="section-header">
-            <span class="material-icons">analytics</span>
+            <span class="mi mi-analytics"></span>
             Subject Performance Overview
         </div>
         
         <?php if (empty($subject_performance)): ?>
         <div class="empty-state">
-            <span class="material-icons">assessment</span>
+            <span class="mi mi-assessment"></span>
             <h3>No Performance Data</h3>
             <p>No exam results available for your subjects yet</p>
         </div>
@@ -527,7 +527,7 @@ body {
                 <div class="performance-header">
                     <div class="subject-title"><?php echo htmlspecialchars($perf['subject']); ?></div>
                     <div class="class-info">
-                        <span class="material-icons">class</span>
+                        <span class="mi mi-class"></span>
                         <?php echo htmlspecialchars($perf['class']); ?>
                         <?php if ($perf['stream']): ?>
                         - <?php echo htmlspecialchars($perf['stream']); ?>
@@ -563,14 +563,14 @@ body {
     <?php if (!empty($best_students)): ?>
     <div class="section-card">
         <div class="section-header">
-            <span class="material-icons">emoji_events</span>
+            <span class="mi mi-emoji_events"></span>
             Top Performing Students
         </div>
         
         <?php foreach ($best_students as $subject_class => $students): ?>
         <div style="margin-bottom: 48px;">
             <h3 class="subject-section-title">
-                <span class="material-icons">emoji_events</span>
+                <span class="mi mi-emoji_events"></span>
                 <?php echo htmlspecialchars($subject_class); ?>
             </h3>
             

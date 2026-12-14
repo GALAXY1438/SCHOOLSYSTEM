@@ -214,7 +214,7 @@ include 'includes/header.php';
     
     <?php if (empty($exams)): ?>
         <div style="text-align: center; padding: 60px 20px; color: #5f6368;">
-            <span class="material-icons" style="font-size: 64px; color: #e0e0e0;">assignment</span>
+            <span class="mi mi-assignment" style="font-size: 64px; color: #e0e0e0;"></span>
             <h3>No Exams Found</h3>
             <p>Create some exams first, then come back here to sync them.</p>
         </div>
@@ -238,7 +238,7 @@ include 'includes/header.php';
                 <form method="POST" style="display: inline;">
                     <input type="hidden" name="sync_exam_id" value="<?php echo $exam['id']; ?>">
                     <button type="submit" class="btn btn-primary" onclick="return confirm('Sync this exam with current Subject Settings?')">
-                        <span class="material-icons">sync</span>
+                        <span class="mi mi-sync"></span>
                         Sync Marks
                     </button>
                 </form>
@@ -248,11 +248,11 @@ include 'includes/header.php';
     
     <div style="margin-top: 32px; padding-top: 24px; border-top: 1px solid #e0e0e0;">
         <a href="new_exams.php" class="btn" style="background: #5f6368; color: white;">
-            <span class="material-icons">arrow_back</span>
+            <span class="mi mi-arrow_back"></span>
             Back to Exams
         </a>
         <a href="academic_configuration.php" class="btn" style="background: #f57c00; color: white; margin-left: 12px;">
-            <span class="material-icons">settings</span>
+            <span class="mi mi-settings"></span>
             Subject Settings
         </a>
     </div>

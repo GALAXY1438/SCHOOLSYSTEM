@@ -286,7 +286,7 @@ body .card { background: var(--mono-surface) !important; border: 1px solid var(-
 
 .wa-tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
 .wa-tab { height: 30px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--mono-border); border-radius: 6px; background: var(--mono-surface); color: var(--mono-text-2); font-family: inherit; font-size: 12px; font-weight: 500; cursor: pointer; }
-.wa-tab .material-icons { font-size: 16px; }
+.wa-tab .mi { font-size: 16px; }
 .wa-tab:hover { background: var(--mono-hover); }
 .wa-tab.active { background: var(--mono-solid); border-color: var(--mono-solid); color: var(--mono-on-solid); }
 .tab-content { display: none; }
@@ -307,7 +307,7 @@ body .badge.off { border-style: dashed !important; }
 
 body .material-btn, body .mbtn { height: 30px; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-family: inherit; font-size: 12px; font-weight: 500; border-radius: 6px; background: transparent; color: var(--mono-text); border: 1px solid var(--mono-border-strong); cursor: pointer; text-decoration: none; }
 body .material-btn:hover, body .mbtn:hover { background: var(--mono-hover); }
-body .material-btn .material-icons, body .mbtn .material-icons { font-size: 16px; }
+body .material-btn .mi, body .mbtn .mi { font-size: 16px; }
 body .material-btn.primary, body .mbtn.primary { background: var(--mono-solid) !important; color: var(--mono-on-solid) !important; border-color: var(--mono-solid) !important; }
 body .mbtn.ghost { border-color: var(--mono-border) !important; }
 body .mbtn:disabled { opacity: .5; cursor: not-allowed; }
@@ -322,7 +322,7 @@ body .mbtn:disabled { opacity: .5; cursor: not-allowed; }
 .list-actions { display: flex; gap: 6px; margin-bottom: 8px; }
 
 .alert { padding: 10px 12px; border-radius: 8px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; font-size: 12.5px; background: var(--mono-surface-2) !important; color: var(--mono-text) !important; border: 1px solid var(--mono-border) !important; border-left: 3px solid var(--mono-border-strong) !important; }
-.alert .material-icons { font-size: 16px; }
+.alert .mi { font-size: 16px; }
 
 @media (max-width: 620px) {
     .form-row { grid-template-columns: 1fr; }
@@ -331,7 +331,7 @@ body .mbtn:disabled { opacity: .5; cursor: not-allowed; }
 
 <?php if ($message): ?>
 <div class="alert">
-    <span class="material-icons"><?php echo $message_type === 'error' ? 'error' : 'check_circle'; ?></span>
+    <span class="mi <?php echo 'mi-' . ($message_type === 'error' ? 'error' : 'check_circle'); ?>"></span>
     <span><?php echo htmlspecialchars($message); ?></span>
 </div>
 <?php endif; ?>
@@ -348,10 +348,10 @@ body .mbtn:disabled { opacity: .5; cursor: not-allowed; }
 
 <div class="wa-tabs">
     <button class="wa-tab active" onclick="switchTab('compose', this)">
-        <span class="material-icons">send</span> Compose
+        <span class="mi mi-send"></span> Compose
     </button>
     <button class="wa-tab" onclick="switchTab('config', this)">
-        <span class="material-icons">settings</span> Provider settings
+        <span class="mi mi-settings"></span> Provider settings
     </button>
 </div>
 
@@ -365,7 +365,7 @@ body .mbtn:disabled { opacity: .5; cursor: not-allowed; }
         <div class="card-body">
             <?php if (!$wa_can_send): ?>
             <div class="alert" style="margin-bottom:12px;">
-                <span class="material-icons">info</span>
+                <span class="mi mi-info"></span>
                 <span>Configure the Meta Cloud API in Provider settings to enable sending.</span>
             </div>
             <?php endif; ?>
@@ -418,7 +418,7 @@ body .mbtn:disabled { opacity: .5; cursor: not-allowed; }
         <div class="card-footer">
             <span class="card-sub">Messages are sent immediately to real phone numbers.</span>
             <button type="submit" class="mbtn primary" <?php echo $wa_can_send ? '' : 'disabled'; ?>>
-                <span class="material-icons">send</span> Send
+                <span class="mi mi-send"></span> Send
             </button>
         </div>
     </form>
@@ -471,10 +471,10 @@ body .mbtn:disabled { opacity: .5; cursor: not-allowed; }
         </div>
         <div class="card-footer">
             <button type="submit" class="mbtn primary">
-                <span class="material-icons">save</span> Save
+                <span class="mi mi-save"></span> Save
             </button>
             <button type="submit" name="action" value="test_connection" class="mbtn ghost">
-                <span class="material-icons">wifi_tethering</span> Test connection
+                <span class="mi mi-wifi_tethering"></span> Test connection
             </button>
         </div>
     </form>

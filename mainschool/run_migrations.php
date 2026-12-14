@@ -195,9 +195,9 @@ $exam_subjects_count = $pdo->query("SELECT COUNT(DISTINCT subject_id) FROM exam_
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Database Migration Runner</title>
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link href="assets/css/icons.css?v=1" rel="stylesheet">
     <style>
-        body { font-family: 'Roboto', 'Segoe UI', sans-serif; background: #f5f5f5; margin: 0; padding: 24px; color: #212121; }
+        body { font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif; background: #f5f5f5; margin: 0; padding: 24px; color: #212121; }
         .wrap { max-width: 900px; margin: 0 auto; }
         .card { background: white; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); margin-bottom: 20px; overflow: hidden; }
         .card-head { padding: 16px 20px; border-bottom: 1px solid #e0e0e0; display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 600; color: #212121; }
@@ -228,7 +228,7 @@ $exam_subjects_count = $pdo->query("SELECT COUNT(DISTINCT subject_id) FROM exam_
 
     <div style="margin-bottom:20px;">
         <h1 style="margin:0 0 4px; font-size:22px; font-weight:600;">
-            <span class="material-icons" style="vertical-align:middle; color:#1976d2;">update</span>
+            <span class="mi mi-update" style="vertical-align:middle; color:#1976d2;"></span>
             Database Migration Runner
         </h1>
         <p style="margin:0; color:#757575; font-size:14px;">
@@ -255,7 +255,7 @@ $exam_subjects_count = $pdo->query("SELECT COUNT(DISTINCT subject_id) FROM exam_
 
     <?php if ($errors === 0 && $applied >= 0): ?>
     <div class="info-box">
-        <span class="material-icons" style="vertical-align:middle; font-size:16px;">check_circle</span>
+        <span class="mi mi-check_circle" style="vertical-align:middle; font-size:16px;"></span>
         <?php if ($applied > 0): ?>
             <strong><?php echo $applied; ?> migration(s) applied successfully.</strong>
             The database is now up to date.
@@ -268,7 +268,7 @@ $exam_subjects_count = $pdo->query("SELECT COUNT(DISTINCT subject_id) FROM exam_
     <!-- Migration results table -->
     <div class="card">
         <div class="card-head">
-            <span class="material-icons" style="color:#1976d2;">table_view</span>
+            <span class="mi mi-table_view" style="color:#1976d2;"></span>
             Migration Results
         </div>
         <div class="card-body" style="padding:0;">
@@ -305,7 +305,7 @@ $exam_subjects_count = $pdo->query("SELECT COUNT(DISTINCT subject_id) FROM exam_
     <!-- Subjects list -->
     <div class="card">
         <div class="card-head">
-            <span class="material-icons" style="color:#388e3c;">book</span>
+            <span class="mi mi-book" style="color:#388e3c;"></span>
             Subjects in Database
             <span style="margin-left:auto; font-size:13px; font-weight:400; color:#757575;">
                 <?php echo count($subjects_list); ?> subjects &nbsp;·&nbsp; <?php echo $exam_subjects_count; ?> used in exams
@@ -343,12 +343,12 @@ $exam_subjects_count = $pdo->query("SELECT COUNT(DISTINCT subject_id) FROM exam_
 
     <div style="text-align:center; padding:8px;">
         <a href="new_exams.php" class="btn">
-            <span class="material-icons" style="font-size:16px;">arrow_back</span>
+            <span class="mi mi-arrow_back" style="font-size:16px;"></span>
             Back to Exams
         </a>
         &nbsp;
         <a href="run_migrations.php?key=<?php echo $allowed_key; ?>" class="btn" style="background:#388e3c;">
-            <span class="material-icons" style="font-size:16px;">refresh</span>
+            <span class="mi mi-refresh" style="font-size:16px;"></span>
             Run Again
         </a>
     </div>

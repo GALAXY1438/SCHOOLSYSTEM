@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Fix SMS Issue - Parent Phone Numbers</title>
-    <link href="assets/css/material-icons.css?v=1" rel="stylesheet">
+    <link href="assets/css/icons.css?v=1" rel="stylesheet">
     <style>
         * {
             margin: 0;
@@ -42,7 +42,7 @@
             margin: 0 auto 20px;
         }
         
-        .icon .material-icons {
+        .icon .mi {
             font-size: 48px;
             color: #d32f2f;
         }
@@ -153,7 +153,7 @@
 
 <div class="container">
     <div class="icon">
-        <span class="material-icons">phone_disabled</span>
+        <span class="mi mi-phone_disabled"></span>
     </div>
     
     <h1>Fix SMS Issue</h1>
@@ -171,7 +171,7 @@
     
     <form method="POST" action="fix_parent_phones_quick.php">
         <button type="submit" class="btn">
-            <span class="material-icons">build</span>
+            <span class="mi mi-build"></span>
             Fix Parent Phone Numbers Now
         </button>
     </form>

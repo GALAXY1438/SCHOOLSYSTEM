@@ -3,14 +3,19 @@
  * Super Admin Database Configuration
  * All credentials are defined once here as constants.
  * Never hardcode host/user/password anywhere else — use these classes.
+ *
+ * The Super Admin (owner) portal runs on PostgreSQL, the same engine used by
+ * the school installs. This database is NOT shipped to schools — it belongs to
+ * the owner only.
  */
 
 // ── Single source of truth for DB credentials ──────────────────────────────
-define('SA_DB_HOST',     'localhost');
-define('SA_DB_USER',     'root');
-define('SA_DB_PASS',     '');
-define('SA_DB_NAME',     'superadminapi'); // Super-admin database
-define('SA_DB_CHARSET',  'utf8mb4');
+define('SA_DB_DRIVER',  'pgsql');
+define('SA_DB_HOST',    '127.0.0.1');
+define('SA_DB_PORT',    '5432');
+define('SA_DB_USER',    'admin');
+define('SA_DB_PASS',    'admin');
+define('SA_DB_NAME',    'superadminapi'); // Super-admin database
 
 /**
  * Connects to the super-admin database (superadminapi).
@@ -19,8 +24,8 @@ class SuperAdminDatabase {
     public function connect(): ?PDO {
         try {
             $dsn = sprintf(
-                'mysql:host=%s;dbname=%s;charset=%s',
-                SA_DB_HOST, SA_DB_NAME, SA_DB_CHARSET
+                '%s:host=%s;port=%s;dbname=%s',
+                SA_DB_DRIVER, SA_DB_HOST, SA_DB_PORT, SA_DB_NAME
             );
             $pdo = new PDO($dsn, SA_DB_USER, SA_DB_PASS, [
                 PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
@@ -54,8 +59,8 @@ class SchoolDatabase {
     public function connect(): ?PDO {
         try {
             $dsn = sprintf(
-                'mysql:host=%s;dbname=%s;charset=%s',
-                SA_DB_HOST, $this->db_name, SA_DB_CHARSET
+                '%s:host=%s;port=%s;dbname=%s',
+                SA_DB_DRIVER, SA_DB_HOST, SA_DB_PORT, $this->db_name
             );
             $pdo = new PDO($dsn, SA_DB_USER, SA_DB_PASS, [
                 PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,

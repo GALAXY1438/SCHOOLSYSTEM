@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SMS System Status</title>
-    <link href="assets/css/material-icons.css?v=1" rel="stylesheet">
+    <link href="assets/css/icons.css?v=1" rel="stylesheet">
     <style>
         * {
             margin: 0;
@@ -71,16 +71,16 @@
             border-left: 4px solid #ff9800;
         }
         
-        .status-item .material-icons {
+        .status-item .mi {
             font-size: 32px;
             margin-right: 16px;
         }
         
-        .status-item.success .material-icons {
+        .status-item.success .mi {
             color: #4caf50;
         }
         
-        .status-item.warning .material-icons {
+        .status-item.warning .mi {
             color: #ff9800;
         }
         
@@ -231,7 +231,7 @@ try {
         <h2 style="margin-bottom: 20px; color: #202124;">System Components</h2>
         
         <div class="status-item success">
-            <span class="material-icons">check_circle</span>
+            <span class="mi mi-check_circle"></span>
             <div class="status-content">
                 <div class="status-title">SMS Interface</div>
                 <div class="status-desc">Fully functional with selection and preview</div>
@@ -239,7 +239,7 @@ try {
         </div>
         
         <div class="status-item success">
-            <span class="material-icons">check_circle</span>
+            <span class="mi mi-check_circle"></span>
             <div class="status-content">
                 <div class="status-title">Phone Numbers</div>
                 <div class="status-desc"><?php echo number_format($students_with_phones); ?> students with parent phone numbers</div>
@@ -247,7 +247,7 @@ try {
         </div>
         
         <div class="status-item success">
-            <span class="material-icons">check_circle</span>
+            <span class="mi mi-check_circle"></span>
             <div class="status-content">
                 <div class="status-title">Message Format</div>
                 <div class="status-desc">Complete with position, marks, and grades</div>
@@ -255,7 +255,7 @@ try {
         </div>
         
         <div class="status-item <?php echo $sms_configured ? 'success' : 'warning'; ?>">
-            <span class="material-icons"><?php echo $sms_configured ? 'check_circle' : 'warning'; ?></span>
+            <span class="mi <?php echo 'mi-' . ($sms_configured ? 'check_circle' : 'warning'); ?>"></span>
             <div class="status-content">
                 <div class="status-title">BlessedTexts API</div>
                 <div class="status-desc">
@@ -272,7 +272,7 @@ try {
         </div>
         
         <div class="status-item success">
-            <span class="material-icons">check_circle</span>
+            <span class="mi mi-check_circle"></span>
             <div class="status-content">
                 <div class="status-title">Integration</div>
                 <div class="status-desc">Connected to existing BlessedTexts SMS system</div>
@@ -292,19 +292,19 @@ try {
         
         <div class="action-buttons">
             <a href="new_exams.php" class="btn btn-primary">
-                <span class="material-icons">send</span>
+                <span class="mi mi-send"></span>
                 Send Exam Results SMS
             </a>
             <a href="verify_parent_phones.php" class="btn btn-secondary">
-                <span class="material-icons">phone</span>
+                <span class="mi mi-phone"></span>
                 Verify Phone Numbers
             </a>
             <a href="sms.php" class="btn btn-secondary">
-                <span class="material-icons">settings</span>
+                <span class="mi mi-settings"></span>
                 SMS Settings
             </a>
             <a href="BLESSEDTEXTS_SMS_READY.md" class="btn btn-secondary">
-                <span class="material-icons">description</span>
+                <span class="mi mi-description"></span>
                 Documentation
             </a>
         </div>
@@ -318,11 +318,11 @@ try {
         
         <div class="action-buttons">
             <a href="sms.php" class="btn btn-primary">
-                <span class="material-icons">settings</span>
+                <span class="mi mi-settings"></span>
                 Configure SMS API
             </a>
             <a href="verify_parent_phones.php" class="btn btn-secondary">
-                <span class="material-icons">phone</span>
+                <span class="mi mi-phone"></span>
                 Verify Phone Numbers
             </a>
         </div>

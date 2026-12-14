@@ -102,7 +102,7 @@ html, body {
 }
 
 body {
-    font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;
     background: #f5f5f5;
     color: #202124;
     padding-bottom: 70px; /* Space for bottom nav on mobile */
@@ -140,7 +140,7 @@ body {
     box-shadow: 0 2px 4px rgba(0,0,0,0.15);
 }
 
-.back-btn .material-icons {
+.back-btn .mi {
     font-size: 18px;
 }
 
@@ -228,7 +228,7 @@ body {
     background: rgba(255,255,255,0.3);
 }
 
-.btn-print .material-icons {
+.btn-print .mi {
     font-size: 18px;
 }
 
@@ -351,7 +351,7 @@ body {
     color: #5f6368;
 }
 
-.no-results .material-icons {
+.no-results .mi {
     font-size: 64px;
     color: #dadce0;
     margin-bottom: 16px;
@@ -388,7 +388,7 @@ body {
     font-weight: 500;
 }
 
-.filter-header .material-icons {
+.filter-header .mi {
     font-size: 22px;
 }
 
@@ -530,7 +530,7 @@ body {
         font-size: 14px;
     }
     
-    .filter-header .material-icons {
+    .filter-header .mi {
         font-size: 20px;
     }
     
@@ -563,7 +563,7 @@ function filterByExam(examId) {
 
 <div class="results-container">
     <a href="parent_dashboard.php" class="back-btn">
-        <span class="material-icons">arrow_back</span>
+        <span class="mi mi-arrow_back"></span>
         Back to Dashboard
     </a>
     
@@ -583,7 +583,7 @@ function filterByExam(examId) {
     <?php if (!empty($all_exams)): ?>
     <div class="exam-filter-card">
         <div class="filter-header">
-            <span class="material-icons">filter_list</span>
+            <span class="mi mi-filter_list"></span>
             <span>Filter by Exam</span>
         </div>
         <div class="filter-content">
@@ -602,7 +602,7 @@ function filterByExam(examId) {
     <?php if (empty($exams)): ?>
         <div class="exam-card">
             <div class="no-results">
-                <span class="material-icons">assessment</span>
+                <span class="mi mi-assessment"></span>
                 <h3>No Exam Results Available</h3>
                 <p>Exam results will appear here once they are published by the school.</p>
             </div>
@@ -639,7 +639,7 @@ function filterByExam(examId) {
                         <p><?php echo htmlspecialchars($exam['term_name'] . ' - ' . $exam['year_name']); ?> | <?php echo date('M j, Y', strtotime($exam['exam_date'])); ?></p>
                     </div>
                     <a href="print_transcript.php?admission_number=<?php echo urlencode($student['admission_number']); ?><?php echo $selected_exam_id > 0 ? '&exam_id=' . $selected_exam_id : ''; ?>" target="_blank" class="btn-print">
-                        <span class="material-icons">print</span>
+                        <span class="mi mi-print"></span>
                         Print Transcript
                     </a>
                 </div>

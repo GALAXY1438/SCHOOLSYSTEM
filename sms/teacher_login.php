@@ -98,7 +98,7 @@ $csrf_token = Security::generateCSRFToken();
         }
     </script>
 
-    <link href="assets/css/material-icons.css?v=1" rel="stylesheet">
+    <link href="assets/css/icons.css?v=1" rel="stylesheet">
     <style>
         * {
             margin: 0;
@@ -248,7 +248,7 @@ $csrf_token = Security::generateCSRFToken();
             background: rgba(102, 126, 234, 0.1);
         }
         
-        .password-toggle .material-icons {
+        .password-toggle .mi {
             font-size: 22px;
         }
         
@@ -278,7 +278,7 @@ $csrf_token = Security::generateCSRFToken();
             box-shadow: 0 2px 10px rgba(102, 126, 234, 0.3);
         }
         
-        .material-btn .material-icons {
+        .material-btn .mi {
             font-size: 22px;
         }
         
@@ -307,7 +307,7 @@ $csrf_token = Security::generateCSRFToken();
             }
         }
         
-        .alert .material-icons {
+        .alert .mi {
             font-size: 22px;
             flex-shrink: 0;
         }
@@ -359,7 +359,7 @@ $csrf_token = Security::generateCSRFToken();
             background: rgba(102, 126, 234, 0.1);
         }
         
-        .back-link .material-icons {
+        .back-link .mi {
             font-size: 20px;
         }
         
@@ -410,7 +410,7 @@ $csrf_token = Security::generateCSRFToken();
                 border-radius: 20px;
             }
             
-            .logo-icon .material-icons {
+            .logo-icon .mi {
                 font-size: 42px;
             }
             
@@ -458,7 +458,7 @@ $csrf_token = Security::generateCSRFToken();
 </head>
 <body>
     <button class="mono-theme-toggle" onclick="toggleTheme()" id="themeToggleBtn" title="Switch theme" aria-label="Switch theme">
-        <span class="material-icons" id="themeIcon">dark_mode</span>
+        <span class="mi mi-dark_mode" id="themeIcon"></span>
     </button>
     <div class="login-container">
         <div class="app-header">
@@ -472,7 +472,7 @@ $csrf_token = Security::generateCSRFToken();
         <div class="form-container">
             <?php if ($error): ?>
             <div class="alert">
-                <span class="material-icons">error</span>
+                <span class="mi mi-error"></span>
                 <span><?php echo htmlspecialchars($error); ?></span>
             </div>
             <?php endif; ?>
@@ -483,7 +483,7 @@ $csrf_token = Security::generateCSRFToken();
                 <div class="form-group">
                     <label for="username">Username</label>
                     <div class="input-wrapper">
-                        <span class="material-icons input-icon">person</span>
+                        <span class="mi input-icon mi-person"></span>
                         <input type="text" id="username" name="username" placeholder="Enter your username" required autofocus autocomplete="username">
                     </div>
                 </div>
@@ -491,30 +491,30 @@ $csrf_token = Security::generateCSRFToken();
                 <div class="form-group">
                     <label for="password">Password</label>
                     <div class="input-wrapper">
-                        <span class="material-icons input-icon">lock</span>
+                        <span class="mi input-icon mi-lock"></span>
                         <input type="password" id="password" name="password" placeholder="Enter your password" required autocomplete="current-password">
                         <button type="button" class="password-toggle" onclick="togglePassword()">
-                            <span class="material-icons" id="visibility-icon">visibility</span>
+                            <span class="mi mi-visibility" id="visibility-icon"></span>
                         </button>
                     </div>
                 </div>
                 
                 <button type="submit" class="material-btn">
-                    <span class="material-icons">login</span>
+                    <span class="mi mi-login"></span>
                     <span>Sign In</span>
                 </button>
             </form>
             
             <div class="forgot-password">
                 <a onclick="alert('Please contact the administrator for password reset.')">
-                    <span class="material-icons" style="font-size: 18px; vertical-align: middle;">help_outline</span>
+                    <span class="mi mi-help_outline" style="font-size: 18px; vertical-align: middle;"></span>
                     Forgot Password?
                 </a>
             </div>
             
             <div class="back-link">
                 <a href="index.php">
-                    <span class="material-icons">arrow_back</span>
+                    <span class="mi mi-arrow_back"></span>
                     <span>Back to Main Page</span>
                 </a>
             </div>
