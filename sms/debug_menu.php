@@ -124,5 +124,5 @@ foreach ($all_perms as $perm) {
 echo "</table>";
 
 echo "<br><br>";
-echo "<a href='custom_dashboard.php' style='padding: 10px 20px; background: #1976d2; color: white; text-decoration: none; border-radius: 4px;'>Back to Dashboard</a>";
+echo "<a href='custom_dashboard' style='padding: 10px 20px; background: #1976d2; color: white; text-decoration: none; border-radius: 4px;'>Back to Dashboard</a>";
 ?>

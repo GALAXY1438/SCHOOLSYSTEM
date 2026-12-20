@@ -3,7 +3,7 @@ require_once __DIR__ . '/functions.php';
 
 // Ensure user is logged in
 if (!isset($_SESSION['user_id'])) {
-    header('Location: index.php');
+    header('Location: index');
     exit;
 }
 
@@ -32,8 +32,8 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
     <link rel="icon" type="image/png" sizes="32x32" href="assets/images/favicon-32x32.png">
     <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png">
     
-    <link href="assets/css/icons.css?v=1" rel="stylesheet">
-    <script>(function(){try{var t=localStorage.getItem('sms_theme')||'light';document.documentElement.classList.add('theme-booting');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+    <link href="assets/css/icons.css?v=3" rel="stylesheet">
+    <script>(function(){try{var m=localStorage.getItem('sms_theme')||'system';var t=(m==='light'||m==='dark')?m:((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.classList.add('theme-booting');document.documentElement.setAttribute('data-theme-mode',m);document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
     
     <!-- Register Service Worker -->
     <script>
@@ -45,20 +45,44 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
         }
     </script>
     
-    <link rel="stylesheet" href="assets/css/app.css?v=1">
+    <link rel="stylesheet" href="assets/css/app.css?v=2">
 
     <!-- Monochrome theme (black & white, light/dark) -->
-    <link rel="stylesheet" href="assets/css/mono-theme.css?v=7">
+    <link rel="stylesheet" href="assets/css/mono-theme.css?v=9">
     <link rel="stylesheet" href="assets/css/row-actions.css?v=1">
-    <script src="assets/js/theme.js?v=1" defer></script>
-    <script src="assets/js/row-actions.js?v=1" defer></script>
+    <link rel="stylesheet" href="assets/css/data-io.css?v=1">
+    <script src="assets/js/theme.js?v=2" defer></script>
+    <script src="assets/js/row-actions.js?v=2" defer></script>
     <script src="assets/js/pwa.js?v=1" defer></script>
+    <script src="assets/js/data-io.js?v=2" defer></script>
+    <?php
+    // Shared client config for the Data Import/Export module (school logo + details used by PDF reports)
+    $sms_io_school = getSchoolSettings();
+    $sms_io_base = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/')), '/');
+    ?>
+    <script>
+        window.SMS_SCHOOL = <?php echo json_encode([
+            'name'    => $sms_io_school['school_name'] ?? 'School',
+            'motto'   => $sms_io_school['school_motto'] ?? '',
+            'logo'    => $sms_io_school['school_logo'] ?? '',
+            'address' => $sms_io_school['school_address'] ?? '',
+            'email'   => $sms_io_school['school_email'] ?? '',
+            'phone'   => $sms_io_school['school_phone'] ?? '',
+            'website' => $sms_io_school['school_website'] ?? '',
+            'year'    => $sms_io_school['academic_year'] ?? '',
+            'term'    => $sms_io_school['current_term'] ?? '',
+            'base'    => ($sms_io_base === '' ? '' : $sms_io_base . '/'),
+        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
+    </script>
 
     <script>
         /* Apply saved theme BEFORE paint to avoid flash */
         (function() {
-            var t = localStorage.getItem('sms_theme') || 'light';
+            var m = localStorage.getItem('sms_theme') || 'system';
+            var t = (m === 'light' || m === 'dark') ? m
+                  : ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light');
             document.documentElement.classList.add('theme-booting');
+            document.documentElement.setAttribute('data-theme-mode', m);
             document.documentElement.setAttribute('data-theme', t);
         })();
     </script>
@@ -95,14 +119,17 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
                 </a>
                 
                 <?php if ($_SESSION['role'] == 'super_admin'): ?>
-                <!-- Admin Menu Items -->
-                <a href="calendar.php" class="nav-item <?php echo $current_page == 'calendar' ? 'active' : ''; ?>">
+                <!-- Admin Menu Items (filtered by App Configuration) -->
+                <?php if (app_feature_enabled('admin', 'calendar')): ?>
+                <a href="calendar" class="nav-item <?php echo $current_page == 'calendar' ? 'active' : ''; ?>">
                     <span class="mi mi-event"></span>
                     <span>Calendar</span>
                 </a>
+                <?php endif; ?>
                 
                 <!-- Academics Section -->
-                <?php $acad_active = in_array($current_page, ['classes', 'students', 'teachers', 'subjects', 'new_exams', 'exams'], true); ?>
+                <?php if (app_feature_enabled('admin', 'academics')): ?>
+                <?php $acad_active = in_array($current_page, ['classes', 'students', 'teachers', 'subjects', 'new_exams', 'exams', 'result_approvals'], true); ?>
                 <div class="nav-group <?php echo $acad_active ? 'open has-active' : ''; ?>" id="academicsGroup">
                     <button type="button" class="nav-item nav-group-toggle" onclick="toggleNavGroup('academicsGroup')" aria-expanded="<?php echo $acad_active ? 'true' : 'false'; ?>" aria-controls="academicsSubmenu">
                         <span class="mi mi-school"></span>
@@ -111,49 +138,85 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
                     </button>
 
                     <div class="nav-submenu" id="academicsSubmenu">
-                        <a href="classes.php" class="nav-item <?php echo $current_page == 'classes' ? 'active' : ''; ?>">
+                        <a href="classes" class="nav-item <?php echo $current_page == 'classes' ? 'active' : ''; ?>">
                             <span class="mi mi-school"></span>
                             <span>Classes</span>
                         </a>
 
-                        <a href="students.php" class="nav-item <?php echo $current_page == 'students' ? 'active' : ''; ?>">
+                        <a href="students" class="nav-item <?php echo $current_page == 'students' ? 'active' : ''; ?>">
                             <span class="mi mi-groups"></span>
                             <span>Students</span>
                         </a>
 
-                        <a href="teachers.php" class="nav-item <?php echo $current_page == 'teachers' ? 'active' : ''; ?>">
+                        <a href="teachers" class="nav-item <?php echo $current_page == 'teachers' ? 'active' : ''; ?>">
                             <span class="mi mi-people"></span>
                             <span>Teachers</span>
                         </a>
 
-                        <a href="subjects.php" class="nav-item <?php echo $current_page == 'subjects' ? 'active' : ''; ?>">
+                        <a href="subjects" class="nav-item <?php echo $current_page == 'subjects' ? 'active' : ''; ?>">
                             <span class="mi mi-subject"></span>
                             <span>Subjects</span>
                         </a>
 
-                        <a href="new_exams.php" class="nav-item <?php echo $current_page == 'new_exams' ? 'active' : ''; ?>">
+                        <a href="new_exams" class="nav-item <?php echo $current_page == 'new_exams' ? 'active' : ''; ?>">
                             <span class="mi mi-quiz"></span>
                             <span>Exams</span>
                         </a>
+
+                        <?php if ($_SESSION['role'] === 'super_admin' || userHasPermission('exams.approve_results')): ?>
+                        <a href="result_approvals" class="nav-item <?php echo $current_page == 'result_approvals' ? 'active' : ''; ?>">
+                            <span class="mi mi-assignment_turned_in"></span>
+                            <span>Result Approvals</span>
+                        </a>
+                        <?php endif; ?>
                     </div>
                 </div>
+                <?php endif; ?>
                 
-                <a href="parents.php" class="nav-item <?php echo $current_page == 'parents' ? 'active' : ''; ?>">
+                <?php if (app_feature_enabled('admin', 'parents')): ?>
+                <a href="parents" class="nav-item <?php echo $current_page == 'parents' ? 'active' : ''; ?>">
                     <span class="mi mi-family_restroom"></span>
                     <span>Parents</span>
                 </a>
+                <?php endif; ?>
                 
-                <a href="staff.php" class="nav-item <?php echo $current_page == 'staff' ? 'active' : ''; ?>">
-                    <span class="mi mi-badge"></span>
-                    <span>Staff</span>
-                </a>
+                <?php if (app_feature_enabled('admin', 'staff')): ?>
+                <?php $hr_active = in_array($current_page, ['staff', 'payroll', 'departments'], true) || strpos($current_page, 'payroll_') === 0; ?>
+                <div class="nav-group <?php echo $hr_active ? 'open has-active' : ''; ?>" id="humanResourceGroup">
+                    <button type="button" class="nav-item nav-group-toggle" onclick="toggleNavGroup('humanResourceGroup')" aria-expanded="<?php echo $hr_active ? 'true' : 'false'; ?>" aria-controls="humanResourceSubmenu">
+                        <span class="mi mi-badge"></span>
+                        <span>Human Resource</span>
+                        <span class="mi nav-caret mi-expand_more"></span>
+                    </button>
+
+                    <div class="nav-submenu" id="humanResourceSubmenu">
+                        <a href="staff" class="nav-item <?php echo $current_page == 'staff' ? 'active' : ''; ?>">
+                            <span class="mi mi-badge"></span>
+                            <span>Staff</span>
+                        </a>
+
+                        <a href="departments" class="nav-item <?php echo $current_page == 'departments' ? 'active' : ''; ?>">
+                            <span class="mi mi-account_tree"></span>
+                            <span>Departments</span>
+                        </a>
+
+                        <a href="payroll" class="nav-item <?php echo ($current_page == 'payroll' || strpos($current_page, 'payroll_') === 0) ? 'active' : ''; ?>">
+                            <span class="mi mi-payments"></span>
+                            <span>Payroll</span>
+                        </a>
+                    </div>
+                </div>
+                <?php endif; ?>
                 
-                <a href="printouts.php" class="nav-item <?php echo $current_page == 'printouts' ? 'active' : ''; ?>">
+                <?php if (app_feature_enabled('admin', 'printouts')): ?>
+                <a href="printouts" class="nav-item <?php echo $current_page == 'printouts' ? 'active' : ''; ?>">
                     <span class="mi mi-print"></span>
                     <span>Printouts</span>
                 </a>
+                <?php endif; ?>
                 
                 <!-- School Management Section -->
+                <?php if (app_feature_enabled('admin', 'school_management')): ?>
                 <?php $sm_active = in_array($current_page, ['teacher_analytics', 'timetable', 'learning', 'shop'], true); ?>
                 <div class="nav-group <?php echo $sm_active ? 'open has-active' : ''; ?>" id="schoolManagementGroup">
                     <button type="button" class="nav-item nav-group-toggle" onclick="toggleNavGroup('schoolManagementGroup')" aria-expanded="<?php echo $sm_active ? 'true' : 'false'; ?>" aria-controls="schoolManagementSubmenu">
@@ -163,29 +226,31 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
                     </button>
 
                     <div class="nav-submenu" id="schoolManagementSubmenu">
-                        <a href="teacher_analytics.php" class="nav-item <?php echo $current_page == 'teacher_analytics' ? 'active' : ''; ?>">
+                        <a href="teacher_analytics" class="nav-item <?php echo $current_page == 'teacher_analytics' ? 'active' : ''; ?>">
                             <span class="mi mi-analytics"></span>
                             <span>Teacher Analytics</span>
                         </a>
 
-                        <a href="timetable.php" class="nav-item <?php echo $current_page == 'timetable' ? 'active' : ''; ?>">
+                        <a href="timetable" class="nav-item <?php echo $current_page == 'timetable' ? 'active' : ''; ?>">
                             <span class="mi mi-schedule"></span>
                             <span>Timetable</span>
                         </a>
 
-                        <a href="learning.php" class="nav-item <?php echo $current_page == 'learning' ? 'active' : ''; ?>">
+                        <a href="learning" class="nav-item <?php echo $current_page == 'learning' ? 'active' : ''; ?>">
                             <span class="mi mi-menu_book"></span>
                             <span>Learning</span>
                         </a>
 
-                        <a href="shop.php" class="nav-item <?php echo $current_page == 'shop' ? 'active' : ''; ?>">
+                        <a href="shop" class="nav-item <?php echo $current_page == 'shop' ? 'active' : ''; ?>">
                             <span class="mi mi-store"></span>
                             <span>Shop</span>
                         </a>
                     </div>
                 </div>
+                <?php endif; ?>
                 
                 <!-- Communication Section -->
+                <?php if (app_feature_enabled('admin', 'communication')): ?>
                 <?php $comm_active = in_array($current_page, ['announcements', 'sms', 'email', 'whatsapp'], true); ?>
                 <div class="nav-group <?php echo $comm_active ? 'open has-active' : ''; ?>" id="communicationGroup">
                     <button type="button" class="nav-item nav-group-toggle" onclick="toggleNavGroup('communicationGroup')" aria-expanded="<?php echo $comm_active ? 'true' : 'false'; ?>" aria-controls="communicationSubmenu">
@@ -195,30 +260,138 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
                     </button>
 
                     <div class="nav-submenu" id="communicationSubmenu">
-                        <a href="announcements.php" class="nav-item <?php echo $current_page == 'announcements' ? 'active' : ''; ?>">
+                        <a href="announcements" class="nav-item <?php echo $current_page == 'announcements' ? 'active' : ''; ?>">
                             <span class="mi mi-campaign"></span>
                             <span>Announcements</span>
                         </a>
 
-                        <a href="sms.php" class="nav-item <?php echo $current_page == 'sms' ? 'active' : ''; ?>">
+                        <a href="sms" class="nav-item <?php echo $current_page == 'sms' ? 'active' : ''; ?>">
                             <span class="mi mi-sms"></span>
                             <span>SMS</span>
                         </a>
 
-                        <a href="email.php" class="nav-item <?php echo $current_page == 'email' ? 'active' : ''; ?>">
+                        <a href="email" class="nav-item <?php echo $current_page == 'email' ? 'active' : ''; ?>">
                             <span class="mi mi-email"></span>
                             <span>Email</span>
                         </a>
 
-                        <a href="whatsapp.php" class="nav-item <?php echo $current_page == 'whatsapp' ? 'active' : ''; ?>">
+                        <a href="whatsapp" class="nav-item <?php echo $current_page == 'whatsapp' ? 'active' : ''; ?>">
                             <span class="mi mi-chat"></span>
                             <span>WhatsApp</span>
                         </a>
                     </div>
                 </div>
-                
-                <!-- Administration -->
-                <?php $admin_active = in_array($current_page, ['users', 'permissions', 'app_config', 'settings', 'manage_credentials'], true); ?>
+                <?php endif; ?>
+
+                <!-- Secretariat (front-office desk: visitors, meetings, reports & files) -->
+                <?php if (app_feature_enabled('admin', 'secretarial')): ?>
+                <?php
+                $sec_pages  = ['secretariat', 'secretariat_meeting_reports', 'secretariat_attendance_register', 'file_organization', 'clearance'];
+                $sec_active = in_array($current_page, $sec_pages, true);
+                $sec_tab    = $_GET['tab'] ?? 'overview';
+                ?>
+                <div class="nav-group <?php echo $sec_active ? 'open has-active' : ''; ?>" id="secretariatGroup">
+                    <button type="button" class="nav-item nav-group-toggle" onclick="toggleNavGroup('secretariatGroup')" aria-expanded="<?php echo $sec_active ? 'true' : 'false'; ?>" aria-controls="secretariatSubmenu">
+                        <span class="mi mi-badge"></span>
+                        <span>Secretarial</span>
+                        <span class="mi nav-caret mi-expand_more"></span>
+                    </button>
+
+                    <div class="nav-submenu" id="secretariatSubmenu">
+                        <a href="secretariat?tab=overview" class="nav-item <?php echo ($current_page === 'secretariat' && $sec_tab === 'overview') ? 'active' : ''; ?>">
+                            <span class="mi mi-dashboard"></span>
+                            <span>Overview</span>
+                        </a>
+                        <a href="secretariat?tab=visitors" class="nav-item <?php echo ($current_page === 'secretariat' && $sec_tab === 'visitors') ? 'active' : ''; ?>">
+                            <span class="mi mi-how_to_reg"></span>
+                            <span>Visitors</span>
+                        </a>
+                        <a href="secretariat?tab=meetings" class="nav-item <?php echo ($current_page === 'secretariat' && $sec_tab === 'meetings') ? 'active' : ''; ?>">
+                            <span class="mi mi-event"></span>
+                            <span>Meetings</span>
+                        </a>
+                        <a href="secretariat_meeting_reports" class="nav-item <?php echo $current_page === 'secretariat_meeting_reports' ? 'active' : ''; ?>">
+                            <span class="mi mi-event_note"></span>
+                            <span>Meeting Reports</span>
+                        </a>
+                        <a href="file_organization" class="nav-item <?php echo $current_page === 'file_organization' ? 'active' : ''; ?>">
+                            <span class="mi mi-folder"></span>
+                            <span>File Organization</span>
+                        </a>
+                        <a href="clearance" class="nav-item <?php echo $current_page === 'clearance' ? 'active' : ''; ?>">
+                            <span class="mi mi-assignment_turned_in"></span>
+                            <span>Clearance</span>
+                        </a>
+                    </div>
+                </div>
+                <?php endif; ?>
+
+                <!-- Library (book catalogue, borrowing/returns & late-return fines) -->
+                <?php if (app_feature_enabled('admin', 'library')): ?>
+                <?php
+                $lib_active = in_array($current_page, ['library', 'library_register'], true);
+                $lib_tab    = $_GET['tab'] ?? 'books';
+                ?>
+                <div class="nav-group <?php echo $lib_active ? 'open has-active' : ''; ?>" id="libraryGroup">
+                    <button type="button" class="nav-item nav-group-toggle" onclick="toggleNavGroup('libraryGroup')" aria-expanded="<?php echo $lib_active ? 'true' : 'false'; ?>" aria-controls="librarySubmenu">
+                        <span class="mi mi-library_books"></span>
+                        <span>Library</span>
+                        <span class="mi nav-caret mi-expand_more"></span>
+                    </button>
+
+                    <div class="nav-submenu" id="librarySubmenu">
+                        <a href="library?tab=books" class="nav-item <?php echo ($lib_active && $lib_tab === 'books') ? 'active' : ''; ?>">
+                            <span class="mi mi-library_books"></span>
+                            <span>Catalogue</span>
+                        </a>
+                        <a href="library?tab=loans" class="nav-item <?php echo ($lib_active && $lib_tab === 'loans') ? 'active' : ''; ?>">
+                            <span class="mi mi-swap_horiz"></span>
+                            <span>Circulation</span>
+                        </a>
+                        <a href="library?tab=fines" class="nav-item <?php echo ($lib_active && $lib_tab === 'fines') ? 'active' : ''; ?>">
+                            <span class="mi mi-payments"></span>
+                            <span>Fines</span>
+                        </a>
+                        <a href="library?tab=settings" class="nav-item <?php echo ($lib_active && $lib_tab === 'settings') ? 'active' : ''; ?>">
+                            <span class="mi mi-tune"></span>
+                            <span>Settings</span>
+                        </a>
+                        <a href="library_register" class="nav-item <?php echo $current_page === 'library_register' ? 'active' : ''; ?>">
+                            <span class="mi mi-print"></span>
+                            <span>Registers</span>
+                        </a>
+                    </div>
+                </div>
+                <?php endif; ?>
+
+                <!-- Boarding (hostels, rooms & beds, wardens, boarders and assignments) -->
+                <?php if (app_feature_enabled('admin', 'boarding')): ?>
+                <?php $boarding_active = in_array($current_page, ['boarding_management', 'boarding_reports'], true); ?>
+                <div class="nav-group <?php echo $boarding_active ? 'open has-active' : ''; ?>" id="boardingGroup">
+                    <button type="button" class="nav-item nav-group-toggle" onclick="toggleNavGroup('boardingGroup')" aria-expanded="<?php echo $boarding_active ? 'true' : 'false'; ?>" aria-controls="boardingSubmenu">
+                        <span class="mi mi-hotel"></span>
+                        <span>Boarding</span>
+                        <span class="mi nav-caret mi-expand_more"></span>
+                    </button>
+
+                    <div class="nav-submenu" id="boardingSubmenu">
+                        <a href="boarding_management" class="nav-item <?php echo $current_page == 'boarding_management' ? 'active' : ''; ?>">
+                            <span class="mi mi-hotel"></span>
+                            <span>Boarding Management</span>
+                        </a>
+                        <a href="boarding_reports" class="nav-item <?php echo $current_page == 'boarding_reports' ? 'active' : ''; ?>">
+                            <span class="mi mi-print"></span>
+                            <span>Boarding Report</span>
+                        </a>
+                    </div>
+                </div>
+                <?php endif; ?>
+
+                <!-- Administration (App Config is always visible so access can be restored) -->
+                <?php
+                $admin_active = in_array($current_page, ['users', 'permissions', 'app_config', 'manage_credentials', 'superadmin_connect'], true);
+                $admin_items_on = app_feature_enabled('admin', 'administration');
+                ?>
                 <div class="nav-group <?php echo $admin_active ? 'open has-active' : ''; ?>" id="administrationGroup">
                     <button type="button" class="nav-item nav-group-toggle" onclick="toggleNavGroup('administrationGroup')" aria-expanded="<?php echo $admin_active ? 'true' : 'false'; ?>" aria-controls="administrationSubmenu">
                         <span class="mi mi-admin_panel_settings"></span>
@@ -227,35 +400,66 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
                     </button>
 
                     <div class="nav-submenu" id="administrationSubmenu">
-                        <a href="users.php" class="nav-item <?php echo $current_page == 'users' ? 'active' : ''; ?>">
+                        <?php if ($admin_items_on): ?>
+                        <a href="users" class="nav-item <?php echo $current_page == 'users' ? 'active' : ''; ?>">
                             <span class="mi mi-manage_accounts"></span>
                             <span>Users</span>
                         </a>
 
-                        <a href="manage_credentials.php" class="nav-item <?php echo $current_page == 'manage_credentials' ? 'active' : ''; ?>">
+                        <a href="manage_credentials" class="nav-item <?php echo $current_page == 'manage_credentials' ? 'active' : ''; ?>">
                             <span class="mi mi-vpn_key"></span>
                             <span>Login Credentials</span>
                         </a>
 
-                        <a href="permissions.php" class="nav-item <?php echo $current_page == 'permissions' ? 'active' : ''; ?>">
+                        <a href="permissions" class="nav-item <?php echo $current_page == 'permissions' ? 'active' : ''; ?>">
                             <span class="mi mi-lock"></span>
                             <span>Permissions</span>
                         </a>
+                        <?php endif; ?>
 
-                        <a href="app_config.php" class="nav-item <?php echo $current_page == 'app_config' ? 'active' : ''; ?>">
+                        <a href="app_config" class="nav-item <?php echo $current_page == 'app_config' ? 'active' : ''; ?>">
                             <span class="mi mi-phone_android"></span>
                             <span>App Config</span>
                         </a>
 
-                        <a href="settings.php" class="nav-item <?php echo $current_page == 'settings' ? 'active' : ''; ?>">
-                            <span class="mi mi-settings"></span>
-                            <span>Settings</span>
+                        <a href="superadmin_connect" class="nav-item <?php echo $current_page == 'superadmin_connect' ? 'active' : ''; ?>">
+                            <span class="mi mi-link"></span>
+                            <span>Connect to SuperAdmin</span>
                         </a>
                     </div>
                 </div>
 
                 <!-- Finance & Operations -->
-                <?php $ops_active = in_array($current_page, ['finance', 'boarding_management'], true); ?>
+                <?php if (app_feature_enabled('admin', 'finance')): ?>
+                <?php
+                // The finance workspace sections are surfaced here so the app has a
+                // single navigation (mirrors the sections inside finance.php).
+                $ops_active = ($current_page === 'finance');
+                $ops_tab    = $ops_active ? (string)($_GET['tab'] ?? 'overview') : '';
+                $ops_groups = [
+                    'Fees' => [
+                        ['components', 'Fee Structures',   'attach_money'],
+                        ['balances',   'Student Balances', 'account_balance_wallet'],
+                        ['discounts',  'Discounts',        'local_offer'],
+                    ],
+                    'Payments' => [
+                        ['payments',   'Record Payment',   'payment'],
+                        ['mpesa',      'M-Pesa',           'phone_android'],
+                        ['settings',   'Payment Settings', 'settings'],
+                        ['api_config', 'API Channels',     'api'],
+                    ],
+                    'Accounts' => [
+                        ['expenses',   'Expenses',         'money_off'],
+                        ['income',     'Income',           'trending_up'],
+                        ['fines',      'Fines',            'payments'],
+                        ['reports',    'Reports',          'assessment'],
+                        ['analysis',   'Analysis',         'analytics'],
+                    ],
+                    'Communication' => [
+                        ['sms',        'SMS Alerts',       'sms'],
+                    ],
+                ];
+                ?>
                 <div class="nav-group <?php echo $ops_active ? 'open has-active' : ''; ?>" id="operationsGroup">
                     <button type="button" class="nav-item nav-group-toggle" onclick="toggleNavGroup('operationsGroup')" aria-expanded="<?php echo $ops_active ? 'true' : 'false'; ?>" aria-controls="operationsSubmenu">
                         <span class="mi mi-account_balance"></span>
@@ -264,20 +468,34 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
                     </button>
 
                     <div class="nav-submenu" id="operationsSubmenu">
-                        <a href="finance.php" class="nav-item <?php echo $current_page == 'finance' ? 'active' : ''; ?>">
-                            <span class="mi mi-account_balance"></span>
-                            <span>Finance</span>
+                        <a href="finance?tab=overview" class="nav-item <?php echo $ops_tab === 'overview' ? 'active' : ''; ?>">
+                            <span class="mi mi-dashboard"></span>
+                            <span>Overview</span>
                         </a>
-
-                        <a href="boarding_management.php" class="nav-item <?php echo $current_page == 'boarding_management' ? 'active' : ''; ?>">
-                            <span class="mi mi-hotel"></span>
-                            <span>Boarding Management</span>
+                        <?php foreach ($ops_groups as $ops_gname => $ops_items): ?>
+                        <div class="nav-section-title"><?php echo htmlspecialchars($ops_gname, ENT_QUOTES, 'UTF-8'); ?></div>
+                        <?php foreach ($ops_items as $ops_item): ?>
+                        <a href="finance?tab=<?php echo htmlspecialchars($ops_item[0], ENT_QUOTES, 'UTF-8'); ?>" class="nav-item <?php echo $ops_tab === $ops_item[0] ? 'active' : ''; ?>">
+                            <span class="mi <?php echo 'mi-' . $ops_item[2]; ?>"></span>
+                            <span><?php echo htmlspecialchars($ops_item[1], ENT_QUOTES, 'UTF-8'); ?></span>
                         </a>
+                        <?php endforeach; ?>
+                        <?php endforeach; ?>
                     </div>
                 </div>
+                <?php endif; ?>
+
+                <!-- Settings -->
+                <?php if (app_feature_enabled('admin', 'settings')): ?>
+                <a href="settings" class="nav-item <?php echo $current_page == 'settings' ? 'active' : ''; ?>">
+                    <span class="mi mi-settings"></span>
+                    <span>Settings</span>
+                </a>
+                <?php endif; ?>
 
                 <!-- System & Data -->
-                <?php $system_active = in_array($current_page, ['backup', 'backup_settings', 'documentation', 'school_resources'], true); ?>
+                <?php if (app_feature_enabled('admin', 'system')): ?>
+                <?php $system_active = in_array($current_page, ['backup', 'backup_settings', 'documentation', 'school_resources', 'logs'], true); ?>
                 <div class="nav-group <?php echo $system_active ? 'open has-active' : ''; ?>" id="systemGroup">
                     <button type="button" class="nav-item nav-group-toggle" onclick="toggleNavGroup('systemGroup')" aria-expanded="<?php echo $system_active ? 'true' : 'false'; ?>" aria-controls="systemSubmenu">
                         <span class="mi mi-storage"></span>
@@ -286,22 +504,28 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
                     </button>
 
                     <div class="nav-submenu" id="systemSubmenu">
-                        <a href="backup_settings.php" class="nav-item <?php echo in_array($current_page, ['backup', 'backup_settings'], true) ? 'active' : ''; ?>">
+                        <a href="backup_settings" class="nav-item <?php echo in_array($current_page, ['backup', 'backup_settings'], true) ? 'active' : ''; ?>">
                             <span class="mi mi-backup"></span>
                             <span>Backup</span>
                         </a>
 
-                        <a href="school_resources.php" class="nav-item <?php echo $current_page == 'school_resources' ? 'active' : ''; ?>">
+                        <a href="school_resources" class="nav-item <?php echo $current_page == 'school_resources' ? 'active' : ''; ?>">
                             <span class="mi mi-library_books"></span>
                             <span>School Resources</span>
                         </a>
 
-                        <a href="documentation.php" class="nav-item <?php echo $current_page == 'documentation' ? 'active' : ''; ?>">
+                        <a href="documentation" class="nav-item <?php echo $current_page == 'documentation' ? 'active' : ''; ?>">
                             <span class="mi mi-menu_book"></span>
                             <span>Documentation</span>
                         </a>
+
+                        <a href="logs" class="nav-item <?php echo $current_page == 'logs' ? 'active' : ''; ?>">
+                            <span class="mi mi-history"></span>
+                            <span>Logs</span>
+                        </a>
                     </div>
                 </div>
+                <?php endif; ?>
                 
                 <?php elseif ($_SESSION['role'] == 'custom' && ($_SESSION['portal'] ?? '') === 'finance' && userHasPermission('finance.view')): ?>
                 <!-- Finance Portal: the finance menu IS the main menu (single navigation) -->
@@ -322,6 +546,7 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
                     'Accounts' => ['icon' => 'account_balance', 'items' => [
                         ['expenses',   'Expenses',          'money_off'],
                         ['income',     'Income',            'trending_up'],
+                        ['fines',      'Fines',             'payments'],
                         ['reports',    'Reports',           'assessment'],
                         ['analysis',   'Analysis',          'analytics'],
                     ]],
@@ -331,7 +556,7 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
                 ];
                 $fin_active_tab = ($current_page === 'finance') ? (string)($_GET['tab'] ?? 'overview') : '';
                 ?>
-                <a href="finance.php?tab=overview" class="nav-item <?php echo $fin_active_tab === 'overview' ? 'active' : ''; ?>">
+                <a href="finance?tab=overview" class="nav-item <?php echo $fin_active_tab === 'overview' ? 'active' : ''; ?>">
                     <span class="mi mi-dashboard"></span>
                     <span>Overview</span>
                 </a>
@@ -348,7 +573,7 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
 
                     <div class="nav-submenu" id="<?php echo $fin_gid; ?>Submenu">
                         <?php foreach ($fin_g['items'] as $fin_item): ?>
-                        <a href="finance.php?tab=<?php echo htmlspecialchars($fin_item[0], ENT_QUOTES, 'UTF-8'); ?>" class="nav-item <?php echo $fin_active_tab === $fin_item[0] ? 'active' : ''; ?>">
+                        <a href="finance?tab=<?php echo htmlspecialchars($fin_item[0], ENT_QUOTES, 'UTF-8'); ?>" class="nav-item <?php echo $fin_active_tab === $fin_item[0] ? 'active' : ''; ?>">
                             <span class="mi <?php echo 'mi-' . ($fin_item[2]); ?>"></span>
                             <span><?php echo htmlspecialchars($fin_item[1], ENT_QUOTES, 'UTF-8'); ?></span>
                         </a>
@@ -359,7 +584,7 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
 
                 <div class="nav-section">
                     <div class="nav-section-title">Settings &amp; Tools</div>
-                    <a href="my_account.php" class="nav-item <?php echo $current_page == 'my_account' ? 'active' : ''; ?>">
+                    <a href="my_account" class="nav-item <?php echo $current_page == 'my_account' ? 'active' : ''; ?>">
                         <span class="mi mi-account_circle"></span>
                         <span>My Account</span>
                     </a>
@@ -398,13 +623,21 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
                             'students'            => ['Students', 'groups'],
                             'parents'             => ['Parents', 'family_restroom'],
                             'classes'             => ['Classes', 'school'],
-                            'boarding_management' => ['Boarding', 'hotel'],
+                        ],
+                    ],
+                    'Boarding' => [
+                        'icon' => 'hotel',
+                        'items' => [
+                            'boarding_management' => ['Boarding Management', 'hotel'],
+                            'boarding_reports'    => ['Boarding Report', 'print'],
                         ],
                     ],
                     'HR & Staff' => [
                         'icon' => 'badge',
                         'items' => [
                             'staff'              => ['Staff', 'badge'],
+                            'departments'        => ['Departments', 'account_tree'],
+                            'payroll'            => ['Payroll', 'payments'],
                             'teachers'           => ['Teachers', 'people'],
                             'teacher_analytics'  => ['Teacher Analytics', 'analytics'],
                             'student_attendance' => ['Student Attendance', 'how_to_reg'],
@@ -425,6 +658,22 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
                             'academic_configuration' => ['Academic Settings', 'tune'],
                         ],
                     ],
+                    'Secretarial' => [
+                        'icon' => 'badge',
+                        'items' => [
+                            'secretariat'                 => ['Secretarial', 'how_to_reg'],
+                            'secretariat_meeting_reports' => ['Meeting Reports', 'event_note'],
+                            'file_organization'           => ['File Organization', 'folder'],
+                            'clearance'                   => ['Clearance', 'assignment_turned_in'],
+                        ],
+                    ],
+                    'Library' => [
+                        'icon' => 'library_books',
+                        'items' => [
+                            'library' => ['Library', 'library_books'],
+                            'library_register' => ['Book Registers', 'print'],
+                        ],
+                    ],
                     'Administration' => [
                         'icon' => 'admin_panel_settings',
                         'items' => [
@@ -441,10 +690,22 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
                 // Pages that live outside the app root (reports/).
                 $sms_page_urls = [
                     'payment_history'    => 'reports/payment_history.php',
-                    'print_fee_balances' => 'reports/print_fee_balances.php',
+                ];
+
+                // Map sidebar groups to the Staff App feature toggles.
+                $sms_group_features = [
+                    'Finance'        => 'finance',
+                    'Students'       => 'students',
+                    'Boarding'       => 'boarding',
+                    'HR & Staff'     => 'hr_staff',
+                    'Exams'          => 'exams',
+                    'Academics'      => 'academics',
+                    'Administration' => 'administration',
                 ];
                 ?>
                 <?php foreach ($sms_menu_groups as $sms_group_name => $sms_group):
+                    $sms_group_feature = $sms_group_features[$sms_group_name] ?? null;
+                    if ($sms_group_feature !== null && !app_feature_enabled('staff', $sms_group_feature)) { continue; }
                     $sms_visible_items = [];
                     foreach ($sms_group['items'] as $sms_page => $sms_meta) {
                         if ($sms_can($sms_page)) { $sms_visible_items[$sms_page] = $sms_meta; }
@@ -473,108 +734,134 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
                 </div>
                 <?php endforeach; ?>
 
+                <?php if (app_feature_enabled('staff', 'my_account')): ?>
                 <div class="nav-section">
                     <div class="nav-section-title">Settings &amp; Tools</div>
-                    <a href="my_account.php" class="nav-item <?php echo $current_page == 'my_account' ? 'active' : ''; ?>">
+                    <a href="my_account" class="nav-item <?php echo $current_page == 'my_account' ? 'active' : ''; ?>">
                         <span class="mi mi-account_circle"></span>
                         <span>My Account</span>
                     </a>
                 </div>
+                <?php endif; ?>
                 
                 <?php elseif ($_SESSION['role'] == 'teacher'): ?>
-                <!-- Teacher Menu Items -->
-                <a href="my_classes.php" class="nav-item <?php echo $current_page == 'my_classes' ? 'active' : ''; ?>">
+                <!-- Teacher Menu Items (filtered by App Configuration) -->
+                <?php if (app_feature_enabled('teacher', 'classes')): ?>
+                <a href="my_classes" class="nav-item <?php echo $current_page == 'my_classes' ? 'active' : ''; ?>">
                     <span class="mi mi-school"></span>
                     <span>My Classes</span>
                 </a>
+                <?php endif; ?>
                 
-                <a href="my_students.php" class="nav-item <?php echo $current_page == 'my_students' ? 'active' : ''; ?>">
+                <?php if (app_feature_enabled('teacher', 'students')): ?>
+                <a href="my_students" class="nav-item <?php echo $current_page == 'my_students' ? 'active' : ''; ?>">
                     <span class="mi mi-groups"></span>
                     <span>My Students</span>
                 </a>
+                <?php endif; ?>
                 
-                <a href="teacher_assignments.php" class="nav-item <?php echo $current_page == 'teacher_assignments' ? 'active' : ''; ?>">
+                <?php if (app_feature_enabled('teacher', 'assignments')): ?>
+                <a href="teacher_assignments" class="nav-item <?php echo $current_page == 'teacher_assignments' ? 'active' : ''; ?>">
                     <span class="mi mi-assignment"></span>
                     <span>Assignments</span>
                 </a>
+                <?php endif; ?>
                 
-                <a href="attendance.php" class="nav-item <?php echo $current_page == 'attendance' ? 'active' : ''; ?>">
+                <?php if (app_feature_enabled('teacher', 'attendance')): ?>
+                <a href="attendance" class="nav-item <?php echo $current_page == 'attendance' ? 'active' : ''; ?>">
                     <span class="mi mi-how_to_reg"></span>
                     <span>Attendance</span>
                 </a>
+                <?php endif; ?>
                 
-                <a href="grades.php" class="nav-item <?php echo $current_page == 'grades' ? 'active' : ''; ?>">
+                <?php if (app_feature_enabled('teacher', 'grades')): ?>
+                <a href="grades" class="nav-item <?php echo $current_page == 'grades' ? 'active' : ''; ?>">
                     <span class="mi mi-grade"></span>
                     <span>Grades</span>
                 </a>
+                <?php endif; ?>
                 
-                <a href="my_timetable.php" class="nav-item <?php echo $current_page == 'my_timetable' ? 'active' : ''; ?>">
+                <?php if (app_feature_enabled('teacher', 'timetable')): ?>
+                <a href="my_timetable" class="nav-item <?php echo $current_page == 'my_timetable' ? 'active' : ''; ?>">
                     <span class="mi mi-schedule"></span>
                     <span>My Timetable</span>
                 </a>
+                <?php endif; ?>
                 
                 <!-- Additional Menu Section -->
                 <div class="nav-section">
                     <div class="nav-section-title">Settings & Tools</div>
                     
-                    <a href="my_account.php" class="nav-item <?php echo $current_page == 'my_account' ? 'active' : ''; ?>">
+                    <a href="my_account" class="nav-item <?php echo $current_page == 'my_account' ? 'active' : ''; ?>">
                         <span class="mi mi-account_circle"></span>
                         <span>My Account</span>
                     </a>
                     
-                    <a href="teacher_tools.php" class="nav-item <?php echo $current_page == 'teacher_tools' ? 'active' : ''; ?>">
+                    <a href="teacher_tools" class="nav-item <?php echo $current_page == 'teacher_tools' ? 'active' : ''; ?>">
                         <span class="mi mi-build"></span>
                         <span>Teacher Tools</span>
                     </a>
                     
-                    <a href="settings.php" class="nav-item <?php echo $current_page == 'settings' ? 'active' : ''; ?>">
+                    <a href="settings" class="nav-item <?php echo $current_page == 'settings' ? 'active' : ''; ?>">
                         <span class="mi mi-settings"></span>
                         <span>Settings</span>
                     </a>
                 </div>
                 
                 <?php elseif ($_SESSION['role'] == 'parent'): ?>
-                <!-- Parent Menu Items -->
-                <a href="my_children.php" class="nav-item <?php echo $current_page == 'my_children' ? 'active' : ''; ?>">
+                <!-- Parent Menu Items (filtered by App Configuration) -->
+                <?php if (app_feature_enabled('parent', 'children')): ?>
+                <a href="my_children" class="nav-item <?php echo $current_page == 'my_children' ? 'active' : ''; ?>">
                     <span class="mi mi-groups"></span>
                     <span>My Children</span>
                 </a>
+                <?php endif; ?>
                 
-                <a href="parent_assignments.php" class="nav-item <?php echo $current_page == 'parent_assignments' ? 'active' : ''; ?>">
+                <?php if (app_feature_enabled('parent', 'assignments')): ?>
+                <a href="parent_assignments" class="nav-item <?php echo $current_page == 'parent_assignments' ? 'active' : ''; ?>">
                     <span class="mi mi-assignment"></span>
                     <span>Assignments</span>
                 </a>
+                <?php endif; ?>
                 
-                <a href="attendance_reports.php" class="nav-item <?php echo $current_page == 'attendance_reports' ? 'active' : ''; ?>">
+                <?php if (app_feature_enabled('parent', 'attendance')): ?>
+                <a href="attendance_reports" class="nav-item <?php echo $current_page == 'attendance_reports' ? 'active' : ''; ?>">
                     <span class="mi mi-how_to_reg"></span>
                     <span>Attendance</span>
                 </a>
+                <?php endif; ?>
                 
-                <a href="grade_reports.php" class="nav-item <?php echo $current_page == 'grade_reports' ? 'active' : ''; ?>">
+                <?php if (app_feature_enabled('parent', 'results')): ?>
+                <a href="grade_reports" class="nav-item <?php echo $current_page == 'grade_reports' ? 'active' : ''; ?>">
                     <span class="mi mi-grade"></span>
                     <span>Grades</span>
                 </a>
+                <?php endif; ?>
                 
-                <a href="fee_payments.php" class="nav-item <?php echo $current_page == 'fee_payments' ? 'active' : ''; ?>">
+                <?php if (app_feature_enabled('parent', 'fees')): ?>
+                <a href="fee_payments" class="nav-item <?php echo $current_page == 'fee_payments' ? 'active' : ''; ?>">
                     <span class="mi mi-account_balance_wallet"></span>
                     <span>Fee Payments</span>
                 </a>
+                <?php endif; ?>
                 
-                <a href="parent_reports.php" class="nav-item <?php echo $current_page == 'parent_reports' ? 'active' : ''; ?>">
+                <?php if (app_feature_enabled('parent', 'reports')): ?>
+                <a href="parent_reports" class="nav-item <?php echo $current_page == 'parent_reports' ? 'active' : ''; ?>">
                     <span class="mi mi-print"></span>
                     <span>Reports</span>
                 </a>
+                <?php endif; ?>
                 
                 <!-- Additional Menu Section -->
                 <div class="nav-section">
                     <div class="nav-section-title">Settings & Tools</div>
                     
-                    <a href="my_account.php" class="nav-item <?php echo $current_page == 'my_account' ? 'active' : ''; ?>">
+                    <a href="my_account" class="nav-item <?php echo $current_page == 'my_account' ? 'active' : ''; ?>">
                         <span class="mi mi-account_circle"></span>
                         <span>My Account</span>
                     </a>
                     
-                    <a href="settings.php" class="nav-item <?php echo $current_page == 'settings' ? 'active' : ''; ?>">
+                    <a href="settings" class="nav-item <?php echo $current_page == 'settings' ? 'active' : ''; ?>">
                         <span class="mi mi-settings"></span>
                         <span>Settings</span>
                     </a>
@@ -662,15 +949,15 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
                                 <span class="account-menu-role"><?php echo ucfirst(str_replace('_', ' ', $_SESSION['role'])); ?></span>
                             </div>
 
-                            <a href="my_account.php" class="account-menu-item">
+                            <a href="my_account" class="account-menu-item">
                                 <span class="mi mi-account_circle"></span>
                                 <span>My Account</span>
                             </a>
-                            <a href="settings.php" class="account-menu-item">
+                            <a href="settings" class="account-menu-item">
                                 <span class="mi mi-settings"></span>
                                 <span>Settings</span>
                             </a>
-                            <a href="documentation.php" class="account-menu-item">
+                            <a href="documentation" class="account-menu-item">
                                 <span class="mi mi-menu_book"></span>
                                 <span>Documentation</span>
                             </a>
@@ -689,7 +976,7 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
 
                             <div class="account-menu-divider"></div>
 
-                            <a href="logout.php" class="account-menu-item">
+                            <a href="logout" class="account-menu-item">
                                 <span class="mi mi-logout"></span>
                                 <span>Logout</span>
                             </a>
@@ -701,18 +988,18 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
             <!-- Notification Dropdown -->
             <div class="notification-dropdown" id="notificationDropdown">
                 <div class="notification-header">
-                    <h4 style="margin: 0; font-size: 16px;">Notifications</h4>
+                    <h4 class="nd-title">Notifications</h4>
                     <?php if ($unread_count_header > 0): ?>
-                    <a href="notifications.php?mark_all_read=1" style="background: none; border: none; color: #2e7d32; cursor: pointer; font-size: 13px; font-weight: 500; text-decoration: none;">Mark all as read</a>
+                    <a href="notifications?mark_all_read=1" class="nd-action">Mark all as read</a>
                     <?php endif; ?>
                 </div>
                 
                 <!-- Upcoming Events Section -->
                 <?php if (!empty($upcoming_events_header)): ?>
-                <div style="padding: 12px 20px; background: #e8f5e9; border-bottom: 1px solid #c8e6c9;">
-                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
-                        <span class="mi mi-event" style="font-size: 18px; color: #2e7d32;"></span>
-                        <span style="font-weight: 500; font-size: 13px; color: #2e7d32;">Upcoming Events</span>
+                <div class="nd-events">
+                    <div class="nd-events-title">
+                        <span class="mi mi-event"></span>
+                        <span>Upcoming events</span>
                     </div>
                     <?php foreach ($upcoming_events_header as $event): ?>
                     <?php
@@ -727,14 +1014,12 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
                         $time_text = "In {$days_until} days";
                     }
                     ?>
-                    <div style="padding: 8px; background: white; border-radius: 4px; margin-bottom: 6px;">
-                        <div style="font-weight: 500; font-size: 13px; color: #202124; margin-bottom: 2px;">
-                            <?php echo htmlspecialchars($event['title']); ?>
-                        </div>
-                        <div style="font-size: 11px; color: #5f6368;">
-                            <span style="color: #2e7d32; font-weight: 500;"><?php echo $time_text; ?></span>
+                    <div class="nd-event">
+                        <div class="nd-event-name"><?php echo htmlspecialchars($event['title']); ?></div>
+                        <div class="nd-event-meta">
+                            <span class="nd-event-when"><?php echo $time_text; ?></span>
                             <?php if ($event['event_time']): ?>
-                                • <?php echo date('g:i A', strtotime($event['event_time'])); ?>
+                                <span><?php echo date('g:i A', strtotime($event['event_time'])); ?></span>
                             <?php endif; ?>
                         </div>
                     </div>
@@ -744,55 +1029,46 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
                 
                 <div class="notification-list">
                     <?php if (empty($recent_notifications)): ?>
-                    <div style="padding: 40px 20px; text-align: center; color: #9aa0a6;">
-                        <span class="mi mi-notifications_none" style="font-size: 48px; display: block; margin-bottom: 8px;"></span>
-                        <p style="margin: 0; font-size: 14px;">No notifications</p>
+                    <div class="nd-empty">
+                        <span class="mi mi-notifications_none"></span>
+                        <p>No notifications</p>
                     </div>
                     <?php else: ?>
                         <?php foreach ($recent_notifications as $notif): ?>
-                        <div class="notification-item <?php echo !$notif['is_read'] ? 'unread' : ''; ?>" onclick="window.location.href='notifications.php?mark_read=<?php echo $notif['id']; ?>'">
-                            <span class="mi" style="color: <?php 
-                                echo $notif['type'] == 'success' ? '#2e7d32' : 
-                                    ($notif['type'] == 'warning' ? '#f57c00' : 
-                                    ($notif['type'] == 'error' ? '#d32f2f' : '#1976d2')); 
-                            ?>;">
-                                <?php
-                                switch ($notif['type']) {
-                                    case 'success': echo 'check_circle'; break;
-                                    case 'warning': echo 'warning'; break;
-                                    case 'error': echo 'error'; break;
-                                    default: echo 'info'; break;
-                                }
-                                ?>
-                            </span>
-                            <div>
-                                <p style="margin: 0 0 4px 0; font-weight: 500; font-size: 14px;"><?php echo htmlspecialchars($notif['title']); ?></p>
-                                <p style="margin: 0; font-size: 12px; color: #5f6368;"><?php echo htmlspecialchars(substr($notif['message'], 0, 60)) . (strlen($notif['message']) > 60 ? '...' : ''); ?></p>
-                                <p style="margin: 4px 0 0 0; font-size: 11px; color: #9aa0a6;">
-                                    <?php
-                                    $time = strtotime($notif['created_at']);
-                                    $diff = time() - $time;
-                                    
-                                    if ($diff < 60) {
-                                        echo 'Just now';
-                                    } elseif ($diff < 3600) {
-                                        echo floor($diff / 60) . ' min ago';
-                                    } elseif ($diff < 86400) {
-                                        echo floor($diff / 3600) . ' hours ago';
-                                    } elseif ($diff < 604800) {
-                                        echo floor($diff / 86400) . ' days ago';
-                                    } else {
-                                        echo date('M d', $time);
-                                    }
-                                    ?>
-                                </p>
+                        <?php
+                        switch ($notif['type']) {
+                            case 'success': $nd_icon = 'check_circle'; break;
+                            case 'warning': $nd_icon = 'warning'; break;
+                            case 'error':   $nd_icon = 'error'; break;
+                            default:        $nd_icon = 'info'; break;
+                        }
+                        $nd_time = strtotime($notif['created_at']);
+                        $nd_diff = time() - $nd_time;
+                        if ($nd_diff < 60) {
+                            $nd_when = 'Just now';
+                        } elseif ($nd_diff < 3600) {
+                            $nd_when = floor($nd_diff / 60) . ' min ago';
+                        } elseif ($nd_diff < 86400) {
+                            $nd_when = floor($nd_diff / 3600) . ' hours ago';
+                        } elseif ($nd_diff < 604800) {
+                            $nd_when = floor($nd_diff / 86400) . ' days ago';
+                        } else {
+                            $nd_when = date('M d', $nd_time);
+                        }
+                        ?>
+                        <div class="notification-item <?php echo !$notif['is_read'] ? 'unread' : ''; ?>" onclick="window.location.href='notifications?mark_read=<?php echo (int)$notif['id']; ?>'">
+                            <span class="nd-icon mi mi-<?php echo $nd_icon; ?>"></span>
+                            <div class="nd-body">
+                                <p class="nd-notif-title"><?php echo htmlspecialchars($notif['title']); ?></p>
+                                <p class="nd-notif-msg"><?php echo htmlspecialchars(substr($notif['message'], 0, 60)) . (strlen($notif['message']) > 60 ? '...' : ''); ?></p>
+                                <p class="nd-notif-time"><?php echo $nd_when; ?></p>
                             </div>
                         </div>
                         <?php endforeach; ?>
                     <?php endif; ?>
                 </div>
                 <div class="notification-footer">
-                    <a href="<?php echo ($_SESSION['role'] == 'super_admin') ? 'admin_notifications.php' : 'notifications.php'; ?>" style="color: #2e7d32; text-decoration: none; font-weight: 500; font-size: 14px;">View All Notifications</a>
+                    <a href="<?php echo ($_SESSION['role'] == 'super_admin') ? 'admin_notifications' : 'notifications'; ?>" class="nd-viewall">View all notifications</a>
                 </div>
             </div>
             
@@ -893,17 +1169,20 @@ document.addEventListener('keydown', function(event) {
 
 /* ── Theme Toggle ─────────────────────────────────────────────────────── */
 function applyTheme(theme) {
-    document.documentElement.setAttribute('data-theme', theme);
+    if (window.monoTheme && typeof window.monoTheme.apply === 'function') {
+        window.monoTheme.apply(theme);
+        return;
+    }
+    var applied = (theme === 'light' || theme === 'dark') ? theme
+        : ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light');
+    document.documentElement.setAttribute('data-theme-mode', theme);
+    document.documentElement.setAttribute('data-theme', applied);
     localStorage.setItem('sms_theme', theme);
     const icon  = document.getElementById('themeIcon');
     const label = document.getElementById('themeLabel');
-    if (theme === 'dark') {
-        if (icon)  icon.className    = 'mi mi-light_mode';
-        if (label) label.textContent = 'Light';
-    } else {
-        if (icon)  icon.className    = 'mi mi-dark_mode';
-        if (label) label.textContent = 'Dark';
-    }
+    const labelText = theme === 'system' ? 'System' : (theme === 'dark' ? 'Dark' : 'Light');
+    if (icon)  icon.className    = 'mi ' + (applied === 'dark' ? 'mi-light_mode' : 'mi-dark_mode');
+    if (label) label.textContent = labelText;
 }
 
 function toggleTheme() {
@@ -917,7 +1196,7 @@ function toggleTheme() {
 
 // Set correct icon on page load
 document.addEventListener('DOMContentLoaded', function() {
-    const saved = localStorage.getItem('sms_theme') || 'light';
+    const saved = localStorage.getItem('sms_theme') || 'system';
     applyTheme(saved);
 });
 </script>

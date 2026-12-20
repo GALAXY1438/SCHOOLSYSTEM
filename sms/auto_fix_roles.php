@@ -165,7 +165,7 @@ echo "<p>✓ Peter's account and permissions have been checked</p>";
 echo "<p>✓ The menu system is now dynamic based on permissions</p>";
 
 echo "<br><br>";
-echo "<a href='permissions.php' style='padding: 10px 20px; background: #1976d2; color: white; text-decoration: none; border-radius: 4px;'>Go to Permissions</a>";
+echo "<a href='permissions' style='padding: 10px 20px; background: #1976d2; color: white; text-decoration: none; border-radius: 4px;'>Go to Permissions</a>";
 echo " ";
-echo "<a href='admin_login.php' style='padding: 10px 20px; background: #4caf50; color: white; text-decoration: none; border-radius: 4px;'>Test Login as Peter</a>";
+echo "<a href='admin_login' style='padding: 10px 20px; background: #4caf50; color: white; text-decoration: none; border-radius: 4px;'>Test Login as Peter</a>";
 ?>

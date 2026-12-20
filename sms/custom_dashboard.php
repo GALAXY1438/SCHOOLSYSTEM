@@ -129,7 +129,7 @@ include 'includes/header.php';
                             </div>
                         </a>
                     <?php endforeach; ?>
-                    <a href="my_account.php" class="cd-link">
+                    <a href="my_account" class="cd-link">
                         <div class="cd-link-icon"><span class="mi mi-account_circle"></span></div>
                         <div>
                             <b>My Account</b>

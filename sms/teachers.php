@@ -875,7 +875,7 @@ body .material-btn.outlined, body .mbtn.outlined { background: transparent !impo
         </div>
         <?php else: ?>
         <div class="table-container">
-            <table class="material-table" id="teachersTable">
+            <table class="material-table" id="teachersTable" data-export data-import="teachers" data-export-title="Teachers" data-import-cols="Full Name, Email, Phone, Teacher ID, Subject Specialization, Qualification">
                 <thead>
                     <tr>
                         <th style="width: 20%;">Name & ID</th>

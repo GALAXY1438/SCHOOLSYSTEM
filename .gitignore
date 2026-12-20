@@ -35,6 +35,15 @@ payment_api_logs.txt
 *.zip
 
 # ============================================================
+#  Local scratch / generated — never publish
+# ============================================================
+# Generated activation keys (real licences)
+sms/*-*-*-*-*-*-*.txt
+# Temporary debug/probe scripts
+sms/_*_probe*.php
+sms/*_tmp.php
+
+# ============================================================
 #  OS / editor
 # ============================================================
 Thumbs.db

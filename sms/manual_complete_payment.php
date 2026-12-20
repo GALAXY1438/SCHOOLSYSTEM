@@ -37,7 +37,7 @@ try {
             $stmt->execute([$payment['credits']]);
             
             echo "✓ Payment marked as completed. {$payment['credits']} credits added.";
-            echo "<br><a href='sms.php'>Go to SMS</a>";
+            echo "<br><a href='sms'>Go to SMS</a>";
         } else {
             echo "Payment not found or already processed.";
         }
@@ -69,7 +69,7 @@ try {
             $stmt->execute([$new_expiry]);
             
             echo "✓ Subscription activated until {$new_expiry}";
-            echo "<br><a href='super_admin_dashboard.php'>Go to Dashboard</a>";
+            echo "<br><a href='super_admin_dashboard'>Go to Dashboard</a>";
         } else {
             echo "Payment not found or already processed.";
         }

@@ -4,12 +4,39 @@
  * This file contains settings for connecting to the SuperAdmin API
  */
 
-// SuperAdmin API Configuration (legacy/optional fallback — offline keys are primary)
-define('SUPERADMIN_API_URL', 'http://127.0.0.1:8090/api');
-define('SUPERADMIN_CHECK_ACTIVATION_URL', SUPERADMIN_API_URL . '/check_activation.php');
-define('SUPERADMIN_VALIDATE_ACTIVATION_URL', SUPERADMIN_API_URL . '/validate_activation.php');
+// SuperAdmin control-centre API.
+//
+// This is the legacy/optional fallback path — offline signed keys are the
+// primary licence mechanism. The base URL is configurable at runtime from
+// "Administration → Connect to SuperAdmin" (stored in system_settings), so a
+// school can point at the owner's control centre wherever it runs.
+define('SUPERADMIN_API_URL_DEFAULT', 'http://127.0.0.1:8090/api');
 
 require_once __DIR__ . '/license.php';
+
+/**
+ * Base URL of the SuperAdmin control-centre API.
+ *
+ * Reads the school's own setting first and falls back to the built-in default
+ * when nothing is configured. Any trailing slash is trimmed so callers can
+ * safely append "/check_activation.php".
+ *
+ * @return string
+ */
+function superadmin_api_base_url() {
+    $url = '';
+    try {
+        require_once __DIR__ . '/database.php';
+        $db = (new Database())->connect();
+        $url = (string) $db
+            ->query("SELECT setting_value FROM system_settings WHERE setting_key = 'superadmin_api_url' LIMIT 1")
+            ->fetchColumn();
+    } catch (Throwable $e) {
+        $url = '';
+    }
+    $url = rtrim(trim($url), '/');
+    return $url !== '' ? $url : SUPERADMIN_API_URL_DEFAULT;
+}
 
 // School Database Name - follows the configured database for each school
 if (!class_exists('Env', false)) {
@@ -51,19 +78,38 @@ function checkSchoolActivation() {
                 }
             }
             $active = $isActivated && $subActive && $notExpired;
+
+            // Modules the owner licensed to this school (blank => all).
+            $modules = [];
+            try {
+                $modCsv = (string) $localDb
+                    ->query("SELECT setting_value FROM system_settings WHERE setting_key = 'licensed_modules' LIMIT 1")
+                    ->fetchColumn();
+                foreach (preg_split('/[\s,]+/', $modCsv) as $m) {
+                    $m = strtolower(trim($m));
+                    if ($m !== '') {
+                        $modules[] = $m;
+                    }
+                }
+            } catch (Throwable $e) {
+                $modules = [];
+            }
+
+            $active = $isActivated && $subActive && $notExpired;
             return [
                 'is_activated' => $isActivated,
                 'is_active' => $active,
                 'requires_activation' => !$active,
                 'school_name' => $row['school_name'],
                 'activated_at' => $row['activated_at'] ?? null,
+                'modules' => $modules,
             ];
         }
     } catch (Throwable $e) {
         // Fall back to the SuperAdmin API below
     }
 
-    $url = SUPERADMIN_CHECK_ACTIVATION_URL . '?db_name=' . urlencode(SCHOOL_DB_NAME);
+    $url = superadmin_api_base_url() . '/check_activation.php?db_name=' . urlencode(SCHOOL_DB_NAME);
     
     $ch = curl_init($url);
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
@@ -93,11 +139,12 @@ function checkSchoolActivation() {
 /**
  * Persist a successful activation into the school's own database.
  *
- * @param string $activation_key The key that was accepted
- * @param string $expiry         Expiry date (Y-m-d)
+ * @param string     $activation_key The key that was accepted
+ * @param string     $expiry         Expiry date (Y-m-d)
+ * @param array|null $modules        Module keys baked into the key (null = legacy/all)
  * @return bool
  */
-function storeLocalActivation($activation_key, $expiry) {
+function storeLocalActivation($activation_key, $expiry, $modules = null) {
     try {
         require_once __DIR__ . '/database.php';
         $localDb = (new Database())->connect();
@@ -112,6 +159,21 @@ function storeLocalActivation($activation_key, $expiry) {
               WHERE id = 1"
         );
         $stmt->execute([$activation_key, $expiry, $expiry]);
+
+        // Persist the licensed module list so the menu can be gated locally.
+        // A key without module data leaves the previous list untouched.
+        if (is_array($modules)) {
+            $csv = implode(',', array_values(array_unique(array_filter(array_map(
+                fn($m) => strtolower(trim((string) $m)),
+                $modules
+            )))));
+            $upsert = $localDb->prepare(
+                "INSERT INTO system_settings (setting_key, setting_value) VALUES ('licensed_modules', ?)
+                 ON CONFLICT (setting_key) DO UPDATE SET setting_value = EXCLUDED.setting_value, updated_at = CURRENT_TIMESTAMP"
+            );
+            $upsert->execute([$csv]);
+        }
+
         return true;
     } catch (Throwable $e) {
         error_log('Failed to store local activation: ' . $e->getMessage());
@@ -145,7 +207,7 @@ function validateActivationKey($activation_key) {
     // 1) Offline validation.
     $offline = sms_license_validate($activation_key, $schoolName);
     if ($offline['valid']) {
-        $stored = storeLocalActivation($activation_key, $offline['expiry']);
+        $stored = storeLocalActivation($activation_key, $offline['expiry'], $offline['modules'] ?? []);
         return [
             'success' => true,
             'message' => 'Activation successful! Licensed until ' . date('M d, Y', strtotime($offline['expiry'])) . '.',
@@ -153,6 +215,7 @@ function validateActivationKey($activation_key) {
                 'is_activated' => true,
                 'is_active' => true,
                 'activation_expiry' => $offline['expiry'],
+                'modules' => $offline['modules'] ?? [],
                 'stored' => $stored,
             ],
         ];
@@ -160,7 +223,7 @@ function validateActivationKey($activation_key) {
 
     // 2) Legacy fallback: SuperAdmin API (used only when the key is not an
     //    offline signed key, e.g. an older server-issued key).
-    $url = SUPERADMIN_VALIDATE_ACTIVATION_URL;
+    $url = superadmin_api_base_url() . '/validate_activation.php';
 
     $data = json_encode([
         'activation_key' => $activation_key,
@@ -186,7 +249,8 @@ function validateActivationKey($activation_key) {
             $expiry = $result['data']['activation_expiry']
                 ?? $result['data']['expiry']
                 ?? date('Y-m-d', strtotime('+365 days'));
-            storeLocalActivation($activation_key, $expiry);
+            $modules = $result['data']['modules'] ?? null;
+            storeLocalActivation($activation_key, $expiry, $modules);
             $result['message'] = $result['message'] ?? 'Activation successful!';
             return $result;
         }

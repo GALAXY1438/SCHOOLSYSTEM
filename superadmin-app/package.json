@@ -1,0 +1,77 @@
+{
+  "name": "school-management-system-superadmin",
+  "productName": "SuperAdmin Control Center",
+  "version": "1.0.0",
+  "description": "Offline control centre for the owner: issue licence keys, manage school subscriptions and activation for every school installation.",
+  "main": "main.js",
+  "author": "School Management System",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --publish never",
+    "pack": "electron-builder --dir",
+    "release": "electron-builder --win nsis --publish always"
+  },
+  "dependencies": {
+    "electron-updater": "^6.3.9"
+  },
+  "devDependencies": {
+    "electron": "^32.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.schoolms.superadmin",
+    "productName": "SuperAdmin Control Center",
+    "files": [
+      "main.js",
+      "preload.js"
+    ],
+    "extraResources": [
+      {
+        "from": "../superadmin",
+        "to": "app",
+        "filter": [
+          "**/*",
+          "!node_modules/**",
+          "!.git/**",
+          "!**/*.md",
+          "!database/**"
+        ]
+      },
+      {
+        "from": "../desktop-app/runtime",
+        "to": "runtime",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "win": {
+      "signAndEditExecutable": false,
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "GALAXY1438",
+        "repo": "SCHOOLSYSTEM-superadmin",
+        "releaseType": "release"
+      }
+    ]
+  }
+}

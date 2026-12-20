@@ -307,7 +307,7 @@ try {
     echo "<div class='success'>";
     echo "<strong>Your School Management System is now ready!</strong><br><br>";
     echo "<strong>Next Steps:</strong><br>";
-    echo "1. <a href='index.php' class='btn'>Go to SMS Portal</a><br><br>";
+    echo "1. <a href='index' class='btn'>Go to SMS Portal</a><br><br>";
     echo "2. Login as Super Admin to configure the system<br>";
     echo "3. Change the default password immediately<br>";
     echo "4. Add teachers, students, and parents<br>";

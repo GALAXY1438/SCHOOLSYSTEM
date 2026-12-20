@@ -46,7 +46,7 @@ try {
     }
     
     echo "<h3>✅ Subjects system setup completed successfully!</h3>\n";
-    echo "<p><a href='subjects.php'>Go to Subjects Management</a></p>\n";
+    echo "<p><a href='subjects'>Go to Subjects Management</a></p>\n";
     
 } catch (Exception $e) {
     echo "<h3>❌ Error setting up subjects system:</h3>\n";

@@ -62,7 +62,7 @@ $collection_rate = $summary['total_expected'] > 0 ? ($summary['total_collected']
 <html>
 <head>
     <title>School Fee Summary Report</title>
-    <link href="../assets/css/icons.css?v=1" rel="stylesheet">
+    <link href="../assets/css/icons.css?v=3" rel="stylesheet">
     <style>
         * {
             margin: 0;

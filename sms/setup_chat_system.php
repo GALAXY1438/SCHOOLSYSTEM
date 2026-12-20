@@ -27,7 +27,7 @@ try {
     
     echo "✓ Chat system setup completed successfully!<br>";
     echo "✓ chat_messages table created with new structure<br>";
-    echo "<br><a href='teacher_chat.php'>Go to Live Chat</a>";
+    echo "<br><a href='teacher_chat'>Go to Live Chat</a>";
     
 } catch (PDOException $e) {
     echo "Error setting up chat system: " . $e->getMessage();

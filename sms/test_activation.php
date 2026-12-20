@@ -17,13 +17,13 @@ echo "<hr>";
 echo "<h3>Step 2: Activation Configuration</h3>";
 require_once 'config/activation_config.php';
 echo "✅ School DB Name: <strong>" . SCHOOL_DB_NAME . "</strong><br>";
-echo "✅ SuperAdmin API URL: <strong>" . SUPERADMIN_API_URL . "</strong><br>";
-echo "✅ Check Activation URL: <strong>" . SUPERADMIN_CHECK_ACTIVATION_URL . "</strong><br>";
+echo "✅ SuperAdmin API URL: <strong>" . superadmin_api_base_url() . "</strong><br>";
+echo "✅ Check Activation URL: <strong>" . superadmin_api_base_url() . "/check_activation.php</strong><br>";
 echo "<hr>";
 
 // Step 3: Test API connection
 echo "<h3>Step 3: Test API Connection</h3>";
-$url = SUPERADMIN_CHECK_ACTIVATION_URL . '?db_name=' . urlencode(SCHOOL_DB_NAME);
+$url = superadmin_api_base_url() . '/check_activation.php?db_name=' . urlencode(SCHOOL_DB_NAME);
 echo "Testing URL: <code>{$url}</code><br><br>";
 
 $ch = curl_init($url);
@@ -90,9 +90,9 @@ echo "<hr>";
 
 // Step 6: Links
 echo "<h3>Step 6: Quick Links</h3>";
-echo "<a href='super_admin_dashboard.php' style='display: inline-block; padding: 12px 24px; background: #2196f3; color: white; text-decoration: none; border-radius: 4px; margin-right: 10px;'>Go to Dashboard</a>";
-echo "<a href='activate_school.php' style='display: inline-block; padding: 12px 24px; background: #4caf50; color: white; text-decoration: none; border-radius: 4px; margin-right: 10px;'>Go to Activation Page</a>";
-echo "<a href='../superadmin/schools.php' style='display: inline-block; padding: 12px 24px; background: #ff9800; color: white; text-decoration: none; border-radius: 4px;'>SuperAdmin Schools</a>";
+echo "<a href='super_admin_dashboard' style='display: inline-block; padding: 12px 24px; background: #2196f3; color: white; text-decoration: none; border-radius: 4px; margin-right: 10px;'>Go to Dashboard</a>";
+echo "<a href='activate_school' style='display: inline-block; padding: 12px 24px; background: #4caf50; color: white; text-decoration: none; border-radius: 4px; margin-right: 10px;'>Go to Activation Page</a>";
+echo "<a href='../superadmin/schools' style='display: inline-block; padding: 12px 24px; background: #ff9800; color: white; text-decoration: none; border-radius: 4px;'>SuperAdmin Schools</a>";
 
 ?>
 

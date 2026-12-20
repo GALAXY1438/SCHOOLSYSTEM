@@ -140,24 +140,23 @@ foreach ($students as $stu) {
     $rows[] = compact('stu','marks','tm','avg','grade','has','abs','pos');
 }
 
-// If a specific stream was selected, assign class positions by rank of total_marks
-if ($stream !== '') {
-    // Sort rows by total marks descending (already ordered by query, but re-rank safely)
-    usort($rows, function($a, $b) {
-        if ($a['abs'] && !$b['abs']) return 1;
-        if (!$a['abs'] && $b['abs']) return -1;
-        return $b['tm'] <=> $a['tm'];
-    });
-    $rank = 1;
-    foreach ($rows as &$row) {
-        if ($row['abs'] || !$row['has']) {
-            $row['pos'] = 'ABS';
-        } else {
-            $row['pos'] = $rank++;
-        }
-    }
-    unset($row);
+// Rank rows by total marks descending (ABS / no-marks students unranked).
+// Positions are computed here rather than read from exam_positions_new, which is
+// only populated when marks are saved through the exam form.
+usort($rows, function($a, $b) {
+    $aUnranked = $a['abs'] || !$a['has'];
+    $bUnranked = $b['abs'] || !$b['has'];
+    if ($aUnranked && !$bUnranked) return 1;
+    if (!$aUnranked && $bUnranked) return -1;
+    return $b['tm'] <=> $a['tm'];
+});
+$rank = 1;
+foreach ($rows as &$row) {
+    if ($row['abs'])          { $row['pos'] = 'ABS'; }
+    elseif (!$row['has'])     { $row['pos'] = '-'; }
+    else                      { $row['pos'] = $rank++; }
 }
+unset($row);
 
 // Dynamic font size based on subject count — keep readable at all counts
 $nc = count($subjects);

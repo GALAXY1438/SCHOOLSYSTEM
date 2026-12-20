@@ -36,27 +36,30 @@ $stmt = $db->prepare("
         u.full_name as teacher_name
     FROM timetable tt
     JOIN subjects s ON tt.subject_id = s.id
-    JOIN users u ON tt.teacher_id = u.id
+    LEFT JOIN users u ON tt.teacher_id = u.id
     WHERE tt.class_id = ?
     ORDER BY 
         FIELD(tt.day_of_week, 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'),
-        tt.period_number
+        tt.start_time
 ");
 $stmt->execute([$class_id]);
 $lessons = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 $days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
-$periods = [
-    ['num' => 1, 'time' => '8:00 - 8:40'],
-    ['num' => 2, 'time' => '8:40 - 9:20'],
-    ['num' => 3, 'time' => '9:20 - 10:00'],
-    ['num' => 4, 'time' => '10:00 - 10:40'],
-    ['num' => 5, 'time' => '11:00 - 11:40'],
-    ['num' => 6, 'time' => '11:40 - 12:20'],
-    ['num' => 7, 'time' => '12:20 - 1:00'],
-    ['num' => 8, 'time' => '2:00 - 2:40'],
-    ['num' => 9, 'time' => '2:40 - 3:20']
-];
+
+// Build distinct time slots from the lessons (the timetable stores start/end times).
+$slots = [];
+foreach ($lessons as $l) {
+    $start = date('H:i', strtotime($l['start_time']));
+    $end   = date('H:i', strtotime($l['end_time']));
+    $slots[$start . '|' . $end] = [
+        'start' => $start,
+        'end'   => $end,
+        'label' => date('g:i A', strtotime($l['start_time'])) . ' - ' . date('g:i A', strtotime($l['end_time'])),
+    ];
+}
+ksort($slots);
+$slots = array_values($slots);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -236,43 +239,50 @@ $periods = [
                 </tr>
             </thead>
             <tbody>
-                <?php foreach ($periods as $period): ?>
+                <?php if (empty($slots)): ?>
+                <tr>
+                    <td class="lesson-cell" colspan="<?php echo count($days) + 1; ?>" style="text-align:center; color:#777;">
+                        No lessons scheduled for this class yet.
+                    </td>
+                </tr>
+                <?php else: ?>
+                <?php foreach ($slots as $slot): ?>
                 <tr>
                     <td class="time-slot">
-                        <strong>Period <?php echo $period['num']; ?></strong><br>
-                        <small><?php echo $period['time']; ?></small>
+                        <strong><?php echo htmlspecialchars($slot['label']); ?></strong>
                     </td>
                     
                     <?php foreach ($days as $day): ?>
                     <td class="lesson-cell">
                         <?php
-                        // Special breaks
-                        if ($period['num'] == 4) {
-                            echo '<div class="break-cell">BREAK<br><small>10:40 - 11:00</small></div>';
-                        } elseif ($period['num'] == 7) {
-                            echo '<div class="lunch-cell">LUNCH<br><small>1:00 - 2:00</small></div>';
-                        } else {
-                            // Find lesson for this slot
-                            $lesson = null;
-                            foreach ($lessons as $l) {
-                                if ($l['day_of_week'] === $day && $l['period_number'] == $period['num']) {
-                                    $lesson = $l;
-                                    break;
-                                }
+                        // Find lesson for this day/slot
+                        $lesson = null;
+                        foreach ($lessons as $l) {
+                            if ($l['day_of_week'] === $day
+                                && date('H:i', strtotime($l['start_time'])) === $slot['start']
+                                && date('H:i', strtotime($l['end_time'])) === $slot['end']) {
+                                $lesson = $l;
+                                break;
                             }
-                            
-                            if ($lesson) {
-                                echo '<div class="subject-name">' . htmlspecialchars($lesson['subject_name']) . '</div>';
+                        }
+                        
+                        if ($lesson) {
+                            echo '<div class="subject-name">' . htmlspecialchars($lesson['subject_name']) . '</div>';
+                            if (!empty($lesson['teacher_name'])) {
                                 echo '<div class="teacher-name">' . htmlspecialchars($lesson['teacher_name']) . '</div>';
-                            } else {
-                                echo '<div class="empty-cell">-</div>';
                             }
+                            if (!empty($lesson['room'])) {
+                                echo '<div class="teacher-name">' . htmlspecialchars($lesson['room']) . '</div>';
+                            }
+                        } else {
+                            echo '<div class="empty-cell">-</div>';
                         }
                         ?>
                     </td>
                     <?php endforeach; ?>
                 </tr>
                 <?php endforeach; ?>
+                <?php endif; ?>
             </tbody>
         </table>
         

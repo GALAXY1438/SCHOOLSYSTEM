@@ -47,8 +47,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['fix_role'])) {
     $stmt = $db->prepare("UPDATE roles SET role_name = ? WHERE id = ?");
     $stmt->execute([$new_name, $role_id]);
     
-    echo "<p style='color: green; font-weight: bold;'>Role name updated successfully! <a href='fix_role_name.php'>Refresh</a></p>";
+    echo "<p style='color: green; font-weight: bold;'>Role name updated successfully! <a href='fix_role_name'>Refresh</a></p>";
 }
 
-echo "<br><br><a href='permissions.php'>Back to Permissions</a>";
+echo "<br><br><a href='permissions'>Back to Permissions</a>";
 ?>

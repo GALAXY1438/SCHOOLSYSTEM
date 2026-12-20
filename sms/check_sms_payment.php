@@ -45,5 +45,5 @@ if (file_exists('sms_recharge_logs.txt')) {
     echo "<p style='color: red;'>No callback logs found. The callback might not be receiving data.</p>";
 }
 
-echo "<p><a href='sms.php' style='display: inline-block; padding: 10px 20px; background: #1976d2; color: white; text-decoration: none; border-radius: 4px; margin-top: 10px;'>Back to SMS</a></p>";
+echo "<p><a href='sms' style='display: inline-block; padding: 10px 20px; background: #1976d2; color: white; text-decoration: none; border-radius: 4px; margin-top: 10px;'>Back to SMS</a></p>";
 ?>

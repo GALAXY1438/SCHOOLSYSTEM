@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 /**
  * BlessedTexts SMS API Helper Class
  * 

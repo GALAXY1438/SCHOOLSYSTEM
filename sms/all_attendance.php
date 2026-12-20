@@ -309,7 +309,7 @@ body {
 </style>
 
 <div class="attendance-container">
-    <a href="parent_dashboard.php" class="back-btn">
+    <a href="parent_dashboard" class="back-btn">
         <span class="mi mi-arrow_back"></span>
         Back to Dashboard
     </a>
@@ -317,7 +317,7 @@ body {
     <?php if (!empty($children)): ?>
         <div class="student-selector">
             <label>Select Student</label>
-            <select onchange="window.location.href='all_attendance.php?student_id=' + this.value">
+            <select onchange="window.location.href='all_attendance?student_id=' + this.value">
                 <?php foreach ($children as $child): ?>
                     <option value="<?php echo $child['id']; ?>" <?php echo $child['id'] == $selected_student_id ? 'selected' : ''; ?>>
                         <?php echo htmlspecialchars($child['first_name'] . ' ' . $child['last_name'] . ' - ' . $child['class_name']); ?>
@@ -405,23 +405,23 @@ body {
 <!-- Mobile Bottom Navigation -->
 <div class="mobile-bottom-nav">
     <div class="mobile-nav-items">
-        <a href="parent_dashboard.php" class="mobile-nav-item">
+        <a href="parent_dashboard" class="mobile-nav-item">
             <span class="mi mi-home"></span>
             <span>Home</span>
         </a>
-        <a href="parent_view_results.php?student_id=<?php echo $selected_student_id; ?>" class="mobile-nav-item">
+        <a href="parent_view_results?student_id=<?php echo $selected_student_id; ?>" class="mobile-nav-item">
             <span class="mi mi-assessment"></span>
             <span>Results</span>
         </a>
-        <a href="all_attendance.php" class="mobile-nav-item active">
+        <a href="all_attendance" class="mobile-nav-item active">
             <span class="mi mi-how_to_reg"></span>
             <span>Attendance</span>
         </a>
-        <a href="fee_statements.php" class="mobile-nav-item">
+        <a href="fee_statements" class="mobile-nav-item">
             <span class="mi mi-receipt"></span>
             <span>Fees</span>
         </a>
-        <a href="profile.php" class="mobile-nav-item">
+        <a href="profile" class="mobile-nav-item">
             <span class="mi mi-person"></span>
             <span>Profile</span>
         </a>

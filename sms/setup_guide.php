@@ -176,7 +176,7 @@ include 'includes/header.php';
                     <?php endif; ?>
                 </div>
                 <?php if (!$tables_status['student_fee_balances'] || !$tables_status['fee_balance_history']): ?>
-                    <a href="setup_fee_balances_table.php" class="btn-setup">
+                    <a href="setup_fee_balances_table" class="btn-setup">
                         <span class="mi mi-play_arrow" style="font-size: 18px;"></span>
                         Run Setup
                     </a>
@@ -206,7 +206,7 @@ include 'includes/header.php';
                     <?php endif; ?>
                 </div>
                 <?php if ($tables_status['student_fee_balances'] && !$tables_status['previous_balance_column']): ?>
-                    <a href="setup_balance_carryforward.php" class="btn-setup">
+                    <a href="setup_balance_carryforward" class="btn-setup">
                         <span class="mi mi-play_arrow" style="font-size: 18px;"></span>
                         Run Setup
                     </a>
@@ -229,15 +229,15 @@ include 'includes/header.php';
                 </p>
                 <?php if ($tables_status['student_fee_balances'] && $tables_status['previous_balance_column']): ?>
                     <div style="display: flex; gap: 12px; flex-wrap: wrap;">
-                        <a href="finance.php?tab=components" class="btn-setup">
+                        <a href="finance?tab=components" class="btn-setup">
                             <span class="mi mi-attach_money" style="font-size: 18px;"></span>
                             Manage Fee Components
                         </a>
-                        <a href="carry_forward_balances.php" class="btn-setup" style="background: #2e7d32;">
+                        <a href="carry_forward_balances" class="btn-setup" style="background: #2e7d32;">
                             <span class="mi mi-forward" style="font-size: 18px;"></span>
                             Carry Forward Balances
                         </a>
-                        <a href="finance.php" class="btn-setup" style="background: #f57c00;">
+                        <a href="finance" class="btn-setup" style="background: #f57c00;">
                             <span class="mi mi-dashboard" style="font-size: 18px;"></span>
                             Finance Dashboard
                         </a>

@@ -1,5 +1,8 @@
 <?php
 $bu_role = $_SESSION['role'] ?? '';
+// The parent app has its own bottom navigation, so this extra Home/Back bar is
+// redundant on phones and is hidden there (it stays on desktop).
+$bu_hide_mobile = ($bu_role === 'parent');
 $bu_home = 'dashboard.php';
 if ($bu_role === 'teacher') {
     $bu_home = 'teacher_dashboard.php';
@@ -69,6 +72,13 @@ $bu_on_home = ($bu_current === $bu_home);
     body { padding-bottom: 56px; }
     body.bu-raised { padding-bottom: 136px !important; }
     .bottom-utility-bar.bu-raised { bottom: 78px; }
+    <?php if ($bu_hide_mobile): ?>
+    /* Parent app: the parent bottom nav handles navigation on phones */
+    @media (max-width: 768px) {
+        .bottom-utility-bar { display: none !important; }
+        body, body.bu-raised { padding-bottom: 80px !important; }
+    }
+    <?php endif; ?>
     @media (min-width: 769px) {
         body.super_admin-portal .bottom-utility-bar,
         body.custom-portal .bottom-utility-bar { left: 280px; }

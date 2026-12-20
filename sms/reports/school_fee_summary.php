@@ -1,7 +1,7 @@
 <?php
-require_once '../config/database.php';
-require_once '../config/session.php';
-require_once '../includes/functions.php';
+require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../config/session.php';
+require_once __DIR__ . '/../includes/functions.php';
 
 requireLogin();
 requireRole('super_admin');
@@ -59,7 +59,7 @@ $collection_rate = $summary['total_expected'] > 0 ? ($summary['total_collected']
 <html>
 <head>
     <title>School Fee Summary Report</title>
-    <link href="assets/css/icons.css?v=1" rel="stylesheet">
+    <link href="assets/css/icons.css?v=3" rel="stylesheet">
     <style>
         * {
             margin: 0;
@@ -238,7 +238,7 @@ $collection_rate = $summary['total_expected'] > 0 ? ($summary['total_collected']
     <div class="container">
         <!-- School Header -->
         <div class="school-header">
-            <?php if (!empty($school['school_logo']) && file_exists('../' . $school['school_logo'])): ?>
+            <?php if (!empty($school['school_logo']) && file_exists(__DIR__ . '/../' . $school['school_logo'])): ?>
                 <img src="../<?php echo htmlspecialchars($school['school_logo']); ?>" alt="School Logo" class="school-logo">
             <?php endif; ?>
             <div class="school-name"><?php echo htmlspecialchars($school['school_name'] ?? 'School Management System'); ?></div>

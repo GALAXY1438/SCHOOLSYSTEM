@@ -25,7 +25,7 @@ try {
     
     echo "✅ Staff table created successfully!<br>";
     echo "You can now use the staff management system.<br>";
-    echo "<a href='staff.php'>Go to Staff Management</a>";
+    echo "<a href='staff'>Go to Staff Management</a>";
     
 } catch (PDOException $e) {
     echo "❌ Error creating staff table: " . $e->getMessage();

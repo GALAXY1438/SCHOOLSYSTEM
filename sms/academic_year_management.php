@@ -311,7 +311,7 @@ include 'includes/header.php';
 <nav style="margin-bottom: 20px; padding: 12px 0;">
     <ol style="list-style: none; display: flex; align-items: center; gap: 8px; margin: 0; padding: 0; font-size: 14px; color: #5f6368;">
         <li style="display: flex; align-items: center;">
-            <a href="super_admin_dashboard.php" style="color: #1976d2; text-decoration: none; display: flex; align-items: center; gap: 4px;">
+            <a href="super_admin_dashboard" style="color: #1976d2; text-decoration: none; display: flex; align-items: center; gap: 4px;">
                 <span class="mi mi-home" style="font-size: 18px;"></span>
                 <span>Dashboard</span>
             </a>

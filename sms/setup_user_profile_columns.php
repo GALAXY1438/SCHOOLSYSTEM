@@ -19,7 +19,7 @@ try {
     }
     
     echo "<br>✅ Setup complete! You can now use the My Account page.<br>";
-    echo "<a href='my_account.php' style='display: inline-block; margin-top: 10px; padding: 10px 20px; background: #1976d2; color: white; text-decoration: none; border-radius: 4px;'>Go to My Account</a>";
+    echo "<a href='my_account' style='display: inline-block; margin-top: 10px; padding: 10px 20px; background: #1976d2; color: white; text-decoration: none; border-radius: 4px;'>Go to My Account</a>";
     
 } catch (PDOException $e) {
     echo "❌ Error: " . $e->getMessage();

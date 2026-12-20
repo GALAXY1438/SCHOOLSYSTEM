@@ -95,7 +95,7 @@ if (userHasPermission('finance.fee_structures')) {
     $quick_links[] = ['manage_fee_components.php', 'receipt_long', 'Fee Structures', 'Manage fee components'];
 }
 if (userHasPermission('finance.view_balances')) {
-    $quick_links[] = ['reports/print_fee_balances.php', 'balance', 'Fee Balances', 'Outstanding balances report'];
+    $quick_links[] = ['print_fee_balances.php', 'balance', 'Fee Balances', 'Outstanding balances report'];
 }
 
 $page_title = "Finance Dashboard";

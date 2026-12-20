@@ -379,7 +379,7 @@ include 'includes/parent_material_header.php';
     </div>
     
     <div class="content-wrapper">
-        <a href="parent_dashboard.php" class="back-btn">
+        <a href="parent_dashboard" class="back-btn">
             <span class="mi mi-arrow_back"></span>
             Back to Dashboard
         </a>
@@ -390,7 +390,7 @@ include 'includes/parent_material_header.php';
                 <span class="mi mi-person" style="vertical-align: middle; margin-right: 4px;"></span>
                 Select Child
             </label>
-            <select onchange="window.location.href='parent_assignments.php?student_id=' + this.value">
+            <select onchange="window.location.href='parent_assignments?student_id=' + this.value">
                 <?php foreach ($children as $child): ?>
                 <option value="<?php echo $child['id']; ?>" <?php echo $child['id'] == $selected_student_id ? 'selected' : ''; ?>>
                     <?php echo htmlspecialchars($child['first_name'] . ' ' . $child['last_name'] . ' - ' . $child['class_name']); ?>

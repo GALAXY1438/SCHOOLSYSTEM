@@ -89,7 +89,7 @@ try {
     echo "<br><hr>";
     echo "<h3>Setup Complete!</h3>";
     echo "<p>Academic configuration tables have been created successfully.</p>";
-    echo "<br><a href='academic_configuration.php' style='display: inline-block; padding: 10px 20px; background: #2e7d32; color: white; text-decoration: none; border-radius: 4px;'>Go to Academic Configuration</a>";
+    echo "<br><a href='academic_configuration' style='display: inline-block; padding: 10px 20px; background: #2e7d32; color: white; text-decoration: none; border-radius: 4px;'>Go to Academic Configuration</a>";
     
 } catch (PDOException $e) {
     echo "<div style='background: #ffebee; padding: 16px; border-left: 4px solid #f44336; margin: 16px 0;'>";

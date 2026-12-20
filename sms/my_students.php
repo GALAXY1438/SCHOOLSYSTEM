@@ -453,7 +453,13 @@ include 'includes/teacher_material_header.php';
             </thead>
             <tbody>
                 <?php foreach ($students as $student): 
-                    $age = date_diff(date_create($student['date_of_birth']), date_create('today'))->y;
+                    $age_display = '—';
+                    if (!empty($student['date_of_birth'])) {
+                        $dob = date_create($student['date_of_birth']);
+                        if ($dob) {
+                            $age_display = date_diff($dob, date_create('today'))->y . ' years';
+                        }
+                    }
                     $initials = strtoupper(substr($student['first_name'], 0, 1) . substr($student['last_name'], 0, 1));
                 ?>
                 <tr>
@@ -470,7 +476,7 @@ include 'includes/teacher_material_header.php';
                             <?php echo htmlspecialchars($student['gender']); ?>
                         </span>
                     </td>
-                    <td><?php echo $age; ?> years</td>
+                    <td><?php echo $age_display; ?></td>
                     <td>
                         <?php if ($student['parent_phone']): ?>
                             <div style="font-size: 13px;">
@@ -484,7 +490,7 @@ include 'includes/teacher_material_header.php';
                         <?php endif; ?>
                     </td>
                     <td>
-                        <a href="student_profile.php?id=<?php echo $student['id']; ?>" class="btn-action btn-view">
+                        <a href="student_profile?id=<?php echo $student['id']; ?>" class="btn-action btn-view">
                             <span class="mi mi-visibility"></span>
                             View
                         </a>

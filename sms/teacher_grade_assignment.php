@@ -370,7 +370,7 @@ include 'includes/teacher_material_header.php';
 </style>
 
 <div class="grading-container">
-    <a href="teacher_homework.php" class="back-btn">
+    <a href="teacher_homework" class="back-btn">
         <span class="mi mi-arrow_back"></span>
         Back to Assignments
     </a>

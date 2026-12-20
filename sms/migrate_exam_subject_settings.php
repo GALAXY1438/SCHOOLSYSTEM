@@ -84,7 +84,7 @@ try {
     echo "<p><strong>Note:</strong> The old grade_subject_settings table has been kept for reference. Each exam now has its own independent subject settings.</p>";
     
     echo "<br><br>";
-    echo "<a href='new_exams.php' style='padding: 10px 20px; background: #1976d2; color: white; text-decoration: none; border-radius: 4px;'>Go to Exams</a>";
+    echo "<a href='new_exams' style='padding: 10px 20px; background: #1976d2; color: white; text-decoration: none; border-radius: 4px;'>Go to Exams</a>";
     
 } catch (Exception $e) {
     echo "<p style='color: red;'>✗ Error: " . $e->getMessage() . "</p>";

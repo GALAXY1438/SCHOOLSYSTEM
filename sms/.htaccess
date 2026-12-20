@@ -7,7 +7,25 @@
 # (server-side PHP includes from these folders still work normally)
 <IfModule mod_rewrite.c>
     RewriteEngine On
+
+    # Block direct web access to sensitive directories (security wins)
     RewriteRule ^(config|backups|database|install)(/|$) - [F,L]
+
+    # --- Clean URLs ---------------------------------------------------
+    # 1) Redirect any explicit *.php request to its extension-less form (301)
+    #    (never on POST — the body would be lost)
+    RewriteCond %{REQUEST_METHOD} !POST
+    RewriteCond %{THE_REQUEST} \s/+(?:[^\s?]*/)?([^?\s]+)\.php[\s?] [NC]
+    RewriteRule ^(.+)\.php$ /$1 [R=301,L]
+
+    # 2) Do not rewrite real files or directories (assets, images, etc.)
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    # 3) Internally map an extension-less URL to the matching .php script
+    RewriteCond %{REQUEST_FILENAME}\.php -f
+    RewriteRule ^(.+?)/?$ $1.php [L]
 </IfModule>
 
 # --- Block direct web access to sensitive files ---------------

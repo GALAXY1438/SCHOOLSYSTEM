@@ -18,7 +18,7 @@ $exam_id = isset($_GET['exam_id']) ? (int)$_GET['exam_id'] : 0;
 $student_id = isset($_GET['student_id']) ? (int)$_GET['student_id'] : 0;
 
 if ($exam_id <= 0) {
-    header('Location: new_exams.php');
+    header('Location: new_exams');
     exit;
 }
 
@@ -34,11 +34,11 @@ try {
     $exam = $stmt->fetch(PDO::FETCH_ASSOC);
     
     if (!$exam) {
-        header('Location: new_exams.php');
+        header('Location: new_exams');
         exit;
     }
 } catch (Exception $e) {
-    header('Location: new_exams.php');
+    header('Location: new_exams');
     exit;
 }
 
@@ -80,13 +80,13 @@ if ($student_id > 0) {
             // Get student's exam results with teacher assignments
             $stmt = $db->prepare("
                 SELECT ser.*, s.subject_name, es.total_marks as subject_total_marks, es.pass_percentage,
-                       t.first_name as teacher_first_name, t.last_name as teacher_last_name,
-                       CONCAT(t.first_name, ' ', t.last_name) as teacher_name
+                       u.full_name as teacher_name
                 FROM student_exam_results ser
                 JOIN subjects s ON ser.subject_id = s.id
                 JOIN exam_subjects es ON ser.exam_id = es.exam_id AND ser.subject_id = es.subject_id
                 LEFT JOIN teacher_subject_assignments tsa ON s.id = tsa.subject_id AND tsa.class_id = ?
                 LEFT JOIN teachers t ON tsa.teacher_id = t.id
+                LEFT JOIN users u ON t.user_id = u.id
                 WHERE ser.exam_id = ? AND ser.student_id = ?
                 ORDER BY s.subject_name
             ");
@@ -1332,7 +1332,7 @@ include 'includes/header.php';
         <div class="page-header">
             <div class="header-content">
                 <div class="header-left">
-                    <a href="new_exams.php" class="back-btn">
+                    <a href="new_exams" class="back-btn">
                         <span class="mi mi-arrow_back"></span>
                     </a>
                     <div>

@@ -33,7 +33,7 @@ if (empty($activation_status['is_activated']) || empty($activation_status['is_ac
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Activation Required</title>
-        <link href="assets/css/icons.css?v=1" rel="stylesheet">
+        <link href="assets/css/icons.css?v=3" rel="stylesheet">
         <style>
             * {
                 margin: 0;
@@ -339,7 +339,7 @@ if (empty($activation_status['is_activated']) || empty($activation_status['is_ac
                 </div>
                 
                 <div class="dialog-actions">
-                    <a href="activate_school.php" class="btn-activate">
+                    <a href="activate_school" class="btn-activate">
                         <span class="mi mi-vpn_key"></span>
                         Activate Now
                     </a>

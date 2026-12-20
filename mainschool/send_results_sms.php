@@ -566,7 +566,7 @@ function sendSMS($phone, $message) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Send SMS to Parents</title>
-    <link href="assets/css/icons.css?v=1" rel="stylesheet">
+    <link href="assets/css/icons.css?v=3" rel="stylesheet">
     <style>
         * {
             margin: 0;

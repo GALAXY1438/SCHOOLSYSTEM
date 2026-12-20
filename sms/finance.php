@@ -6,7 +6,7 @@ require_once 'includes/functions.php';
 requireLogin();
 // Allow super_admin and custom role users
 if ($_SESSION['role'] !== 'super_admin' && $_SESSION['role'] !== 'custom') {
-    header('Location: index.php');
+    header('Location: index');
     exit;
 }
 
@@ -14,8 +14,13 @@ if ($_SESSION['role'] !== 'super_admin' && $_SESSION['role'] !== 'custom') {
 require_once 'includes/finance_access_check.php';
 // SMS gateway helper (resolves the configured provider: own vs system)
 require_once 'includes/sms_wrapper.php';
+// Fines are shared with the Library module (library fines live on the loan row).
+require_once 'includes/library_core.php';
+require_once 'includes/fines_core.php';
 
 $db = (new Database())->connect();
+library_ensure($db);
+fines_ensure($db);
 
 $message = '';
 $message_type = '';
@@ -80,7 +85,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if ($result) {
                     $message = "Payment settings updated successfully!";
                     $message_type = 'success';
-                    header("Location: finance.php?" . (!empty($finance_embed) ? "embed=1&" : "") . "tab=settings&success=" . urlencode($message));
+                    header("Location: finance?" . (!empty($finance_embed) ? "embed=1&" : "") . "tab=settings&success=" . urlencode($message));
                     exit;
                 } else {
                     $message = "Failed to update payment settings.";
@@ -107,7 +112,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if ($stmt->execute()) {
                     $message = "M-Pesa payment settings deleted successfully!";
                     $message_type = 'success';
-                    header("Location: finance.php?" . (!empty($finance_embed) ? "embed=1&" : "") . "tab=settings&success=" . urlencode($message));
+                    header("Location: finance?" . (!empty($finance_embed) ? "embed=1&" : "") . "tab=settings&success=" . urlencode($message));
                     exit;
                 } else {
                     $message = "Failed to delete M-Pesa settings.";
@@ -136,7 +141,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if ($stmt->execute()) {
                     $message = "Bank payment settings deleted successfully!";
                     $message_type = 'success';
-                    header("Location: finance.php?" . (!empty($finance_embed) ? "embed=1&" : "") . "tab=settings&success=" . urlencode($message));
+                    header("Location: finance?" . (!empty($finance_embed) ? "embed=1&" : "") . "tab=settings&success=" . urlencode($message));
                     exit;
                 } else {
                     $message = "Failed to delete bank settings.";
@@ -196,7 +201,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if (($httpCode === 200 || $httpCode === 201) && isset($result['id'])) {
                     $message = "Payment channel registered successfully! Channel ID: {$result['id']}";
                     $message_type = 'success';
-                    header("Location: finance.php?" . (!empty($finance_embed) ? "embed=1&" : "") . "tab=api_config&success=" . urlencode($message));
+                    header("Location: finance?" . (!empty($finance_embed) ? "embed=1&" : "") . "tab=api_config&success=" . urlencode($message));
                     exit;
                 } else {
                     $error_msg = $result['error_message'] ?? $response;
@@ -305,10 +310,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         try {
                             $stmt = $db->prepare("
                                 INSERT INTO sms_logs 
-                                (recipient_type, recipient_phone, message, status, sent_at, category, reference_id)
-                                VALUES ('parent', ?, ?, 'sent', NOW(), 'fee_balance', ?)
+                                (recipient_type, recipient_id, phone_number, message, message_type, status, sent_at)
+                                VALUES ('parent', ?, ?, ?, 'fee_balance', 'sent', NOW())
                             ");
-                            $stmt->execute([$phone, $message, $parent['id']]);
+                            $stmt->execute([$parent['id'], $phone, $message]);
                         } catch (Exception $e) {
                             // Ignore logging errors
                         }
@@ -402,10 +407,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         try {
                             $stmt = $db->prepare("
                                 INSERT INTO sms_logs 
-                                (recipient_type, recipient_phone, message, status, sent_at, category, reference_id)
-                                VALUES ('parent', ?, ?, 'sent', NOW(), 'fee_reminder', ?)
+                                (recipient_type, recipient_id, phone_number, message, message_type, status, sent_at)
+                                VALUES ('parent', ?, ?, ?, 'fee_reminder', 'sent', NOW())
                             ");
-                            $stmt->execute([$phone, $message, $parent['id']]);
+                            $stmt->execute([$parent['id'], $phone, $message]);
                         } catch (Exception $e) {
                             // Ignore logging errors
                         }
@@ -452,7 +457,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 
                 $message = "Expense added successfully!";
                 $message_type = 'success';
-                header("Location: finance.php?" . (!empty($finance_embed) ? "embed=1&" : "") . "tab=expenses&success=" . urlencode($message));
+                header("Location: finance?" . (!empty($finance_embed) ? "embed=1&" : "") . "tab=expenses&success=" . urlencode($message));
                 exit;
             } catch (Exception $e) {
                 $message = "Error: " . $e->getMessage();
@@ -481,7 +486,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 
                 $message = "Income added successfully!";
                 $message_type = 'success';
-                header("Location: finance.php?" . (!empty($finance_embed) ? "embed=1&" : "") . "tab=income&success=" . urlencode($message));
+                header("Location: finance?" . (!empty($finance_embed) ? "embed=1&" : "") . "tab=income&success=" . urlencode($message));
                 exit;
             } catch (Exception $e) {
                 $message = "Error: " . $e->getMessage();
@@ -510,7 +515,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 
                 $message = "Expense updated successfully!";
                 $message_type = 'success';
-                header("Location: finance.php?" . (!empty($finance_embed) ? "embed=1&" : "") . "tab=expenses&success=" . urlencode($message));
+                header("Location: finance?" . (!empty($finance_embed) ? "embed=1&" : "") . "tab=expenses&success=" . urlencode($message));
                 exit;
             } catch (Exception $e) {
                 $message = "Error: " . $e->getMessage();
@@ -528,7 +533,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 
                 $message = "Expense deleted successfully!";
                 $message_type = 'success';
-                header("Location: finance.php?" . (!empty($finance_embed) ? "embed=1&" : "") . "tab=expenses&success=" . urlencode($message));
+                header("Location: finance?" . (!empty($finance_embed) ? "embed=1&" : "") . "tab=expenses&success=" . urlencode($message));
                 exit;
             } catch (Exception $e) {
                 $message = "Error: " . $e->getMessage();
@@ -557,7 +562,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 
                 $message = "Income updated successfully!";
                 $message_type = 'success';
-                header("Location: finance.php?" . (!empty($finance_embed) ? "embed=1&" : "") . "tab=income&success=" . urlencode($message));
+                header("Location: finance?" . (!empty($finance_embed) ? "embed=1&" : "") . "tab=income&success=" . urlencode($message));
                 exit;
             } catch (Exception $e) {
                 $message = "Error: " . $e->getMessage();
@@ -575,7 +580,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 
                 $message = "Income deleted successfully!";
                 $message_type = 'success';
-                header("Location: finance.php?" . (!empty($finance_embed) ? "embed=1&" : "") . "tab=income&success=" . urlencode($message));
+                header("Location: finance?" . (!empty($finance_embed) ? "embed=1&" : "") . "tab=income&success=" . urlencode($message));
                 exit;
             } catch (Exception $e) {
                 $message = "Error: " . $e->getMessage();
@@ -583,7 +588,190 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $active_tab = 'income';
             }
             break;
+
+        case 'add_fine':
+            try {
+                $fine_type = sanitize($_POST['fine_type'] ?? 'Other');
+                if (!in_array($fine_type, fines_types(), true)) {
+                    $fine_type = 'Other';
+                }
+                $student_id = (int)($_POST['student_id'] ?? 0) ?: null;
+                $person_name = sanitize($_POST['person_name'] ?? '');
+                $person_ref = sanitize($_POST['person_ref'] ?? '') ?: null;
+
+                // If a student was picked, take the name/reference from the record
+                // (and make sure it is a still-active student).
+                if ($student_id) {
+                    $st = $db->prepare("SELECT first_name, last_name, admission_number FROM students WHERE id = ? AND status = 'active'");
+                    $st->execute([$student_id]);
+                    $stu = $st->fetch(PDO::FETCH_ASSOC);
+                    if (!$stu) {
+                        throw new Exception('Select an active student for this fine.');
+                    }
+                    $person_name = trim($stu['first_name'] . ' ' . $stu['last_name']);
+                    $person_ref = (string)$stu['admission_number'];
+                }
+                if ($person_name === '') {
+                    throw new Exception('Select the student this fine is for.');
+                }
+                $amount = (float)($_POST['amount'] ?? 0);
+                if ($amount <= 0) {
+                    throw new Exception('Enter a fine amount greater than zero.');
+                }
+                $fine_date = sanitize($_POST['fine_date'] ?? '') ?: date('Y-m-d');
+                $due_date = sanitize($_POST['due_date'] ?? '') ?: null;
+                $description = sanitize($_POST['description'] ?? '');
+
+                $stmt = $db->prepare("INSERT INTO fines
+                    (fine_type, student_id, person_name, person_ref, description, amount, fine_date, due_date, status, recorded_by, created_at)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'unpaid', ?, ?)");
+                $stmt->execute([
+                    $fine_type, $student_id, $person_name, $person_ref, $description,
+                    $amount, $fine_date, $due_date, $_SESSION['user_id'], date('Y-m-d H:i:s'),
+                ]);
+
+                $message = "Fine recorded successfully!";
+                $message_type = 'success';
+                header("Location: finance?" . (!empty($finance_embed) ? "embed=1&" : "") . "tab=fines&success=" . urlencode($message));
+                exit;
+            } catch (Exception $e) {
+                $message = "Error: " . $e->getMessage();
+                $message_type = 'error';
+                $active_tab = 'fines';
+            }
+            break;
+
+        case 'settle_fine':
+            try {
+                $fine_id = (int)($_POST['fine_id'] ?? 0);
+                $row = fines_get($db, $fine_id);
+                if (!$row) {
+                    throw new Exception('Fine not found.');
+                }
+                if ($row['status'] === 'paid') {
+                    throw new Exception('This fine is already settled.');
+                }
+                if ($row['status'] === 'waived') {
+                    throw new Exception('This fine was waived — nothing to settle.');
+                }
+                $reference = fines_settle($db, $row, (int)$_SESSION['user_id']);
+                $message = 'Fine of ' . formatCurrency((float)$row['amount']) . ' settled. Recorded as income (' . $reference . ').';
+                header("Location: finance?" . (!empty($finance_embed) ? "embed=1&" : "") . "tab=fines&success=" . urlencode($message));
+                exit;
+            } catch (Exception $e) {
+                $message = "Error: " . $e->getMessage();
+                $message_type = 'error';
+                $active_tab = 'fines';
+            }
+            break;
+
+        case 'waive_fine':
+            try {
+                $fine_id = (int)($_POST['fine_id'] ?? 0);
+                if (!fines_get($db, $fine_id)) {
+                    throw new Exception('Fine not found.');
+                }
+                fines_waive($db, $fine_id);
+                $message = "Fine waived.";
+                header("Location: finance?" . (!empty($finance_embed) ? "embed=1&" : "") . "tab=fines&success=" . urlencode($message));
+                exit;
+            } catch (Exception $e) {
+                $message = "Error: " . $e->getMessage();
+                $message_type = 'error';
+                $active_tab = 'fines';
+            }
+            break;
+
+        case 'delete_fine':
+            try {
+                $fine_id = (int)($_POST['fine_id'] ?? 0);
+                $db->prepare("DELETE FROM fines WHERE id = ?")->execute([$fine_id]);
+                $message = "Fine removed.";
+                header("Location: finance?" . (!empty($finance_embed) ? "embed=1&" : "") . "tab=fines&success=" . urlencode($message));
+                exit;
+            } catch (Exception $e) {
+                $message = "Error: " . $e->getMessage();
+                $message_type = 'error';
+                $active_tab = 'fines';
+            }
+            break;
+
+        case 'settle_library_fine':
+            try {
+                $loan_id = (int)($_POST['loan_id'] ?? 0);
+                $loan = library_loan_by_id($db, $loan_id);
+                if (!$loan) {
+                    throw new Exception('Loan not found.');
+                }
+                if (($loan['fine_status'] ?? '') === 'paid') {
+                    throw new Exception('This fine is already settled.');
+                }
+                $rate = (float)library_get_settings($db)['fine_per_day'];
+                $amount = library_overdue_fine($loan, $rate);
+                if ($amount <= 0) {
+                    throw new Exception('There is no outstanding fine on this loan.');
+                }
+                $reference = library_record_fine_payment($db, $loan, $amount, (int)$_SESSION['user_id']);
+                $message = 'Fine of ' . formatCurrency($amount) . ' settled. Recorded as income (' . $reference . ').';
+                header("Location: finance?" . (!empty($finance_embed) ? "embed=1&" : "") . "tab=fines&success=" . urlencode($message));
+                exit;
+            } catch (Exception $e) {
+                $message = "Error: " . $e->getMessage();
+                $message_type = 'error';
+                $active_tab = 'fines';
+            }
+            break;
+
+        case 'waive_library_fine':
+            try {
+                $loan_id = (int)($_POST['loan_id'] ?? 0);
+                $db->prepare("UPDATE library_loans SET fine_status = 'waived', updated_at = ? WHERE id = ?")
+                   ->execute([date('Y-m-d H:i:s'), $loan_id]);
+                $message = "Fine waived.";
+                header("Location: finance?" . (!empty($finance_embed) ? "embed=1&" : "") . "tab=fines&success=" . urlencode($message));
+                exit;
+            } catch (Exception $e) {
+                $message = "Error: " . $e->getMessage();
+                $message_type = 'error';
+                $active_tab = 'fines';
+            }
+            break;
             
+        case 'waive_student_fines':
+            try {
+                $student_id = (int)($_POST['student_id'] ?? 0);
+                if ($student_id <= 0) {
+                    throw new Exception('Student not found.');
+                }
+                $st = $db->prepare("SELECT admission_number, first_name, last_name FROM students WHERE id = ?");
+                $st->execute([$student_id]);
+                $stu = $st->fetch(PDO::FETCH_ASSOC);
+                if (!$stu) {
+                    throw new Exception('Student not found.');
+                }
+                $adm = trim((string)$stu['admission_number']);
+                $now = date('Y-m-d H:i:s');
+
+                // Library fines raised on the student's loans.
+                $db->prepare("UPDATE library_loans SET fine_status = 'waived', updated_at = ?
+                              WHERE fine_status = 'unpaid' AND borrower_ref = ?")
+                   ->execute([$now, $adm]);
+
+                // Central fines (disciplinary, property damage, other).
+                $db->prepare("UPDATE fines SET status = 'waived', updated_at = ?
+                              WHERE status = 'unpaid' AND (student_id = ? OR (student_id IS NULL AND person_ref = ?))")
+                   ->execute([$now, $student_id, $adm]);
+
+                $message = 'Outstanding fines waived for ' . trim($stu['first_name'] . ' ' . $stu['last_name']) . '.';
+                header("Location: finance?" . (!empty($finance_embed) ? "embed=1&" : "") . "tab=balances&success=" . urlencode($message));
+                exit;
+            } catch (Exception $e) {
+                $message = "Error: " . $e->getMessage();
+                $message_type = 'error';
+                $active_tab = 'balances';
+            }
+            break;
+
         case 'create_fee_structure':
         case 'create_fee_group':
             try {
@@ -631,7 +819,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 
                 $message = "Fee structure created successfully!";
                 $message_type = 'success';
-                header("Location: finance.php?" . (!empty($finance_embed) ? "embed=1&" : "") . "tab=configuration&success=" . urlencode($message));
+                header("Location: finance?" . (!empty($finance_embed) ? "embed=1&" : "") . "tab=configuration&success=" . urlencode($message));
                 exit;
             } catch (Exception $e) {
                 $message = "Error: " . $e->getMessage();
@@ -648,7 +836,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 
                 $message = "Fee group deleted successfully!";
                 $message_type = 'success';
-                header("Location: finance.php?" . (!empty($finance_embed) ? "embed=1&" : "") . "tab=configuration&success=" . urlencode($message));
+                header("Location: finance?" . (!empty($finance_embed) ? "embed=1&" : "") . "tab=configuration&success=" . urlencode($message));
                 exit;
             } catch (Exception $e) {
                 $message = "Error: " . $e->getMessage();
@@ -694,7 +882,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 
                 $message = "Fee structure updated successfully!";
                 $message_type = 'success';
-                header("Location: finance.php?" . (!empty($finance_embed) ? "embed=1&" : "") . "tab=configuration&success=" . urlencode($message));
+                header("Location: finance?" . (!empty($finance_embed) ? "embed=1&" : "") . "tab=configuration&success=" . urlencode($message));
                 exit;
             } catch (Exception $e) {
                 $message = "Error: " . $e->getMessage();
@@ -714,12 +902,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 
                 $stmt = $db->prepare("
                     INSERT INTO fee_payments 
-                    (student_id, academic_year, term, amount_paid, payment_method, 
+                    (student_id, academic_year, term, amount_paid, amount, payment_method, 
                      transaction_ref, payment_date, received_by, notes)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ");
                 $stmt->execute([
-                    $student_id, $current_year, $current_term, $amount_paid,
+                    $student_id, $current_year, $current_term, $amount_paid, $amount_paid,
                     $payment_method, $transaction_ref, $payment_date, $_SESSION['user_id'], $notes
                 ]);
                 
@@ -799,10 +987,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                     try {
                                         $stmt = $db->prepare("
                                             INSERT INTO sms_logs 
-                                            (recipient_phone, message, status, sent_at, category, reference_id)
-                                            VALUES (?, ?, 'sent', NOW(), 'fee_payment', ?)
+                                            (recipient_type, recipient_id, phone_number, message, message_type, status, sent_at)
+                                            VALUES ('parent', ?, ?, ?, 'fee_payment', 'sent', NOW())
                                         ");
-                                        $stmt->execute([$phone, $message_text, $payment_id]);
+                                        $stmt->execute([$student_id, $phone, $message_text]);
                                     } catch (Exception $e) {
                                         // Ignore logging errors
                                     }
@@ -817,7 +1005,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 
                 $message = "Payment recorded successfully!";
                 $message_type = 'success';
-                header("Location: print_receipt.php?payment_id=$payment_id");
+                header("Location: print_receipt?payment_id=$payment_id");
                 exit;
             } catch (Exception $e) {
                 $message = "Error: " . $e->getMessage();
@@ -846,7 +1034,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 
                 $message = "Discount added successfully!";
                 $message_type = 'success';
-                header("Location: finance.php?" . (!empty($finance_embed) ? "embed=1&" : "") . "tab=discounts&success=" . urlencode($message));
+                header("Location: finance?" . (!empty($finance_embed) ? "embed=1&" : "") . "tab=discounts&success=" . urlencode($message));
                 exit;
             } catch (Exception $e) {
                 $message = "Error: " . $e->getMessage();
@@ -863,7 +1051,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 
                 $message = "Discount removed successfully!";
                 $message_type = 'success';
-                header("Location: finance.php?" . (!empty($finance_embed) ? "embed=1&" : "") . "tab=discounts&success=" . urlencode($message));
+                header("Location: finance?" . (!empty($finance_embed) ? "embed=1&" : "") . "tab=discounts&success=" . urlencode($message));
                 exit;
             } catch (Exception $e) {
                 $message = "Error: " . $e->getMessage();
@@ -894,7 +1082,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 
                 $message = "Payment updated successfully!";
                 $message_type = 'success';
-                header("Location: finance.php?" . (!empty($finance_embed) ? "embed=1&" : "") . "tab=payments&success=" . urlencode($message));
+                header("Location: finance?" . (!empty($finance_embed) ? "embed=1&" : "") . "tab=payments&success=" . urlencode($message));
                 exit;
             } catch (Exception $e) {
                 $message = "Error: " . $e->getMessage();
@@ -911,7 +1099,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 
                 $message = "Payment deleted successfully!";
                 $message_type = 'success';
-                header("Location: finance.php?" . (!empty($finance_embed) ? "embed=1&" : "") . "tab=payments&success=" . urlencode($message));
+                header("Location: finance?" . (!empty($finance_embed) ? "embed=1&" : "") . "tab=payments&success=" . urlencode($message));
                 exit;
             } catch (Exception $e) {
                 $message = "Error: " . $e->getMessage();
@@ -993,7 +1181,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
                 
                 $message_type = 'success';
-                header("Location: finance.php?" . (!empty($finance_embed) ? "embed=1&" : "") . "tab=components&success=" . urlencode($message));
+                header("Location: finance?" . (!empty($finance_embed) ? "embed=1&" : "") . "tab=components&success=" . urlencode($message));
                 exit;
             } catch (Exception $e) {
                 $message = "Error: " . $e->getMessage();
@@ -1010,7 +1198,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 
                 $message = "Fee structure deleted successfully!";
                 $message_type = 'success';
-                header("Location: finance.php?" . (!empty($finance_embed) ? "embed=1&" : "") . "tab=components&success=" . urlencode($message));
+                header("Location: finance?" . (!empty($finance_embed) ? "embed=1&" : "") . "tab=components&success=" . urlencode($message));
                 exit;
             } catch (Exception $e) {
                 $message = "Error: " . $e->getMessage();
@@ -1032,7 +1220,7 @@ $fee_structures = $db->query("
 // Get students with balances
 $students_with_balances = $db->query("
     SELECT s.id, s.admission_number, s.first_name, s.last_name, s.student_type,
-           c.class_name, c.grade_level,
+           c.class_name, c.grade_level, c.stream_name,
            fs.total_amount as expected_fee,
            COALESCE(SUM(fp.amount_paid), 0) as total_paid,
            COALESCE(SUM(fd.discount_value), 0) as total_discount,
@@ -1055,9 +1243,85 @@ $students_with_balances = $db->query("
     LEFT JOIN parents p ON sp.parent_id = p.id
     WHERE s.status = 'active'
     GROUP BY s.id, s.admission_number, s.first_name, s.last_name, s.student_type, 
-             c.class_name, c.grade_level, fs.total_amount, p.phone
+             c.class_name, c.grade_level, c.stream_name, fs.total_amount, p.phone
     ORDER BY c.grade_level, s.first_name
 ")->fetchAll(PDO::FETCH_ASSOC);
+
+// ── Outstanding fines (library loans + central fines) are folded into each
+// student's fee balance so an unpaid fine shows up as money owed. ──────────
+$fine_by_adm = [];
+$fine_by_student = [];
+try {
+    $lib_fine_rate = (float)(library_get_settings($db)['fine_per_day'] ?? 0);
+} catch (Throwable $e) {
+    $lib_fine_rate = 0.0;
+}
+
+// Library loan fines that are still unpaid: accruing while the book is out,
+// fixed once the book is returned or reported lost.
+try {
+    $lib_fine_rows = $db->query("SELECT borrower_ref, status, due_date, fine_amount, book_consumable
+                                 FROM library_loans
+                                 WHERE fine_status = 'unpaid'")->fetchAll(PDO::FETCH_ASSOC);
+    foreach ($lib_fine_rows as $lf) {
+        if (!empty($lf['book_consumable'])) {
+            continue;
+        }
+        $amt = in_array($lf['status'], ['returned', 'lost', 'consumed'], true)
+            ? (float)$lf['fine_amount']
+            : library_fine_for((string)$lf['due_date'], $lib_fine_rate);
+        if ($amt <= 0) {
+            continue;
+        }
+        $ref = strtolower(trim((string)$lf['borrower_ref']));
+        if ($ref !== '') {
+            $fine_by_adm[$ref] = ($fine_by_adm[$ref] ?? 0) + $amt;
+        }
+    }
+} catch (Throwable $e) {
+    // Library tables not ready.
+}
+
+// Central fines (disciplinary, property damage, other).
+try {
+    $central_fine_rows = $db->query("SELECT student_id, person_ref, amount FROM fines WHERE status = 'unpaid'")->fetchAll(PDO::FETCH_ASSOC);
+    foreach ($central_fine_rows as $cf) {
+        $amt = (float)$cf['amount'];
+        if ($amt <= 0) {
+            continue;
+        }
+        $sid = (int)$cf['student_id'];
+        if ($sid > 0) {
+            $fine_by_student[$sid] = ($fine_by_student[$sid] ?? 0) + $amt;
+        } else {
+            $ref = strtolower(trim((string)$cf['person_ref']));
+            if ($ref !== '') {
+                $fine_by_adm[$ref] = ($fine_by_adm[$ref] ?? 0) + $amt;
+            }
+        }
+    }
+} catch (Throwable $e) {
+    // Fines table not ready.
+}
+
+foreach ($students_with_balances as &$swb) {
+    $fine_due = 0.0;
+    $sid = (int)$swb['id'];
+    $adm = strtolower(trim((string)($swb['admission_number'] ?? '')));
+    if (isset($fine_by_student[$sid])) {
+        $fine_due += $fine_by_student[$sid];
+    }
+    if ($adm !== '' && isset($fine_by_adm[$adm])) {
+        $fine_due += $fine_by_adm[$adm];
+    }
+    $swb['fine_due'] = round($fine_due, 2);
+    $swb['balance'] = round((float)$swb['balance'] + $fine_due, 2);
+}
+unset($swb);
+
+// Filter option lists for the Student Fee Balances tab
+$bal_grades = $db->query("SELECT DISTINCT grade_level FROM classes WHERE grade_level IS NOT NULL AND grade_level <> '' ORDER BY grade_level")->fetchAll(PDO::FETCH_COLUMN);
+$bal_streams = $db->query("SELECT DISTINCT stream_name FROM classes WHERE stream_name IS NOT NULL AND stream_name <> '' ORDER BY stream_name")->fetchAll(PDO::FETCH_COLUMN);
 
 // Calculate statistics
 $total_expected = array_sum(array_column($students_with_balances, 'expected_fee'));
@@ -1179,6 +1443,8 @@ $income_sources = [
     'Grants' => 0,
     'Fundraising' => 0,
     'Rental' => 0,
+    'Library Fines' => 0,
+    'Fines' => 0,
     'Other' => 0
 ];
 
@@ -1202,6 +1468,50 @@ try {
     // Table doesn't exist yet
 }
 
+// Get fines data (central fines + library fines merged)
+$fines_filter_type   = trim($_GET['fine_type'] ?? '');
+$fines_filter_status = trim($_GET['fine_status'] ?? '');
+$fines_q             = trim($_GET['fine_q'] ?? '');
+$fines_list          = [];
+$fines_unpaid_total  = 0.0;
+$fines_paid_total    = 0.0;
+$fines_waived_total  = 0.0;
+try {
+    $fines_list = fines_unified_list($db, $fines_filter_type, $fines_filter_status, $fines_q);
+    foreach ($fines_list as $f) {
+        if ($f['status'] === 'paid') {
+            $fines_paid_total += (float)$f['amount'];
+        } elseif ($f['status'] === 'waived') {
+            $fines_waived_total += (float)$f['amount'];
+        } else {
+            $fines_unpaid_total += (float)$f['amount'];
+        }
+    }
+} catch (Throwable $e) {
+    // Fines not ready yet
+}
+
+// Active students (with their grade) for the fine picker.
+$fine_students = [];
+$fine_grades = [];
+try {
+    $fine_students = $db->query("
+        SELECT s.id, s.admission_number, s.first_name, s.last_name,
+               COALESCE(c.grade_level, 'Unassigned') AS grade_level,
+               COALESCE(c.class_name, '') AS class_name
+        FROM students s
+        LEFT JOIN classes c ON c.id = s.class_id
+        WHERE s.status = 'active'
+        ORDER BY c.grade_level, s.first_name, s.last_name
+    ")->fetchAll(PDO::FETCH_ASSOC);
+} catch (Throwable $e) {
+    $fine_students = [];
+}
+foreach ($fine_students as $fs) {
+    $fine_grades[$fs['grade_level']] = true;
+}
+$fine_grades = array_keys($fine_grades);
+
 if ($finance_embed) {
     // Standalone document (no sidebar) so the workspace can be embedded in a dashboard frame.
     ?><!DOCTYPE html>
@@ -1210,11 +1520,11 @@ if ($finance_embed) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Finance Management - SMS</title>
-    <script>(function(){try{var t=localStorage.getItem('sms_theme')||'light';document.documentElement.classList.add('theme-booting');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
-    <link href="assets/css/icons.css?v=1" rel="stylesheet">
+    <script>(function(){try{var m=localStorage.getItem('sms_theme')||'system';var t=(m==='light'||m==='dark')?m:((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.classList.add('theme-booting');document.documentElement.setAttribute('data-theme-mode',m);document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+    <link href="assets/css/icons.css?v=3" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/app.css?v=1">
-    <link rel="stylesheet" href="assets/css/mono-theme.css?v=7">
-    <script src="assets/js/theme.js?v=1" defer></script>
+    <link rel="stylesheet" href="assets/css/mono-theme.css?v=9">
+    <script src="assets/js/theme.js?v=2" defer></script>
     <style>
         html,body.embed-finance{margin:0;padding:0;background:var(--mono-bg,#f4f4f4);}
         /* Embedded in a dashboard frame: the dashboard supplies the section tabs,
@@ -1231,12 +1541,16 @@ if ($finance_embed) {
 }
 ?>
 
-<?php if (!$finance_embed && ($_SESSION['role'] ?? '') === 'custom' && ($_SESSION['portal'] ?? '') === 'finance'): ?>
-<style>
-    /* Finance portal: the sidebar is the single menu, so hide the in-page section rail. */
-    .finance-container .tabs-wrapper > .tabs { display: none; }
-</style>
-<?php endif; ?>
+<?php
+// When a sidebar already drives the finance navigation (super admin, finance
+// portal, embed frame) the in-page section rail is not rendered, so there is
+// exactly one menu.
+$fin_role = $_SESSION['role'] ?? '';
+$fin_is_rail_hidden = !$finance_embed && (
+    $fin_role === 'super_admin'
+    || ($fin_role === 'custom' && ($_SESSION['portal'] ?? '') === 'finance')
+);
+?>
 
 <!-- Chart.js Library -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
@@ -1435,9 +1749,8 @@ if ($finance_embed) {
 }
 
 .tab-content table.data-table {
-    display: block;
+    width: 100%;
     max-width: 100%;
-    overflow-x: auto;
 }
 
 .tab-content.active {
@@ -2061,17 +2374,17 @@ if ($finance_embed) {
             align-items: center;
             gap: 12px;
             padding: 12px;
-            border: 1px solid #e0e0e0;
+            border: 1px solid var(--border-color, #e0e0e0);
             border-radius: 6px;
             text-decoration: none;
-            color: #202124;
+            color: var(--text-primary, #202124);
             transition: all 0.2s;
             width: 100%;
         }
 
         .report-link:hover:not(:disabled) {
-            background: #f8f9fa;
-            border-color: #1976d2;
+            background: var(--bg-hover, #f8f9fa);
+            border-color: var(--color-primary, #1976d2);
             transform: translateX(4px);
         }
 
@@ -2081,13 +2394,13 @@ if ($finance_embed) {
         }
 
         .report-link .mi:first-child {
-            color: #5f6368;
+            color: var(--text-muted, #5f6368);
             font-size: 24px;
         }
 
         .report-link .mi:last-child {
             margin-left: auto;
-            color: #5f6368;
+            color: var(--text-muted, #5f6368);
             font-size: 20px;
         }
 
@@ -2095,22 +2408,23 @@ if ($finance_embed) {
             font-weight: 600;
             font-size: 14px;
             margin-bottom: 2px;
+            color: var(--text-primary, #202124);
         }
 
         .report-desc {
             font-size: 12px;
-            color: #5f6368;
+            color: var(--text-secondary, #5f6368);
         }
 
         .student-search-item {
             padding: 10px;
-            border-bottom: 1px solid #f0f0f0;
+            border-bottom: 1px solid var(--border-light, #f0f0f0);
             cursor: pointer;
             transition: background 0.2s;
         }
 
         .student-search-item:hover {
-            background: #f8f9fa;
+            background: var(--bg-hover, #f8f9fa);
         }
 
         .student-search-item:last-child {
@@ -2140,11 +2454,11 @@ if ($finance_embed) {
             <p>Comprehensive fee management system</p>
         </div>
         <div style="margin-left: auto; display: flex; gap: 12px;">
-            <a href="carry_forward_balances.php" class="btn" style="background: #f57c00; color: white; display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; text-decoration: none;">
+            <a href="carry_forward_balances" class="btn" style="background: #f57c00; color: white; display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; text-decoration: none;">
                 <span class="mi mi-forward"></span>
                 <span>Carry Forward Balances</span>
             </a>
-            <a href="print_fee_balances.php" class="btn btn-success" style="display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; text-decoration: none;">
+            <a href="print_fee_balances" class="btn btn-success" style="display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; text-decoration: none;">
                 <span class="mi mi-print"></span>
                 <span>Print Fee Balances</span>
             </a>
@@ -2180,7 +2494,8 @@ if ($finance_embed) {
     
     <!-- Tabs Wrapper -->
     <div class="tabs-wrapper">
-    <!-- Tabs -->
+    <!-- Tabs: only rendered when there is no sidebar driving finance navigation -->
+    <?php if (!$fin_is_rail_hidden): ?>
     <nav class="tabs" aria-label="Finance sections">
         <button class="tab <?php echo $active_tab == 'overview' ? 'active' : ''; ?>" onclick="switchTab('overview')">
             <span class="mi mi-dashboard"></span>
@@ -2228,6 +2543,10 @@ if ($finance_embed) {
             <span class="mi mi-trending_up"></span>
             Income
         </button>
+        <button class="tab <?php echo $active_tab == 'fines' ? 'active' : ''; ?>" onclick="switchTab('fines')">
+            <span class="mi mi-payments"></span>
+            Fines
+        </button>
         <button class="tab <?php echo $active_tab == 'reports' ? 'active' : ''; ?>" onclick="switchTab('reports')">
             <span class="mi mi-assessment"></span>
             Reports
@@ -2243,6 +2562,7 @@ if ($finance_embed) {
             SMS Alerts
         </button>
     </nav>
+    <?php endif; ?>
 
     <div class="tabs-content-wrapper">
     <!-- Overview Tab -->
@@ -2343,7 +2663,7 @@ if ($finance_embed) {
                 <h2>Fee Structures</h2>
                 <p>Amounts charged per grade, student type, year and term.</p>
             </div>
-            <a href="manage_fee_components.php" class="btn" style="margin-left: auto; background: var(--mono-solid, #111827); color: var(--mono-on-solid, #fff); display: inline-flex; align-items: center; gap: 8px;">
+            <a href="manage_fee_components" class="btn" style="margin-left: auto; background: var(--mono-solid, #111827); color: var(--mono-on-solid, #fff); display: inline-flex; align-items: center; gap: 8px;">
                 <span class="mi mi-settings"></span>
                 Component Types
             </a>
@@ -2600,16 +2920,32 @@ if ($finance_embed) {
             </div>
         </div>
         
-        <div style="margin-bottom: 20px;">
+        <div style="margin-bottom: 20px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
             <input type="text" id="searchStudent" placeholder="Search by name or admission number..." 
                    style="padding: 10px; width: 300px; border: 1px solid #dadce0; border-radius: 4px;"
                    onkeyup="filterStudents()">
-            <select id="filterStatus" onchange="filterStudents()" style="padding: 10px; border: 1px solid #dadce0; border-radius: 4px; margin-left: 10px;">
+            <select id="filterGrade" onchange="filterStudents()" style="padding: 10px; border: 1px solid #dadce0; border-radius: 4px;">
+                <option value="">All Grades</option>
+                <?php foreach ($bal_grades as $g): ?>
+                    <option value="<?php echo htmlspecialchars($g, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($g); ?></option>
+                <?php endforeach; ?>
+            </select>
+            <select id="filterStream" onchange="filterStudents()" style="padding: 10px; border: 1px solid #dadce0; border-radius: 4px;">
+                <option value="">All Streams</option>
+                <?php foreach ($bal_streams as $st): ?>
+                    <option value="<?php echo htmlspecialchars($st, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($st); ?></option>
+                <?php endforeach; ?>
+            </select>
+            <select id="filterStatus" onchange="filterStudents()" style="padding: 10px; border: 1px solid #dadce0; border-radius: 4px;">
                 <option value="">All Status</option>
                 <option value="paid">Fully Paid</option>
                 <option value="partial">Partial Payment</option>
                 <option value="unpaid">Unpaid</option>
             </select>
+            <button type="button" onclick="printBalancesList()" class="btn" style="background: var(--mono-solid, #111827); color: var(--mono-on-solid, #fff);">
+                <span class="mi mi-print"></span>
+                Print List with Balances
+            </button>
         </div>
         
         <table class="data-table" id="balancesTable">
@@ -2618,10 +2954,12 @@ if ($finance_embed) {
                     <th>Adm No</th>
                     <th>Student Name</th>
                     <th>Grade</th>
+                    <th>Stream</th>
                     <th>Type</th>
                     <th>Expected Fee</th>
                     <th>Paid</th>
                     <th>Discount</th>
+                    <th>Fines</th>
                     <th>Balance</th>
                     <th>Status</th>
                     <th>Action</th>
@@ -2635,14 +2973,24 @@ if ($finance_embed) {
                 ?>
                 <tr data-name="<?php echo htmlspecialchars(strtolower((string)($student['first_name'] ?? '') . ' ' . (string)($student['last_name'] ?? '')), ENT_QUOTES, 'UTF-8'); ?>" 
                     data-adm="<?php echo htmlspecialchars(strtolower((string)($student['admission_number'] ?? '')), ENT_QUOTES, 'UTF-8'); ?>"
+                    data-grade="<?php echo htmlspecialchars((string)($student['grade_level'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>"
+                    data-stream="<?php echo htmlspecialchars((string)($student['stream_name'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>"
                     data-status="<?php echo $status; ?>">
                     <td><?php echo htmlspecialchars((string)($student['admission_number'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></td>
                     <td><?php echo htmlspecialchars((string)($student['first_name'] ?? '') . ' ' . (string)($student['last_name'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></td>
                     <td><?php echo htmlspecialchars((string)($student['grade_level'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></td>
+                    <td><?php echo htmlspecialchars((string)($student['stream_name'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></td>
                     <td><?php echo htmlspecialchars((string)($student['student_type'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></td>
                     <td>KES <?php echo number_format((float)($student['expected_fee'] ?? 0), 2); ?></td>
                     <td>KES <?php echo number_format((float)($student['total_paid'] ?? 0), 2); ?></td>
                     <td>KES <?php echo number_format((float)($student['total_discount'] ?? 0), 2); ?></td>
+                    <td>
+                        <?php if ((float)($student['fine_due'] ?? 0) > 0): ?>
+                            <strong style="color: #b45309;">KES <?php echo number_format((float)$student['fine_due'], 2); ?></strong>
+                        <?php else: ?>
+                            <span style="color: #9e9e9e;">&mdash;</span>
+                        <?php endif; ?>
+                    </td>
                     <td><strong>KES <?php echo number_format((float)($student['balance'] ?? 0), 2); ?></strong></td>
                     <td>
                         <span class="badge badge-<?php echo $status; ?>">
@@ -2667,6 +3015,15 @@ if ($finance_embed) {
                                     title="Send SMS to parent">
                                 <span class="mi mi-sms" style="font-size: 16px;"></span>
                             </button>
+                            <?php endif; ?>
+                            <?php if ((float)($student['fine_due'] ?? 0) > 0): ?>
+                            <form method="POST" action="" style="display: inline;" onsubmit="return confirm('Waive all outstanding fines for this student? No money will be recorded.');">
+                                <input type="hidden" name="action" value="waive_student_fines">
+                                <input type="hidden" name="student_id" value="<?php echo (int)$student['id']; ?>">
+                                <button type="submit" class="btn" style="background: #eceff1; color: #37474f; padding: 6px 12px; font-size: 12px;" title="Waive / forgive this student's fines">
+                                    <span class="mi mi-block" style="font-size: 16px;"></span> Waive
+                                </button>
+                            </form>
                             <?php endif; ?>
                         </div>
                     </td>
@@ -3136,12 +3493,12 @@ if ($finance_embed) {
                     <span class="mi mi-school" style="font-size: 32px; color: #1976d2;"></span>
                     <div>
                         <h4 style="margin: 0; font-size: 16px; font-weight: 600;">School-Wide Reports</h4>
-                        <p style="margin: 4px 0 0 0; font-size: 13px; color: #5f6368;">All students across all grades</p>
+                        <p style="margin: 4px 0 0 0; font-size: 13px; color: var(--text-secondary, #5f6368);">All students across all grades</p>
                     </div>
                 </div>
                 
                 <div style="display: flex; flex-direction: column; gap: 10px;">
-                    <a href="print_fee_balances.php" target="_blank" class="report-link">
+                    <a href="print_fee_balances" target="_blank" class="report-link">
                         <span class="mi mi-receipt_long"></span>
                         <div>
                             <div class="report-name">All Students Fee Balances</div>
@@ -3150,7 +3507,7 @@ if ($finance_embed) {
                         <span class="mi mi-arrow_forward"></span>
                     </a>
                     
-                    <a href="reports/school_fee_summary.php" target="_blank" class="report-link">
+                    <a href="reports/school_fee_summary" target="_blank" class="report-link">
                         <span class="mi mi-summarize"></span>
                         <div>
                             <div class="report-name">Fee Collection Summary</div>
@@ -3159,7 +3516,7 @@ if ($finance_embed) {
                         <span class="mi mi-arrow_forward"></span>
                     </a>
                     
-                    <a href="reports/payment_history.php" target="_blank" class="report-link">
+                    <a href="reports/payment_history" target="_blank" class="report-link">
                         <span class="mi mi-history"></span>
                         <div>
                             <div class="report-name">Payment History</div>
@@ -3176,7 +3533,7 @@ if ($finance_embed) {
                     <span class="mi mi-class" style="font-size: 32px; color: #2e7d32;"></span>
                     <div>
                         <h4 style="margin: 0; font-size: 16px; font-weight: 600;">Grade-Specific Reports</h4>
-                        <p style="margin: 4px 0 0 0; font-size: 13px; color: #5f6368;">Filter by specific grade level</p>
+                        <p style="margin: 4px 0 0 0; font-size: 13px; color: var(--text-secondary, #5f6368);">Filter by specific grade level</p>
                     </div>
                 </div>
                 
@@ -3230,7 +3587,7 @@ if ($finance_embed) {
                     <span class="mi mi-person" style="font-size: 32px; color: #f57c00;"></span>
                     <div>
                         <h4 style="margin: 0; font-size: 16px; font-weight: 600;">Student-Specific Reports</h4>
-                        <p style="margin: 4px 0 0 0; font-size: 13px; color: #5f6368;">Individual student reports</p>
+                        <p style="margin: 4px 0 0 0; font-size: 13px; color: var(--text-secondary, #5f6368);">Individual student reports</p>
                     </div>
                 </div>
                 
@@ -3289,7 +3646,7 @@ if ($finance_embed) {
                     url = `print_fee_balances.php?grade=${encodeURIComponent(grade)}`;
                     break;
                 case 'payments':
-                    url = `reports/grade_payments.php?grade=${encodeURIComponent(grade)}`;
+                    url = `reports/payment_history.php?grade=${encodeURIComponent(grade)}`;
                     break;
                 case 'defaulters':
                     url = `reports/grade_defaulters.php?grade=${encodeURIComponent(grade)}`;
@@ -3320,12 +3677,12 @@ if ($finance_embed) {
                         resultsDiv.innerHTML = data.students.map(student => `
                             <div class="student-search-item" onclick="selectStudent(${student.id}, '${student.name}', '${student.admission_number}')">
                                 <div style="font-weight: 600; font-size: 14px;">${student.name}</div>
-                                <div style="font-size: 12px; color: #5f6368;">${student.admission_number} - ${student.class_name}</div>
+                                <div style="font-size: 12px; color: var(--text-secondary, #5f6368);">${student.admission_number} - ${student.class_name}</div>
                             </div>
                         `).join('');
                         resultsDiv.style.display = 'block';
                     } else {
-                        resultsDiv.innerHTML = '<div style="padding: 10px; text-align: center; color: #5f6368;">No students found</div>';
+                        resultsDiv.innerHTML = '<div style="padding: 10px; text-align: center; color: var(--text-secondary, #5f6368);">No students found</div>';
                         resultsDiv.style.display = 'block';
                     }
                 })
@@ -3354,13 +3711,13 @@ if ($finance_embed) {
             let url = '';
             switch(reportType) {
                 case 'statement':
-                    url = `fee_statements.php?student_id=${selectedStudentId}`;
+                    url = `print_individual_fee_balance.php?student_id=${selectedStudentId}`;
                     break;
                 case 'payments':
-                    url = `reports/student_payments.php?student_id=${selectedStudentId}`;
+                    url = `reports/payment_history.php?student_id=${selectedStudentId}`;
                     break;
                 case 'balance':
-                    url = `reports/student_balance.php?student_id=${selectedStudentId}`;
+                    url = `print_individual_fee_balance.php?student_id=${selectedStudentId}`;
                     break;
             }
             
@@ -3913,7 +4270,7 @@ if ($finance_embed) {
                 <div>
                     <p style="margin: 0 0 8px 0; font-weight: 500; color: #202124;">No Parent Phone Numbers Found</p>
                     <p style="margin: 0; color: #5f6368; font-size: 14px;">You need to add phone numbers for parents before sending SMS.</p>
-                    <a href="update_parent_phones.php" style="display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; padding: 8px 16px; background: #f57c00; color: white; text-decoration: none; border-radius: 6px; font-size: 14px;">
+                    <a href="update_parent_phones" style="display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; padding: 8px 16px; background: #f57c00; color: white; text-decoration: none; border-radius: 6px; font-size: 14px;">
                         <span class="mi mi-phone" style="font-size: 18px;"></span>
                         Add Parent Phone Numbers
                     </a>
@@ -4145,7 +4502,7 @@ if ($finance_embed) {
                 </div>
             </div>
             <div class="card-body">
-                <form method="POST" action="finance.php?tab=api_config" id="registerChannelForm">
+                <form method="POST" action="finance?tab=api_config" id="registerChannelForm">
                     <input type="hidden" name="action" value="register_payment_channel">
                     <input type="hidden" id="channel_type_input" name="channel_type" required>
                     
@@ -4846,6 +5203,8 @@ if ($finance_embed) {
                             <option value="Grants">Government Grants</option>
                             <option value="Fundraising">Fundraising</option>
                             <option value="Rental">Rental Income</option>
+                            <option value="Library Fines">Library Fines</option>
+                            <option value="Fines">Fines</option>
                             <option value="Other">Other</option>
                         </select>
                     </div>
@@ -5002,6 +5361,328 @@ if ($finance_embed) {
         </div>
     </div>
     
+    <!-- Fines Tab -->
+    <div id="fines-tab" class="tab-content <?php echo $active_tab == 'fines' ? 'active' : ''; ?>">
+        <!-- Header Section -->
+        <div class="fin-section-head">
+            <div class="fin-ico"><span class="mi mi-payments"></span></div>
+            <div>
+                <h2>Fines</h2>
+                <p>Every fine — library, disciplinary, property damage and others — with its payment status. Settling a fine records it as income.</p>
+            </div>
+        </div>
+
+        <!-- Summary cards -->
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px;">
+            <div class="fin-kpi">
+                <p class="fin-kpi-label" style="margin: 0 0 6px 0;">Outstanding (Unpaid)</p>
+                <h2 class="fin-kpi-value" style="margin: 0;">KES <?php echo number_format($fines_unpaid_total, 2); ?></h2>
+                <p class="fin-kpi-sub">New borrowing is blocked until paid</p>
+            </div>
+            <div class="fin-kpi">
+                <p class="fin-kpi-label" style="margin: 0 0 6px 0;">Collected (Paid)</p>
+                <h2 class="fin-kpi-value" style="margin: 0;">KES <?php echo number_format($fines_paid_total, 2); ?></h2>
+                <p class="fin-kpi-sub">Recorded as income</p>
+            </div>
+            <div class="fin-kpi">
+                <p class="fin-kpi-label" style="margin: 0 0 6px 0;">Waived</p>
+                <h2 class="fin-kpi-value" style="margin: 0;">KES <?php echo number_format($fines_waived_total, 2); ?></h2>
+                <p class="fin-kpi-sub">Not collected</p>
+            </div>
+        </div>
+
+        <!-- Record a fine -->
+        <div style="padding: 24px; background: var(--mono-surface, #fff); border: 1px solid var(--mono-border, #e5e7eb); border-radius: 10px; margin-bottom: 20px;">
+            <h4 style="margin: 0 0 16px 0;">Record a fine</h4>
+            <form method="POST" action="">
+                <input type="hidden" name="action" value="add_fine">
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-bottom: 20px;">
+                    <div class="form-group">
+                        <label style="font-weight: 500; margin-bottom: 8px; display: block;">
+                            <span class="mi mi-category" style="font-size: 16px; vertical-align: middle;"></span>
+                            Fine Type *
+                        </label>
+                        <select name="fine_type" class="form-control" required>
+                            <?php foreach (fines_types() as $ft): ?>
+                                <option value="<?php echo htmlspecialchars($ft, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($ft, ENT_QUOTES, 'UTF-8'); ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label style="font-weight: 500; margin-bottom: 8px; display: block;">
+                            <span class="mi mi-payments" style="font-size: 16px; vertical-align: middle;"></span>
+                            Amount (KES) *
+                        </label>
+                        <input type="number" name="amount" class="form-control" step="0.01" min="0.01" required>
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-bottom: 20px;">
+                    <div class="form-group">
+                        <label style="font-weight: 500; margin-bottom: 8px; display: block;">
+                            <span class="mi mi-category" style="font-size: 16px; vertical-align: middle;"></span>
+                            Grade
+                        </label>
+                        <select id="fineGrade" class="form-control" onchange="filterFineStudents()">
+                            <option value="">All grades</option>
+                            <?php foreach ($fine_grades as $g): ?>
+                                <option value="<?php echo htmlspecialchars($g, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($g, ENT_QUOTES, 'UTF-8'); ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label style="font-weight: 500; margin-bottom: 8px; display: block;">
+                            <span class="mi mi-search" style="font-size: 16px; vertical-align: middle;"></span>
+                            Search student
+                        </label>
+                        <input type="text" id="fineSearch" class="form-control" placeholder="Type a name or admission no" oninput="filterFineStudents()">
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-bottom: 20px;">
+                    <div class="form-group">
+                        <label style="font-weight: 500; margin-bottom: 8px; display: block;">
+                            <span class="mi mi-person" style="font-size: 16px; vertical-align: middle;"></span>
+                            Student (active only) *
+                        </label>
+                        <select id="fineStudent" class="form-control" required onchange="syncFineStudent()">
+                            <option value="">Select a student</option>
+                            <?php foreach ($fine_students as $fs): ?>
+                                <?php
+                                    $sname = trim($fs['first_name'] . ' ' . $fs['last_name']);
+                                    $slabel = $sname . ' — ' . $fs['grade_level']
+                                        . ($fs['class_name'] ? ' (' . $fs['class_name'] . ')' : '')
+                                        . ' · ' . $fs['admission_number'];
+                                ?>
+                                <option value="<?php echo (int)$fs['id']; ?>"
+                                        data-name="<?php echo htmlspecialchars($sname, ENT_QUOTES, 'UTF-8'); ?>"
+                                        data-ref="<?php echo htmlspecialchars((string)$fs['admission_number'], ENT_QUOTES, 'UTF-8'); ?>"
+                                        data-grade="<?php echo htmlspecialchars($fs['grade_level'], ENT_QUOTES, 'UTF-8'); ?>">
+                                    <?php echo htmlspecialchars($slabel, ENT_QUOTES, 'UTF-8'); ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                        <input type="hidden" name="person_name" id="finePersonName">
+                        <input type="hidden" name="person_ref" id="finePersonRef">
+                        <input type="hidden" name="student_id" id="fineStudentId">
+                    </div>
+                    <div class="form-group">
+                        <label style="font-weight: 500; margin-bottom: 8px; display: block;">
+                            <span class="mi mi-badge" style="font-size: 16px; vertical-align: middle;"></span>
+                            Selected student
+                        </label>
+                        <div class="form-control" id="fineSelected" style="background: var(--mono-surface-2, #f5f5f5); color: var(--mono-muted, #666);">No student selected</div>
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-bottom: 20px;">
+                    <div class="form-group">
+                        <label style="font-weight: 500; margin-bottom: 8px; display: block;">
+                            <span class="mi mi-event" style="font-size: 16px; vertical-align: middle;"></span>
+                            Fine Date *
+                        </label>
+                        <input type="date" name="fine_date" class="form-control" value="<?php echo date('Y-m-d'); ?>" required>
+                    </div>
+                    <div class="form-group">
+                        <label style="font-weight: 500; margin-bottom: 8px; display: block;">
+                            <span class="mi mi-calendar_today" style="font-size: 16px; vertical-align: middle;"></span>
+                            Pay Before (optional)
+                        </label>
+                        <input type="date" name="due_date" class="form-control">
+                    </div>
+                </div>
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <label style="font-weight: 500; margin-bottom: 8px; display: block;">
+                        <span class="mi mi-description" style="font-size: 16px; vertical-align: middle;"></span>
+                        Reason / Description
+                    </label>
+                    <textarea name="description" class="form-control" rows="2" placeholder="e.g. Damage to laboratory equipment"></textarea>
+                </div>
+                <button type="submit" class="btn" style="background: var(--app-accent, #2e7d32); color: white;">
+                    <span class="mi mi-add"></span>
+                    Record Fine
+                </button>
+            </form>
+        </div>
+
+        <!-- Filters + list -->
+        <div style="padding: 24px; background: var(--mono-surface, #fff); border: 1px solid var(--mono-border, #e5e7eb); border-radius: 10px;">
+            <form method="GET" action="" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 16px;">
+                <input type="hidden" name="tab" value="fines">
+                <?php if ($finance_embed): ?><input type="hidden" name="embed" value="1"><?php endif; ?>
+                <div class="form-group" style="margin: 0;">
+                    <label style="font-size: 12px; font-weight: 500;">Type</label>
+                    <select name="fine_type" class="form-control" style="width: 170px;">
+                        <option value="">All types</option>
+                        <?php foreach (fines_types() as $ft): ?>
+                            <option value="<?php echo htmlspecialchars($ft, ENT_QUOTES, 'UTF-8'); ?>" <?php echo $fines_filter_type === $ft ? 'selected' : ''; ?>><?php echo htmlspecialchars($ft, ENT_QUOTES, 'UTF-8'); ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="form-group" style="margin: 0;">
+                    <label style="font-size: 12px; font-weight: 500;">Status</label>
+                    <select name="fine_status" class="form-control" style="width: 150px;">
+                        <option value="">All statuses</option>
+                        <?php foreach (fines_statuses() as $sv => $sl): ?>
+                            <option value="<?php echo $sv; ?>" <?php echo $fines_filter_status === $sv ? 'selected' : ''; ?>><?php echo $sl; ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="form-group" style="margin: 0;">
+                    <label style="font-size: 12px; font-weight: 500;">Search</label>
+                    <input type="text" name="fine_q" class="form-control" style="width: 220px;" value="<?php echo htmlspecialchars($fines_q, ENT_QUOTES, 'UTF-8'); ?>" placeholder="Name, reference or reason">
+                </div>
+                <button type="submit" class="btn btn-primary">Filter</button>
+                <a href="finance?<?php echo $finance_embed ? 'embed=1&' : ''; ?>tab=fines" class="btn" style="background: var(--mono-surface-2, #eee); color: var(--mono-text, #111);">Reset</a>
+            </form>
+
+            <div style="overflow-x: auto; -webkit-overflow-scrolling: touch;">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Type</th>
+                            <th>Person</th>
+                            <th>Description</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php if (empty($fines_list)): ?>
+                        <tr>
+                            <td colspan="7" style="text-align: center; padding: 40px; color: #9e9e9e;">
+                                <span class="mi mi-payments" style="font-size: 48px; display: block; margin-bottom: 12px; color: #e0e0e0;"></span>
+                                No fines recorded yet.
+                            </td>
+                        </tr>
+                        <?php else: ?>
+                            <?php foreach ($fines_list as $f):
+                                $is_lib = ($f['kind'] === 'library');
+                                $st = $f['status'];
+                                if ($st === 'paid') {
+                                    $badge_bg = '#e8f5e9'; $badge_fg = '#2e7d32'; $badge_txt = 'Paid';
+                                } elseif ($st === 'waived') {
+                                    $badge_bg = '#eceff1'; $badge_fg = '#546e7a'; $badge_txt = 'Waived';
+                                } else {
+                                    $badge_bg = '#fff3e0'; $badge_fg = '#e65100'; $badge_txt = 'Unpaid';
+                                }
+                            ?>
+                            <tr>
+                                <td><?php echo $f['fine_date'] ? date('d/m/Y', strtotime($f['fine_date'])) : '-'; ?></td>
+                                <td><?php echo htmlspecialchars($f['fine_type'], ENT_QUOTES, 'UTF-8'); ?></td>
+                                <td>
+                                    <strong><?php echo htmlspecialchars($f['person_name'], ENT_QUOTES, 'UTF-8'); ?></strong>
+                                    <?php if ($f['person_ref'] !== ''): ?><br><span style="color: #9e9e9e; font-size: 12px;"><?php echo htmlspecialchars($f['person_ref'], ENT_QUOTES, 'UTF-8'); ?></span><?php endif; ?>
+                                </td>
+                                <td><?php echo htmlspecialchars($f['description'], ENT_QUOTES, 'UTF-8'); ?></td>
+                                <td style="font-weight: 600;">KES <?php echo number_format($f['amount'], 2); ?></td>
+                                <td>
+                                    <span style="display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; background: <?php echo $badge_bg; ?>; color: <?php echo $badge_fg; ?>;"><?php echo $badge_txt; ?></span>
+                                    <?php if ($st === 'paid' && $f['income_ref'] !== ''): ?>
+                                        <br><span style="color: #2e7d32; font-size: 12px;"><?php echo htmlspecialchars($f['income_ref'], ENT_QUOTES, 'UTF-8'); ?></span>
+                                    <?php endif; ?>
+                                </td>
+                                <td>
+                                    <div style="display: flex; gap: 4px; flex-wrap: wrap;">
+                                    <a href="fines_receipt.php?kind=<?php echo $is_lib ? 'library' : 'central'; ?>&amp;id=<?php echo (int)$f['id']; ?>" target="_blank" rel="noopener" class="btn" style="background: #111827; color: #fff; padding: 4px 10px; font-size: 11px; text-decoration: none;" title="Print 80mm thermal receipt — choose the paper size on the print screen"><span class="mi mi-print" style="font-size: 14px;"></span> Receipt</a>
+                                    <?php if ($st === 'unpaid'): ?>
+                                        <form method="POST" action="" style="display: inline;">
+                                            <input type="hidden" name="action" value="<?php echo $is_lib ? 'settle_library_fine' : 'settle_fine'; ?>">
+                                            <?php if ($is_lib): ?>
+                                                <input type="hidden" name="loan_id" value="<?php echo (int)$f['id']; ?>">
+                                            <?php else: ?>
+                                                <input type="hidden" name="fine_id" value="<?php echo (int)$f['id']; ?>">
+                                            <?php endif; ?>
+                                            <button type="submit" class="btn" style="background: #2e7d32; color: white; padding: 4px 10px; font-size: 11px;" title="Settle — records the money as income">Settle</button>
+                                        </form>
+                                        <form method="POST" action="" style="display: inline;" onsubmit="return confirm('Waive this fine? No money will be recorded.');">
+                                            <input type="hidden" name="action" value="<?php echo $is_lib ? 'waive_library_fine' : 'waive_fine'; ?>">
+                                            <?php if ($is_lib): ?>
+                                                <input type="hidden" name="loan_id" value="<?php echo (int)$f['id']; ?>">
+                                            <?php else: ?>
+                                                <input type="hidden" name="fine_id" value="<?php echo (int)$f['id']; ?>">
+                                            <?php endif; ?>
+                                            <button type="submit" class="btn" style="background: #eceff1; color: #37474f; padding: 4px 10px; font-size: 11px;" title="Waive">Waive</button>
+                                        </form>
+                                    <?php endif; ?>
+                                    <?php if (!$is_lib): ?>
+                                        <form method="POST" action="" style="display: inline;" onsubmit="return confirm('Remove this fine record?');">
+                                            <input type="hidden" name="action" value="delete_fine">
+                                            <input type="hidden" name="fine_id" value="<?php echo (int)$f['id']; ?>">
+                                            <button type="submit" class="btn" style="background: #f44336; color: white; padding: 4px 10px; font-size: 11px;" title="Remove"><span class="mi mi-delete" style="font-size: 14px;"></span></button>
+                                        </form>
+                                    <?php endif; ?>
+                                    </div>
+                                </td>
+                            </tr>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    (function () {
+        var studentSel = document.getElementById('fineStudent');
+        if (!studentSel) { return; }
+        var allOptions = Array.prototype.slice.call(studentSel.querySelectorAll('option[data-grade]'));
+
+        function current() { return studentSel.value; }
+
+        window.syncFineStudent = function () {
+            var opt = studentSel.options[studentSel.selectedIndex];
+            var nameEl = document.getElementById('finePersonName');
+            var refEl = document.getElementById('finePersonRef');
+            var idEl = document.getElementById('fineStudentId');
+            var box = document.getElementById('fineSelected');
+            if (!opt || !opt.value) {
+                if (nameEl) { nameEl.value = ''; }
+                if (refEl) { refEl.value = ''; }
+                if (idEl) { idEl.value = ''; }
+                if (box) { box.textContent = 'No student selected'; }
+                return;
+            }
+            if (nameEl) { nameEl.value = opt.getAttribute('data-name') || ''; }
+            if (refEl) { refEl.value = opt.getAttribute('data-ref') || ''; }
+            if (idEl) { idEl.value = opt.value; }
+            if (box) {
+                box.textContent = (opt.getAttribute('data-name') || '') + ' · '
+                    + (opt.getAttribute('data-grade') || '') + ' · '
+                    + (opt.getAttribute('data-ref') || '');
+            }
+        };
+
+        window.filterFineStudents = function () {
+            var grade = (document.getElementById('fineGrade') || {}).value || '';
+            var term = ((document.getElementById('fineSearch') || {}).value || '').toLowerCase().trim();
+            allOptions.forEach(function (opt) {
+                var txt = (opt.textContent || '').toLowerCase();
+                var ref = (opt.getAttribute('data-ref') || '').toLowerCase();
+                var ok = (!grade || opt.getAttribute('data-grade') === grade)
+                    && (!term || txt.indexOf(term) !== -1 || ref.indexOf(term) !== -1);
+                opt.hidden = !ok;
+                opt.disabled = !ok;
+            });
+            var sel = studentSel.options[studentSel.selectedIndex];
+            if (sel && sel.hidden) { studentSel.value = ''; }
+            window.syncFineStudent();
+        };
+
+        var form = studentSel.closest('form');
+        if (form) {
+            form.addEventListener('submit', function (e) {
+                window.syncFineStudent();
+                if (!current()) {
+                    e.preventDefault();
+                    alert('Select the student this fine is for.');
+                }
+            });
+        }
+        window.filterFineStudents();
+    })();
+    </script>
+
     <!-- Analysis Tab -->
     <div id="analysis-tab" class="tab-content <?php echo $active_tab == 'analysis' ? 'active' : ''; ?>">
         <!-- Header Section -->
@@ -5549,24 +6230,42 @@ function loadStudentBalance(studentId) {
 function filterStudents() {
     const searchTerm = document.getElementById('searchStudent').value.toLowerCase();
     const statusFilter = document.getElementById('filterStatus').value;
+    const gradeFilter = document.getElementById('filterGrade') ? document.getElementById('filterGrade').value : '';
+    const streamFilter = document.getElementById('filterStream') ? document.getElementById('filterStream').value : '';
     const rows = document.querySelectorAll('#balancesTable tbody tr');
     
     rows.forEach(row => {
-        const name = row.getAttribute('data-name');
-        const adm = row.getAttribute('data-adm');
+        const name = row.getAttribute('data-name') || '';
+        const adm = row.getAttribute('data-adm') || '';
         const status = row.getAttribute('data-status');
+        const grade = row.getAttribute('data-grade') || '';
+        const stream = row.getAttribute('data-stream') || '';
         
         const matchesSearch = name.includes(searchTerm) || adm.includes(searchTerm);
         const matchesStatus = !statusFilter || status === statusFilter;
+        const matchesGrade = !gradeFilter || grade === gradeFilter;
+        const matchesStream = !streamFilter || stream === streamFilter;
         
-        row.style.display = (matchesSearch && matchesStatus) ? '' : 'none';
+        row.style.display = (matchesSearch && matchesStatus && matchesGrade && matchesStream) ? '' : 'none';
     });
+}
+
+function printBalancesList() {
+    const params = new URLSearchParams({
+        grade: document.getElementById('filterGrade') ? (document.getElementById('filterGrade').value || 'all') : 'all',
+        stream: document.getElementById('filterStream') ? (document.getElementById('filterStream').value || 'all') : 'all',
+        status: document.getElementById('filterStatus').value || 'all'
+    });
+    const printWindow = window.open('print_fee_balances.php?' + params.toString(), '_blank', 'width=1000,height=700');
+    if (!printWindow) {
+        alert('Please allow popups to print the balances list');
+    }
 }
 
 function openPaymentModal(studentId, studentName, balance) {
     // You can implement a quick payment modal here
     if (confirm(`Record payment for ${studentName}?\nCurrent Balance: KES ${balance.toFixed(2)}`)) {
-        window.location.href = 'finance.php?tab=payments';
+        window.location.href = 'finance?tab=payments';
     }
 }
 
@@ -5799,9 +6498,12 @@ function editFeeGroup(feeGroupId) {
 }
 
 // Payment Management Functions
+// Default receipt layout (configured in Settings > Payments > Fees & Finance).
+var RECEIPT_DEFAULT_FORMAT = '<?php echo htmlspecialchars(sys_setting_get("receipt_default_format", "80mm"), ENT_QUOTES); ?>';
 function printReceipt(paymentId) {
-    // Open receipt in new window
-    const printWindow = window.open('print_receipt.php?payment_id=' + paymentId, '_blank', 'width=800,height=600');
+    // Open receipt in new window using the configured default format
+    var url = 'print_receipt.php?payment_id=' + encodeURIComponent(paymentId) + '&format=' + encodeURIComponent(RECEIPT_DEFAULT_FORMAT);
+    const printWindow = window.open(url, '_blank', 'width=800,height=600');
     if (!printWindow) {
         alert('Please allow popups to print the receipt');
     }
@@ -6144,7 +6846,7 @@ function initializeCharts() {
         incomeChart = new Chart(incomeCtx, {
             type: 'doughnut',
             data: {
-                labels: ['School Fees', 'Donations', 'Grants', 'Fundraising', 'Rental', 'Other'],
+                labels: ['School Fees', 'Donations', 'Grants', 'Fundraising', 'Rental', 'Library Fines', 'Other'],
                 datasets: [{
                     data: [
                         <?php echo $total_collected + $income_sources['School Fees']; ?>,
@@ -6152,9 +6854,10 @@ function initializeCharts() {
                         <?php echo $income_sources['Grants']; ?>,
                         <?php echo $income_sources['Fundraising']; ?>,
                         <?php echo $income_sources['Rental']; ?>,
+                        <?php echo $income_sources['Library Fines']; ?>,
                         <?php echo $income_sources['Other']; ?>
                     ],
-                    backgroundColor: ['#4caf50', '#2196f3', '#ff9800', '#9c27b0', '#00bcd4', '#607d8b']
+                    backgroundColor: ['#4caf50', '#2196f3', '#ff9800', '#9c27b0', '#00bcd4', '#795548', '#607d8b']
                 }]
             },
             options: {
@@ -6472,6 +7175,7 @@ function filterIncome() {
         'Grants': 0,
         'Fundraising': 0,
         'Rental': 0,
+        'Library Fines': 0,
         'Other': 0
     };
     
@@ -6511,6 +7215,8 @@ function filterIncome() {
             sourceTotals['Donations'],
             sourceTotals['Grants'],
             sourceTotals['Fundraising'],
+            sourceTotals['Rental'],
+            sourceTotals['Library Fines'],
             sourceTotals['Other']
         ];
         incomeChart.update();
@@ -6551,6 +7257,7 @@ function editIncome(incomeId) {
                             <option value="Grants" ${incomeData.source === 'Grants' ? 'selected' : ''}>Government Grants</option>
                             <option value="Fundraising" ${incomeData.source === 'Fundraising' ? 'selected' : ''}>Fundraising</option>
                             <option value="Rental" ${incomeData.source === 'Rental' ? 'selected' : ''}>Rental Income</option>
+                            <option value="Library Fines" ${incomeData.source === 'Library Fines' ? 'selected' : ''}>Library Fines</option>
                             <option value="Other" ${incomeData.source === 'Other' ? 'selected' : ''}>Other</option>
                         </select>
                     </div>

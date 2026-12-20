@@ -43,7 +43,7 @@ try {
     }
     
     echo "<br>✅ Setup complete! You can now use the Calendar & Events page.<br>";
-    echo "<a href='calendar.php' style='display: inline-block; margin-top: 10px; padding: 10px 20px; background: #2e7d32; color: white; text-decoration: none; border-radius: 4px;'>Go to Calendar</a>";
+    echo "<a href='calendar' style='display: inline-block; margin-top: 10px; padding: 10px 20px; background: #2e7d32; color: white; text-decoration: none; border-radius: 4px;'>Go to Calendar</a>";
     
 } catch (PDOException $e) {
     echo "❌ Error: " . $e->getMessage();

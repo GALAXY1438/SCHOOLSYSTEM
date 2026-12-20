@@ -17,7 +17,17 @@ $error = '';
 $db = (new Database())->connect();
 $security = new Security($db);
 
-if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+// App Configuration: block sign-in and apply the app name/theme colour
+$app_cfg = app_config('parent');
+$parent_app_on = !empty($app_cfg['enabled']);
+$app_name = $app_cfg['name'] ?? 'Parent Portal';
+$app_color = $app_cfg['color'] ?? '#f57c00';
+
+if ($_SERVER['REQUEST_METHOD'] == 'POST' && !$parent_app_on) {
+    $error = 'Sign-in is currently disabled for the ' . $app_name . '. Please contact the school administrator.';
+}
+
+if ($_SERVER['REQUEST_METHOD'] == 'POST' && $parent_app_on) {
     $username = Security::sanitizeInput($_POST['username'] ?? '', 'username');
     $password = $_POST['password'] ?? '';
     $csrf_token = $_POST['csrf_token'] ?? '';
@@ -73,7 +83,7 @@ $csrf_token = Security::generateCSRFToken();
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Parent Login - SMS</title>
+    <title><?php echo htmlspecialchars($app_name); ?> - Sign In</title>
 
     <!-- PWA Meta Tags -->
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
@@ -81,7 +91,7 @@ $csrf_token = Security::generateCSRFToken();
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Parent Portal">
+    <meta name="apple-mobile-web-app-title" content="<?php echo htmlspecialchars($app_name); ?>">
 
     <!-- PWA Manifest & Icons -->
     <link rel="manifest" href="manifest-parent.json">
@@ -98,7 +108,7 @@ $csrf_token = Security::generateCSRFToken();
         }
     </script>
 
-    <link href="assets/css/icons.css?v=1" rel="stylesheet">
+    <link href="assets/css/icons.css?v=3" rel="stylesheet">
     <style>
         * {
             margin: 0;
@@ -373,12 +383,30 @@ $csrf_token = Security::generateCSRFToken();
     })();
     </script>
 
-    <link rel="stylesheet" href="assets/css/mono-theme.css?v=7">
-    <script src="assets/js/theme.js?v=1" defer></script>
+    <link rel="stylesheet" href="assets/css/mono-theme.css?v=9">
+    <style>
+        /* App Config → Parent App theme colour, applied to the sign-in button */
+        :root { --app-accent: <?php echo htmlspecialchars($app_color); ?>; }
+        body .login-container .material-btn {
+            background: var(--app-accent) !important;
+            color: #ffffff !important;
+            border-color: var(--app-accent) !important;
+        }
+        body .login-container .material-btn:hover {
+            background: var(--app-accent) !important;
+            color: #ffffff !important;
+            filter: brightness(0.92);
+        }
+        body .login-container .logo-icon { background: var(--app-accent) !important; }
+    </style>
+    <script src="assets/js/theme.js?v=2" defer></script>
     <script>
         (function() {
-            var t = localStorage.getItem('sms_theme') || 'light';
+            var m = localStorage.getItem('sms_theme') || 'system';
+            var t = (m === 'light' || m === 'dark') ? m
+                  : ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light');
             document.documentElement.classList.add('theme-booting');
+            document.documentElement.setAttribute('data-theme-mode', m);
             document.documentElement.setAttribute('data-theme', t);
         })();
     </script>
@@ -390,9 +418,9 @@ $csrf_token = Security::generateCSRFToken();
     <div class="login-container">
         <div class="logo-container">
             <div class="logo-icon">
-                <img src="assets/images/icon-192x192.png" alt="Parent Portal">
+                <img src="assets/images/icon-192x192.png" alt="<?php echo htmlspecialchars($app_name); ?>">
             </div>
-            <h1>Parent Portal</h1>
+            <h1><?php echo htmlspecialchars($app_name); ?></h1>
             <p class="subtitle">Track your child's progress</p>
         </div>
         
@@ -403,6 +431,7 @@ $csrf_token = Security::generateCSRFToken();
         </div>
         <?php endif; ?>
         
+        <?php if ($parent_app_on): ?>
         <form method="POST" action="">
             <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrf_token); ?>">
             
@@ -429,7 +458,7 @@ $csrf_token = Security::generateCSRFToken();
                 </div>
             </div>
             
-            <button type="submit" class="material-btn">
+            <button type="submit" class="material-btn" style="background: <?php echo htmlspecialchars($app_color); ?>;">
                 <span class="mi mi-login"></span>
                 <span>Sign In</span>
             </button>
@@ -438,9 +467,15 @@ $csrf_token = Security::generateCSRFToken();
         <div class="forgot-password">
             <a onclick="alert('Please contact the school administrator for password reset.')">Forgot Password?</a>
         </div>
+        <?php else: ?>
+        <div style="text-align:center; padding: 16px 0 8px; color:#5f6368;">
+            <span class="mi mi-lock" style="font-size:40px; display:block; margin-bottom:12px;"></span>
+            <p style="font-size:14px;">This app has been disabled by the administrator.</p>
+        </div>
+        <?php endif; ?>
         
         <div class="back-link">
-            <a href="index.php">
+            <a href="index">
                 <span class="mi mi-arrow_back"></span>
                 <span>Back to Main Page</span>
             </a>

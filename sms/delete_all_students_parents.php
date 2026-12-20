@@ -64,7 +64,7 @@ try {
     echo "<li>" . count($parent_user_ids) . " parent user accounts</li>";
     echo "</ul>";
     echo "<p>All student and parent data has been removed from the database.</p>";
-    echo "<br><p><a href='students.php' style='padding: 10px 20px; background: #1976d2; color: white; text-decoration: none; border-radius: 4px;'>Go to Students Management</a></p>";
+    echo "<br><p><a href='students' style='padding: 10px 20px; background: #1976d2; color: white; text-decoration: none; border-radius: 4px;'>Go to Students Management</a></p>";
     
 } catch (Exception $e) {
     if ($db->inTransaction()) {

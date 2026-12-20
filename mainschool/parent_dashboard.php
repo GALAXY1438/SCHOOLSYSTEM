@@ -93,7 +93,7 @@ $page_title = "Dashboard";
         }
     </script>
 
-    <link href="assets/css/icons.css?v=1" rel="stylesheet">
+    <link href="assets/css/icons.css?v=3" rel="stylesheet">
     <style>
         * {
             margin: 0;

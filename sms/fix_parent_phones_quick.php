@@ -116,7 +116,7 @@ try {
     echo "</div>";
     
     echo "<div style='margin: 20px 0;'>";
-    echo "<a href='send_results_sms.php' style='display: inline-block; padding: 12px 24px; background: #1976d2; color: white; text-decoration: none; border-radius: 4px; font-weight: 500;'>";
+    echo "<a href='send_results_sms' style='display: inline-block; padding: 12px 24px; background: #1976d2; color: white; text-decoration: none; border-radius: 4px; font-weight: 500;'>";
     echo "Go to Send SMS →";
     echo "</a>";
     echo "</div>";

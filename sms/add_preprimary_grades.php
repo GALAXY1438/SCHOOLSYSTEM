@@ -120,8 +120,8 @@ try {
     echo "<p>Total: <strong>14 grade levels</strong> covering the complete CBC structure from age 4 to 18.</p>";
     echo "</div>";
     
-    echo "<p><a href='classes.php' style='background: #1976d2; color: white; padding: 12px 24px; text-decoration: none; border-radius: 4px; display: inline-block; margin: 10px 5px;'>Go to Classes Management</a>";
-    echo "<a href='setup_cbc_curriculum.php' style='background: #388e3c; color: white; padding: 12px 24px; text-decoration: none; border-radius: 4px; display: inline-block; margin: 10px 5px;'>Setup Complete CBC Subjects</a></p>";
+    echo "<p><a href='classes' style='background: #1976d2; color: white; padding: 12px 24px; text-decoration: none; border-radius: 4px; display: inline-block; margin: 10px 5px;'>Go to Classes Management</a>";
+    echo "<a href='setup_cbc_curriculum' style='background: #388e3c; color: white; padding: 12px 24px; text-decoration: none; border-radius: 4px; display: inline-block; margin: 10px 5px;'>Setup Complete CBC Subjects</a></p>";
     
 } catch (Exception $e) {
     echo "<p style='color: red;'>Error: " . $e->getMessage() . "</p>";

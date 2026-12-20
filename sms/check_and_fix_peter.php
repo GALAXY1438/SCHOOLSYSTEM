@@ -146,12 +146,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['fix_role'])) {
         $stmt = $db->prepare("UPDATE roles SET role_name = ? WHERE id = ?");
         $stmt->execute([$new_role_name, $fix_role_id]);
         
-        echo "<script>alert('Role name updated to: " . htmlspecialchars($new_role_name) . "'); window.location.href='check_and_fix_peter.php';</script>";
+        echo "<script>alert('Role name updated to: " . htmlspecialchars($new_role_name) . "'); window.location.href='check_and_fix_peter';</script>";
     }
 }
 
 echo "<br><br>";
-echo "<a href='permissions.php' style='padding: 10px 20px; background: #1976d2; color: white; text-decoration: none; border-radius: 4px;'>Back to Permissions</a>";
+echo "<a href='permissions' style='padding: 10px 20px; background: #1976d2; color: white; text-decoration: none; border-radius: 4px;'>Back to Permissions</a>";
 echo " ";
-echo "<a href='custom_dashboard.php' style='padding: 10px 20px; background: #4caf50; color: white; text-decoration: none; border-radius: 4px;'>View as Custom User</a>";
+echo "<a href='custom_dashboard' style='padding: 10px 20px; background: #4caf50; color: white; text-decoration: none; border-radius: 4px;'>View as Custom User</a>";
 ?>

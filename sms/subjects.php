@@ -1598,7 +1598,7 @@ textarea.form-control { height: auto; padding: 8px 10px; }
         </div>
         <?php else: ?>
         <div class="table-container">
-            <table class="material-table">
+            <table class="material-table" data-export data-import="subjects" data-export-title="Subjects" data-import-cols="Subject Name, Subject Code, Type, Description, Pass Mark, Total Marks">
                 <thead>
                     <tr>
                         <th style="width: 25%;">Subject Name</th>
@@ -2798,7 +2798,7 @@ function deleteGradeSubjects(gradeId, gradeName) {
     // Create form and submit
     const form = document.createElement('form');
     form.method = 'POST';
-    form.action = 'subjects.php?tab=grade-subjects';
+    form.action = 'subjects?tab=grade-subjects';
     
     const actionInput = document.createElement('input');
     actionInput.type = 'hidden';

@@ -247,11 +247,11 @@ include 'includes/header.php';
     <?php endif; ?>
     
     <div style="margin-top: 32px; padding-top: 24px; border-top: 1px solid #e0e0e0;">
-        <a href="new_exams.php" class="btn" style="background: #5f6368; color: white;">
+        <a href="new_exams" class="btn" style="background: #5f6368; color: white;">
             <span class="mi mi-arrow_back"></span>
             Back to Exams
         </a>
-        <a href="academic_configuration.php" class="btn" style="background: #f57c00; color: white; margin-left: 12px;">
+        <a href="academic_configuration" class="btn" style="background: #f57c00; color: white; margin-left: 12px;">
             <span class="mi mi-settings"></span>
             Subject Settings
         </a>

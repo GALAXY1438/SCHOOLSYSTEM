@@ -207,7 +207,7 @@ try {
     echo "<strong>Database setup completed successfully!</strong><br><br>";
     echo "Your School Management System is now ready to use.<br><br>";
     echo "<strong>Next Steps:</strong><br>";
-    echo "1. <a href='index.php' class='btn'>Go to Main Page</a><br><br>";
+    echo "1. <a href='index' class='btn'>Go to Main Page</a><br><br>";
     echo "2. Login as Super Admin to configure the system<br>";
     echo "3. Add teachers, students, and parents<br>";
     echo "4. Configure classes and subjects<br>";

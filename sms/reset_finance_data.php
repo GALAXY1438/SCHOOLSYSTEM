@@ -15,7 +15,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST' || ($_POST['confirm'] ?? ''
             <p>Type <strong>RESET</strong> to confirm:
             <input type='text' name='confirm' autocomplete='off' required></p>
             <button type='submit' style='padding:10px 20px;background:#d32f2f;color:#fff;border:0;border-radius:4px;'>Delete finance data</button>
-            <a href='finance.php' style='margin-left:12px;'>Cancel</a>
+            <a href='finance' style='margin-left:12px;'>Cancel</a>
         </form>
     </body></html>";
     exit;
@@ -126,7 +126,7 @@ try {
     
     echo "<h3 style='color: #2e7d32; margin-top: 30px;'>✅ Finance data reset successfully!</h3>";
     echo "<p>All fee structures, payments, and discounts have been deleted. You can now start fresh.</p>";
-    echo "<a href='finance.php' class='btn'>Go to Finance Management</a>";
+    echo "<a href='finance' class='btn'>Go to Finance Management</a>";
     
     echo "</div></body></html>";
     
@@ -140,7 +140,7 @@ try {
     echo "<h3>❌ Error resetting finance data</h3>";
     echo "<p>" . htmlspecialchars($e->getMessage()) . "</p>";
     echo "</div>";
-    echo "<a href='finance.php' class='btn'>Back to Finance</a>";
+    echo "<a href='finance' class='btn'>Back to Finance</a>";
     echo "</div></body></html>";
 }
 ?>

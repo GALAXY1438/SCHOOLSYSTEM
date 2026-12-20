@@ -22,7 +22,7 @@ try {
     $db->exec($sql);
     
     echo "✓ Notifications table created successfully!<br>";
-    echo "<br><a href='notifications.php'>Go to Notifications Page</a>";
+    echo "<br><a href='notifications'>Go to Notifications Page</a>";
     
 } catch (PDOException $e) {
     echo "Error: " . $e->getMessage();

@@ -32,7 +32,8 @@ $school = $stmt->fetch(PDO::FETCH_ASSOC);
 $stmt = $db->prepare("
     SELECT 
         e.id, e.exam_name, e.exam_date, t.term_name, t.term_number,
-        ep.position, ep.total_marks, ep.average_percentage, ep.subjects_count
+        ep.position, ep.total_marks, ep.average_percentage, ep.subjects_count,
+        (SELECT COUNT(*) FROM exam_positions_new ep2 WHERE ep2.exam_id = e.id) AS total_ranked
     FROM exams_new e
     JOIN terms t ON e.term_id = t.id
     JOIN academic_years ay ON e.academic_year_id = ay.id
@@ -42,6 +43,36 @@ $stmt = $db->prepare("
 ");
 $stmt->execute([$student['id'], $academic_year]);
 $exams = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+// exam_positions_new may be empty (positions not yet calculated). Fall back to the
+// student's actual results so the trend chart still reflects real performance.
+$stmt = $db->prepare("
+    SELECT exam_id,
+           SUM(marks_obtained) AS obtained,
+           SUM(total_marks) AS possible,
+           COUNT(DISTINCT subject_id) AS subject_count
+    FROM student_exam_results_new
+    WHERE student_id = ?
+    GROUP BY exam_id
+");
+$stmt->execute([$student['id']]);
+$results_by_exam = [];
+foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
+    $results_by_exam[$row['exam_id']] = $row;
+}
+foreach ($exams as &$exam) {
+    $fallback = $results_by_exam[$exam['id']] ?? null;
+    if (($exam['average_percentage'] === null || $exam['average_percentage'] === '') && $fallback && (float)$fallback['possible'] > 0) {
+        $exam['average_percentage'] = round(($fallback['obtained'] / $fallback['possible']) * 100, 2);
+    }
+    if (empty($exam['total_marks']) && $fallback) {
+        $exam['total_marks'] = $fallback['obtained'] . '/' . $fallback['possible'];
+    }
+    if (empty($exam['subjects_count']) && $fallback) {
+        $exam['subjects_count'] = $fallback['subject_count'];
+    }
+}
+unset($exam);
 
 // Group by term
 $terms_data = [];
@@ -154,7 +185,8 @@ foreach ($exams as $exam) {
                 $avg_performance = !empty($exams_with_results) ? array_sum(array_column($exams_with_results, 'average_percentage')) / count($exams_with_results) : 0;
                 $best_performance = !empty($exams_with_results) ? max(array_column($exams_with_results, 'average_percentage')) : 0;
                 $total_exams_taken = count($exams_with_results);
-                $avg_position = !empty($exams_with_results) ? round(array_sum(array_filter(array_column($exams_with_results, 'position'))) / count(array_filter(array_column($exams_with_results, 'position')))) : 0;
+                $positions_only = array_filter(array_column($exams_with_results, 'position'));
+                $avg_position = !empty($positions_only) ? round(array_sum($positions_only) / count($positions_only)) : 0;
                 ?>
                 <div class="performance-card">
                     <div class="performance-value"><?php echo number_format($avg_performance, 1); ?>%</div>
@@ -179,7 +211,7 @@ foreach ($exams as $exam) {
                 <!-- Performance Trend Chart -->
                 <div class="chart-container">
                     <div class="chart-title">Performance Trend</div>
-                    <svg width="100%" height="220" style="overflow: visible;">
+                    <svg width="100%" height="220" viewBox="0 0 420 220" preserveAspectRatio="xMidYMid meet" style="overflow: visible;">
                         <defs>
                             <linearGradient id="gradient" x1="0%" y1="0%" x2="0%" y2="100%">
                                 <stop offset="0%" style="stop-color:#4caf50;stop-opacity:0.3" />
@@ -187,41 +219,49 @@ foreach ($exams as $exam) {
                             </linearGradient>
                         </defs>
                         
+                        <?php
+                        // Plot area: x from 40 -> 400, y from 20 (100%) -> 180 (0%)
+                        $axis_x   = 40;
+                        $axis_right = 400;
+                        $axis_top = 20;
+                        $axis_bottom = 180;
+                        $valid_exams = array_slice(array_values(array_filter($exams, function($e) { return $e['average_percentage'] !== null && $e['average_percentage'] !== ''; })), -6);
+                        ?>
+                        
                         <!-- Grid lines -->
-                        <line x1="40" y1="20" x2="40" y2="180" stroke="#424242" stroke-width="2"/>
-                        <line x1="40" y1="180" x2="100%" y2="180" stroke="#424242" stroke-width="2"/>
+                        <line x1="<?php echo $axis_x; ?>" y1="<?php echo $axis_top; ?>" x2="<?php echo $axis_x; ?>" y2="<?php echo $axis_bottom; ?>" stroke="#424242" stroke-width="2"/>
+                        <line x1="<?php echo $axis_x; ?>" y1="<?php echo $axis_bottom; ?>" x2="<?php echo $axis_right; ?>" y2="<?php echo $axis_bottom; ?>" stroke="#424242" stroke-width="2"/>
                         
                         <?php for ($i = 0; $i <= 4; $i++): 
-                            $y = 20 + ($i * 40);
+                            $y = $axis_top + ($i * 40);
                             $value = 100 - ($i * 25);
                         ?>
-                        <line x1="35" y1="<?php echo $y; ?>" x2="100%" y2="<?php echo $y; ?>" stroke="#ddd" stroke-dasharray="4"/>
+                        <line x1="35" y1="<?php echo $y; ?>" x2="<?php echo $axis_right; ?>" y2="<?php echo $y; ?>" stroke="#ddd" stroke-dasharray="4"/>
                         <text x="25" y="<?php echo $y + 4; ?>" font-size="10" fill="#666" text-anchor="end"><?php echo $value; ?>%</text>
                         <?php endfor; ?>
                         
                         <!-- Plot line -->
                         <?php
-                        $valid_exams = array_values(array_filter($exams, function($e) { return !empty($e['average_percentage']); }));
                         if (!empty($valid_exams)):
                             $points = [];
-                            $area_points = "40,180 ";
-                            $chart_width = 95;
+                            $area_points = $axis_x . "," . $axis_bottom . " ";
+                            $chart_width = $axis_right - $axis_x;
                             $spacing = count($valid_exams) > 1 ? $chart_width / (count($valid_exams) - 1) : 0;
                             
                             foreach ($valid_exams as $index => $exam):
-                                $x = 40 + ($index * $spacing);
-                                $y = 180 - (($exam['average_percentage'] / 100) * 160);
+                                $x = $axis_x + ($index * $spacing);
+                                $y = $axis_bottom - (($exam['average_percentage'] / 100) * ($axis_bottom - $axis_top));
                                 $points[] = "$x,$y";
                                 $area_points .= "$x,$y ";
                             endforeach;
-                            $area_points .= (40 + ((count($valid_exams) - 1) * $spacing)) . ",180";
+                            $area_points .= ($axis_x + ((count($valid_exams) - 1) * $spacing)) . "," . $axis_bottom;
                         ?>
                         <polyline points="<?php echo implode(' ', $points); ?>" class="line-path"/>
                         <polygon points="<?php echo $area_points; ?>" class="line-area"/>
                         
                         <?php foreach ($valid_exams as $index => $exam):
-                            $x = 40 + ($index * $spacing);
-                            $y = 180 - (($exam['average_percentage'] / 100) * 160);
+                            $x = $axis_x + ($index * $spacing);
+                            $y = $axis_bottom - (($exam['average_percentage'] / 100) * ($axis_bottom - $axis_top));
                         ?>
                         <circle cx="<?php echo $x; ?>" cy="<?php echo $y; ?>" r="4" class="data-point"/>
                         <text x="<?php echo $x; ?>" y="<?php echo $y - 10; ?>" font-size="9" fill="#2e7d32" font-weight="600" text-anchor="middle"><?php echo number_format($exam['average_percentage'], 0); ?>%</text>
@@ -229,9 +269,9 @@ foreach ($exams as $exam) {
                         
                         <!-- X-axis labels -->
                         <?php foreach ($valid_exams as $index => $exam):
-                            $x = 40 + ($index * $spacing);
+                            $x = $axis_x + ($index * $spacing);
                         ?>
-                        <text x="<?php echo $x; ?>" y="200" font-size="9" fill="#666" text-anchor="middle"><?php echo substr($exam['exam_name'], 0, 8); ?></text>
+                        <text x="<?php echo $x; ?>" y="<?php echo $axis_bottom + 20; ?>" font-size="9" fill="#666" text-anchor="middle"><?php echo htmlspecialchars(substr($exam['exam_name'], 0, 8)); ?></text>
                         <?php endforeach; ?>
                         <?php endif; ?>
                     </svg>
@@ -242,22 +282,30 @@ foreach ($exams as $exam) {
                     <div class="chart-title">Position Trend</div>
                     <div class="bar-chart">
                         <?php 
-                        $position_exams = array_filter($exams, function($e) { return !empty($e['position']); });
-                        foreach (array_slice($position_exams, 0, 6) as $exam): 
-                            $position_percent = $exam['position'] ? (1 - ($exam['position'] / 100)) * 100 : 0;
+                        $position_exams = array_values(array_filter($exams, function($e) { return !empty($e['position']); }));
+                        $position_exams = array_slice($position_exams, -6);
+                        ?>
+                        <?php if (empty($position_exams)): ?>
+                        <div style="text-align:center; color:#999; padding:30px 10px; font-size:11px;">No class position data available yet.</div>
+                        <?php else: foreach ($position_exams as $exam): 
+                            // Percentile-style bar: 1st place from N students = 100%, last place = the smallest bar.
+                            $total_ranked = (int)($exam['total_ranked'] ?? 0);
+                            $position_percent = ($total_ranked > 0)
+                                ? min(100, (($total_ranked - $exam['position'] + 1) / $total_ranked) * 100)
+                                : 0;
                         ?>
                         <div class="bar-item">
-                            <div class="bar-label"><?php echo substr($exam['exam_name'], 0, 10); ?></div>
+                            <div class="bar-label"><?php echo htmlspecialchars(substr($exam['exam_name'], 0, 10)); ?></div>
                             <div class="bar-track">
-                                <div class="bar-fill" style="width: <?php echo min($position_percent, 100); ?>%;">
+                                <div class="bar-fill" style="width: <?php echo max(2, $position_percent); ?>%;">
                                     <?php if ($position_percent > 20): ?>
-                                    #<?php echo $exam['position']; ?>
+                                    #<?php echo $exam['position']; ?>/<?php echo $total_ranked; ?>
                                     <?php endif; ?>
                                 </div>
                             </div>
-                            <div class="bar-value">#<?php echo $exam['position']; ?></div>
+                            <div class="bar-value">#<?php echo $exam['position']; ?><?php echo $total_ranked ? '/' . $total_ranked : ''; ?></div>
                         </div>
-                        <?php endforeach; ?>
+                        <?php endforeach; endif; ?>
                     </div>
                 </div>
             </div>
@@ -291,7 +339,7 @@ foreach ($exams as $exam) {
                     <div class="bar-item">
                         <div class="bar-label" style="width: 120px;"><?php echo htmlspecialchars($subject['subject_name']); ?></div>
                         <div class="bar-track">
-                            <div class="bar-fill" style="width: <?php echo $subject['avg_percentage']; ?>%;">
+                            <div class="bar-fill" style="width: <?php echo max(2, min(100, (float)$subject['avg_percentage'])); ?>%;">
                                 <?php if ($subject['avg_percentage'] > 15): ?>
                                 <?php echo number_format($subject['avg_percentage'], 1); ?>%
                                 <?php endif; ?>

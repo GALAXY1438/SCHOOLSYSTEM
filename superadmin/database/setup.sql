@@ -24,7 +24,7 @@ CREATE TABLE IF NOT EXISTS registered_schools (
     id INT AUTO_INCREMENT PRIMARY KEY,
     school_name VARCHAR(255) NOT NULL,
     school_code VARCHAR(50) UNIQUE NOT NULL,
-    activation_key VARCHAR(100) UNIQUE NOT NULL,
+    activation_key VARCHAR(512) UNIQUE NOT NULL,
     database_name VARCHAR(100) NOT NULL,
     
     -- Contact Information

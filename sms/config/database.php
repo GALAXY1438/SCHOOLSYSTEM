@@ -27,7 +27,7 @@ if (PHP_SAPI !== 'cli') {
     if (!$installed) {
         $entry = basename($_SERVER['SCRIPT_NAME'] ?? '');
         if ($entry !== 'setup.php' && strpos($entry, 'api_') !== 0) {
-            header('Location: setup.php');
+            header('Location: setup');
             exit;
         }
     }
@@ -687,3 +687,14 @@ class Database
         return $this->conn;
     }
 }
+
+// ---------------------------------------------------------------------------
+// System-wide activity logging.
+//
+// Every page loads this file, so registering the request-level auto logger here
+// guarantees "everything that happens" is recorded — adds, edits and deletes
+// (POST) plus page views (GET) — along with the network context (IP, user agent,
+// method, URI). Events a module logs explicitly are not duplicated.
+require_once __DIR__ . '/../includes/activity_log.php';
+activity_log_autolog_register();
+http://192.168.88.238:8080

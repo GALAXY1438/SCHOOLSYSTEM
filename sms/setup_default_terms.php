@@ -66,7 +66,7 @@ try {
     }
     
     echo "<br><span style='color: green; font-size: 18px; font-weight: bold;'>🎉 Terms Setup Complete!</span><br>";
-    echo "<br><a href='new_exams.php' style='padding: 10px 20px; background: #1976d2; color: white; text-decoration: none; border-radius: 4px;'>Go to Exam Management</a>";
+    echo "<br><a href='new_exams' style='padding: 10px 20px; background: #1976d2; color: white; text-decoration: none; border-radius: 4px;'>Go to Exam Management</a>";
     
 } catch (Exception $e) {
     echo "<span style='color: red;'>❌ Error: " . $e->getMessage() . "</span><br>";

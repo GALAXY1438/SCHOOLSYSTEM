@@ -133,7 +133,7 @@ try {
         $db->query("SELECT 1 FROM student_fee_balances LIMIT 1");
         echo "<li class='status-ok'>✓ Fee balance tables exist</li>";
     } catch (PDOException $e) {
-        echo "<li class='status-error'>✗ Run <a href='setup_fee_balances_table.php'>setup_fee_balances_table.php</a></li>";
+        echo "<li class='status-error'>✗ Run <a href='setup_fee_balances_table'>setup_fee_balances_table.php</a></li>";
     }
     
     try {
@@ -141,7 +141,7 @@ try {
         if ($stmt->rowCount() > 0) {
             echo "<li class='status-ok'>✓ Previous balance column exists</li>";
         } else {
-            echo "<li class='status-warning'>⚠ Run <a href='setup_balance_carryforward.php'>setup_balance_carryforward.php</a></li>";
+            echo "<li class='status-warning'>⚠ Run <a href='setup_balance_carryforward'>setup_balance_carryforward.php</a></li>";
         }
     } catch (PDOException $e) {
         echo "<li class='status-error'>✗ Complete step 1 first</li>";
@@ -153,7 +153,7 @@ try {
         if ($result['count'] > 0) {
             echo "<li class='status-ok'>✓ Fee structures configured</li>";
         } else {
-            echo "<li class='status-warning'>⚠ Add fee structures in <a href='finance.php?tab=components'>Finance → Fee Components</a></li>";
+            echo "<li class='status-warning'>⚠ Add fee structures in <a href='finance?tab=components'>Finance → Fee Components</a></li>";
         }
     } catch (PDOException $e) {
         echo "<li class='status-error'>✗ Error checking fee structures</li>";
@@ -165,9 +165,9 @@ try {
     echo "<div style='margin-top: 30px; padding: 20px; background: #e3f2fd; border-radius: 8px;'>";
     echo "<h3>Quick Links</h3>";
     echo "<p>";
-    echo "<a href='setup_guide.php' style='padding: 10px 20px; background: #1976d2; color: white; text-decoration: none; border-radius: 4px; margin-right: 10px;'>Setup Guide</a>";
-    echo "<a href='finance.php?tab=components' style='padding: 10px 20px; background: #2e7d32; color: white; text-decoration: none; border-radius: 4px; margin-right: 10px;'>Fee Components</a>";
-    echo "<a href='finance.php' style='padding: 10px 20px; background: #f57c00; color: white; text-decoration: none; border-radius: 4px;'>Finance Dashboard</a>";
+    echo "<a href='setup_guide' style='padding: 10px 20px; background: #1976d2; color: white; text-decoration: none; border-radius: 4px; margin-right: 10px;'>Setup Guide</a>";
+    echo "<a href='finance?tab=components' style='padding: 10px 20px; background: #2e7d32; color: white; text-decoration: none; border-radius: 4px; margin-right: 10px;'>Fee Components</a>";
+    echo "<a href='finance' style='padding: 10px 20px; background: #f57c00; color: white; text-decoration: none; border-radius: 4px;'>Finance Dashboard</a>";
     echo "</p>";
     echo "</div>";
     

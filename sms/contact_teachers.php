@@ -310,7 +310,7 @@ include 'includes/parent_material_header.php';
     <?php if (!empty($children)): ?>
     <div class="child-selector">
         <label>Select Child</label>
-        <select onchange="window.location.href='contact_teachers.php?student_id=' + this.value">
+        <select onchange="window.location.href='contact_teachers?student_id=' + this.value">
             <?php foreach ($children as $child): ?>
             <option value="<?php echo $child['id']; ?>" <?php echo $selected_child_id == $child['id'] ? 'selected' : ''; ?>>
                 <?php echo htmlspecialchars($child['first_name'] . ' ' . $child['last_name'] . ' - ' . $child['class_name']); ?>

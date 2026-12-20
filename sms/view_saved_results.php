@@ -46,7 +46,7 @@ include 'includes/header.php';
             <span class="mi mi-assignment" style="font-size: 64px; color: #e0e0e0;"></span>
             <h3>No Results Saved Yet</h3>
             <p>No exam results have been saved in the system.</p>
-            <a href="new_exams.php" class="material-btn" style="background: #1976d2; color: white; text-decoration: none;">
+            <a href="new_exams" class="material-btn" style="background: #1976d2; color: white; text-decoration: none;">
                 <span class="mi mi-edit"></span>
                 Go to Key Results
             </a>
@@ -85,7 +85,7 @@ include 'includes/header.php';
                                 <strong><?php echo $result['marks_obtained']; ?></strong> / <?php echo $result['total_marks']; ?>
                             </td>
                             <td style="padding: 12px; text-align: center;">
-                                <?php echo number_format($result['percentage'], 1); ?>%
+                                <?php echo $result['percentage'] !== null ? number_format((float)$result['percentage'], 1) . '%' : 'ABS'; ?>
                             </td>
                             <td style="padding: 12px; text-align: center;">
                                 <span style="padding: 4px 8px; border-radius: 12px; font-weight: 600; 
@@ -117,7 +117,7 @@ include 'includes/header.php';
         </div>
 
         <div style="margin-top: 20px; text-align: center;">
-            <a href="new_exams.php" class="material-btn" style="background: #1976d2; color: white; text-decoration: none;">
+            <a href="new_exams" class="material-btn" style="background: #1976d2; color: white; text-decoration: none;">
                 <span class="mi mi-arrow_back"></span>
                 Back to Exams
             </a>

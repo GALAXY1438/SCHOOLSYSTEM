@@ -19,7 +19,7 @@ $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
 if (!$user) {
     echo "<h2>User '$search_username' not found</h2>";
-    echo "<br><a href='permissions.php'>Back to Permissions</a>";
+    echo "<br><a href='permissions'>Back to Permissions</a>";
     exit;
 }
 
@@ -105,5 +105,5 @@ foreach ($all_roles as $role) {
 }
 echo "</table>";
 
-echo "<br><br><a href='permissions.php'>Back to Permissions</a>";
+echo "<br><br><a href='permissions'>Back to Permissions</a>";
 ?>

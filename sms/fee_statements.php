@@ -2,6 +2,7 @@
 require_once 'config/database.php';
 require_once 'config/session.php';
 require_once 'includes/functions.php';
+require_once 'includes/fines_core.php';
 
 requireLogin();
 requireRole('parent');
@@ -301,7 +302,7 @@ body {
 </style>
 
 <div class="fees-container">
-    <a href="parent_dashboard.php" class="back-btn">
+    <a href="parent_dashboard" class="back-btn">
         <span class="mi mi-arrow_back"></span>
         Back to Dashboard
     </a>
@@ -349,12 +350,26 @@ body {
             $stmt->execute([$child['id'], $current_year, $current_term]);
             $discount_data = $stmt->fetch(PDO::FETCH_ASSOC);
             $total_discount = $discount_data['total_discount'] ?? 0;
-            
-            // Calculate balance (expected - paid - discount)
-            $balance = $expected_amount - $total_paid - $total_discount;
-            
-            // Get previous balance (if exists)
-            $previous_balance = 0;
+
+            // Unpaid fines (disciplinary, property damage, library, ...) that
+            // belong to this student. They are folded into the balance due.
+            $fine_info  = fines_unpaid_for_student($db, (int)$child['id'], (string)$child['admission_number']);
+            $fine_total = (float)$fine_info['total'];
+            $child_fines = $fine_info['items'];
+
+            // Previous balance carried forward into this term (if any)
+            $stmt = $db->prepare("
+                SELECT COALESCE(previous_balance, 0) AS previous_balance
+                FROM student_fee_balances
+                WHERE student_id = ? AND academic_year = ? AND term = ?
+                LIMIT 1
+            ");
+            $stmt->execute([$child['id'], $current_year, $current_term]);
+            $prev_row = $stmt->fetch(PDO::FETCH_ASSOC);
+            $previous_balance = $prev_row ? (float)$prev_row['previous_balance'] : 0;
+
+            // Calculate balance (expected - paid - discount + unpaid fines + carried forward)
+            $balance = $expected_amount - $total_paid - $total_discount + $fine_total + $previous_balance;
             
             // Get active discounts for display
             $stmt = $db->prepare("
@@ -364,8 +379,6 @@ body {
             ");
             $stmt->execute([$child['id'], $current_year, $current_term]);
             $active_discounts = $stmt->fetchAll(PDO::FETCH_ASSOC);
-            ?>
-            
             // Get payment history
             $stmt = $db->prepare("
                 SELECT * FROM fee_payments
@@ -384,19 +397,19 @@ body {
                         <p><?php echo htmlspecialchars($child['admission_number'] . ' - ' . $child['class_name']); ?></p>
                     </div>
                     <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                        <a href="download_fee_structure.php?student_id=<?php echo $child['id']; ?>&year=<?php echo $current_year; ?>&term=<?php echo $current_term; ?>" 
+                        <a href="download_fee_structure?student_id=<?php echo $child['id']; ?>&year=<?php echo $current_year; ?>&term=<?php echo $current_term; ?>" 
                            class="action-btn" 
                            style="display: flex; align-items: center; gap: 6px; padding: 8px 16px; background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.5); color: white; text-decoration: none; border-radius: 6px; font-size: 13px; font-weight: 500; transition: all 0.3s;">
                             <span class="mi mi-download" style="font-size: 18px;"></span>
                             Fee Structure
                         </a>
-                        <a href="download_receipt.php?student_id=<?php echo $child['id']; ?>&year=<?php echo $current_year; ?>&term=<?php echo $current_term; ?>" 
+                        <a href="download_receipt?student_id=<?php echo $child['id']; ?>&year=<?php echo $current_year; ?>&term=<?php echo $current_term; ?>" 
                            class="action-btn" 
                            style="display: flex; align-items: center; gap: 6px; padding: 8px 16px; background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.5); color: white; text-decoration: none; border-radius: 6px; font-size: 13px; font-weight: 500; transition: all 0.3s;">
                             <span class="mi mi-receipt" style="font-size: 18px;"></span>
                             Receipt
                         </a>
-                        <a href="pay_fees.php?student_id=<?php echo $child['id']; ?>" 
+                        <a href="pay_fees?student_id=<?php echo $child['id']; ?>" 
                            class="action-btn" 
                            style="display: flex; align-items: center; gap: 6px; padding: 8px 16px; background: #4caf50; border: 1px solid #4caf50; color: white; text-decoration: none; border-radius: 6px; font-size: 13px; font-weight: 500; transition: all 0.3s;">
                             <span class="mi mi-payment" style="font-size: 18px;"></span>
@@ -426,9 +439,18 @@ body {
                         <div class="summary-value" style="color: #4caf50;">KES <?php echo number_format($total_discount, 2); ?></div>
                     </div>
                     <?php endif; ?>
+                    <?php if ($fine_total > 0): ?>
+                    <div class="summary-item" style="background: #ffebee; border-left: 4px solid #f44336;">
+                        <div class="summary-label">Unpaid Fines</div>
+                        <div class="summary-value" style="color: #c62828;">KES <?php echo number_format($fine_total, 2); ?></div>
+                    </div>
+                    <?php endif; ?>
                     <div class="summary-item">
                         <div class="summary-label">Total Balance</div>
                         <div class="summary-value balance">KES <?php echo number_format($balance, 2); ?></div>
+                        <?php if ($fine_total > 0): ?>
+                        <div style="font-size: 11px; color: #5f6368; margin-top: 4px;">includes KES <?php echo number_format($fine_total, 2); ?> in fines</div>
+                        <?php endif; ?>
                     </div>
                 </div>
                 
@@ -457,6 +479,42 @@ body {
                         </div>
                     </div>
                     <?php endforeach; ?>
+                </div>
+                <?php endif; ?>
+
+                <?php if (!empty($child_fines)): ?>
+                <div style="padding: 20px 24px; background: #fff5f5; border-bottom: 1px solid #e0e0e0;">
+                    <h4 style="font-size: 14px; font-weight: 500; color: #c62828; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+                        <span class="mi mi-money_off" style="font-size: 18px;"></span>
+                        Outstanding Fines
+                    </h4>
+                    <?php foreach ($child_fines as $fine): ?>
+                    <div style="background: white; padding: 12px; border-radius: 6px; margin-bottom: 8px; border-left: 3px solid #f44336;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+                            <div>
+                                <div style="font-size: 13px; color: #202124; font-weight: 500;">
+                                    <?php echo htmlspecialchars($fine['type']); ?> fine
+                                </div>
+                                <?php if (!empty($fine['description'])): ?>
+                                <div style="font-size: 12px; color: #5f6368; margin-top: 4px;">
+                                    <?php echo htmlspecialchars($fine['description']); ?>
+                                </div>
+                                <?php endif; ?>
+                                <?php if (!empty($fine['date'])): ?>
+                                <div style="font-size: 12px; color: #5f6368; margin-top: 2px;">
+                                    Date: <?php echo date('M j, Y', strtotime($fine['date'])); ?>
+                                </div>
+                                <?php endif; ?>
+                            </div>
+                            <div style="font-size: 14px; font-weight: 500; color: #c62828;">
+                                KES <?php echo number_format($fine['amount'], 2); ?>
+                            </div>
+                        </div>
+                    </div>
+                    <?php endforeach; ?>
+                    <p style="font-size: 12px; color: #5f6368; margin-top: 8px; line-height: 1.5;">
+                        Fines are settled at the school finance office and are already included in the Total Balance above.
+                    </p>
                 </div>
                 <?php endif; ?>
                 
@@ -593,23 +651,23 @@ body {
 <!-- Mobile Bottom Navigation -->
 <div class="mobile-bottom-nav">
     <div class="mobile-nav-items">
-        <a href="parent_dashboard.php" class="mobile-nav-item">
+        <a href="parent_dashboard" class="mobile-nav-item">
             <span class="mi mi-home"></span>
             <span>Home</span>
         </a>
-        <a href="parent_view_results.php?student_id=<?php echo $children[0]['id'] ?? 0; ?>" class="mobile-nav-item">
+        <a href="parent_view_results?student_id=<?php echo $children[0]['id'] ?? 0; ?>" class="mobile-nav-item">
             <span class="mi mi-assessment"></span>
             <span>Results</span>
         </a>
-        <a href="all_attendance.php" class="mobile-nav-item">
+        <a href="all_attendance" class="mobile-nav-item">
             <span class="mi mi-how_to_reg"></span>
             <span>Attendance</span>
         </a>
-        <a href="fee_statements.php" class="mobile-nav-item active">
+        <a href="fee_statements" class="mobile-nav-item active">
             <span class="mi mi-receipt"></span>
             <span>Fees</span>
         </a>
-        <a href="profile.php" class="mobile-nav-item">
+        <a href="profile" class="mobile-nav-item">
             <span class="mi mi-person"></span>
             <span>Profile</span>
         </a>

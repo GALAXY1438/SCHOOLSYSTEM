@@ -32,7 +32,7 @@ try {
     $db->exec($sql);
     echo "<p style='color: green;'>✓ Announcements table created successfully!</p>";
     
-    echo "<br><a href='announcements.php' style='padding: 10px 20px; background: #1976d2; color: white; text-decoration: none; border-radius: 4px;'>Go to Announcements</a>";
+    echo "<br><a href='announcements' style='padding: 10px 20px; background: #1976d2; color: white; text-decoration: none; border-radius: 4px;'>Go to Announcements</a>";
     
 } catch (Exception $e) {
     echo "<p style='color: red;'>Error: " . $e->getMessage() . "</p>";

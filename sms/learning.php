@@ -458,7 +458,7 @@ include 'includes/header.php';
                 <h3>No Assignments</h3>
                 <p>Assignments will appear here once they are posted</p>
                 <?php if ($user_role === 'teacher'): ?>
-                <a href="teacher_homework.php" class="btn btn-primary">
+                <a href="teacher_homework" class="btn btn-primary">
                     <span class="mi mi-add"></span>
                     Create Assignment
                 </a>

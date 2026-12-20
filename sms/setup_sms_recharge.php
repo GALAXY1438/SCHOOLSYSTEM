@@ -43,7 +43,7 @@ try {
     
     echo "<br><h3 style='color: green;'>✓ SMS Recharge system setup complete!</h3>";
     echo "<p>Current SMS Balance: 0 credits</p>";
-    echo "<p><a href='sms.php' style='display: inline-block; padding: 10px 20px; background: #1976d2; color: white; text-decoration: none; border-radius: 4px; margin-top: 10px;'>Go to SMS Communication</a></p>";
+    echo "<p><a href='sms' style='display: inline-block; padding: 10px 20px; background: #1976d2; color: white; text-decoration: none; border-radius: 4px; margin-top: 10px;'>Go to SMS Communication</a></p>";
     
 } catch (Exception $e) {
     echo "<p style='color: red;'>Error: " . $e->getMessage() . "</p>";

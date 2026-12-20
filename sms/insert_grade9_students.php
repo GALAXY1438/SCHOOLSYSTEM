@@ -120,7 +120,7 @@ try {
     echo "<p><strong>Total Students Inserted:</strong> $inserted_count</p>";
     echo "<p><strong>Total Parents Created:</strong> $parent_count</p>";
     echo "<p><strong>Phone Numbers Used:</strong> " . implode(', ', $phone_numbers) . "</p>";
-    echo "<br><p><a href='students.php' style='padding: 10px 20px; background: #1976d2; color: white; text-decoration: none; border-radius: 4px;'>Go to Students Management</a></p>";
+    echo "<br><p><a href='students' style='padding: 10px 20px; background: #1976d2; color: white; text-decoration: none; border-radius: 4px;'>Go to Students Management</a></p>";
     
 } catch (Exception $e) {
     $db->rollBack();

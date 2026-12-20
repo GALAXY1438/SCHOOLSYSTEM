@@ -15,6 +15,6 @@
  */
 
 // Redirect to new exam system
-header('Location: new_exams.php');
+header('Location: new_exams');
 exit;
 ?>

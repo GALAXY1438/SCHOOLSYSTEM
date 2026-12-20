@@ -75,7 +75,7 @@ function requireActiveSchool() {
         <html>
         <head>
             <title>System Deactivated</title>
-            <link href="assets/css/icons.css?v=1" rel="stylesheet">
+            <link href="assets/css/icons.css?v=3" rel="stylesheet">
             <style>
                 body {
                     font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;

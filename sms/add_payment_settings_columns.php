@@ -28,7 +28,7 @@ try {
     }
     
     echo "<br>✅ Payment settings columns added successfully!<br>";
-    echo "<a href='payment_settings.php' style='display: inline-block; margin-top: 10px; padding: 10px 20px; background: #1976d2; color: white; text-decoration: none; border-radius: 4px;'>Go to Payment Settings</a>";
+    echo "<a href='payment_settings' style='display: inline-block; margin-top: 10px; padding: 10px 20px; background: #1976d2; color: white; text-decoration: none; border-radius: 4px;'>Go to Payment Settings</a>";
     
 } catch (PDOException $e) {
     echo "❌ Error: " . $e->getMessage();

@@ -53,7 +53,7 @@ function sms_license_normalize_name($name) {
  *
  * @param string $key        Licence key (dashes/spaces allowed)
  * @param string $schoolName School name the key must be bound to
- * @return array ['valid' => bool, 'message' => string, 'expiry' => ?string, 'school_name' => ?string]
+ * @return array ['valid' => bool, 'message' => string, 'expiry' => ?string, 'school_name' => ?string, 'modules' => array]
  */
 function sms_license_validate($key, $schoolName) {
     $raw = sms_license_b32_decode($key);
@@ -67,6 +67,20 @@ function sms_license_validate($key, $schoolName) {
     $expected = substr(hash_hmac('sha256', $payload, SMS_LICENSE_SECRET, true), 0, 6);
     if (!hash_equals($expected, $sig)) {
         return ['valid' => false, 'message' => 'Invalid license key. Please check for typos.'];
+    }
+
+    // Split off the optional module list (after \x1E) before parsing the core.
+    $modules = [];
+    $recSep = strpos($payload, "\x1E");
+    if ($recSep !== false) {
+        $moduleCsv = substr($payload, $recSep + 1);
+        $payload = substr($payload, 0, $recSep);
+        foreach (explode(',', $moduleCsv) as $m) {
+            $m = strtolower(trim($m));
+            if ($m !== '') {
+                $modules[] = $m;
+            }
+        }
     }
 
     $sep = strrpos($payload, "\x1F");
@@ -91,5 +105,6 @@ function sms_license_validate($key, $schoolName) {
         'message'     => 'License validated successfully.',
         'expiry'      => date('Y-m-d', $expiryTs),
         'school_name' => $boundName,
+        'modules'     => $modules,
     ];
 }

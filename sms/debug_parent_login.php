@@ -148,9 +148,9 @@ if (empty($parents)) {
 
 echo "<hr>";
 echo "<h3>Quick Actions:</h3>";
-echo "<a href='fix_all_parent_passwords.php' style='display: inline-block; padding: 10px 20px; background: #2e7d32; color: white; text-decoration: none; border-radius: 4px; margin-right: 10px;'>Fix All Parent Passwords</a>";
-echo "<a href='manage_credentials.php?tab=parents' style='display: inline-block; padding: 10px 20px; background: #1976d2; color: white; text-decoration: none; border-radius: 4px; margin-right: 10px;'>Manage Credentials</a>";
-echo "<a href='index.php' style='display: inline-block; padding: 10px 20px; background: #f57c00; color: white; text-decoration: none; border-radius: 4px;'>Try Login</a>";
+echo "<a href='fix_all_parent_passwords' style='display: inline-block; padding: 10px 20px; background: #2e7d32; color: white; text-decoration: none; border-radius: 4px; margin-right: 10px;'>Fix All Parent Passwords</a>";
+echo "<a href='manage_credentials?tab=parents' style='display: inline-block; padding: 10px 20px; background: #1976d2; color: white; text-decoration: none; border-radius: 4px; margin-right: 10px;'>Manage Credentials</a>";
+echo "<a href='index' style='display: inline-block; padding: 10px 20px; background: #f57c00; color: white; text-decoration: none; border-radius: 4px;'>Try Login</a>";
 
 ?>
 

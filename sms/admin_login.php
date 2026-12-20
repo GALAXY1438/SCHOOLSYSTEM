@@ -3,6 +3,7 @@ require_once 'config/database.php';
 require_once 'config/session.php';
 require_once 'includes/functions.php';
 require_once 'includes/security.php';
+require_once 'includes/activity_log.php';
 
 // Redirect if already logged in
 if (isLoggedIn()) {
@@ -10,8 +11,13 @@ if (isLoggedIn()) {
 }
 
 $error = '';
+$secure_portal = false;
 $db = (new Database())->connect();
 $security = new Security($db);
+
+// Login protection is configured in Settings → Security → Login Protection.
+ensure_login_protection_columns($db);
+$login_guard = login_protection_config();
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $username = Security::sanitizeInput($_POST['username'] ?? '', 'username');
@@ -21,7 +27,12 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     if (!Security::verifyCSRFToken($csrf_token)) {
         $error = 'Invalid security token. Please refresh the page and try again.';
     } else {
-        $rate_limit = $security->checkRateLimit($username, 5, 300);
+        $rate_limit = $security->checkRateLimit(
+            $username,
+            $login_guard['max_attempts'],
+            $login_guard['window_minutes'] * 60,
+            $login_guard['block_ip'] ? $login_guard['lockout_minutes'] * 60 : 0
+        );
         
         if (!$rate_limit['allowed']) {
             $error = $rate_limit['message'];
@@ -33,63 +44,102 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             if ($stmt->rowCount() > 0) {
                 $user = $stmt->fetch(PDO::FETCH_ASSOC);
                 
-                if (password_verify($password, $user['password'])) {
+                if (password_verify($password, $user['password']) && $user['role'] === 'super_admin') {
+                    // Super administrators have their own dedicated, secure sign-in
+                    // page. This shared staff/portal page must never admit them
+                    // (privacy + security). The link below is only revealed AFTER
+                    // the correct super-admin password is supplied, so the portal
+                    // location is never disclosed to anyone else.
+                    $security->logLoginAttempt($username, false);
+                    activity_log($db, 'auth.login_blocked', "Super administrator \"{$username}\" was directed to the secure portal", [
+                        'category'  => 'auth',
+                        'user_name' => $user['username'],
+                        'user_role' => 'super_admin',
+                    ]);
+                    $error = 'Super Administrator accounts must sign in through the dedicated secure portal.';
+                    $secure_portal = true;
+                } elseif (password_verify($password, $user['password'])) {
                     $security->logLoginAttempt($username, true);
-                    
-                    $_SESSION['user_id'] = $user['id'];
-                    $_SESSION['username'] = $user['username'];
-                    $_SESSION['full_name'] = $user['full_name'];
-                    $_SESSION['email'] = $user['email'];
-                    
+
                     // Check if user has custom roles assigned
                     $role_stmt = $db->prepare("SELECT COUNT(*) as role_count FROM user_roles WHERE user_id = ?");
                     $role_stmt->execute([$user['id']]);
                     $role_count = $role_stmt->fetch(PDO::FETCH_ASSOC)['role_count'];
 
-                    // Super admin always keeps full access; other users with
-                    // custom roles are routed through the permission system
-                    if ($user['role'] === 'super_admin') {
-                        $_SESSION['role'] = 'super_admin';
-                        $_SESSION['portal'] = 'super_admin';
-                        $dashboard = 'super_admin_dashboard.php';
-                    } elseif ($role_count > 0) {
-                        $_SESSION['role'] = 'custom';
-
-                        // Pick the portal from the user's assigned role names.
-                        $rs = $db->prepare("SELECT r.role_name FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = ?");
-                        $rs->execute([$user['id']]);
-                        $role_names = [];
-                        foreach ($rs->fetchAll(PDO::FETCH_ASSOC) as $row) {
-                            $role_names[] = strtolower(trim((string)$row['role_name']));
-                        }
-                        $portal = 'staff';
-                        foreach (['finance', 'hr', 'security'] as $candidate) {
-                            if (in_array($candidate, $role_names, true)) {
-                                $portal = $candidate;
-                                break;
-                            }
-                        }
-                        $_SESSION['portal'] = $portal;
-                        $dashboard = $portal === 'staff' ? 'custom_dashboard.php' : $portal . '_dashboard.php';
+                    // Staff App disabled -> block custom-role (staff) sign-in.
+                    // Super admins are never blocked so settings can be restored.
+                    if ($user['role'] !== 'super_admin' && $role_count > 0 && !app_enabled('staff')) {
+                        $error = 'The Staff Portal is currently disabled. Please contact the administrator.';
                     } else {
-                        $_SESSION['role'] = $user['role'];
-                        $_SESSION['portal'] = $user['role'];
-                        $dashboard = $user['role'] . '_dashboard.php';
+                        $_SESSION['user_id'] = $user['id'];
+                        $_SESSION['username'] = $user['username'];
+                        $_SESSION['full_name'] = $user['full_name'];
+                        $_SESSION['email'] = $user['email'];
+
+                        // Super admin always keeps full access; other users with
+                        // custom roles are routed through the permission system
+                        if ($user['role'] === 'super_admin') {
+                            $_SESSION['role'] = 'super_admin';
+                            $_SESSION['portal'] = 'super_admin';
+                            $dashboard = 'super_admin_dashboard.php';
+                        } elseif ($role_count > 0) {
+                            $_SESSION['role'] = 'custom';
+
+                            // Pick the portal from the user's assigned role names.
+                            $rs = $db->prepare("SELECT r.role_name FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = ?");
+                            $rs->execute([$user['id']]);
+                            $role_names = [];
+                            foreach ($rs->fetchAll(PDO::FETCH_ASSOC) as $row) {
+                                $role_names[] = strtolower(trim((string)$row['role_name']));
+                            }
+                            $portal = 'staff';
+                            foreach (['finance', 'hr', 'security'] as $candidate) {
+                                if (in_array($candidate, $role_names, true)) {
+                                    $portal = $candidate;
+                                    break;
+                                }
+                            }
+                            $_SESSION['portal'] = $portal;
+                            $dashboard = $portal === 'staff' ? 'custom_dashboard.php' : $portal . '_dashboard.php';
+                        } else {
+                            $_SESSION['role'] = $user['role'];
+                            $_SESSION['portal'] = $user['role'];
+                            $dashboard = $user['role'] . '_dashboard.php';
+                        }
+
+                        // Update last login
+                        $update_stmt = $db->prepare("UPDATE users SET last_login = NOW() WHERE id = :id");
+                        $update_stmt->execute([':id' => $user['id']]);
+
+                        activity_log($db, 'auth.login', "Signed in as \"{$user['username']}\" ({$user['full_name']})", [
+                            'category'   => 'auth',
+                            'entity_type' => 'user',
+                            'entity_id'  => $user['id'],
+                            'user_id'    => $user['id'],
+                            'user_name'  => $user['full_name'] ?: $user['username'],
+                            'user_role'  => $_SESSION['role'] ?? null,
+                        ]);
+
+                        session_regenerate_id(true);
+                        redirect($dashboard);
                     }
-                    
-                    // Update last login
-                    $update_stmt = $db->prepare("UPDATE users SET last_login = NOW() WHERE id = :id");
-                    $update_stmt->execute([':id' => $user['id']]);
-                    
-                    session_regenerate_id(true);
-                    redirect($dashboard);
                 } else {
                     $security->logLoginAttempt($username, false);
+                    activity_log($db, 'auth.login_failed', "Failed sign-in for username \"{$username}\"", [
+                        'category'  => 'auth',
+                        'user_name' => $username,
+                        'user_role' => null,
+                    ]);
                     $remaining = $rate_limit['remaining'] - 1;
                     $error = $remaining > 0 ? "Invalid credentials. You have $remaining attempt(s) remaining." : 'Invalid credentials. Account temporarily locked.';
                 }
             } else {
                 $security->logLoginAttempt($username, false);
+                activity_log($db, 'auth.login_failed', "Failed sign-in for unknown username \"{$username}\"", [
+                    'category'  => 'auth',
+                    'user_name' => $username,
+                    'user_role' => null,
+                ]);
                 $remaining = $rate_limit['remaining'] - 1;
                 $error = $remaining > 0 ? "Invalid credentials. You have $remaining attempt(s) remaining." : 'Invalid credentials. Account temporarily locked.';
             }
@@ -104,10 +154,10 @@ $csrf_token = Security::generateCSRFToken();
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Login - School Management System</title>
+    <title>Staff Portal - Sign In</title>
 
     <!-- PWA Meta Tags -->
-    <meta name="description" content="School Management System Admin Portal">
+    <meta name="description" content="School Management System Staff Portal">
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#141414">
     <meta name="mobile-web-app-capable" content="yes">
@@ -130,7 +180,7 @@ $csrf_token = Security::generateCSRFToken();
         }
     </script>
 
-    <link href="assets/css/icons.css?v=1" rel="stylesheet">
+    <link href="assets/css/icons.css?v=3" rel="stylesheet">
     <style>
         * {
             margin: 0;
@@ -540,12 +590,15 @@ $csrf_token = Security::generateCSRFToken();
         }
     </style>
 
-    <link rel="stylesheet" href="assets/css/mono-theme.css?v=7">
-    <script src="assets/js/theme.js?v=1" defer></script>
+    <link rel="stylesheet" href="assets/css/mono-theme.css?v=9">
+    <script src="assets/js/theme.js?v=2" defer></script>
     <script>
         (function() {
-            var t = localStorage.getItem('sms_theme') || 'light';
+            var m = localStorage.getItem('sms_theme') || 'system';
+            var t = (m === 'light' || m === 'dark') ? m
+                  : ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light');
             document.documentElement.classList.add('theme-booting');
+            document.documentElement.setAttribute('data-theme-mode', m);
             document.documentElement.setAttribute('data-theme', t);
         })();
     </script>
@@ -559,14 +612,18 @@ $csrf_token = Security::generateCSRFToken();
             <div class="logo-icon">
                 <img src="assets/images/icon-192x192.png" alt="School Management System">
             </div>
-            <h1>School Admin</h1>
-            <p class="subtitle">School Management System</p>
+            <h1>Staff Portal</h1>
+            <p class="subtitle">Staff &amp; Administration sign-in</p>
         </div>
         
         <?php if ($error): ?>
         <div class="material-alert">
             <span class="mi mi-error"></span>
-            <span><?php echo htmlspecialchars($error); ?></span>
+            <span><?php echo htmlspecialchars($error); ?>
+                <?php if ($secure_portal): ?>
+                    <a href="super_admin_login" style="color:#c62828; font-weight:600; margin-left:6px; text-decoration:underline;">Open secure portal</a>
+                <?php endif; ?>
+            </span>
         </div>
         <?php endif; ?>
         
@@ -607,7 +664,7 @@ $csrf_token = Security::generateCSRFToken();
         </form>
         
         <div class="back-link">
-            <a href="index.php">
+            <a href="index">
                 <span class="mi mi-arrow_back"></span>
                 <span>Back to Main Page</span>
             </a>

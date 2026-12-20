@@ -1,7 +1,7 @@
 {
   "name": "school-management-system-desktop",
   "productName": "School Management System",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "Offline desktop edition of the School Management System. Each school install runs its own local copy with its own empty database and a license key issued from the SuperAdmin dashboard.",
   "main": "main.js",
   "author": "School Management System",

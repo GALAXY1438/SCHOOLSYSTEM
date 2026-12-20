@@ -136,8 +136,8 @@ try {
     echo "\n";
     echo "</pre>";
     
-    echo "<p><a href='setup_balance_carryforward.php' style='padding: 10px 20px; background: #1976d2; color: white; text-decoration: none; border-radius: 4px; display: inline-block; margin-top: 20px;'>Continue to Balance Carry Forward Setup</a></p>";
-    echo "<p><a href='finance.php' style='padding: 10px 20px; background: #2e7d32; color: white; text-decoration: none; border-radius: 4px; display: inline-block; margin-top: 10px;'>Go to Finance Page</a></p>";
+    echo "<p><a href='setup_balance_carryforward' style='padding: 10px 20px; background: #1976d2; color: white; text-decoration: none; border-radius: 4px; display: inline-block; margin-top: 20px;'>Continue to Balance Carry Forward Setup</a></p>";
+    echo "<p><a href='finance' style='padding: 10px 20px; background: #2e7d32; color: white; text-decoration: none; border-radius: 4px; display: inline-block; margin-top: 10px;'>Go to Finance Page</a></p>";
     
 } catch (PDOException $e) {
     echo "<pre>";

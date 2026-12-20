@@ -16,7 +16,7 @@ if (empty($exam_id) || empty($admission_number)) {
 }
 
 // Get student
-$stmt = $db->prepare("SELECT s.*, c.class_name FROM students s LEFT JOIN classes c ON s.class_id = c.id WHERE s.admission_number = ?");
+$stmt = $db->prepare("SELECT s.*, c.class_name, c.stream_name FROM students s LEFT JOIN classes c ON s.class_id = c.id WHERE s.admission_number = ?");
 $stmt->execute([$admission_number]);
 $student = $stmt->fetch(PDO::FETCH_ASSOC);
 
@@ -75,13 +75,13 @@ $total_students = $stmt->fetchColumn() ?: 0;
 // Get stream position (position within the same stream)
 $stream_position = 'N/A';
 $total_in_stream = 0;
-if (!empty($student['stream_name'])) {
+if (!empty($student['class_id'])) {
     $stmt = $db->prepare("
         SELECT COUNT(*) as total
         FROM students s
-        WHERE s.class_id = ? AND s.stream_name = ? AND s.status = 'active'
+        WHERE s.class_id = ? AND s.status = 'active'
     ");
-    $stmt->execute([$student['class_id'], $student['stream_name']]);
+    $stmt->execute([$student['class_id']]);
     $total_in_stream = $stmt->fetchColumn() ?: 0;
     
     if ($total_in_stream > 0) {
@@ -91,14 +91,13 @@ if (!empty($student['stream_name'])) {
             JOIN students s ON ep.student_id = s.id
             WHERE ep.exam_id = ?
             AND s.class_id = ?
-            AND s.stream_name = ?
             AND ep.total_marks > (
                 SELECT total_marks 
                 FROM exam_positions_new 
                 WHERE exam_id = ? AND student_id = ?
             )
         ");
-        $stmt->execute([$exam_id, $student['class_id'], $student['stream_name'], $exam_id, $student['id']]);
+        $stmt->execute([$exam_id, $student['class_id'], $exam_id, $student['id']]);
         $stream_position = $stmt->fetchColumn() ?: 1;
     }
 }

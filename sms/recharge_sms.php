@@ -2,6 +2,7 @@
 require_once 'config/database.php';
 require_once 'config/session.php';
 require_once 'includes/functions.php';
+require_once 'config/school_config.php';
 
 requireLogin();
 requireRole('super_admin');
@@ -11,6 +12,52 @@ $db = (new Database())->connect();
 $message = '';
 $message_type = '';
 $selected_package = null;
+$stk_reference = '';
+
+// Package catalogue (kept in sync with the owner-side API).
+$recharge_packages = [
+    'bronze' => ['amount' => 1000, 'credits' => 1000],
+    'silver' => ['amount' => 2500, 'credits' => 2500],
+    'gold'   => ['amount' => 5000, 'credits' => 5000],
+];
+
+// Paybill fallback details (the owner's collection account).
+$paybill_number  = '247247';
+$paybill_account = '1720186277099';
+
+/**
+ * Ask the OWNER's super admin folder to start the M-Pesa charge.
+ * The school only sends its API key — payment credentials stay with the owner.
+ */
+function sms_recharge_call_api(array $payload) {
+    $url = defined('SMS_RECHARGE_API_URL') ? SMS_RECHARGE_API_URL : '';
+    if ($url === '') {
+        return ['success' => false, 'message' => 'Recharge service is not configured. Please contact the administrator.'];
+    }
+
+    $ch = curl_init($url);
+    curl_setopt_array($ch, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_POST           => true,
+        CURLOPT_POSTFIELDS     => json_encode($payload),
+        CURLOPT_HTTPHEADER     => ['Content-Type: application/json'],
+        CURLOPT_TIMEOUT        => 30,
+    ]);
+    $raw  = curl_exec($ch);
+    $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $err  = curl_error($ch);
+    curl_close($ch);
+
+    if ($err !== '') {
+        return ['success' => false, 'message' => 'Unable to reach the payment service. Please check your connection and try again.'];
+    }
+
+    $json = json_decode((string)$raw, true);
+    if (!is_array($json)) {
+        return ['success' => false, 'message' => 'Unexpected response from the payment service (HTTP ' . $code . ').'];
+    }
+    return $json;
+}
 
 // Handle package selection
 if (isset($_GET['package'])) {
@@ -19,40 +66,46 @@ if (isset($_GET['package'])) {
 
 // Handle payment submission
 if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['payment_method'])) {
-    $package = $_POST['package'];
-    $payment_method = $_POST['payment_method'];
-    $phone_number = isset($_POST['phone_number']) ? sanitize($_POST['phone_number']) : '';
-    
-    $amount = 0;
-    $credits = 0;
-    
-    switch ($package) {
-        case 'bronze':
-            $amount = 1000;
-            $credits = 1000;
-            break;
-        case 'silver':
-            $amount = 2500;
-            $credits = 2500;
-            break;
-        case 'gold':
-            $amount = 5000;
-            $credits = 5000;
-            break;
-    }
-    
-    if ($payment_method == 'mpesa_stk' && empty($phone_number)) {
-        $message = "Please enter your M-Pesa phone number";
+    $package        = strtolower(sanitize($_POST['package'] ?? ''));
+    $payment_method = sanitize($_POST['payment_method'] ?? '');
+    $phone_number   = sanitize($_POST['phone_number'] ?? '');
+
+    $amount = $recharge_packages[$package]['amount'] ?? 0;
+
+    if ($amount === 0) {
+        $message = "Please choose a valid package.";
         $message_type = 'error';
-        $selected_package = $package;
-    } else {
-        // Here you would integrate with payment gateway
-        if ($payment_method == 'mpesa_stk') {
-            $message = "STK Push will be sent to " . htmlspecialchars($phone_number) . " for KES " . number_format($amount) . ". Payment integration coming soon!";
+    } elseif ($payment_method == 'mpesa_stk') {
+        if ($phone_number === '') {
+            $message = "Please enter your M-Pesa phone number";
+            $message_type = 'error';
+            $selected_package = $package;
         } else {
-            $message = "Please pay KES " . number_format($amount) . " to Paybill 247247, Account: 1720186277099. Payment verification coming soon!";
+            $reference = 'SMS-' . time() . '-' . random_int(100, 999);
+
+            $result = sms_recharge_call_api([
+                'api_key'        => SCHOOL_API_KEY,
+                'db_name'        => DB_NAME,
+                'phone_number'   => $phone_number,
+                'package'        => $package,
+                'reference'      => $reference,
+                'customer_name'  => $_SESSION['full_name'] ?? '',
+            ]);
+
+            if (!empty($result['success'])) {
+                $message = $result['message'] ?? "STK push sent. Enter your M-Pesa PIN to complete the payment.";
+                $message_type = 'success';
+                $stk_reference = $result['reference'] ?? $reference;
+            } else {
+                $message = $result['message'] ?? "Payment could not be started. Please try again.";
+                $message_type = 'error';
+                $selected_package = $package;
+            }
         }
+    } else {
+        $message = "Please pay KES " . number_format($amount) . " to Paybill " . $paybill_number . ", Account: " . $paybill_account . ". Your credits will be added by the administrator after confirmation.";
         $message_type = 'info';
+        $selected_package = $package;
     }
 }
 
@@ -62,618 +115,397 @@ include 'includes/header.php';
 
 <style>
 .recharge-page {
-    background: #f5f5f5;
+    background: var(--mono-bg, #f4f4f4);
     min-height: 100vh;
-    padding: 24px;
+    padding: 20px;
 }
 
+/* ---- Headings --------------------------------------------------------- */
 .page-header {
-    background: linear-gradient(135deg, #1976d2 0%, #1565c0 100%);
-    padding: 32px 24px;
-    color: white;
-    border-radius: 8px;
-    margin-bottom: 32px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    background: var(--mono-surface, #fff);
+    border: 1px solid var(--mono-border, #dedede);
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin-bottom: 16px;
 }
-
 .page-title {
-    font-size: 28px;
-    font-weight: 500;
-    margin: 0 0 8px 0;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--mono-text, #0f0f0f);
+    margin: 0 0 2px 0;
 }
-
 .page-subtitle {
-    font-size: 16px;
-    opacity: 0.9;
+    font-size: 13px;
+    color: var(--mono-muted, #7c7c7c);
     margin: 0;
 }
 
+/* ---- Alerts ----------------------------------------------------------- */
+.alert {
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    background: var(--mono-surface, #fff);
+    border: 1px solid var(--mono-border, #dedede);
+    color: var(--mono-text, #0f0f0f);
+    max-width: 1200px;
+    margin-left: auto;
+    margin-right: auto;
+}
+.alert .mi { font-size: 18px; flex: 0 0 auto; }
+.alert-success { border-left: 3px solid var(--mono-border-strong, #111); }
+.alert-error   { border-left: 3px solid var(--mono-border-strong, #111); }
+.alert-info    { border-left: 3px solid var(--mono-border-strong, #111); }
+
+/* ---- Package grid ----------------------------------------------------- */
 .packages-container {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-    gap: 24px;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px;
     max-width: 1200px;
     margin: 0 auto;
 }
 
 .package-card {
-    background: white;
-    border-radius: 12px;
-    padding: 32px 24px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-    transition: all 0.3s;
+    background: var(--mono-surface, #fff);
+    border: 1px solid var(--mono-border, #dedede);
+    border-radius: 10px;
+    padding: 18px;
     position: relative;
-    overflow: hidden;
+    transition: border-color 0.15s ease;
 }
-
-.package-card:hover {
-    transform: translateY(-8px);
-    box-shadow: 0 8px 24px rgba(0,0,0,0.15);
-}
-
-.package-card.bronze {
-    border-top: 4px solid #cd7f32;
-}
-
-.package-card.silver {
-    border-top: 4px solid #c0c0c0;
-}
-
-.package-card.gold {
-    border-top: 4px solid #ffd700;
-}
+.package-card:hover { border-color: var(--mono-border-strong, #111); }
+.package-card.gold { border-color: var(--mono-border-strong, #111); }
 
 .package-badge {
     position: absolute;
-    top: 16px;
-    right: 16px;
-    padding: 6px 16px;
-    border-radius: 20px;
-    font-size: 12px;
+    top: 14px;
+    right: 14px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 10px;
     font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.5px;
-}
-
-.package-card.bronze .package-badge {
-    background: #cd7f3220;
-    color: #cd7f32;
-}
-
-.package-card.silver .package-badge {
-    background: #c0c0c020;
-    color: #808080;
-}
-
-.package-card.gold .package-badge {
-    background: #ffd70020;
-    color: #daa520;
+    letter-spacing: 0.4px;
+    background: var(--mono-surface-2, #f0f0f0);
+    color: var(--mono-muted, #7c7c7c);
+    border: 1px solid var(--mono-border, #dedede);
 }
 
 .package-icon {
-    width: 80px;
-    height: 80px;
-    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
     display: flex;
     align-items: center;
     justify-content: center;
-    margin: 0 auto 20px auto;
-    font-size: 40px;
+    background: var(--mono-surface-2, #f0f0f0);
+    color: var(--mono-text, #0f0f0f);
+    font-size: 22px;
+    margin: 0 0 12px 0;
 }
-
-.package-card.bronze .package-icon {
-    background: linear-gradient(135deg, #cd7f32 0%, #b8732d 100%);
-    color: white;
-}
-
-.package-card.silver .package-icon {
-    background: linear-gradient(135deg, #c0c0c0 0%, #a8a8a8 100%);
-    color: white;
-}
-
 .package-card.gold .package-icon {
-    background: linear-gradient(135deg, #ffd700 0%, #daa520 100%);
-    color: white;
+    background: var(--mono-solid, #111);
+    color: var(--mono-on-solid, #fff);
 }
 
 .package-name {
-    font-size: 24px;
+    font-size: 15px;
     font-weight: 600;
-    text-align: center;
-    margin: 0 0 8px 0;
-    color: #202124;
+    color: var(--mono-text, #0f0f0f);
+    margin: 0 0 4px 0;
 }
-
-.package-price {
-    text-align: center;
-    margin-bottom: 24px;
-}
-
+.package-price { margin-bottom: 14px; }
 .price-amount {
-    font-size: 48px;
+    font-size: 26px;
     font-weight: 700;
-    color: #1976d2;
+    color: var(--mono-text, #0f0f0f);
     line-height: 1;
 }
-
 .price-currency {
-    font-size: 20px;
-    color: #5f6368;
+    font-size: 13px;
+    color: var(--mono-muted, #7c7c7c);
     vertical-align: super;
+    margin-right: 2px;
 }
-
 .price-label {
-    font-size: 14px;
-    color: #5f6368;
-    margin-top: 8px;
+    font-size: 12px;
+    color: var(--mono-muted, #7c7c7c);
+    margin-top: 6px;
 }
 
 .package-credits {
-    text-align: center;
-    padding: 16px;
-    background: #e3f2fd;
+    padding: 12px;
+    background: var(--mono-surface-2, #f0f0f0);
     border-radius: 8px;
-    margin-bottom: 24px;
+    margin-bottom: 16px;
 }
-
 .credits-amount {
-    font-size: 32px;
+    font-size: 22px;
     font-weight: 600;
-    color: #1976d2;
+    color: var(--mono-text, #0f0f0f);
 }
-
 .credits-label {
-    font-size: 14px;
-    color: #5f6368;
-    margin-top: 4px;
+    font-size: 12px;
+    color: var(--mono-muted, #7c7c7c);
+    margin-top: 2px;
 }
 
 .package-features {
     list-style: none;
     padding: 0;
-    margin: 0 0 24px 0;
+    margin: 0 0 18px 0;
 }
-
 .package-features li {
-    padding: 12px 0;
-    border-bottom: 1px solid #f0f0f0;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--mono-border, #dedede);
     display: flex;
     align-items: center;
-    gap: 12px;
-    font-size: 14px;
-    color: #5f6368;
+    gap: 9px;
+    font-size: 13px;
+    color: var(--mono-text-2, #4a4a4a);
 }
-
-.package-features li:last-child {
-    border-bottom: none;
-}
-
+.package-features li:last-child { border-bottom: none; }
 .package-features .mi {
-    color: #4caf50;
-    font-size: 20px;
+    color: var(--mono-muted, #7c7c7c);
+    font-size: 17px;
 }
 
 .select-btn {
     width: 100%;
-    padding: 14px 24px;
-    border: none;
-    border-radius: 8px;
-    font-size: 16px;
+    height: 36px;
+    padding: 0 16px;
+    border: 1px solid var(--mono-border-strong, #111);
+    border-radius: 6px;
+    background: var(--mono-surface, #fff);
+    color: var(--mono-text, #0f0f0f);
+    font-size: 12.5px;
     font-weight: 600;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    transition: all 0.3s;
     text-transform: uppercase;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.4px;
+    transition: background 0.15s ease;
 }
-
-.package-card.bronze .select-btn {
-    background: linear-gradient(135deg, #cd7f32 0%, #b8732d 100%);
-    color: white;
-}
-
-.package-card.silver .select-btn {
-    background: linear-gradient(135deg, #c0c0c0 0%, #a8a8a8 100%);
-    color: white;
-}
-
+.select-btn:hover { background: var(--mono-hover, #ededed); }
 .package-card.gold .select-btn {
-    background: linear-gradient(135deg, #ffd700 0%, #daa520 100%);
-    color: #333;
+    background: var(--mono-solid, #111);
+    color: var(--mono-on-solid, #fff);
 }
+.package-card.gold .select-btn:hover { opacity: 0.9; background: var(--mono-solid, #111); }
 
-.select-btn:hover {
-    transform: scale(1.02);
-    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
-}
-
-.alert {
-    padding: 16px 24px;
-    border-radius: 8px;
-    margin-bottom: 24px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    max-width: 1200px;
-    margin-left: auto;
-    margin-right: auto;
-}
-
-.alert-info {
-    background: #e3f2fd;
-    color: #1976d2;
-    border-left: 4px solid #1976d2;
-}
-
-.alert-success {
-    background: #e8f5e9;
-    color: #2e7d32;
-    border-left: 4px solid #4caf50;
-}
-
+/* ---- Modal ------------------------------------------------------------ */
 .payment-modal {
     display: none;
     position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(0,0,0,0.5);
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
     z-index: 1000;
     align-items: center;
     justify-content: center;
     padding: 20px;
 }
-
-.payment-modal.active {
-    display: flex;
-}
+.payment-modal.active { display: flex; }
 
 .payment-modal-content {
-    background: white;
-    border-radius: 12px;
-    max-width: 500px;
+    background: var(--mono-surface, #fff);
+    border: 1px solid var(--mono-border, #dedede);
+    border-radius: 10px;
+    max-width: 460px;
     width: 100%;
     max-height: 90vh;
     overflow-y: auto;
-    box-shadow: 0 8px 32px rgba(0,0,0,0.2);
 }
-
 .payment-modal-header {
-    padding: 24px;
-    border-bottom: 1px solid #e0e0e0;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--mono-border, #dedede);
     display: flex;
     justify-content: space-between;
     align-items: center;
 }
-
 .payment-modal-title {
-    font-size: 20px;
+    font-size: 15px;
     font-weight: 600;
-    color: #202124;
+    color: var(--mono-text, #0f0f0f);
     margin: 0;
 }
-
 .close-modal {
     background: none;
     border: none;
     cursor: pointer;
-    padding: 8px;
-    border-radius: 50%;
-    transition: all 0.2s;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    color: var(--mono-text, #0f0f0f);
 }
-
-.close-modal:hover {
-    background: #f5f5f5;
-}
-
-.payment-modal-body {
-    padding: 24px;
-}
+.close-modal:hover { background: var(--mono-hover, #ededed); }
+.payment-modal-body { padding: 16px; }
 
 .package-summary {
-    background: #e3f2fd;
-    padding: 16px;
+    background: var(--mono-surface-2, #f0f0f0);
+    padding: 12px 14px;
     border-radius: 8px;
-    margin-bottom: 24px;
+    margin-bottom: 16px;
 }
-
 .summary-row {
     display: flex;
     justify-content: space-between;
-    margin-bottom: 8px;
-    font-size: 14px;
+    margin-bottom: 7px;
+    font-size: 12.5px;
+    color: var(--mono-text-2, #4a4a4a);
 }
-
 .summary-row:last-child {
     margin-bottom: 0;
-    padding-top: 8px;
-    border-top: 1px solid #1976d2;
+    padding-top: 7px;
+    border-top: 1px solid var(--mono-border, #dedede);
     font-weight: 600;
-    font-size: 16px;
+    font-size: 13px;
+    color: var(--mono-text, #0f0f0f);
 }
 
-.payment-methods {
-    margin-bottom: 24px;
+.payment-methods { margin-bottom: 16px; }
+.payment-methods h4 {
+    margin: 0 0 12px 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--mono-text, #0f0f0f);
 }
 
 .payment-method-option {
-    border: 2px solid #e0e0e0;
+    border: 1px solid var(--mono-border, #dedede);
     border-radius: 8px;
-    padding: 16px;
-    margin-bottom: 12px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
     cursor: pointer;
-    transition: all 0.2s;
     display: flex;
     align-items: center;
     gap: 12px;
+    transition: border-color 0.15s ease, background 0.15s ease;
 }
-
-.payment-method-option:hover {
-    border-color: #1976d2;
-    background: #f8f9fa;
-}
-
+.payment-method-option:hover { border-color: var(--mono-border-strong, #111); }
 .payment-method-option.selected {
-    border-color: #1976d2;
-    background: #e3f2fd;
+    border-color: var(--mono-border-strong, #111);
+    background: var(--mono-surface-2, #f0f0f0);
 }
-
-.payment-method-radio {
-    width: 20px;
-    height: 20px;
-    cursor: pointer;
-}
-
-.payment-method-info {
-    flex: 1;
-}
-
+.payment-method-radio { width: 18px; height: 18px; cursor: pointer; accent-color: var(--mono-solid, #111); }
+.payment-method-info { flex: 1; }
 .payment-method-name {
     font-weight: 600;
-    color: #202124;
-    margin-bottom: 4px;
+    color: var(--mono-text, #0f0f0f);
+    margin-bottom: 3px;
+    font-size: 13.5px;
 }
+.payment-method-desc { font-size: 12px; color: var(--mono-muted, #7c7c7c); }
+.payment-method-option .mi { color: var(--mono-muted, #7c7c7c); font-size: 20px; }
 
-.payment-method-desc {
-    font-size: 13px;
-    color: #5f6368;
-}
+.phone-input-group { display: none; margin-top: 12px; }
+.phone-input-group.active { display: block; }
 
-.phone-input-group {
-    display: none;
-    margin-top: 16px;
-}
-
-.phone-input-group.active {
-    display: block;
-}
-
-.form-group {
-    margin-bottom: 16px;
-}
-
+.form-group { margin-bottom: 14px; }
 .form-group label {
     display: block;
     font-weight: 500;
-    color: #202124;
-    margin-bottom: 8px;
-    font-size: 14px;
+    color: var(--mono-text, #0f0f0f);
+    margin-bottom: 6px;
+    font-size: 12.5px;
 }
-
 .form-control {
     width: 100%;
-    padding: 12px;
-    border: 1px solid #dadce0;
-    border-radius: 4px;
-    font-size: 14px;
-    transition: all 0.2s;
+    padding: 9px 12px;
+    border: 1px solid var(--mono-border, #dedede);
+    border-radius: 6px;
+    font-size: 13px;
+    background: var(--mono-surface, #fff);
+    color: var(--mono-text, #0f0f0f);
 }
-
 .form-control:focus {
     outline: none;
-    border-color: #1976d2;
-    box-shadow: 0 0 0 2px rgba(25, 118, 210, 0.2);
+    border-color: var(--mono-border-strong, #111);
+    box-shadow: 0 0 0 2px var(--mono-ring, rgba(0,0,0,0.16));
 }
+.field-hint { color: var(--mono-muted, #7c7c7c); font-size: 11.5px; margin-top: 5px; }
 
 .paybill-info {
     display: none;
-    background: #fff3e0;
-    padding: 16px;
+    background: var(--mono-surface-2, #f0f0f0);
+    padding: 14px;
     border-radius: 8px;
-    border-left: 4px solid #f57c00;
-    margin-top: 16px;
+    margin-top: 12px;
 }
-
-.paybill-info.active {
-    display: block;
+.paybill-info.active { display: block; }
+.paybill-info h5 {
+    margin: 0 0 10px 0;
+    font-size: 13px;
+    color: var(--mono-text, #0f0f0f);
+    font-weight: 600;
 }
-
 .paybill-detail {
     display: flex;
     justify-content: space-between;
-    margin-bottom: 8px;
-    font-size: 14px;
+    margin-bottom: 7px;
+    font-size: 12.5px;
 }
+.paybill-detail:last-child { margin-bottom: 0; }
+.paybill-label { color: var(--mono-muted, #7c7c7c); }
+.paybill-value { font-weight: 600; color: var(--mono-text, #0f0f0f); }
 
-.paybill-detail:last-child {
-    margin-bottom: 0;
-}
-
-.paybill-label {
-    color: #5f6368;
-}
-
-.paybill-value {
-    font-weight: 600;
-    color: #202124;
-}
-
-.payment-actions {
-    display: flex;
-    gap: 12px;
-    margin-top: 24px;
-}
-
+.payment-actions { display: flex; gap: 10px; margin-top: 18px; }
 .btn-cancel {
     flex: 1;
-    padding: 12px 24px;
-    border: 1px solid #dadce0;
-    background: white;
-    color: #5f6368;
-    border-radius: 8px;
-    font-size: 14px;
+    padding: 10px 18px;
+    border: 1px solid var(--mono-border, #dedede);
+    background: var(--mono-surface, #fff);
+    color: var(--mono-text-2, #4a4a4a);
+    border-radius: 6px;
+    font-size: 13px;
     font-weight: 500;
     cursor: pointer;
-    transition: all 0.2s;
 }
-
-.btn-cancel:hover {
-    background: #f8f9fa;
-}
-
+.btn-cancel:hover { background: var(--mono-hover, #ededed); }
 .btn-pay {
     flex: 2;
-    padding: 12px 24px;
+    padding: 10px 18px;
     border: none;
-    background: #1976d2;
-    color: white;
-    border-radius: 8px;
-    font-size: 14px;
+    background: var(--mono-solid, #111);
+    color: var(--mono-on-solid, #fff);
+    border-radius: 6px;
+    font-size: 13px;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.2s;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
 }
-
-.btn-pay:hover {
-    background: #1565c0;
-    box-shadow: 0 4px 12px rgba(25, 118, 210, 0.3);
-}
-
-.btn-pay:disabled {
-    background: #e0e0e0;
-    color: #9e9e9e;
-    cursor: not-allowed;
-}
+.btn-pay:hover { opacity: 0.9; }
+.btn-pay:disabled { opacity: 0.5; cursor: not-allowed; }
 
 @media (max-width: 768px) {
-    .recharge-page {
-        padding: 16px;
-    }
-    
-    .packages-container {
-        grid-template-columns: 1fr;
-    }
-    
-    .payment-modal-content {
-        margin: 20px;
-    }
+    .recharge-page { padding: 14px; }
+    .packages-container { grid-template-columns: 1fr; }
 }
-
-/* Compact monochrome layout */
-.recharge-page { background: var(--mono-bg) !important; padding: 0 !important; }
-.page-header {
-    background: var(--mono-surface) !important;
-    background-image: none !important;
-    color: var(--mono-text) !important;
-    padding: 16px 18px !important;
-    border: 1px solid var(--mono-border) !important;
-    border-radius: 10px !important;
-    box-shadow: none !important;
-    margin-bottom: 14px !important;
-}
-.page-title { font-size: 20px !important; font-weight: 600 !important; color: var(--mono-text) !important; margin: 0 0 2px !important; }
-.page-subtitle { font-size: 12.5px !important; color: var(--mono-muted) !important; opacity: 1 !important; }
-.packages-container { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)) !important; gap: 10px !important; }
-.package-card {
-    background: var(--mono-surface) !important;
-    border: 1px solid var(--mono-border) !important;
-    border-top-width: 1px !important;
-    border-radius: 10px !important;
-    padding: 16px !important;
-    box-shadow: none !important;
-}
-.package-card:hover { transform: none !important; box-shadow: none !important; border-color: var(--mono-border-strong) !important; }
-.package-card.gold { border-color: var(--mono-border-strong) !important; }
-.package-card.bronze { border-style: dashed !important; }
-.package-icon,
-.package-card.bronze .package-icon,
-.package-card.silver .package-icon,
-.package-card.gold .package-icon {
-    width: 40px !important;
-    height: 40px !important;
-    border-radius: 10px !important;
-    background: var(--mono-surface-2) !important;
-    background-image: none !important;
-    color: var(--mono-text) !important;
-    font-size: 22px !important;
-    margin: 0 0 10px !important;
-}
-.package-card.gold .package-icon { background: var(--mono-solid) !important; color: var(--mono-on-solid) !important; }
-.package-badge,
-.package-card.bronze .package-badge,
-.package-card.silver .package-badge,
-.package-card.gold .package-badge {
-    top: 12px !important;
-    right: 12px !important;
-    padding: 2px 8px !important;
-    border-radius: 999px !important;
-    font-size: 9.5px !important;
-    background: var(--mono-surface-2) !important;
-    color: var(--mono-muted) !important;
-    border: 1px solid var(--mono-border) !important;
-}
-.package-name { font-size: 14px !important; font-weight: 600 !important; text-align: left !important; color: var(--mono-text) !important; margin: 0 0 4px !important; }
-.package-price { text-align: left !important; margin-bottom: 12px !important; }
-.price-amount { font-size: 26px !important; font-weight: 600 !important; color: var(--mono-text) !important; }
-.price-currency { font-size: 13px !important; color: var(--mono-muted) !important; }
-.select-btn,
-.package-card.bronze .select-btn,
-.package-card.silver .select-btn,
-.package-card.gold .select-btn {
-    height: 30px !important;
-    background: var(--mono-surface) !important;
-    background-image: none !important;
-    color: var(--mono-text) !important;
-    border: 1px solid var(--mono-border-strong) !important;
-    border-radius: 6px !important;
-    font-size: 12px !important;
-    font-weight: 500 !important;
-    letter-spacing: 0 !important;
-}
-.select-btn:hover { transform: none !important; box-shadow: none !important; background: var(--mono-hover) !important; }
-.package-card.gold .select-btn { background: var(--mono-solid) !important; color: var(--mono-on-solid) !important; }
-.alert { padding: 10px 12px !important; border-radius: 6px !important; font-size: 12.5px !important; margin-bottom: 14px !important; }
-.select-btn { padding: 0 14px !important; }
-.payment-modal { background: rgba(0,0,0,.45) !important; }
-.payment-modal-content {
-    background: var(--mono-surface) !important;
-    border-radius: 10px !important;
-    box-shadow: none !important;
-    border: 1px solid var(--mono-border) !important;
-}
-.payment-modal-header { padding: 12px 14px !important; border-bottom: 1px solid var(--mono-border) !important; }
-.payment-modal-title { font-size: 14px !important; font-weight: 600 !important; color: var(--mono-text) !important; }
-.close-modal { width: 28px !important; height: 28px !important; padding: 0 !important; border-radius: 6px !important; color: var(--mono-text) !important; }
-.close-modal:hover { background: var(--mono-hover) !important; }
-.payment-modal-body { padding: 14px !important; }
-.package-summary { background: var(--mono-surface-2) !important; padding: 12px !important; border-radius: 8px !important; margin-bottom: 14px !important; }
-.summary-row { font-size: 12.5px !important; margin-bottom: 6px !important; }
-.summary-row:last-child { border-top-color: var(--mono-border) !important; font-size: 13px !important; }
 </style>
 
 <div class="recharge-page">
     <?php if ($message): ?>
     <div class="alert alert-<?php echo $message_type; ?>">
-        <span class="mi <?php echo 'mi-' . ($message_type == 'success' ? 'check_circle' : 'info'); ?>"></span>
-        <span><?php echo htmlspecialchars($message); ?></span>
+        <span class="mi <?php echo $message_type == 'success' ? 'mi-check_circle' : ($message_type == 'error' ? 'mi-error' : 'mi-info'); ?>"></span>
+        <span>
+            <?php echo htmlspecialchars($message); ?>
+            <?php if ($stk_reference): ?>
+                <br><small>Reference: <strong><?php echo htmlspecialchars($stk_reference); ?></strong></small>
+            <?php endif; ?>
+        </span>
     </div>
     <?php endif; ?>
 
@@ -686,13 +518,13 @@ include 'includes/header.php';
         <!-- Bronze Package -->
         <div class="package-card bronze">
             <span class="package-badge">Starter</span>
-            
+
             <div class="package-icon">
-                <span class="mi mi-workspace_premium" style="font-size: 40px;"></span>
+                <span class="mi mi-workspace_premium"></span>
             </div>
-            
+
             <h2 class="package-name">Bronze</h2>
-            
+
             <div class="package-price">
                 <div>
                     <span class="price-currency">KES</span>
@@ -700,35 +532,20 @@ include 'includes/header.php';
                 </div>
                 <div class="price-label">One-time payment</div>
             </div>
-            
+
             <div class="package-credits">
                 <div class="credits-amount">1,000</div>
                 <div class="credits-label">SMS Credits</div>
             </div>
-            
+
             <ul class="package-features">
-                <li>
-                    <span class="mi mi-check_circle"></span>
-                    <span>1,000 SMS messages</span>
-                </li>
-                <li>
-                    <span class="mi mi-check_circle"></span>
-                    <span>Bulk messaging support</span>
-                </li>
-                <li>
-                    <span class="mi mi-check_circle"></span>
-                    <span>Basic delivery reports</span>
-                </li>
-                <li>
-                    <span class="mi mi-check_circle"></span>
-                    <span>Email support</span>
-                </li>
-                <li>
-                    <span class="mi mi-check_circle"></span>
-                    <span>Valid for 6 months</span>
-                </li>
+                <li><span class="mi mi-check_circle"></span><span>1,000 SMS messages</span></li>
+                <li><span class="mi mi-check_circle"></span><span>Bulk messaging support</span></li>
+                <li><span class="mi mi-check_circle"></span><span>Basic delivery reports</span></li>
+                <li><span class="mi mi-check_circle"></span><span>Email support</span></li>
+                <li><span class="mi mi-check_circle"></span><span>Valid for 6 months</span></li>
             </ul>
-            
+
             <button type="button" onclick="openPaymentModal('bronze', 1000, 1000)" class="select-btn">
                 <span class="mi mi-shopping_cart"></span>
                 Select Bronze
@@ -738,13 +555,13 @@ include 'includes/header.php';
         <!-- Silver Package -->
         <div class="package-card silver">
             <span class="package-badge">Popular</span>
-            
+
             <div class="package-icon">
-                <span class="mi mi-stars" style="font-size: 40px;"></span>
+                <span class="mi mi-stars"></span>
             </div>
-            
+
             <h2 class="package-name">Silver</h2>
-            
+
             <div class="package-price">
                 <div>
                     <span class="price-currency">KES</span>
@@ -752,39 +569,21 @@ include 'includes/header.php';
                 </div>
                 <div class="price-label">One-time payment</div>
             </div>
-            
+
             <div class="package-credits">
                 <div class="credits-amount">2,500</div>
                 <div class="credits-label">SMS Credits</div>
             </div>
-            
+
             <ul class="package-features">
-                <li>
-                    <span class="mi mi-check_circle"></span>
-                    <span>2,500 SMS messages</span>
-                </li>
-                <li>
-                    <span class="mi mi-check_circle"></span>
-                    <span>Bulk messaging support</span>
-                </li>
-                <li>
-                    <span class="mi mi-check_circle"></span>
-                    <span>Advanced delivery reports</span>
-                </li>
-                <li>
-                    <span class="mi mi-check_circle"></span>
-                    <span>Priority email support</span>
-                </li>
-                <li>
-                    <span class="mi mi-check_circle"></span>
-                    <span>Scheduled messaging</span>
-                </li>
-                <li>
-                    <span class="mi mi-check_circle"></span>
-                    <span>Valid for 12 months</span>
-                </li>
+                <li><span class="mi mi-check_circle"></span><span>2,500 SMS messages</span></li>
+                <li><span class="mi mi-check_circle"></span><span>Bulk messaging support</span></li>
+                <li><span class="mi mi-check_circle"></span><span>Advanced delivery reports</span></li>
+                <li><span class="mi mi-check_circle"></span><span>Priority email support</span></li>
+                <li><span class="mi mi-check_circle"></span><span>Scheduled messaging</span></li>
+                <li><span class="mi mi-check_circle"></span><span>Valid for 12 months</span></li>
             </ul>
-            
+
             <button type="button" onclick="openPaymentModal('silver', 2500, 2500)" class="select-btn">
                 <span class="mi mi-shopping_cart"></span>
                 Select Silver
@@ -794,13 +593,13 @@ include 'includes/header.php';
         <!-- Gold Package -->
         <div class="package-card gold">
             <span class="package-badge">Best Value</span>
-            
+
             <div class="package-icon">
-                <span class="mi mi-emoji_events" style="font-size: 40px;"></span>
+                <span class="mi mi-emoji_events"></span>
             </div>
-            
+
             <h2 class="package-name">Gold</h2>
-            
+
             <div class="package-price">
                 <div>
                     <span class="price-currency">KES</span>
@@ -808,47 +607,23 @@ include 'includes/header.php';
                 </div>
                 <div class="price-label">One-time payment</div>
             </div>
-            
+
             <div class="package-credits">
                 <div class="credits-amount">5,000</div>
                 <div class="credits-label">SMS Credits</div>
             </div>
-            
+
             <ul class="package-features">
-                <li>
-                    <span class="mi mi-check_circle"></span>
-                    <span>5,000 SMS messages</span>
-                </li>
-                <li>
-                    <span class="mi mi-check_circle"></span>
-                    <span>Unlimited bulk messaging</span>
-                </li>
-                <li>
-                    <span class="mi mi-check_circle"></span>
-                    <span>Premium delivery reports</span>
-                </li>
-                <li>
-                    <span class="mi mi-check_circle"></span>
-                    <span>24/7 priority support</span>
-                </li>
-                <li>
-                    <span class="mi mi-check_circle"></span>
-                    <span>Advanced scheduling</span>
-                </li>
-                <li>
-                    <span class="mi mi-check_circle"></span>
-                    <span>API access</span>
-                </li>
-                <li>
-                    <span class="mi mi-check_circle"></span>
-                    <span>Valid for 12 months</span>
-                </li>
-                <li>
-                    <span class="mi mi-check_circle"></span>
-                    <span>Dedicated account manager</span>
-                </li>
+                <li><span class="mi mi-check_circle"></span><span>5,000 SMS messages</span></li>
+                <li><span class="mi mi-check_circle"></span><span>Unlimited bulk messaging</span></li>
+                <li><span class="mi mi-check_circle"></span><span>Premium delivery reports</span></li>
+                <li><span class="mi mi-check_circle"></span><span>24/7 priority support</span></li>
+                <li><span class="mi mi-check_circle"></span><span>Advanced scheduling</span></li>
+                <li><span class="mi mi-check_circle"></span><span>API access</span></li>
+                <li><span class="mi mi-check_circle"></span><span>Valid for 12 months</span></li>
+                <li><span class="mi mi-check_circle"></span><span>Dedicated account manager</span></li>
             </ul>
-            
+
             <button type="button" onclick="openPaymentModal('gold', 5000, 5000)" class="select-btn">
                 <span class="mi mi-shopping_cart"></span>
                 Select Gold
@@ -862,15 +637,15 @@ include 'includes/header.php';
     <div class="payment-modal-content">
         <div class="payment-modal-header">
             <h3 class="payment-modal-title">Complete Payment</h3>
-            <button onclick="closePaymentModal()" class="close-modal">
+            <button type="button" onclick="closePaymentModal()" class="close-modal" aria-label="Close">
                 <span class="mi mi-close"></span>
             </button>
         </div>
-        
+
         <div class="payment-modal-body">
             <form method="POST" id="paymentForm">
                 <input type="hidden" name="package" id="selectedPackage">
-                
+
                 <!-- Package Summary -->
                 <div class="package-summary">
                     <div class="summary-row">
@@ -886,11 +661,11 @@ include 'includes/header.php';
                         <span id="summaryAmount">KES 0</span>
                     </div>
                 </div>
-                
+
                 <!-- Payment Methods -->
                 <div class="payment-methods">
-                    <h4 style="margin: 0 0 16px 0; font-size: 16px; color: #202124;">Select Payment Method</h4>
-                    
+                    <h4>Select Payment Method</h4>
+
                     <!-- M-Pesa STK Push -->
                     <label class="payment-method-option" onclick="selectPaymentMethod('mpesa_stk')">
                         <input type="radio" name="payment_method" value="mpesa_stk" class="payment-method-radio" required>
@@ -898,17 +673,17 @@ include 'includes/header.php';
                             <div class="payment-method-name">M-Pesa STK Push</div>
                             <div class="payment-method-desc">Pay instantly via M-Pesa on your phone</div>
                         </div>
-                        <span class="mi mi-phone_android" style="color: #4caf50;"></span>
+                        <span class="mi mi-phone_android"></span>
                     </label>
-                    
+
                     <div id="phoneInputGroup" class="phone-input-group">
                         <div class="form-group">
                             <label for="phone_number">M-Pesa Phone Number *</label>
-                            <input type="tel" name="phone_number" id="phone_number" class="form-control" placeholder="e.g., 0712345678" pattern="[0-9]{10}">
-                            <small style="color: #5f6368; font-size: 12px;">Enter your M-Pesa registered number</small>
+                            <input type="tel" name="phone_number" id="phone_number" class="form-control" placeholder="e.g., 0712345678">
+                            <div class="field-hint">Enter your M-Pesa registered number</div>
                         </div>
                     </div>
-                    
+
                     <!-- Paybill -->
                     <label class="payment-method-option" onclick="selectPaymentMethod('paybill')">
                         <input type="radio" name="payment_method" value="paybill" class="payment-method-radio" required>
@@ -916,11 +691,11 @@ include 'includes/header.php';
                             <div class="payment-method-name">M-Pesa Paybill</div>
                             <div class="payment-method-desc">Pay manually via M-Pesa Paybill</div>
                         </div>
-                        <span class="mi mi-account_balance" style="color: #2196f3;"></span>
+                        <span class="mi mi-account_balance"></span>
                     </label>
-                    
+
                     <div id="paybillInfo" class="paybill-info">
-                        <h5 style="margin: 0 0 12px 0; font-size: 14px; color: #e65100; font-weight: 600;">Payment Instructions:</h5>
+                        <h5>Payment Instructions</h5>
                         <div class="paybill-detail">
                             <span class="paybill-label">1. Go to M-Pesa Menu</span>
                         </div>
@@ -932,22 +707,22 @@ include 'includes/header.php';
                         </div>
                         <div class="paybill-detail">
                             <span class="paybill-label">Business Number:</span>
-                            <span class="paybill-value">247247</span>
+                            <span class="paybill-value"><?php echo htmlspecialchars($paybill_number); ?></span>
                         </div>
                         <div class="paybill-detail">
                             <span class="paybill-label">Account Number:</span>
-                            <span class="paybill-value">1720186277099</span>
+                            <span class="paybill-value"><?php echo htmlspecialchars($paybill_account); ?></span>
                         </div>
                         <div class="paybill-detail">
                             <span class="paybill-label">Amount:</span>
                             <span class="paybill-value" id="paybillAmount">KES 0</span>
                         </div>
-                        <p style="margin: 12px 0 0 0; font-size: 12px; color: #e65100;">
-                            <strong>Note:</strong> After payment, click "I Have Paid" below. Your credits will be added after verification.
+                        <p class="field-hint" style="margin-top: 10px;">
+                            After payment, the administrator will verify and add your credits.
                         </p>
                     </div>
                 </div>
-                
+
                 <!-- Actions -->
                 <div class="payment-actions">
                     <button type="button" onclick="closePaymentModal()" class="btn-cancel">Cancel</button>
@@ -965,18 +740,14 @@ include 'includes/header.php';
 let selectedPackageData = {};
 
 function openPaymentModal(packageName, amount, credits) {
-    selectedPackageData = {
-        name: packageName,
-        amount: amount,
-        credits: credits
-    };
-    
+    selectedPackageData = { name: packageName, amount: amount, credits: credits };
+
     document.getElementById('selectedPackage').value = packageName;
     document.getElementById('summaryPackage').textContent = packageName.charAt(0).toUpperCase() + packageName.slice(1);
     document.getElementById('summaryCredits').textContent = credits.toLocaleString() + ' SMS';
     document.getElementById('summaryAmount').textContent = 'KES ' + amount.toLocaleString();
     document.getElementById('paybillAmount').textContent = 'KES ' + amount.toLocaleString();
-    
+
     document.getElementById('paymentModal').classList.add('active');
 }
 
@@ -985,23 +756,22 @@ function closePaymentModal() {
     document.getElementById('paymentForm').reset();
     document.getElementById('phoneInputGroup').classList.remove('active');
     document.getElementById('paybillInfo').classList.remove('active');
-    
-    // Remove selected class from all options
-    document.querySelectorAll('.payment-method-option').forEach(option => {
+    document.getElementById('payButtonText').textContent = 'Proceed to Pay';
+
+    document.querySelectorAll('.payment-method-option').forEach(function (option) {
         option.classList.remove('selected');
     });
 }
 
 function selectPaymentMethod(method) {
-    // Remove selected class from all options
-    document.querySelectorAll('.payment-method-option').forEach(option => {
+    document.querySelectorAll('.payment-method-option').forEach(function (option) {
         option.classList.remove('selected');
     });
-    
-    // Add selected class to clicked option
-    event.currentTarget.classList.add('selected');
-    
-    // Show/hide relevant sections
+
+    if (window.event && window.event.currentTarget) {
+        window.event.currentTarget.classList.add('selected');
+    }
+
     if (method === 'mpesa_stk') {
         document.getElementById('phoneInputGroup').classList.add('active');
         document.getElementById('paybillInfo').classList.remove('active');
@@ -1015,8 +785,7 @@ function selectPaymentMethod(method) {
     }
 }
 
-// Close modal when clicking outside
-document.getElementById('paymentModal').addEventListener('click', function(e) {
+document.getElementById('paymentModal').addEventListener('click', function (e) {
     if (e.target === this) {
         closePaymentModal();
     }

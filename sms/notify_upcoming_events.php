@@ -65,7 +65,7 @@ try {
     }
     
     echo "✓ Successfully created {$notification_count} notification(s) for upcoming events.<br>";
-    echo "<br><a href='notifications.php'>View Notifications</a>";
+    echo "<br><a href='notifications'>View Notifications</a>";
     
 } catch (Exception $e) {
     echo "Error: " . $e->getMessage();

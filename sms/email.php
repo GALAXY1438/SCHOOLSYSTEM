@@ -177,7 +177,7 @@ body .mbtn.ghost { border-color: var(--mono-border) !important; }
         <p>Send email to parents and teachers</p>
     </div>
     <?php if (!$smtp_configured): ?>
-        <a href="settings.php?tab=email" class="badge off" style="text-decoration:none;">
+        <a href="settings?tab=email" class="badge off" style="text-decoration:none;">
             SMTP not configured · Open Settings
         </a>
     <?php endif; ?>

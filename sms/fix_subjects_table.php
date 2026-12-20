@@ -71,8 +71,8 @@ try {
     echo "<p>The subjects table now has the required columns for CBC curriculum setup.</p>";
     echo "</div>";
     
-    echo "<p><a href='setup_cbc_curriculum.php' style='background: #1976d2; color: white; padding: 12px 24px; text-decoration: none; border-radius: 4px; display: inline-block; margin: 10px 5px;'>Setup CBC Curriculum</a>";
-    echo "<a href='subjects.php' style='background: #388e3c; color: white; padding: 12px 24px; text-decoration: none; border-radius: 4px; display: inline-block; margin: 10px 5px;'>Go to Subjects Management</a></p>";
+    echo "<p><a href='setup_cbc_curriculum' style='background: #1976d2; color: white; padding: 12px 24px; text-decoration: none; border-radius: 4px; display: inline-block; margin: 10px 5px;'>Setup CBC Curriculum</a>";
+    echo "<a href='subjects' style='background: #388e3c; color: white; padding: 12px 24px; text-decoration: none; border-radius: 4px; display: inline-block; margin: 10px 5px;'>Go to Subjects Management</a></p>";
     
 } catch (Exception $e) {
     echo "<div style='background: #ffebee; padding: 20px; border-radius: 8px; margin: 20px 0;'>";

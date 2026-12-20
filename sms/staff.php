@@ -2,14 +2,27 @@
 require_once 'config/database.php';
 require_once 'config/session.php';
 require_once 'includes/functions.php';
+require_once 'includes/staff_core.php';
+require_once 'includes/departments_core.php';
 
 requireLogin();
 requireRole('super_admin');
 
 $db = (new Database())->connect();
+staff_bootstrap($db);
+departments_ensure($db);
+ensure_users_role_length($db);
 
 $message = '';
 $message_type = '';
+
+/** Pull the extended profile fields out of a POST array. */
+if (!function_exists('staff_collect_profile')) {
+    function staff_collect_profile(array $post): array
+    {
+        return staff_profile_from_input($post);
+    }
+}
 
 // Handle form submissions
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
@@ -27,6 +40,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 $salary = sanitize($_POST['salary']);
                 $national_id = sanitize($_POST['national_id']);
                 $address = sanitize($_POST['address']);
+                $profile = staff_collect_profile($_POST);
                 
                 // Validation
                 if (empty($full_name) || empty($email) || empty($role) || empty($staff_id)) {
@@ -68,9 +82,24 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                     $user_id = $db->lastInsertId();
                     
                     // Insert staff
-                    $stmt = $db->prepare("INSERT INTO staff (user_id, staff_id, department, position, joining_date, salary, national_id, address) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
-                    $stmt->execute([$user_id, $staff_id, $department, $position, $joining_date, $salary, $national_id, $address]);
-                    
+                    $stmt = $db->prepare("INSERT INTO staff (user_id, staff_id, department, \"position\", joining_date, salary, national_id, address, emergency_contact) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)");
+                    $stmt->execute([
+                        $user_id, $staff_id, $department, $position,
+                        ($joining_date !== '' ? $joining_date : null),
+                        ($salary !== '' ? $salary : null),
+                        $national_id, $address,
+                        (($profile['kin_phone'] ?? '') !== '' ? $profile['kin_phone'] : null),
+                    ]);
+
+                    // Extended profile + optional photo
+                    staff_profile_save($db, (int)$user_id, $profile);
+                    if (!empty($_FILES['photo']['name'])) {
+                        $path = staff_upload_photo($_FILES['photo'], (int)$user_id);
+                        if ($path) {
+                            $db->prepare("UPDATE users SET profile_image = ? WHERE id = ?")->execute([$path, $user_id]);
+                        }
+                    }
+
                     $db->commit();
                     
                     $message = "Staff member '$full_name' added successfully! Username: $username, Password: staff123";
@@ -111,13 +140,30 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                     $stmt->execute([$full_name, $email, $phone, $user_id]);
                     
                     if ($staff_type === 'staff') {
-                        $stmt = $db->prepare("UPDATE staff SET department = ?, \"position\" = ? WHERE id = ?");
-                        $stmt->execute([$department, $position, $staff_db_id]);
+                        $stmt = $db->prepare("UPDATE staff SET department = ?, \"position\" = ?, joining_date = ?, salary = ?, national_id = ?, address = ?, emergency_contact = ? WHERE id = ?");
+                        $stmt->execute([
+                            $department, $position,
+                            (($_POST['joining_date'] ?? '') !== '' ? sanitize($_POST['joining_date']) : null),
+                            (($_POST['salary'] ?? '') !== '' ? sanitize($_POST['salary']) : null),
+                            sanitize($_POST['national_id'] ?? ''),
+                            sanitize($_POST['address'] ?? ''),
+                            (($_POST['kin_phone'] ?? '') !== '' ? sanitize($_POST['kin_phone']) : null),
+                            $staff_db_id,
+                        ]);
                     } else {
                         $stmt = $db->prepare("UPDATE teachers SET phone = ?, subject_specialization = ?, qualification = ? WHERE id = ?");
                         $stmt->execute([$phone, $department, $position, $staff_db_id]);
                     }
-                    
+
+                    // Extended profile + optional photo
+                    staff_profile_save($db, (int)$user_id, staff_collect_profile($_POST));
+                    if (!empty($_FILES['photo']['name'])) {
+                        $path = staff_upload_photo($_FILES['photo'], (int)$user_id);
+                        if ($path) {
+                            $db->prepare("UPDATE users SET profile_image = ? WHERE id = ?")->execute([$path, $user_id]);
+                        }
+                    }
+
                     $db->commit();
                     
                     $message = "Staff member updated successfully!";
@@ -227,6 +273,7 @@ $teachers_list = $db->query("
         u.role,
         u.status,
         u.last_login,
+        u.profile_image,
         'teacher' as staff_type
     FROM teachers t
     JOIN users u ON t.user_id = u.id
@@ -241,7 +288,7 @@ try {
             s.user_id,
             s.staff_id,
             s.department,
-            s.position,
+            s.\"position\" as position,
             u.username,
             u.email,
             u.full_name,
@@ -249,6 +296,7 @@ try {
             u.role,
             u.status,
             u.last_login,
+            u.profile_image,
             'staff' as staff_type
         FROM staff s
         JOIN users u ON s.user_id = u.id
@@ -261,11 +309,34 @@ try {
 // Merge both lists
 $staff_list = array_merge($teachers_list, $other_staff);
 
+// Attach the extended profile (keyed by user_id) so the UI and ID card can use it.
+$profiles = staff_profile_all($db);
+foreach ($staff_list as &$row) {
+    $p = $profiles[(int)$row['user_id']] ?? [];
+    $row['profile'] = $p;
+    $row['joining_date']   = $p['joining_date'] ?? '';
+    $row['basic_salary']   = $p['basic_salary'] ?? '';
+    $row['national_id']    = $p['national_id'] ?? '';
+    $row['address']        = $p['address'] ?? '';
+    $row['profile_image']  = $row['profile_image'] ?? '';
+}
+unset($row);
+
 // Get statistics
 $total_staff = count($staff_list);
 $active_staff = count(array_filter($staff_list, fn($s) => $s['status'] === 'active'));
 $subjects = array_unique(array_filter(array_column($staff_list, 'department')));
 $total_subjects = count($subjects);
+
+// Department dropdown options: the HR-managed master list plus any department
+// already assigned to a staff member (so existing values always stay selectable).
+$staff_departments = departments_names($db);
+foreach ($subjects as $sd) {
+    if (!in_array($sd, $staff_departments, true)) {
+        $staff_departments[] = $sd;
+    }
+}
+sort($staff_departments);
 
 $page_title = "Staff Management";
 include 'includes/header.php';
@@ -562,6 +633,21 @@ body .modal-content { background: var(--mono-surface) !important; border: 1px so
 .form-group textarea { height: auto; min-height: 58px; padding: 8px 10px; resize: vertical; }
 .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: var(--mono-border-strong); box-shadow: 0 0 0 2px var(--mono-ring); }
 .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+.form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0 12px; }
+
+.form-section-title { font-size: 10.5px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: var(--mono-text-2); margin: 16px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--mono-border); }
+.form-section-title:first-child { margin-top: 0; }
+
+.st-photo-upload { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.st-photo-preview { width: 62px; height: 62px; border-radius: 8px; object-fit: cover; border: 1px solid var(--mono-border); background: var(--mono-surface-2); display: flex; align-items: center; justify-content: center; color: var(--mono-muted); font-size: 22px; flex: 0 0 auto; overflow: hidden; }
+.st-photo-preview img { width: 100%; height: 100%; object-fit: cover; }
+
+.st-avatar { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; border: 1px solid var(--mono-border); background: var(--mono-surface-2); display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; color: var(--mono-text-2); overflow: hidden; flex: 0 0 auto; }
+.st-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.st-name-cell { display: flex; align-items: center; gap: 10px; }
+
+.st-detail-group-title { font-size: 10.5px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: var(--mono-text-2); margin: 14px 0 6px; }
+.st-detail-group-title:first-child { margin-top: 0; }
 
 .alert { padding: 10px 12px; border-radius: 8px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; font-size: 12.5px; background: var(--mono-surface-2) !important; color: var(--mono-text) !important; border: 1px solid var(--mono-border) !important; border-left: 3px solid var(--mono-border-strong) !important; }
 .alert .mi { font-size: 16px; }
@@ -572,7 +658,7 @@ body .modal-content { background: var(--mono-surface) !important; border: 1px so
 .st-detail .row span:first-child { color: var(--mono-muted); font-size: 10.5px; font-weight: 600; letter-spacing: .4px; text-transform: uppercase; padding-top: 1px; }
 
 @media (max-width: 620px) {
-    .form-row { grid-template-columns: 1fr; }
+    .form-row, .form-row-3 { grid-template-columns: 1fr; }
     .search-box { width: 100%; }
 }
 </style>
@@ -608,7 +694,7 @@ body .modal-content { background: var(--mono-surface) !important; border: 1px so
         </div>
     </div>
     <div class="table-container">
-        <table class="staff-table" id="staffTable">
+        <table class="staff-table" id="staffTable" data-export data-import="staff" data-export-title="Staff" data-import-cols="Staff ID, Full Name, Email, Phone, Department, Position, Joining Date, Salary, National ID, Address">
             <thead>
                 <tr>
                     <th>Staff ID</th>
@@ -628,7 +714,22 @@ body .modal-content { background: var(--mono-surface) !important; border: 1px so
                 <?php foreach ($staff_list as $staff): ?>
                 <tr>
                     <td><strong><?php echo htmlspecialchars($staff['staff_id']); ?></strong></td>
-                    <td><?php echo htmlspecialchars($staff['full_name']); ?></td>
+                    <td>
+                        <div class="st-name-cell">
+                            <?php
+                            $initials = strtoupper(substr((string)$staff['full_name'], 0, 1));
+                            $img = $staff['profile_image'] ?? '';
+                            ?>
+                            <span class="st-avatar">
+                                <?php if ($img && file_exists($img)): ?>
+                                    <img src="<?php echo htmlspecialchars($img); ?>" alt="">
+                                <?php else: ?>
+                                    <?php echo htmlspecialchars($initials); ?>
+                                <?php endif; ?>
+                            </span>
+                            <span><?php echo htmlspecialchars($staff['full_name']); ?></span>
+                        </div>
+                    </td>
                     <td><?php echo htmlspecialchars($staff['email']); ?></td>
                     <td><?php echo htmlspecialchars($staff['phone'] ?: '-'); ?></td>
                     <td><?php echo htmlspecialchars($staff['department'] ?: '-'); ?></td>
@@ -639,13 +740,16 @@ body .modal-content { background: var(--mono-surface) !important; border: 1px so
                         </span>
                     </td>
                     <td>
-                        <button onclick='viewStaff(<?php echo json_encode($staff); ?>)' class="action-btn" title="View">
+                        <button onclick='viewStaff(<?php echo json_encode($staff, JSON_HEX_APOS | JSON_HEX_QUOT); ?>)' class="action-btn" title="View">
                             <span class="mi mi-visibility"></span>
                         </button>
-                        <button onclick='editStaff(<?php echo json_encode($staff); ?>)' class="action-btn" title="Edit">
+                        <button onclick='editStaff(<?php echo json_encode($staff, JSON_HEX_APOS | JSON_HEX_QUOT); ?>)' class="action-btn" title="Edit">
                             <span class="mi mi-edit"></span>
                         </button>
-                        <button onclick="deleteStaff(<?php echo $staff['id']; ?>, '<?php echo htmlspecialchars($staff['full_name']); ?>', '<?php echo $staff['staff_type']; ?>')" class="action-btn" title="Delete">
+                        <a href="generate_staff_id.php?id=<?php echo (int)$staff['user_id']; ?>" target="_blank" class="action-btn" title="Employment ID Card & Badge">
+                            <span class="mi mi-badge"></span>
+                        </a>
+                        <button onclick="deleteStaff(<?php echo $staff['id']; ?>, '<?php echo htmlspecialchars($staff['full_name'], ENT_QUOTES); ?>', '<?php echo $staff['staff_type']; ?>')" class="action-btn" title="Delete">
                             <span class="mi mi-delete"></span>
                         </button>
                     </td>
@@ -664,21 +768,30 @@ body .modal-content { background: var(--mono-surface) !important; border: 1px so
             <button type="button" class="close-btn" onclick="closeAddModal()"><span class="mi mi-close"></span></button>
         </div>
         
-        <form method="POST">
+        <form method="POST" enctype="multipart/form-data">
             <input type="hidden" name="action" value="add_staff">
             <div class="modal-body">
-            
+
+            <div class="st-photo-upload">
+                <div class="st-photo-preview" id="add_photo_preview"><span class="mi mi-person"></span></div>
+                <div>
+                    <label style="font-size:10.5px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:var(--mono-muted);display:block;margin-bottom:4px;">Passport Photo</label>
+                    <input type="file" name="photo" accept="image/*" onchange="previewPhoto(this, 'add_photo_preview')">
+                    <div style="font-size:11px;color:var(--mono-muted);margin-top:4px;">JPG/PNG, max 5MB — used on the ID card &amp; badge.</div>
+                </div>
+            </div>
+
+            <div class="form-section-title">Personal Information</div>
             <div class="form-row">
                 <div class="form-group">
                     <label>Full Name *</label>
                     <input type="text" name="full_name" class="form-control" required>
                 </div>
                 <div class="form-group">
-                    <label>Staff ID *</label>
+                    <label>Staff / Employment ID *</label>
                     <input type="text" name="staff_id" class="form-control" placeholder="e.g., STF001" required>
                 </div>
             </div>
-            
             <div class="form-row">
                 <div class="form-group">
                     <label>Email *</label>
@@ -689,10 +802,46 @@ body .modal-content { background: var(--mono-surface) !important; border: 1px so
                     <input type="tel" name="phone" class="form-control" placeholder="+254712345678">
                 </div>
             </div>
-            
+            <div class="form-row-3">
+                <div class="form-group">
+                    <label>Gender</label>
+                    <select name="gender" class="form-control">
+                        <option value="">Select</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Date of Birth</label>
+                    <input type="date" name="date_of_birth" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>Marital Status</label>
+                    <select name="marital_status" class="form-control">
+                        <option value="">Select</option>
+                        <option value="Single">Single</option>
+                        <option value="Married">Married</option>
+                        <option value="Divorced">Divorced</option>
+                        <option value="Widowed">Widowed</option>
+                    </select>
+                </div>
+            </div>
             <div class="form-row">
                 <div class="form-group">
-                    <label>Role *</label>
+                    <label>Nationality</label>
+                    <input type="text" name="nationality" class="form-control" placeholder="e.g., Kenyan">
+                </div>
+                <div class="form-group">
+                    <label>National ID No.</label>
+                    <input type="text" name="national_id" class="form-control">
+                </div>
+            </div>
+
+            <div class="form-section-title">Employment Information</div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>System Role *</label>
                     <select name="role" class="form-control" required>
                         <option value="">Select Role</option>
                         <option value="admin">Admin</option>
@@ -706,13 +855,17 @@ body .modal-content { background: var(--mono-surface) !important; border: 1px so
                 </div>
                 <div class="form-group">
                     <label>Department</label>
-                    <input type="text" name="department" class="form-control" placeholder="e.g., Administration">
+                    <select name="department" class="form-control">
+                        <option value="">Select Department</option>
+                        <?php foreach ($staff_departments as $dept): ?>
+                        <option value="<?php echo htmlspecialchars($dept); ?>"><?php echo htmlspecialchars($dept); ?></option>
+                        <?php endforeach; ?>
+                    </select>
                 </div>
             </div>
-            
             <div class="form-row">
                 <div class="form-group">
-                    <label>Position/Designation *</label>
+                    <label>Designation / Position *</label>
                     <select name="position" class="form-control" required>
                         <option value="">Select Position</option>
                         <optgroup label="School Leadership">
@@ -742,7 +895,7 @@ body .modal-content { background: var(--mono-surface) !important; border: 1px so
                             <option value="Receptionist">Receptionist</option>
                             <option value="Clerk">Clerk</option>
                         </optgroup>
-                        <optgroup label="Finance & Accounts">
+                        <optgroup label="Finance &amp; Accounts">
                             <option value="Accountant">Accountant</option>
                             <option value="Bursar">Bursar</option>
                             <option value="Finance Officer">Finance Officer</option>
@@ -773,23 +926,129 @@ body .modal-content { background: var(--mono-surface) !important; border: 1px so
                     <input type="date" name="joining_date" class="form-control">
                 </div>
             </div>
-            
             <div class="form-row">
                 <div class="form-group">
-                    <label>Salary</label>
+                    <label>Employment Type</label>
+                    <select name="employment_type" class="form-control">
+                        <option value="">Select</option>
+                        <option value="Permanent">Permanent</option>
+                        <option value="Contract">Contract</option>
+                        <option value="Part-Time">Part-Time</option>
+                        <option value="Temporary">Temporary</option>
+                        <option value="Intern">Intern</option>
+                        <option value="Volunteer">Volunteer</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Employment Status</label>
+                    <select name="employment_status" class="form-control">
+                        <option value="">Select</option>
+                        <option value="Active">Active</option>
+                        <option value="Probation">Probation</option>
+                        <option value="On Leave">On Leave</option>
+                        <option value="Suspended">Suspended</option>
+                        <option value="Resigned">Resigned</option>
+                        <option value="Terminated">Terminated</option>
+                        <option value="Retired">Retired</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Work Location / Station</label>
+                    <input type="text" name="work_location" class="form-control" placeholder="e.g., Main Campus">
+                </div>
+                <div class="form-group">
+                    <label>Reports To</label>
+                    <input type="text" name="reports_to" class="form-control" placeholder="e.g., Headteacher">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Basic Salary (Gross)</label>
                     <input type="number" name="salary" class="form-control" step="0.01" placeholder="0.00">
                 </div>
                 <div class="form-group">
-                    <label>National ID</label>
-                    <input type="text" name="national_id" class="form-control">
+                    <label>Residential Address</label>
+                    <input type="text" name="address" class="form-control">
                 </div>
             </div>
-            
-            <div class="form-group">
-                <label>Address</label>
-                <textarea name="address" class="form-control" rows="2"></textarea>
+
+            <div class="form-section-title">Statutory / Compliance</div>
+            <div class="form-row-3">
+                <div class="form-group">
+                    <label>KRA PIN</label>
+                    <input type="text" name="kra_pin" class="form-control" placeholder="e.g., A123456789Z">
+                </div>
+                <div class="form-group">
+                    <label>NSSF No.</label>
+                    <input type="text" name="nssf_no" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>SHIF / NHIF No.</label>
+                    <input type="text" name="shif_no" class="form-control">
+                </div>
             </div>
-            
+
+            <div class="form-section-title">Payment &amp; Bank Details</div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Bank Name</label>
+                    <input type="text" name="bank_name" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>Bank Branch</label>
+                    <input type="text" name="bank_branch" class="form-control">
+                </div>
+            </div>
+            <div class="form-row-3">
+                <div class="form-group">
+                    <label>Bank Account No.</label>
+                    <input type="text" name="bank_account" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>Payment Method</label>
+                    <select name="payment_method" class="form-control">
+                        <option value="">Select</option>
+                        <option value="Bank Transfer">Bank Transfer</option>
+                        <option value="Mobile Money">Mobile Money</option>
+                        <option value="Cash">Cash</option>
+                        <option value="Cheque">Cheque</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Mobile Money No.</label>
+                    <input type="text" name="mobile_money_no" class="form-control">
+                </div>
+            </div>
+
+            <div class="form-section-title">Next of Kin / Emergency Contact</div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Contact Name</label>
+                    <input type="text" name="kin_name" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>Relationship</label>
+                    <input type="text" name="kin_relationship" class="form-control" placeholder="e.g., Spouse">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Contact Phone</label>
+                    <input type="tel" name="kin_phone" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>Contact Address</label>
+                    <input type="text" name="kin_address" class="form-control">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Notes / Remarks</label>
+                <textarea name="notes" class="form-control" rows="2"></textarea>
+            </div>
+
             </div>
             <div class="modal-footer">
                 <button type="button" onclick="closeAddModal()" class="mbtn ghost">Cancel</button>
@@ -801,25 +1060,80 @@ body .modal-content { background: var(--mono-surface) !important; border: 1px so
 
 <!-- View Staff Modal -->
 <div id="viewModal" class="modal">
-    <div class="modal-content" style="max-width: 480px;">
+    <div class="modal-content" style="max-width: 640px;">
         <div class="modal-header">
             <h3 class="modal-title">Staff Details</h3>
             <button type="button" class="close-btn" onclick="closeViewModal()"><span class="mi mi-close"></span></button>
         </div>
         <div class="modal-body">
+            <div class="st-photo-upload">
+                <div class="st-photo-preview" id="view_photo"><span class="mi mi-person"></span></div>
+                <div>
+                    <div style="font-size:15px;font-weight:600;color:var(--mono-text);" id="view_full_name_top"></div>
+                    <div style="font-size:12px;color:var(--mono-muted);" id="view_position_top"></div>
+                </div>
+            </div>
+
+            <div class="st-detail-group-title">Personal Information</div>
             <div class="st-detail">
                 <div class="row"><span>Staff ID</span><span id="view_staff_id"></span></div>
                 <div class="row"><span>Full Name</span><span id="view_full_name"></span></div>
                 <div class="row"><span>Email</span><span id="view_email"></span></div>
                 <div class="row"><span>Phone</span><span id="view_phone"></span></div>
+                <div class="row"><span>Gender</span><span id="view_gender"></span></div>
+                <div class="row"><span>Date of Birth</span><span id="view_date_of_birth"></span></div>
+                <div class="row"><span>Marital Status</span><span id="view_marital_status"></span></div>
+                <div class="row"><span>Nationality</span><span id="view_nationality"></span></div>
+                <div class="row"><span>National ID</span><span id="view_national_id"></span></div>
+            </div>
+
+            <div class="st-detail-group-title">Employment Information</div>
+            <div class="st-detail">
                 <div class="row"><span>Department</span><span id="view_department"></span></div>
                 <div class="row"><span>Position</span><span id="view_position"></span></div>
-                <div class="row"><span>Status</span><span id="view_status"></span></div>
+                <div class="row"><span>Employment Type</span><span id="view_employment_type"></span></div>
+                <div class="row"><span>Employment Status</span><span id="view_employment_status"></span></div>
+                <div class="row"><span>Joining Date</span><span id="view_joining_date"></span></div>
+                <div class="row"><span>Work Location</span><span id="view_work_location"></span></div>
+                <div class="row"><span>Reports To</span><span id="view_reports_to"></span></div>
+                <div class="row"><span>Basic Salary</span><span id="view_basic_salary"></span></div>
+                <div class="row"><span>Account Status</span><span id="view_status"></span></div>
                 <div class="row"><span>Username</span><span id="view_username"></span></div>
                 <div class="row"><span>Last Login</span><span id="view_last_login"></span></div>
             </div>
+
+            <div class="st-detail-group-title">Statutory / Compliance</div>
+            <div class="st-detail">
+                <div class="row"><span>KRA PIN</span><span id="view_kra_pin"></span></div>
+                <div class="row"><span>NSSF No.</span><span id="view_nssf_no"></span></div>
+                <div class="row"><span>SHIF / NHIF No.</span><span id="view_shif_no"></span></div>
+            </div>
+
+            <div class="st-detail-group-title">Payment &amp; Bank Details</div>
+            <div class="st-detail">
+                <div class="row"><span>Bank Name</span><span id="view_bank_name"></span></div>
+                <div class="row"><span>Bank Branch</span><span id="view_bank_branch"></span></div>
+                <div class="row"><span>Bank Account</span><span id="view_bank_account"></span></div>
+                <div class="row"><span>Payment Method</span><span id="view_payment_method"></span></div>
+                <div class="row"><span>Mobile Money</span><span id="view_mobile_money_no"></span></div>
+            </div>
+
+            <div class="st-detail-group-title">Next of Kin / Emergency Contact</div>
+            <div class="st-detail">
+                <div class="row"><span>Name</span><span id="view_kin_name"></span></div>
+                <div class="row"><span>Relationship</span><span id="view_kin_relationship"></span></div>
+                <div class="row"><span>Phone</span><span id="view_kin_phone"></span></div>
+                <div class="row"><span>Address</span><span id="view_kin_address"></span></div>
+            </div>
+
+            <div class="st-detail-group-title">Other</div>
+            <div class="st-detail">
+                <div class="row"><span>Address</span><span id="view_address"></span></div>
+                <div class="row"><span>Notes</span><span id="view_notes"></span></div>
+            </div>
         </div>
         <div class="modal-footer">
+            <a href="#" id="view_idcard_link" target="_blank" class="mbtn primary"><span class="mi mi-badge"></span> ID Card &amp; Badge</a>
             <button type="button" onclick="closeViewModal()" class="mbtn ghost">Close</button>
         </div>
     </div>
@@ -833,12 +1147,22 @@ body .modal-content { background: var(--mono-surface) !important; border: 1px so
             <button type="button" class="close-btn" onclick="closeEditModal()"><span class="mi mi-close"></span></button>
         </div>
         
-        <form method="POST" id="editForm">
+        <form method="POST" id="editForm" enctype="multipart/form-data">
             <div class="modal-body">
                 <input type="hidden" name="action" value="edit_staff">
                 <input type="hidden" name="staff_db_id" id="edit_staff_id">
                 <input type="hidden" name="staff_type" id="edit_staff_type">
-                
+
+                <div class="st-photo-upload">
+                    <div class="st-photo-preview" id="edit_photo_preview"><span class="mi mi-person"></span></div>
+                    <div>
+                        <label style="font-size:10.5px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:var(--mono-muted);display:block;margin-bottom:4px;">Passport Photo</label>
+                        <input type="file" name="photo" accept="image/*" onchange="previewPhoto(this, 'edit_photo_preview')">
+                        <div style="font-size:11px;color:var(--mono-muted);margin-top:4px;">Leave empty to keep the current photo.</div>
+                    </div>
+                </div>
+
+                <div class="form-section-title">Personal Information</div>
                 <div class="form-row">
                     <div class="form-group">
                         <label>Full Name *</label>
@@ -849,21 +1173,185 @@ body .modal-content { background: var(--mono-surface) !important; border: 1px so
                         <input type="email" name="email" id="edit_email" class="form-control" required>
                     </div>
                 </div>
-                
                 <div class="form-row">
                     <div class="form-group">
                         <label>Phone</label>
                         <input type="tel" name="phone" id="edit_phone" class="form-control">
                     </div>
                     <div class="form-group">
-                        <label>Department / Subject</label>
-                        <input type="text" name="department" id="edit_department" class="form-control">
+                        <label>National ID</label>
+                        <input type="text" name="national_id" id="edit_national_id" class="form-control">
                     </div>
                 </div>
-                
+                <div class="form-row-3">
+                    <div class="form-group">
+                        <label>Gender</label>
+                        <select name="gender" id="edit_gender" class="form-control">
+                            <option value="">Select</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Date of Birth</label>
+                        <input type="date" name="date_of_birth" id="edit_date_of_birth" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>Marital Status</label>
+                        <select name="marital_status" id="edit_marital_status" class="form-control">
+                            <option value="">Select</option>
+                            <option value="Single">Single</option>
+                            <option value="Married">Married</option>
+                            <option value="Divorced">Divorced</option>
+                            <option value="Widowed">Widowed</option>
+                        </select>
+                    </div>
+                </div>
                 <div class="form-group">
-                    <label>Position / Qualification</label>
-                    <input type="text" name="position" id="edit_position" class="form-control">
+                    <label>Nationality</label>
+                    <input type="text" name="nationality" id="edit_nationality" class="form-control" placeholder="e.g., Kenyan">
+                </div>
+
+                <div class="form-section-title">Employment Information</div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Department / Subject</label>
+                        <select name="department" id="edit_department" class="form-control">
+                            <option value="">Select Department</option>
+                            <?php foreach ($staff_departments as $dept): ?>
+                            <option value="<?php echo htmlspecialchars($dept); ?>"><?php echo htmlspecialchars($dept); ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Position / Designation</label>
+                        <input type="text" name="position" id="edit_position" class="form-control">
+                    </div>
+                </div>
+                <div class="form-row-3">
+                    <div class="form-group">
+                        <label>Employment Type</label>
+                        <select name="employment_type" id="edit_employment_type" class="form-control">
+                            <option value="">Select</option>
+                            <option value="Permanent">Permanent</option>
+                            <option value="Contract">Contract</option>
+                            <option value="Part-Time">Part-Time</option>
+                            <option value="Temporary">Temporary</option>
+                            <option value="Intern">Intern</option>
+                            <option value="Volunteer">Volunteer</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Employment Status</label>
+                        <select name="employment_status" id="edit_employment_status" class="form-control">
+                            <option value="">Select</option>
+                            <option value="Active">Active</option>
+                            <option value="Probation">Probation</option>
+                            <option value="On Leave">On Leave</option>
+                            <option value="Suspended">Suspended</option>
+                            <option value="Resigned">Resigned</option>
+                            <option value="Terminated">Terminated</option>
+                            <option value="Retired">Retired</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Joining Date</label>
+                        <input type="date" name="joining_date" id="edit_joining_date" class="form-control">
+                    </div>
+                </div>
+                <div class="form-row-3">
+                    <div class="form-group">
+                        <label>Work Location</label>
+                        <input type="text" name="work_location" id="edit_work_location" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>Reports To</label>
+                        <input type="text" name="reports_to" id="edit_reports_to" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>Basic Salary</label>
+                        <input type="number" name="salary" id="edit_salary" class="form-control" step="0.01">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Residential Address</label>
+                    <input type="text" name="address" id="edit_address" class="form-control">
+                </div>
+
+                <div class="form-section-title">Statutory / Compliance</div>
+                <div class="form-row-3">
+                    <div class="form-group">
+                        <label>KRA PIN</label>
+                        <input type="text" name="kra_pin" id="edit_kra_pin" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>NSSF No.</label>
+                        <input type="text" name="nssf_no" id="edit_nssf_no" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>SHIF / NHIF No.</label>
+                        <input type="text" name="shif_no" id="edit_shif_no" class="form-control">
+                    </div>
+                </div>
+
+                <div class="form-section-title">Payment &amp; Bank Details</div>
+                <div class="form-row-3">
+                    <div class="form-group">
+                        <label>Bank Name</label>
+                        <input type="text" name="bank_name" id="edit_bank_name" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>Bank Branch</label>
+                        <input type="text" name="bank_branch" id="edit_bank_branch" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>Bank Account No.</label>
+                        <input type="text" name="bank_account" id="edit_bank_account" class="form-control">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Payment Method</label>
+                        <select name="payment_method" id="edit_payment_method" class="form-control">
+                            <option value="">Select</option>
+                            <option value="Bank Transfer">Bank Transfer</option>
+                            <option value="Mobile Money">Mobile Money</option>
+                            <option value="Cash">Cash</option>
+                            <option value="Cheque">Cheque</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Mobile Money No.</label>
+                        <input type="text" name="mobile_money_no" id="edit_mobile_money_no" class="form-control">
+                    </div>
+                </div>
+
+                <div class="form-section-title">Next of Kin / Emergency Contact</div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Contact Name</label>
+                        <input type="text" name="kin_name" id="edit_kin_name" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>Relationship</label>
+                        <input type="text" name="kin_relationship" id="edit_kin_relationship" class="form-control">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Contact Phone</label>
+                        <input type="tel" name="kin_phone" id="edit_kin_phone" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>Contact Address</label>
+                        <input type="text" name="kin_address" id="edit_kin_address" class="form-control">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Notes / Remarks</label>
+                    <textarea name="notes" id="edit_notes" class="form-control" rows="2"></textarea>
                 </div>
             </div>
             
@@ -908,17 +1396,79 @@ function closeAddModal() {
     document.getElementById('addModal').classList.remove('show');
 }
 
+function previewPhoto(input, previewId) {
+    const box = document.getElementById(previewId);
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function (e) {
+            box.innerHTML = '<img src="' + e.target.result + '" alt="">';
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+
+function setPhotoBox(boxId, src, fallbackInitial) {
+    const box = document.getElementById(boxId);
+    if (src) {
+        box.innerHTML = '<img src="' + src + '" alt="">';
+    } else {
+        box.innerHTML = '<span class="mi mi-person"></span>';
+    }
+}
+
 function viewStaff(staff) {
-    document.getElementById('view_staff_id').textContent = staff.staff_id || '-';
-    document.getElementById('view_full_name').textContent = staff.full_name || '-';
-    document.getElementById('view_email').textContent = staff.email || '-';
-    document.getElementById('view_phone').textContent = staff.phone || '-';
-    document.getElementById('view_department').textContent = staff.department || 'Not specified';
-    document.getElementById('view_position').textContent = staff.position || 'Not specified';
+    const p = staff.profile || {};
+    const set = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = (val === null || val === undefined || val === '') ? '—' : val;
+    };
+
+    setPhotoBox('view_photo', staff.profile_image || '');
+    set('view_full_name_top', staff.full_name || '');
+    set('view_position_top', (staff.position || '') + (staff.department ? ' · ' + staff.department : ''));
+
+    set('view_staff_id', staff.staff_id);
+    set('view_full_name', staff.full_name);
+    set('view_email', staff.email);
+    set('view_phone', staff.phone);
+    set('view_gender', p.gender);
+    set('view_date_of_birth', p.date_of_birth);
+    set('view_marital_status', p.marital_status);
+    set('view_nationality', p.nationality);
+    set('view_national_id', p.national_id || staff.national_id);
+
+    set('view_department', staff.department);
+    set('view_position', staff.position);
+    set('view_employment_type', p.employment_type);
+    set('view_employment_status', p.employment_status);
+    set('view_joining_date', p.joining_date || staff.joining_date);
+    set('view_work_location', p.work_location);
+    set('view_reports_to', p.reports_to);
+    set('view_basic_salary', (p.basic_salary || staff.basic_salary) ? ('KES ' + (p.basic_salary || staff.basic_salary)) : '');
     document.getElementById('view_status').innerHTML = '<span class="status-badge status-' + staff.status + '">' + staff.status.charAt(0).toUpperCase() + staff.status.slice(1) + '</span>';
-    document.getElementById('view_username').textContent = staff.username || '-';
-    document.getElementById('view_last_login').textContent = staff.last_login || 'Never';
-    
+    set('view_username', staff.username);
+    set('view_last_login', staff.last_login || 'Never');
+
+    set('view_kra_pin', p.kra_pin);
+    set('view_nssf_no', p.nssf_no);
+    set('view_shif_no', p.shif_no);
+
+    set('view_bank_name', p.bank_name);
+    set('view_bank_branch', p.bank_branch);
+    set('view_bank_account', p.bank_account);
+    set('view_payment_method', p.payment_method);
+    set('view_mobile_money_no', p.mobile_money_no);
+
+    set('view_kin_name', p.kin_name);
+    set('view_kin_relationship', p.kin_relationship);
+    set('view_kin_phone', p.kin_phone);
+    set('view_kin_address', p.kin_address);
+
+    set('view_address', p.address || staff.address);
+    set('view_notes', p.notes);
+
+    document.getElementById('view_idcard_link').href = 'generate_staff_id.php?id=' + encodeURIComponent(staff.user_id);
+
     document.getElementById('viewModal').classList.add('show');
 }
 
@@ -927,14 +1477,41 @@ function closeViewModal() {
 }
 
 function editStaff(staff) {
+    const p = staff.profile || {};
     document.getElementById('edit_staff_id').value = staff.id;
     document.getElementById('edit_staff_type').value = staff.staff_type || 'teacher';
-    document.getElementById('edit_full_name').value = staff.full_name;
-    document.getElementById('edit_email').value = staff.email;
+    document.getElementById('edit_full_name').value = staff.full_name || '';
+    document.getElementById('edit_email').value = staff.email || '';
     document.getElementById('edit_phone').value = staff.phone || '';
+    document.getElementById('edit_national_id').value = p.national_id || staff.national_id || '';
+    document.getElementById('edit_gender').value = p.gender || '';
+    document.getElementById('edit_date_of_birth').value = p.date_of_birth || '';
+    document.getElementById('edit_marital_status').value = p.marital_status || '';
+    document.getElementById('edit_nationality').value = p.nationality || '';
     document.getElementById('edit_department').value = staff.department || '';
     document.getElementById('edit_position').value = staff.position || '';
-    
+    document.getElementById('edit_employment_type').value = p.employment_type || '';
+    document.getElementById('edit_employment_status').value = p.employment_status || '';
+    document.getElementById('edit_joining_date').value = p.joining_date || staff.joining_date || '';
+    document.getElementById('edit_work_location').value = p.work_location || '';
+    document.getElementById('edit_reports_to').value = p.reports_to || '';
+    document.getElementById('edit_salary').value = p.basic_salary || staff.basic_salary || '';
+    document.getElementById('edit_address').value = p.address || staff.address || '';
+    document.getElementById('edit_kra_pin').value = p.kra_pin || '';
+    document.getElementById('edit_nssf_no').value = p.nssf_no || '';
+    document.getElementById('edit_shif_no').value = p.shif_no || '';
+    document.getElementById('edit_bank_name').value = p.bank_name || '';
+    document.getElementById('edit_bank_branch').value = p.bank_branch || '';
+    document.getElementById('edit_bank_account').value = p.bank_account || '';
+    document.getElementById('edit_payment_method').value = p.payment_method || '';
+    document.getElementById('edit_mobile_money_no').value = p.mobile_money_no || '';
+    document.getElementById('edit_kin_name').value = p.kin_name || '';
+    document.getElementById('edit_kin_relationship').value = p.kin_relationship || '';
+    document.getElementById('edit_kin_phone').value = p.kin_phone || '';
+    document.getElementById('edit_kin_address').value = p.kin_address || '';
+    document.getElementById('edit_notes').value = p.notes || '';
+    setPhotoBox('edit_photo_preview', staff.profile_image || '');
+
     document.getElementById('editModal').classList.add('show');
 }
 

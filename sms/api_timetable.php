@@ -29,11 +29,11 @@ try {
                     u.full_name as teacher_name
                 FROM timetable tt
                 JOIN subjects s ON tt.subject_id = s.id
-                JOIN users u ON tt.teacher_id = u.id
+                LEFT JOIN users u ON tt.teacher_id = u.id
                 WHERE tt.class_id = ?
                 ORDER BY 
                     FIELD(tt.day_of_week, 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'),
-                    tt.period_number
+                    tt.start_time
             ");
             $stmt->execute([$class_id]);
             $lessons = $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -66,21 +66,23 @@ try {
         if ($action === 'create') {
             $class_id = $input['class_id'] ?? '';
             $day_of_week = $input['day_of_week'] ?? '';
-            $period_number = $input['period_number'] ?? '';
+            $start_time = $input['start_time'] ?? '';
+            $end_time = $input['end_time'] ?? '';
             $subject_id = $input['subject_id'] ?? '';
             $teacher_id = $input['teacher_id'] ?? '';
+            $room = $input['room'] ?? null;
             
-            if (empty($class_id) || empty($day_of_week) || empty($period_number) || empty($subject_id) || empty($teacher_id)) {
-                echo json_encode(['success' => false, 'message' => 'All fields are required']);
+            if (empty($class_id) || empty($day_of_week) || empty($start_time) || empty($end_time) || empty($subject_id)) {
+                echo json_encode(['success' => false, 'message' => 'Class, day, start time, end time and subject are required']);
                 exit;
             }
             
-            // Check for conflicts
+            // Check for conflicts (same class, day and start time)
             $stmt = $db->prepare("
                 SELECT id FROM timetable 
-                WHERE class_id = ? AND day_of_week = ? AND period_number = ?
+                WHERE class_id = ? AND day_of_week = ? AND start_time = ?
             ");
-            $stmt->execute([$class_id, $day_of_week, $period_number]);
+            $stmt->execute([$class_id, $day_of_week, $start_time]);
             
             if ($stmt->fetch()) {
                 echo json_encode(['success' => false, 'message' => 'This time slot is already occupied']);
@@ -88,10 +90,10 @@ try {
             }
             
             $stmt = $db->prepare("
-                INSERT INTO timetable (class_id, day_of_week, period_number, subject_id, teacher_id, created_at)
-                VALUES (?, ?, ?, ?, ?, NOW())
+                INSERT INTO timetable (class_id, day_of_week, subject_id, teacher_id, start_time, end_time, room)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
             ");
-            $stmt->execute([$class_id, $day_of_week, $period_number, $subject_id, $teacher_id]);
+            $stmt->execute([$class_id, $day_of_week, $subject_id, $teacher_id ?: null, $start_time, $end_time, $room ?: null]);
             
             echo json_encode(['success' => true, 'message' => 'Lesson added successfully']);
             
@@ -99,21 +101,23 @@ try {
             $id = $input['id'] ?? '';
             $class_id = $input['class_id'] ?? '';
             $day_of_week = $input['day_of_week'] ?? '';
-            $period_number = $input['period_number'] ?? '';
+            $start_time = $input['start_time'] ?? '';
+            $end_time = $input['end_time'] ?? '';
             $subject_id = $input['subject_id'] ?? '';
             $teacher_id = $input['teacher_id'] ?? '';
+            $room = $input['room'] ?? null;
             
-            if (empty($id) || empty($class_id) || empty($day_of_week) || empty($period_number) || empty($subject_id) || empty($teacher_id)) {
-                echo json_encode(['success' => false, 'message' => 'All fields are required']);
+            if (empty($id) || empty($class_id) || empty($day_of_week) || empty($start_time) || empty($end_time) || empty($subject_id)) {
+                echo json_encode(['success' => false, 'message' => 'Class, day, start time, end time and subject are required']);
                 exit;
             }
             
             // Check for conflicts (excluding current lesson)
             $stmt = $db->prepare("
                 SELECT id FROM timetable 
-                WHERE class_id = ? AND day_of_week = ? AND period_number = ? AND id != ?
+                WHERE class_id = ? AND day_of_week = ? AND start_time = ? AND id != ?
             ");
-            $stmt->execute([$class_id, $day_of_week, $period_number, $id]);
+            $stmt->execute([$class_id, $day_of_week, $start_time, $id]);
             
             if ($stmt->fetch()) {
                 echo json_encode(['success' => false, 'message' => 'This time slot is already occupied']);
@@ -122,10 +126,10 @@ try {
             
             $stmt = $db->prepare("
                 UPDATE timetable 
-                SET class_id = ?, day_of_week = ?, period_number = ?, subject_id = ?, teacher_id = ?, updated_at = NOW()
+                SET class_id = ?, day_of_week = ?, subject_id = ?, teacher_id = ?, start_time = ?, end_time = ?, room = ?
                 WHERE id = ?
             ");
-            $stmt->execute([$class_id, $day_of_week, $period_number, $subject_id, $teacher_id, $id]);
+            $stmt->execute([$class_id, $day_of_week, $subject_id, $teacher_id ?: null, $start_time, $end_time, $room ?: null, $id]);
             
             echo json_encode(['success' => true, 'message' => 'Lesson updated successfully']);
             

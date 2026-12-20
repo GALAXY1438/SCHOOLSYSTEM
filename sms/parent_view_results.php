@@ -67,6 +67,17 @@ $stmt = $db->prepare("
 $stmt->execute($params);
 $exams = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
+// If an exam has no stored ranking yet, work out the position live so parents
+// still see a real rank instead of "N/A/0".
+foreach ($exams as &$exam) {
+    if ($exam['position'] === null || (int)($exam['total_students'] ?? 0) === 0) {
+        $live = computeExamPositionLive($db, $exam['exam_id'], $student_id);
+        $exam['position'] = $live['position'];
+        $exam['total_students'] = $live['total_students'];
+    }
+}
+unset($exam);
+
 // Gather each exam's subject results (one tab per exam)
 $exam_data = [];
 foreach ($exams as $exam) {
@@ -191,8 +202,8 @@ body {
     width: 48px;
     height: 48px;
     border-radius: 10px;
-    background: var(--mono-solid, #111111);
-    color: var(--mono-on-solid, #ffffff);
+    background: var(--app-accent, #ff9800);
+    color: #ffffff;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -571,7 +582,7 @@ function switchExamTab(examId) {
 </script>
 
 <div class="results-container">
-    <a href="parent_dashboard.php" class="back-btn">
+    <a href="parent_dashboard" class="back-btn">
         <span class="mi mi-arrow_back"></span>
         Back to Dashboard
     </a>
@@ -620,7 +631,7 @@ function switchExamTab(examId) {
                             <h3><?php echo htmlspecialchars($exam['exam_name']); ?></h3>
                             <p><?php echo htmlspecialchars($exam['term_name'] . ' - ' . $exam['year_name']); ?> | <?php echo date('M j, Y', strtotime($exam['exam_date'])); ?></p>
                         </div>
-                        <a href="print_transcript.php?admission_number=<?php echo urlencode($student['admission_number']); ?>&exam_id=<?php echo (int)$exam['exam_id']; ?>" target="_blank" class="btn-print">
+                        <a href="print_transcript?admission_number=<?php echo urlencode($student['admission_number']); ?>&exam_id=<?php echo (int)$exam['exam_id']; ?>" target="_blank" class="btn-print">
                             <span class="mi mi-print"></span>
                             Print Transcript
                         </a>
@@ -629,7 +640,7 @@ function switchExamTab(examId) {
                     <div class="exam-summary">
                         <div class="summary-item">
                             <div class="summary-label">Position</div>
-                            <div class="summary-value"><?php echo $exam['position'] !== null ? (int)$exam['position'] : 'N/A'; ?>/<?php echo (int)($exam['total_students'] ?? 0); ?></div>
+                            <div class="summary-value"><?php echo is_numeric($exam['position']) ? (int)$exam['position'] : 'N/A'; ?>/<?php echo (int)($exam['total_students'] ?? 0); ?></div>
                         </div>
                         <div class="summary-item">
                             <div class="summary-label">Total Marks</div>
@@ -659,7 +670,7 @@ function switchExamTab(examId) {
                             <tbody>
                                 <?php foreach ($subjects as $subject): ?>
                                 <tr>
-                                    <td data-label="Subject"><?php echo htmlspecialchars((string)($subject['subject_name'] ?? '')); ?></td>
+                                    <td data-label="Subject"><?php echo htmlspecialchars(html_entity_decode((string)($subject['subject_name'] ?? ''), ENT_QUOTES | ENT_HTML5, 'UTF-8')); ?></td>
                                     <td data-label="Marks" style="text-align: center;"><?php echo round((float)($subject['marks_obtained'] ?? 0)); ?>/<?php echo round((float)($subject['total_marks'] ?? 0)); ?></td>
                                     <td data-label="Percentage" style="text-align: center;"><?php echo number_format((float)($subject['percentage'] ?? 0), 1); ?>%</td>
                                     <td data-label="Grade" style="text-align: center;">

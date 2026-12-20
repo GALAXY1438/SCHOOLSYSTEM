@@ -54,7 +54,7 @@ if ($payment) {
                 $new_balance = $result['school_sms_balance'] ?? 0;
                 
                 echo "<p><strong>New SMS Balance: " . $new_balance . " credits</strong></p>";
-                echo "<p><a href='sms.php' style='background: #1976d2; color: white; padding: 10px 20px; text-decoration: none; border-radius: 4px;'>Go to SMS Page</a></p>";
+                echo "<p><a href='sms' style='background: #1976d2; color: white; padding: 10px 20px; text-decoration: none; border-radius: 4px;'>Go to SMS Page</a></p>";
                 
             } catch (Exception $e) {
                 echo "<p style='color: red;'>Error: " . $e->getMessage() . "</p>";
@@ -67,7 +67,7 @@ if ($payment) {
         }
     } else {
         echo "<p style='color: green;'>✅ Payment already completed!</p>";
-        echo "<p><a href='sms.php'>Go to SMS Page</a></p>";
+        echo "<p><a href='sms'>Go to SMS Page</a></p>";
     }
 } else {
     echo "<p style='color: red;'>Payment not found. Let me check all pending payments:</p>";

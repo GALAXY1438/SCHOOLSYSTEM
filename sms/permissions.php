@@ -2,15 +2,68 @@
 require_once 'config/database.php';
 require_once 'config/session.php';
 require_once 'includes/functions.php';
+require_once 'includes/secretariat_core.php';
+require_once 'includes/files_core.php';
+require_once 'includes/library_core.php';
+require_once 'includes/boarding_core.php';
 
 requireLogin();
 requireRole('super_admin');
 
 $db = (new Database())->connect();
+ensure_users_role_length($db);
+
+// Make sure the Secretariat permissions exist before roles are edited, so the
+// module is always available in Roles & Permissions.
+try {
+    secretariat_ensure($db);
+} catch (Throwable $e) {
+    // Ignore — role management still works without it.
+}
+
+// Same for the File Organization permissions.
+try {
+    files_ensure($db);
+} catch (Throwable $e) {
+    // Ignore — role management still works without it.
+}
+
+// And the Library permissions.
+try {
+    library_ensure($db);
+} catch (Throwable $e) {
+    // Ignore — role management still works without it.
+}
+
+// And the Boarding permissions.
+try {
+    boarding_ensure_permissions($db);
+} catch (Throwable $e) {
+    // Ignore — role management still works without it.
+}
+
+// Those seeders insert rows with explicit ids, which leaves the id sequences
+// behind. Put them back in step so adding a role cannot collide with an
+// existing id.
+ensure_sequence_synced($db, 'permissions');
+ensure_sequence_synced($db, 'role_permissions');
+ensure_sequence_synced($db, 'roles');
 
 $message = '';
 $message_type = '';
 $active_tab = in_array($_GET['tab'] ?? '', ['roles', 'users', 'permissions'], true) ? $_GET['tab'] : 'roles';
+
+// Base roles a super admin may assign to a staff account (users.role).
+$pm_base_roles = [
+    'admin'         => 'Admin',
+    'teacher'       => 'Teacher',
+    'accountant'    => 'Accountant',
+    'librarian'     => 'Librarian',
+    'nurse'         => 'Nurse',
+    'security'      => 'Security',
+    'support_staff' => 'Support Staff',
+    'custom'        => 'Custom (roles below)',
+];
 
 function pm_clean($value): string
 {
@@ -134,7 +187,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $_SESSION['permissions_flash'] = $create_user
                     ? "Role \"$role_name\" and user account \"$username\" created."
                     : "Role \"$role_name\" created with " . count($permission_ids) . " permission(s).";
-                header("Location: permissions.php?tab=roles");
+                header("Location: permissions?tab=roles");
                 exit;
             } catch (Exception $e) {
                 if ($db->inTransaction()) {
@@ -188,7 +241,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 $db->commit();
                 $_SESSION['permissions_flash'] = "Role \"$role_name\" updated.";
-                header("Location: permissions.php?tab=roles");
+                header("Location: permissions?tab=roles");
                 exit;
             } catch (Exception $e) {
                 if ($db->inTransaction()) {
@@ -229,7 +282,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 $db->commit();
                 $_SESSION['permissions_flash'] = "Role \"{$role['role_name']}\" deleted" . ($assigned ? " and removed from $assigned user(s)." : ".");
-                header("Location: permissions.php?tab=roles");
+                header("Location: permissions?tab=roles");
                 exit;
             } catch (Exception $e) {
                 if ($db->inTransaction()) {
@@ -269,13 +322,54 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $db->commit();
 
                 $_SESSION['permissions_flash'] = "Roles updated for \"{$user['username']}\".";
-                header("Location: permissions.php?tab=users");
+                header("Location: permissions?tab=users");
                 exit;
             } catch (Exception $e) {
                 if ($db->inTransaction()) {
                     $db->rollBack();
                 }
                 $message = "Could not assign roles: " . $e->getMessage();
+                $message_type = 'error';
+            }
+            break;
+
+        case 'update_user':
+            $user_id = (int)($_POST['user_id'] ?? 0);
+            $email = pm_clean($_POST['email'] ?? '');
+            $base_role = pm_clean($_POST['base_role'] ?? '');
+
+            try {
+                $stmt = $db->prepare("SELECT username, email, role FROM users WHERE id = ?");
+                $stmt->execute([$user_id]);
+                $user = $stmt->fetch(PDO::FETCH_ASSOC);
+
+                if (!$user) {
+                    throw new Exception("User not found.");
+                }
+                if ($user['role'] === 'super_admin') {
+                    throw new Exception("The super admin account cannot be edited here.");
+                }
+                if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                    throw new Exception("Enter a valid email address.");
+                }
+                if (!array_key_exists($base_role, $pm_base_roles)) {
+                    throw new Exception("Choose a valid base role.");
+                }
+
+                $stmt = $db->prepare("SELECT id FROM users WHERE email = ? AND id <> ? LIMIT 1");
+                $stmt->execute([$email, $user_id]);
+                if ($stmt->fetchColumn()) {
+                    throw new Exception("Another account already uses that email.");
+                }
+
+                $stmt = $db->prepare("UPDATE users SET email = ?, role = ? WHERE id = ?");
+                $stmt->execute([$email, $base_role, $user_id]);
+
+                $_SESSION['permissions_flash'] = "Account \"{$user['username']}\" updated.";
+                header("Location: permissions?tab=users");
+                exit;
+            } catch (Exception $e) {
+                $message = "Could not update user: " . $e->getMessage();
                 $message_type = 'error';
             }
             break;
@@ -307,7 +401,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $db->commit();
 
                 $_SESSION['permissions_flash'] = "User \"{$user['username']}\" deleted.";
-                header("Location: permissions.php?tab=users");
+                header("Location: permissions?tab=users");
                 exit;
             } catch (Exception $e) {
                 if ($db->inTransaction()) {
@@ -356,6 +450,10 @@ $module_icons = [
     'Students' => 'school',
     'Exams' => 'quiz',
     'Academic' => 'menu_book',
+    'Secretariat' => 'how_to_reg',
+    'Files' => 'folder',
+    'Library' => 'library_books',
+    'Boarding' => 'hotel',
     'System' => 'settings',
 ];
 
@@ -419,7 +517,7 @@ body .action-btn .mi { font-size: 16px; }
 .modal.show { display: flex; }
 body .modal-content { background: var(--mono-surface) !important; border: 1px solid var(--mono-border) !important; border-radius: 10px !important; box-shadow: var(--mono-shadow); width: 92%; max-height: 90vh; overflow-y: auto; padding: 0 !important; }
 #roleModal.modal .modal-content { max-width: 640px; }
-#assignUserRolesModal.modal .modal-content, #deleteModal.modal .modal-content { max-width: 440px; }
+#assignUserRolesModal.modal .modal-content, #deleteModal.modal .modal-content, #editUserModal.modal .modal-content { max-width: 440px; }
 .modal-header { padding: 12px 14px; border-bottom: 1px solid var(--mono-border); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; background: var(--mono-surface); z-index: 2; }
 .modal-title { font-size: 14px; font-weight: 600; color: var(--mono-text); margin: 0; }
 .modal-body { padding: 14px; }
@@ -584,6 +682,13 @@ body .modal-content { background: var(--mono-surface) !important; border: 1px so
                         </td>
                         <td>
                             <?php if ($user['role'] !== 'super_admin'): ?>
+                            <button type="button" class="action-btn" title="Edit"
+                                    onclick="editUser(<?php echo (int)$user['id']; ?>, this)"
+                                    data-username="<?php echo htmlspecialchars($user['username']); ?>"
+                                    data-email="<?php echo htmlspecialchars($user['email']); ?>"
+                                    data-role="<?php echo htmlspecialchars($user['role']); ?>">
+                                <span class="mi mi-edit"></span>
+                            </button>
                             <button type="button" class="action-btn" title="Manage roles"
                                     data-name="<?php echo htmlspecialchars($user['username']); ?>"
                                     onclick="assignUserRoles(<?php echo (int)$user['id']; ?>, this)">
@@ -750,6 +855,38 @@ body .modal-content { background: var(--mono-surface) !important; border: 1px so
     </div>
 </div>
 
+<div id="editUserModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 class="modal-title">Edit <span id="editUserTitle"></span></h3>
+            <button type="button" class="close-btn" onclick="closeModal('editUserModal')"><span class="mi mi-close"></span></button>
+        </div>
+        <form method="POST" id="editUserForm">
+            <input type="hidden" name="action" value="update_user">
+            <input type="hidden" name="user_id" id="editUserId">
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Email *</label>
+                    <input type="email" name="email" id="editUserEmail" required maxlength="150" placeholder="name@school.com">
+                </div>
+                <div class="form-group">
+                    <label>Base role *</label>
+                    <select name="base_role" id="editUserRole" required>
+                        <?php foreach ($pm_base_roles as $pm_role_key => $pm_role_label): ?>
+                        <option value="<?php echo htmlspecialchars($pm_role_key); ?>"><?php echo htmlspecialchars($pm_role_label); ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <p>Changing the base role changes which portal and menus this account uses. Custom roles below are managed separately.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="mbtn ghost" onclick="closeModal('editUserModal')">Cancel</button>
+                <button type="submit" class="mbtn primary">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <div id="deleteModal" class="modal">
     <div class="modal-content">
         <div class="modal-header">
@@ -882,6 +1019,14 @@ function assignUserRoles(userId, btn) {
             alert(error.message);
             openModal('assignUserRolesModal');
         });
+}
+
+function editUser(userId, btn) {
+    document.getElementById('editUserTitle').textContent = btn ? btn.getAttribute('data-username') : '';
+    document.getElementById('editUserId').value = userId;
+    document.getElementById('editUserEmail').value = btn ? btn.getAttribute('data-email') : '';
+    document.getElementById('editUserRole').value = btn ? (btn.getAttribute('data-role') || 'custom') : 'custom';
+    openModal('editUserModal');
 }
 
 function filterUsers() {

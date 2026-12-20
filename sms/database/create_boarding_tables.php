@@ -46,7 +46,7 @@ try {
     echo "<p style='color: green;'>✅ Created boarding_assignments table</p>";
     
     echo "<h3 style='color: green;'>✅ All tables created successfully!</h3>";
-    echo "<p><a href='../boarding_management.php' style='padding: 10px 20px; background: #1976d2; color: white; text-decoration: none; border-radius: 4px;'>Go to Boarding Management</a></p>";
+    echo "<p><a href='../boarding_management' style='padding: 10px 20px; background: #1976d2; color: white; text-decoration: none; border-radius: 4px;'>Go to Boarding Management</a></p>";
     
 } catch (Exception $e) {
     echo "<p style='color: red;'>❌ Error: " . $e->getMessage() . "</p>";

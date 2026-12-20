@@ -7,6 +7,17 @@ require_once 'includes/functions.php';
 requireLogin();
 requireRole('parent');
 
+// App Configuration guard: respect the Parent App settings.
+$parent_app = app_config('parent');
+if (empty($parent_app['enabled'])) {
+    session_unset();
+    session_destroy();
+    redirect('parent_login.php');
+}
+$app_name  = $parent_app['name'] ?? 'Parent Portal';
+$app_color = $parent_app['color'] ?? '#ff6f00';
+$pf = function ($feature) { return app_feature_enabled('parent', $feature); };
+
 $db = (new Database())->connect();
 
 // Get parent information
@@ -31,22 +42,6 @@ $children = $stmt->fetchAll();
 $stats = [];
 $stats['total_children'] = count($children);
 
-// Get recent attendance for all children
-$recent_attendance = [];
-if (!empty($children)) {
-    $child_ids = array_column($children, 'id');
-    $placeholders = str_repeat('?,', count($child_ids) - 1) . '?';
-    
-    $attendance_query = "SELECT a.*, s.first_name, s.last_name 
-                        FROM attendance a 
-                        JOIN students s ON a.student_id = s.id 
-                        WHERE a.student_id IN ($placeholders) 
-                        ORDER BY a.attendance_date DESC LIMIT 10";
-    $stmt = $db->prepare($attendance_query);
-    $stmt->execute($child_ids);
-    $recent_attendance = $stmt->fetchAll();
-}
-
 $page_title = "Dashboard";
 
 // Don't include the old header with sidebar
@@ -57,16 +52,16 @@ $page_title = "Dashboard";
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title><?php echo $page_title; ?> - SMS</title>
+    <title><?php echo htmlspecialchars($app_name); ?> - <?php echo $page_title; ?></title>
 
     <!-- PWA Meta Tags -->
-    <meta name="description" content="Parent Portal - Monitor your children's progress, attendance, fees and more">
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+    <meta name="description" content="<?php echo htmlspecialchars($app_name); ?> - Monitor your children's progress, attendance, fees and more">
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="<?php echo htmlspecialchars($app_color); ?>">
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#141414">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Parent Portal">
+    <meta name="apple-mobile-web-app-title" content="<?php echo htmlspecialchars($app_name); ?>">
 
     <!-- PWA Manifest -->
     <link rel="manifest" href="manifest-parent.json">
@@ -85,7 +80,7 @@ $page_title = "Dashboard";
         }
     </script>
 
-    <link href="assets/css/icons.css?v=1" rel="stylesheet">
+    <link href="assets/css/icons.css?v=3" rel="stylesheet">
     <style>
         * {
             margin: 0;
@@ -348,117 +343,38 @@ $page_title = "Dashboard";
             color: #5f6368;
         }
         
-        .quick-actions {
+        .quick-shortcuts {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 16px;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
             width: 100%;
+            margin-bottom: 16px;
         }
         
-        .quick-action-btn {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 16px;
-            background: white;
-            border: 2px solid #e0e0e0;
-            border-radius: 8px;
-            text-decoration: none;
-            color: #202124;
-            transition: all 0.3s;
-            font-size: 14px;
-            font-weight: 500;
-        }
-        
-        .quick-action-btn:hover {
-            border-color: #ff9800;
-            background: #fff3e0;
-        }
-        
-        .quick-action-btn .mi {
-            color: #ff9800;
-        }
-        
-        /* Mobile Quick Actions */
-        .mobile-quick-actions {
-            display: none;
-            background: white;
-            border-radius: 16px;
-            padding: 20px 12px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-            margin-bottom: 20px;
-            width: 100%;
-            max-width: 100%;
-            overflow: hidden;
-            box-sizing: border-box;
-        }
-        
-        .mobile-quick-actions h3 {
-            font-size: 16px;
-            font-weight: 600;
-            margin-bottom: 20px;
-            color: #202124;
-            text-align: left;
-            padding-left: 4px;
-        }
-        
-        .mobile-actions-grid {
-            display: grid;
-            grid-template-columns: repeat(4, minmax(70px, 80px));
-            gap: 20px 8px;
-            width: 100%;
-            padding: 0;
-            margin: 0;
-            justify-content: start;
-        }
-        
-        .mobile-action-item {
+        .shortcut-item {
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 8px;
+            gap: 6px;
+            padding: 14px 8px;
+            background: var(--mono-surface, #fff);
+            border: 1px solid var(--mono-border, #e0e0e0);
+            border-radius: 10px;
             text-decoration: none;
-            color: #202124;
-            padding: 0;
-            border-radius: 12px;
-            transition: all 0.2s;
-        }
-        
-        .mobile-action-item:active {
-            transform: scale(0.9);
-        }
-        
-        .mobile-action-icon {
-            width: 64px;
-            height: 64px;
-            border-radius: 18px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: linear-gradient(135deg, #ff6f00 0%, #ff9800 100%);
-            color: white;
-            flex-shrink: 0;
-            box-shadow: 0 4px 12px rgba(255, 111, 0, 0.3);
-            transition: all 0.2s;
-        }
-        
-        .mobile-action-item:active .mobile-action-icon {
-            transform: scale(0.9);
-            box-shadow: 0 2px 8px rgba(255, 111, 0, 0.3);
-        }
-        
-        .mobile-action-icon .mi {
-            font-size: 30px;
-        }
-        
-        .mobile-action-label {
-            font-size: 12px;
+            color: var(--mono-text, #202124);
+            font-size: 12.5px;
             font-weight: 500;
-            text-align: center;
-            line-height: 1.3;
-            color: #5f6368;
-            width: 100%;
+            transition: all 0.2s;
+        }
+        
+        .shortcut-item .mi {
+            font-size: 22px;
+            color: var(--mono-text, #202124);
+        }
+        
+        .shortcut-item:active {
+            transform: scale(0.96);
         }
         
         /* Mobile Bottom Navigation */
@@ -515,11 +431,6 @@ $page_title = "Dashboard";
                 padding: 16px;
             }
             
-            .mobile-quick-actions {
-                display: block;
-                margin-bottom: 20px;
-            }
-            
             .children-grid {
                 grid-template-columns: 1fr;
             }
@@ -534,11 +445,6 @@ $page_title = "Dashboard";
             
             .action-btn {
                 width: 100%;
-            }
-            
-            /* Hide desktop quick actions section on mobile */
-            .section .quick-actions {
-                display: none;
             }
         }
         
@@ -556,10 +462,6 @@ $page_title = "Dashboard";
             .children-grid {
                 grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
                 gap: 24px;
-            }
-            
-            .mobile-quick-actions {
-                display: none;
             }
         }
 
@@ -605,29 +507,129 @@ $page_title = "Dashboard";
     })();
     </script>
 
-    <link rel="stylesheet" href="assets/css/mono-theme.css?v=7">
-    <script src="assets/js/theme.js?v=1" defer></script>
+    <link rel="stylesheet" href="assets/css/mono-theme.css?v=9">
+    <style>
+        /* App Config → Parent App theme colour, applied to the app header */
+        :root { --app-accent: <?php echo htmlspecialchars($app_color); ?>; }
+        body .header {
+            background: var(--app-accent) !important;
+            background-image: none !important;
+            border-color: var(--app-accent) !important;
+        }
+        body .header h1,
+        body .header .header-subtitle { color: #ffffff !important; }
+        body .header .logout-btn {
+            background: rgba(255, 255, 255, .18) !important;
+            color: #ffffff !important;
+            border-color: rgba(255, 255, 255, .55) !important;
+        }
+        body .header .mono-theme-toggle {
+            background: rgba(255, 255, 255, .18) !important;
+            color: #ffffff !important;
+            border-color: rgba(255, 255, 255, .45) !important;
+        }
+
+        /* Profile entry moved out of the bottom nav → header top-right */
+        body .header .profile-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, .18) !important;
+            color: #ffffff !important;
+            border: 1px solid rgba(255, 255, 255, .45) !important;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            flex: 0 0 auto;
+        }
+        body .header .profile-btn:active { background: rgba(255, 255, 255, .3) !important; }
+        body .header .profile-btn .mi { font-size: 22px; color: #ffffff !important; }
+
+        /* App Config → Parent App theme colour, applied to buttons too (not
+           just the header). Scoped with `html body` so it wins over the shared
+           mono-theme button rules regardless of stylesheet order. */
+        html body .btn,
+        html body .material-btn,
+        html body .btn-primary,
+        html body .btn-success,
+        html body .btn-info,
+        html body .action-btn,
+        html body .print-btn,
+        html body .export-btn,
+        html body .add-btn,
+        html body .submit-btn,
+        html body .save-btn,
+        html body .btn-login,
+        html body .btn-pay,
+        html body input[type="submit"] {
+            background: var(--app-accent) !important;
+            color: #ffffff !important;
+            border: 1px solid var(--app-accent) !important;
+        }
+        html body .btn:hover,
+        html body .material-btn:hover,
+        html body .btn-primary:hover,
+        html body .btn-success:hover,
+        html body .btn-info:hover,
+        html body .action-btn:hover,
+        html body .print-btn:hover,
+        html body .export-btn:hover,
+        html body .add-btn:hover,
+        html body .submit-btn:hover,
+        html body .save-btn:hover,
+        html body .btn-login:hover,
+        html body .btn-pay:hover,
+        html body input[type="submit"]:hover {
+            background: var(--app-accent) !important;
+            color: #ffffff !important;
+            filter: brightness(0.9);
+        }
+        html body .btn .mi,
+        html body .material-btn .mi,
+        html body .action-btn .mi,
+        html body .btn-primary .mi,
+        html body .save-btn .mi,
+        html body .add-btn .mi { color: #ffffff !important; }
+
+        /* Shortcut tiles reflect the app theme colour on their icons */
+        html body .shortcut-item .mi { color: var(--app-accent) !important; }
+
+        /* Initials avatars ("abbreviation") reflect the app theme colour too */
+        body .child-avatar {
+            background: var(--app-accent) !important;
+            background-image: none !important;
+            color: #ffffff !important;
+        }
+    </style>
+    <script src="assets/js/theme.js?v=2" defer></script>
     <script>
         (function() {
-            var t = localStorage.getItem('sms_theme') || 'light';
+            var m = localStorage.getItem('sms_theme') || 'system';
+            var t = (m === 'light' || m === 'dark') ? m
+                  : ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light');
             document.documentElement.classList.add('theme-booting');
+            document.documentElement.setAttribute('data-theme-mode', m);
             document.documentElement.setAttribute('data-theme', t);
         })();
     </script>
 </head>
 <body>
-    <div class="header">
+    <div class="header" style="background: <?php echo htmlspecialchars($app_color); ?>;">
         <div class="header-content">
             <div>
-                <h1>Dashboard</h1>
+                <h1><?php echo htmlspecialchars($app_name); ?></h1>
                 <div class="header-subtitle">Welcome, <?php echo htmlspecialchars($_SESSION['full_name']); ?></div>
             </div>
             <div class="user-info">
+                <a href="profile" class="profile-btn" title="My Profile" aria-label="My Profile">
+                    <span class="mi mi-account_circle"></span>
+                </a>
                 <button class="mono-theme-toggle" onclick="toggleTheme()" id="themeToggleBtn" title="Switch theme" aria-label="Switch theme"
                         style="position:static;box-shadow:none;margin-right:8px;">
                     <span class="mi mi-dark_mode" id="themeIcon"></span>
                 </button>
-                <a href="logout.php" class="logout-btn">
+                <a href="logout" class="logout-btn">
                     <span class="mi mi-logout"></span>
                     <span>Logout</span>
                 </a>
@@ -636,79 +638,28 @@ $page_title = "Dashboard";
     </div>
     
     <div class="container">
-        <!-- Mobile Quick Actions (Mobile Only) -->
-        <div class="mobile-quick-actions">
-            <h3>Quick Actions</h3>
-            <div class="mobile-actions-grid">
-                <a href="my_children.php" class="mobile-action-item">
-                    <div class="mobile-action-icon">
-                        <span class="mi mi-groups"></span>
-                    </div>
-                    <span class="mobile-action-label">My Children</span>
-                </a>
-                <a href="parent_view_results.php?student_id=<?php echo $children[0]['id'] ?? 0; ?>" class="mobile-action-item">
-                    <div class="mobile-action-icon">
-                        <span class="mi mi-assessment"></span>
-                    </div>
-                    <span class="mobile-action-label">Results</span>
-                </a>
-                <a href="parent_assignments.php" class="mobile-action-item">
-                    <div class="mobile-action-icon">
-                        <span class="mi mi-assignment"></span>
-                    </div>
-                    <span class="mobile-action-label">Homework</span>
-                </a>
-                <a href="parent_notifications.php" class="mobile-action-item">
-                    <div class="mobile-action-icon">
-                        <span class="mi mi-notifications"></span>
-                    </div>
-                    <span class="mobile-action-label">Notifications</span>
-                </a>
-                <a href="all_attendance.php" class="mobile-action-item">
-                    <div class="mobile-action-icon">
-                        <span class="mi mi-how_to_reg"></span>
-                    </div>
-                    <span class="mobile-action-label">Attendance</span>
-                </a>
-                <a href="fee_statements.php" class="mobile-action-item">
-                    <div class="mobile-action-icon">
-                        <span class="mi mi-receipt"></span>
-                    </div>
-                    <span class="mobile-action-label">Fees</span>
-                </a>
-                <a href="view_announcements.php" class="mobile-action-item">
-                    <div class="mobile-action-icon">
-                        <span class="mi mi-campaign"></span>
-                    </div>
-                    <span class="mobile-action-label">Announcements</span>
-                </a>
-                <a href="parent_chat.php" class="mobile-action-item">
-                    <div class="mobile-action-icon" style="background: linear-gradient(135deg, #9c27b0 0%, #7b1fa2 100%);">
-                        <span class="mi mi-chat"></span>
-                    </div>
-                    <span class="mobile-action-label">Chat</span>
-                </a>
-                <a href="school_resources_view.php" class="mobile-action-item">
-                    <div class="mobile-action-icon" style="background: linear-gradient(135deg, #1976d2 0%, #1565c0 100%);">
-                        <span class="mi mi-library_books"></span>
-                    </div>
-                    <span class="mobile-action-label">School Resources</span>
-                </a>
-                <a href="contact_teachers.php" class="mobile-action-item">
-                    <div class="mobile-action-icon">
-                        <span class="mi mi-mail"></span>
-                    </div>
-                    <span class="mobile-action-label">Contact</span>
-                </a>
-                <a href="profile.php" class="mobile-action-item">
-                    <div class="mobile-action-icon">
-                        <span class="mi mi-person"></span>
-                    </div>
-                    <span class="mobile-action-label">Profile</span>
-                </a>
-            </div>
+        <!-- Key Shortcuts -->
+        <div class="quick-shortcuts">
+            <?php if ($pf('results')): ?>
+            <a href="parent_view_results?student_id=<?php echo $children[0]['id'] ?? 0; ?>" class="shortcut-item">
+                <span class="mi mi-assessment"></span>
+                <span>Results</span>
+            </a>
+            <?php endif; ?>
+            <?php if ($pf('fees')): ?>
+            <a href="fee_statements" class="shortcut-item">
+                <span class="mi mi-receipt"></span>
+                <span>Fees</span>
+            </a>
+            <?php endif; ?>
+            <?php if ($pf('attendance')): ?>
+            <a href="all_attendance" class="shortcut-item">
+                <span class="mi mi-how_to_reg"></span>
+                <span>Attendance</span>
+            </a>
+            <?php endif; ?>
         </div>
-        
+
         <!-- Children Cards -->
         <?php if (!empty($children)): ?>
         <div class="children-grid">
@@ -720,7 +671,7 @@ $page_title = "Dashboard";
                     </div>
                     <div class="child-info">
                         <h3><?php echo htmlspecialchars($child['first_name'] . ' ' . $child['last_name']); ?></h3>
-                        <p><?php echo htmlspecialchars($child['relationship']); ?></p>
+                        <p><?php echo htmlspecialchars($child['relationship'] ?? ''); ?></p>
                     </div>
                 </div>
                 
@@ -739,17 +690,23 @@ $page_title = "Dashboard";
                     </div>
                     <div class="detail-item">
                         <div class="detail-label">Age</div>
-                        <div class="detail-value"><?php echo $child['date_of_birth'] ? calculateAge($child['date_of_birth']) . ' years' : 'N/A'; ?></div>
+                        <div class="detail-value"><?php echo !empty($child['date_of_birth']) ? calculateAge($child['date_of_birth']) . ' years' : 'N/A'; ?></div>
                     </div>
                 </div>
                 
                 <div class="child-actions">
-                    <a href="parent_view_results.php?student_id=<?php echo $child['id']; ?>" class="action-btn" style="background: #e3f2fd; border-color: #2196f3; color: #1976d2; font-weight: 500;">
+                    <?php if ($pf('results')): ?>
+                    <a href="parent_view_results?student_id=<?php echo $child['id']; ?>" class="action-btn" style="background: #e3f2fd; border-color: #2196f3; color: #1976d2; font-weight: 500;">
                         <span class="mi mi-assessment" style="font-size: 14px; vertical-align: middle;"></span>
                         Results
                     </a>
-                    <a href="child_attendance.php?id=<?php echo $child['id']; ?>" class="action-btn">Attendance</a>
-                    <a href="fee_statements.php" class="action-btn">Fees</a>
+                    <?php endif; ?>
+                    <?php if ($pf('attendance')): ?>
+                    <a href="all_attendance?student_id=<?php echo $child['id']; ?>" class="action-btn">Attendance</a>
+                    <?php endif; ?>
+                    <?php if ($pf('fees')): ?>
+                    <a href="fee_statements" class="action-btn">Fees</a>
+                    <?php endif; ?>
                 </div>
             </div>
             <?php endforeach; ?>
@@ -763,72 +720,9 @@ $page_title = "Dashboard";
         </div>
         <?php endif; ?>
         
-        <!-- Quick Actions -->
-        <div class="section">
-            <h2>Quick Actions</h2>
-            <div class="quick-actions">
-                <a href="parent_view_results.php?student_id=<?php echo $children[0]['id'] ?? 0; ?>" class="quick-action-btn" style="border-color: #2196f3; background: #e3f2fd;">
-                    <span class="mi mi-assessment" style="color: #1976d2;"></span>
-                    <span>View Exam Results</span>
-                </a>
-                <a href="parent_assignments.php" class="quick-action-btn" style="border-color: #ff9800; background: #fff3e0;">
-                    <span class="mi mi-assignment" style="color: #f57c00;"></span>
-                    <span>View Assignments</span>
-                </a>
-                <a href="all_attendance.php" class="quick-action-btn">
-                    <span class="mi mi-how_to_reg"></span>
-                    <span>View All Attendance</span>
-                </a>
-                <a href="fee_statements.php" class="quick-action-btn">
-                    <span class="mi mi-receipt"></span>
-                    <span>Fee Statements</span>
-                </a>
-                <a href="view_announcements.php" class="quick-action-btn">
-                    <span class="mi mi-campaign"></span>
-                    <span>School Announcements</span>
-                </a>
-                <a href="parent_chat.php" class="quick-action-btn" style="border-color: #9c27b0; background: #f3e5f5;">
-                    <span class="mi mi-chat" style="color: #7b1fa2;"></span>
-                    <span>Chat with Teachers</span>
-                </a>
-                <a href="contact_teachers.php" class="quick-action-btn">
-                    <span class="mi mi-contact_mail"></span>
-                    <span>Contact Teachers</span>
-                </a>
-                <a href="profile.php" class="quick-action-btn">
-                    <span class="mi mi-person"></span>
-                    <span>My Profile</span>
-                </a>
-            </div>
-        </div>
-        
         <!-- Announcements Widget -->
+        <?php if ($pf('announcements')): ?>
         <?php include 'includes/announcements_widget.php'; ?>
-        
-        <!-- Recent Attendance -->
-        <?php if (!empty($recent_attendance)): ?>
-        <div class="section">
-            <h2>Recent Attendance</h2>
-            <?php foreach ($recent_attendance as $attendance): ?>
-            <div class="attendance-item">
-                <div class="attendance-status <?php echo strtolower($attendance['status']); ?>">
-                    <?php
-                    $icons = [
-                        'Present' => 'check',
-                        'Absent' => 'close',
-                        'Late' => 'schedule',
-                        'Excused' => 'info'
-                    ];
-                    echo '<span class="mi mi-' . ($icons[$attendance['status']] ?? 'help') . '"></span>';
-                    ?>
-                </div>
-                <div class="attendance-content">
-                    <div class="attendance-student"><?php echo htmlspecialchars($attendance['first_name'] . ' ' . $attendance['last_name']); ?></div>
-                    <div class="attendance-date"><?php echo date('M j, Y', strtotime($attendance['attendance_date'])); ?> - <?php echo htmlspecialchars($attendance['status']); ?></div>
-                </div>
-            </div>
-            <?php endforeach; ?>
-        </div>
         <?php endif; ?>
     </div>
     

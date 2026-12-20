@@ -44,7 +44,29 @@
 
     function iconNameOf(el) {
         var ic = el.querySelector ? el.querySelector('.mi') : null;
-        return ic ? ic.textContent.trim() : '';
+        if (!ic) return '';
+        // Icons are declared through a class (e.g. class="mi mi-delete"), so the
+        // element itself is usually empty. Fall back to text for legacy markup.
+        var fromClass = (ic.className || '').match(/(?:^|\s)mi-([a-z0-9_]+)/i);
+        if (fromClass) return fromClass[1];
+        var text = (ic.textContent || '').trim();
+        return /^[a-z0-9_]+$/i.test(text) ? text : '';
+    }
+
+    /* Only apply a class when icons.css actually defines it; a bare ".mi" paints
+       as a solid block because the mask variable is never set. */
+    var iconExistsCache = {};
+    function iconClassExists(name) {
+        if (Object.prototype.hasOwnProperty.call(iconExistsCache, name)) {
+            return iconExistsCache[name];
+        }
+        var probe = document.createElement('span');
+        probe.className = 'mi mi-' + name;
+        probe.style.cssText = 'position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0;pointer-events:none;';
+        (document.body || document.documentElement).appendChild(probe);
+        var mask = window.getComputedStyle(probe).getPropertyValue('--mi').trim();
+        probe.parentNode.removeChild(probe);
+        return (iconExistsCache[name] = mask !== '');
     }
 
     function labelOf(el) {
@@ -152,8 +174,9 @@
             item.className = 'ra-item' + (danger ? ' is-danger' : '');
             item.setAttribute('role', 'menuitem');
             var icon = document.createElement('span');
-            icon.className = 'mi';
-            icon.textContent = iconFor(orig, label);
+            var iconName = iconFor(orig, label);
+            if (!iconClassExists(iconName)) iconName = 'chevron_right';
+            icon.className = 'mi mi-' + iconName;
             var text = document.createElement('span');
             text.className = 'ra-item-label';
             text.textContent = label;

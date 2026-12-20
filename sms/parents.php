@@ -376,11 +376,14 @@ try {
                              u.full_name, u.email, u.status, u.created_at,
                              GROUP_CONCAT(CONCAT(s.first_name, ' ', s.last_name, ' (', s.admission_number, ')') SEPARATOR ', ') as children,
                              COUNT(DISTINCT sp.student_id) as children_count,
-                             COALESCE(SUM(sf.amount_due - sf.amount_paid), 0) as total_fee_balance
+                             COALESCE(SUM(sf.amount_due - sf.amount_paid), 0) as total_fee_balance,
+                             GROUP_CONCAT(DISTINCT c.class_name SEPARATOR '|') as child_classes,
+                             GROUP_CONCAT(DISTINCT c.grade_level SEPARATOR '|') as child_grades
                       FROM parents p 
                       JOIN users u ON p.user_id = u.id 
                       LEFT JOIN student_parents sp ON p.id = sp.parent_id
                       LEFT JOIN students s ON sp.student_id = s.id AND s.status = 'active'
+                      LEFT JOIN classes c ON s.class_id = c.id
                       LEFT JOIN student_fees sf ON s.id = sf.student_id AND sf.status != 'paid'
                       GROUP BY p.id, u.id
                       ORDER BY u.full_name";
@@ -392,6 +395,24 @@ try {
         $message_type = 'error';
     }
 }
+
+// Build the grade / class filter options from the parents' children data
+$grade_options = [];
+$class_options = [];
+foreach ($parents as $p) {
+    foreach (explode('|', (string) ($p['child_grades'] ?? '')) as $g) {
+        $g = trim($g);
+        if ($g !== '') { $grade_options[$g] = true; }
+    }
+    foreach (explode('|', (string) ($p['child_classes'] ?? '')) as $c) {
+        $c = trim($c);
+        if ($c !== '') { $class_options[$c] = true; }
+    }
+}
+$grade_options = array_keys($grade_options);
+$class_options = array_keys($class_options);
+sort($grade_options, SORT_NATURAL | SORT_FLAG_CASE);
+sort($class_options, SORT_NATURAL | SORT_FLAG_CASE);
 
 // Get available exams for reports
 try {
@@ -1298,10 +1319,6 @@ include 'includes/header.php';
                 <span class="mi mi-select_all"></span>
                 <span>Select all</span>
             </button>
-            <button class="pp-btn pp-btn-sm" onclick="exportParents()">
-                <span class="mi mi-download"></span>
-                <span>Export</span>
-            </button>
         </div>
     </div>
 
@@ -1323,6 +1340,18 @@ include 'includes/header.php';
             <option value="with">With children</option>
             <option value="without">Without children</option>
         </select>
+        <select id="gradeFilter" onchange="filterParents()" class="pp-select">
+            <option value="">All grades</option>
+            <?php foreach ($grade_options as $g): ?>
+            <option value="<?php echo htmlspecialchars($g); ?>"><?php echo htmlspecialchars($g); ?></option>
+            <?php endforeach; ?>
+        </select>
+        <select id="classFilter" onchange="filterParents()" class="pp-select">
+            <option value="">All classes</option>
+            <?php foreach ($class_options as $c): ?>
+            <option value="<?php echo htmlspecialchars($c); ?>"><?php echo htmlspecialchars($c); ?></option>
+            <?php endforeach; ?>
+        </select>
         <span id="noResultsMsg" class="pp-no-results">
             <span class="mi mi-search_off"></span>
             No matches
@@ -1330,7 +1359,7 @@ include 'includes/header.php';
     </div>
 
     <div class="pp-table-wrap">
-        <table class="pp-table">
+        <table class="pp-table" data-export data-export-visible data-import="parents" data-export-title="Parents" data-import-cols="Full Name, Phone, Email, National ID, Occupation, Address">
             <thead>
                 <tr>
                     <th class="pp-check">
@@ -1353,6 +1382,8 @@ include 'includes/header.php';
                     data-phone="<?php echo htmlspecialchars($parent['phone'] ?? ''); ?>"
                     data-status="<?php echo strtolower(htmlspecialchars($parent['status'] ?? 'active')); ?>"
                     data-children="<?php echo (int)$parent['children_count']; ?>"
+                    data-classes="<?php echo strtolower(htmlspecialchars($parent['child_classes'] ?? '')); ?>"
+                    data-grades="<?php echo strtolower(htmlspecialchars($parent['child_grades'] ?? '')); ?>"
                 >
                     <td class="pp-check">
                         <input type="checkbox" class="parent-checkbox" value="<?php echo $parent['id']; ?>" onchange="updateSelectedCount()">
@@ -1908,15 +1939,13 @@ document.addEventListener('keydown', function (e) {
 window.addEventListener('scroll', closeParentActionMenus, true);
 window.addEventListener('resize', closeParentActionMenus);
 
-function exportParents() {
-    showNotification('Export functionality will be implemented soon', 'info');
-}
-
 // ── Live Search & Filter ──────────────────────────────────────────────────
 function filterParents() {
     const query          = document.getElementById('parentSearch').value.toLowerCase().trim();
     const statusFilter   = document.getElementById('statusFilter').value.toLowerCase();
     const childrenFilter = document.getElementById('childrenFilter').value;
+    const gradeFilter    = (document.getElementById('gradeFilter').value || '').toLowerCase();
+    const classFilter    = (document.getElementById('classFilter').value || '').toLowerCase();
     const clearBtn       = document.getElementById('clearBtn');
     const noResults      = document.getElementById('noResultsMsg');
     const countEl        = document.getElementById('visibleCount');
@@ -1931,14 +1960,18 @@ function filterParents() {
         const phone    = row.dataset.phone    || '';
         const status   = row.dataset.status   || '';
         const children = parseInt(row.dataset.children) || 0;
+        const grades   = (row.dataset.grades  || '').split('|').filter(Boolean);
+        const classes  = (row.dataset.classes || '').split('|').filter(Boolean);
 
         const matchesText   = !query || name.includes(query) || email.includes(query) || phone.includes(query);
         const matchesStatus = !statusFilter || status === statusFilter;
         const matchesChild  = !childrenFilter
             || (childrenFilter === 'with'    && children > 0)
             || (childrenFilter === 'without' && children === 0);
+        const matchesGrade  = !gradeFilter || grades.includes(gradeFilter);
+        const matchesClass  = !classFilter || classes.includes(classFilter);
 
-        const show = matchesText && matchesStatus && matchesChild;
+        const show = matchesText && matchesStatus && matchesChild && matchesGrade && matchesClass;
         row.style.display = show ? '' : 'none';
         if (show) visible++;
     });

@@ -15,12 +15,12 @@ echo "Full Name: " . (isset($_SESSION['full_name']) ? $_SESSION['full_name'] : "
 echo "<h3>Access Check:</h3>";
 if (!isset($_SESSION['user_id'])) {
     echo "<p style='color: red;'>❌ NOT LOGGED IN - You need to login first</p>";
-    echo "<p><a href='index.php'>Go to Login Page</a></p>";
+    echo "<p><a href='index'>Go to Login Page</a></p>";
 } elseif ($_SESSION['role'] !== 'super_admin') {
     echo "<p style='color: red;'>❌ INSUFFICIENT PERMISSIONS - Your role is '{$_SESSION['role']}' but 'super_admin' is required</p>";
 } else {
     echo "<p style='color: green;'>✅ ACCESS GRANTED - You can access reports.php</p>";
-    echo "<p><a href='reports.php'>Go to Reports Page</a></p>";
+    echo "<p><a href='reports'>Go to Reports Page</a></p>";
 }
 
 echo "<hr>";

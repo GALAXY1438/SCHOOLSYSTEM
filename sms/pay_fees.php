@@ -2,6 +2,7 @@
 require_once 'config/database.php';
 require_once 'config/session.php';
 require_once 'includes/functions.php';
+require_once 'includes/fines_core.php';
 
 requireLogin();
 requireRole('parent');
@@ -36,6 +37,12 @@ $stmt = $db->prepare("
 ");
 $stmt->execute([$student_id, $current_year, $current_term]);
 $balance = $stmt->fetch(PDO::FETCH_ASSOC);
+
+// Unpaid fines (disciplinary, property damage, library, ...) are part of what
+// the parent owes, so fold them into the balance due.
+$fine_info   = fines_unpaid_for_student($db, (int)$student_id, (string)$student['admission_number']);
+$fine_total  = (float)$fine_info['total'];
+$balance_due = (float)($balance['balance'] ?? 0) + $fine_total;
 
 // Get school payment settings
 $stmt = $db->query("SELECT * FROM school_settings WHERE id = 1");
@@ -238,7 +245,7 @@ body {
 </style>
 
 <div class="payment-container">
-    <a href="fee_statements.php" class="back-btn">
+    <a href="fee_statements" class="back-btn">
         <span class="mi mi-arrow_back"></span>
         Back to Fee Statements
     </a>
@@ -260,9 +267,15 @@ body {
                     <span>Amount Paid:</span>
                     <span>KES <?php echo number_format($balance['amount_paid'] ?? 0, 2); ?></span>
                 </div>
+                <?php if ($fine_total > 0): ?>
+                <div class="balance-row" style="color: #c62828;">
+                    <span>Unpaid Fines:</span>
+                    <span>KES <?php echo number_format($fine_total, 2); ?></span>
+                </div>
+                <?php endif; ?>
                 <div class="balance-row total">
                     <span>Balance Due:</span>
-                    <span>KES <?php echo number_format($balance['balance'] ?? 0, 2); ?></span>
+                    <span>KES <?php echo number_format($balance_due, 2); ?></span>
                 </div>
             </div>
             
@@ -324,7 +337,7 @@ body {
                 <?php endif; ?>
             </div>
             
-            <form method="POST" action="process_payment.php" style="margin-top: 24px;">
+            <form method="POST" action="process_payment" style="margin-top: 24px;">
                 <input type="hidden" name="student_id" value="<?php echo $student_id; ?>">
                 <input type="hidden" name="academic_year" value="<?php echo $current_year; ?>">
                 <input type="hidden" name="term" value="<?php echo $current_term; ?>">
@@ -368,19 +381,19 @@ function selectPaymentMethod(method) {
 
 <!-- Mobile Bottom Navigation -->
 <div class="mobile-nav">
-    <a href="parent_dashboard.php" class="mobile-nav-item">
+    <a href="parent_dashboard" class="mobile-nav-item">
         <span class="mi mi-dashboard"></span>
         <span>Dashboard</span>
     </a>
-    <a href="parent_attendance.php" class="mobile-nav-item">
+    <a href="parent_attendance" class="mobile-nav-item">
         <span class="mi mi-event_available"></span>
         <span>Attendance</span>
     </a>
-    <a href="fee_statements.php" class="mobile-nav-item active">
+    <a href="fee_statements" class="mobile-nav-item active">
         <span class="mi mi-receipt"></span>
         <span>Fees</span>
     </a>
-    <a href="parent_chat.php" class="mobile-nav-item">
+    <a href="parent_chat" class="mobile-nav-item">
         <span class="mi mi-chat"></span>
         <span>Chat</span>
     </a>

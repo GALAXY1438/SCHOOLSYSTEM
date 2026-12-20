@@ -40,19 +40,21 @@ if (!defined('SMS_THEME_INJECT')) {
         }
 
         $base = sms_theme_asset_base();
-        $css  = htmlspecialchars($base . '/assets/css/mono-theme.css?v=7', ENT_QUOTES, 'UTF-8');
-        $js   = htmlspecialchars($base . '/assets/js/theme.js?v=1', ENT_QUOTES, 'UTF-8');
+        $css  = htmlspecialchars($base . '/assets/css/mono-theme.css?v=9', ENT_QUOTES, 'UTF-8');
+        $js   = htmlspecialchars($base . '/assets/js/theme.js?v=2', ENT_QUOTES, 'UTF-8');
 
         $fonts = '';
         if (stripos($html, 'icons.css') === false) {
-            $fonts = "    <link rel=\"stylesheet\" href=\"{$base}/assets/css/icons.css?v=1\">\n";
+            $fonts = "    <link rel=\"stylesheet\" href=\"{$base}/assets/css/icons.css?v=3\">\n";
         }
 
         $head = $fonts
               . "    <link rel=\"stylesheet\" href=\"{$css}\">\n"
               . "    <script src=\"{$js}\" defer></script>\n"
-              . "    <script>(function(){try{var t=localStorage.getItem('sms_theme')||'light';"
+              . "    <script>(function(){try{var m=localStorage.getItem('sms_theme')||'system';"
+              . "var t=(m==='light'||m==='dark')?m:((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');"
               . "document.documentElement.classList.add('theme-booting');"
+              . "document.documentElement.setAttribute('data-theme-mode',m);"
               . "document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>\n";
 
         $html = preg_replace_callback(

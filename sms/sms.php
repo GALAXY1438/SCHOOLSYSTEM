@@ -203,8 +203,11 @@ $grades = [];
 $streams = [];
 $grade_stream_stats = [];
 try {
-    $grades = $db->query("SELECT DISTINCT grade_name FROM cbc_grades ORDER BY grade_number")->fetchAll(PDO::FETCH_COLUMN);
-    $streams = $db->query("SELECT DISTINCT stream_name FROM classes WHERE stream_name IS NOT NULL AND stream_name != '' ORDER BY stream_name")->fetchAll(PDO::FETCH_COLUMN);
+    // NOTE: PostgreSQL rejects "SELECT DISTINCT grade_name ... ORDER BY grade_number"
+    // because the ORDER BY expression is not in the select list. Group by both so the
+    // query is valid on PostgreSQL *and* MySQL.
+    $grades = $db->query("SELECT grade_name FROM cbc_grades GROUP BY grade_name, grade_number ORDER BY grade_number")->fetchAll(PDO::FETCH_COLUMN);
+    $streams = $db->query("SELECT stream_name FROM classes WHERE stream_name IS NOT NULL AND stream_name != '' GROUP BY stream_name ORDER BY stream_name")->fetchAll(PDO::FETCH_COLUMN);
     $grade_stream_stats = $db->query("
         SELECT c.grade_level, c.stream_name, COUNT(s.id) as student_count
         FROM classes c
@@ -435,7 +438,7 @@ body .modal-content { background: var(--mono-surface) !important; border: 1px so
             <div class="card-footer">
                 <span class="card-sub">
                     <?php if (!$sms_ready): ?>
-                        SMS gateway not active — configure in <a href="settings.php?tab=sms" style="color:inherit;font-weight:600;">Settings</a>
+                        SMS gateway not active — configure in <a href="settings?tab=sms" style="color:inherit;font-weight:600;">Settings</a>
                     <?php elseif ($sms_mode === 'own'): ?>
                         Sending through <?php echo htmlspecialchars($provider_shown); ?>
                     <?php else: ?>

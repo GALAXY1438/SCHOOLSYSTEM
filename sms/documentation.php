@@ -236,7 +236,7 @@ $total_parents  = $db->query("SELECT COUNT(*) FROM users WHERE role='parent'  AN
         <a href="#troubleshoot"><span class="mi mi-build"></span> Troubleshooting</a>
 
         <div style="padding:16px 20px;margin-top:8px;">
-            <a href="super_admin_dashboard.php" style="display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.15);padding:10px 14px;border-radius:6px;color:white;text-decoration:none;font-size:13px;">
+            <a href="super_admin_dashboard" style="display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.15);padding:10px 14px;border-radius:6px;color:white;text-decoration:none;font-size:13px;">
                 <span class="mi mi-arrow_back" style="font-size:18px;"></span> Back to Dashboard
             </a>
             <button onclick="window.print()" style="width:100%;margin-top:8px;display:flex;align-items:center;gap:8px;justify-content:center;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);padding:10px 14px;border-radius:6px;color:white;font-size:13px;cursor:pointer;font-family:'Roboto',sans-serif;">
@@ -1110,7 +1110,7 @@ $total_parents  = $db->query("SELECT COUNT(*) FROM users WHERE role='parent'  AN
 <div style="margin-top:40px;padding:20px;background:#e8eaf6;border-radius:8px;text-align:center;font-size:13px;color:#3949ab;">
     <strong><?php echo htmlspecialchars($school['school_name'] ?? 'School Management System'); ?></strong>
     — System Documentation &nbsp;·&nbsp; Generated <?php echo date('d F Y'); ?>
-    &nbsp;·&nbsp; <a href="super_admin_dashboard.php" style="color:#1565c0;">Back to Dashboard</a>
+    &nbsp;·&nbsp; <a href="super_admin_dashboard" style="color:#1565c0;">Back to Dashboard</a>
 </div>
 
 </div><!-- /doc-content -->

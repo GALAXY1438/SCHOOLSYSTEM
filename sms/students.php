@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 require_once 'config/database.php';
 require_once 'config/session.php';
 require_once 'includes/functions.php';
@@ -11,6 +11,13 @@ $db = (new Database())->connect();
 
 if (!$db) {
     die("Database connection failed!");
+}
+
+// Make sure the optional Ministry identity columns exist (student UPI / ULI).
+try {
+    ensure_general_info_columns($db);
+} catch (Throwable $e) {
+    // Ignore — the form simply falls back to the existing columns.
 }
 
 // Handle GET requests for AJAX
@@ -99,6 +106,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 $house = isset($_POST['house']) ? sanitize($_POST['house']) : '';
                 $dormitory = isset($_POST['dormitory']) ? sanitize($_POST['dormitory']) : '';
                 $bed_number = isset($_POST['bed_number']) ? sanitize($_POST['bed_number']) : '';
+                $upi_number = isset($_POST['upi_number']) ? sanitize($_POST['upi_number']) : '';
                 
                 // Parent data
                 $parent_full_name = isset($_POST['parent_full_name']) ? sanitize($_POST['parent_full_name']) : '';
@@ -145,8 +153,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                     $db->beginTransaction();
                     
                     // Insert student
-                    $stmt = $db->prepare("INSERT INTO students (admission_number, first_name, last_name, date_of_birth, gender, class_id, student_type, admission_date, address, medical_info, blood_group, religion, nationality, previous_school, transport_mode, house, dormitory, bed_number, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active')");
-                    $stmt->execute([$admission_number, $first_name, $last_name, $date_of_birth, $gender, $class_id, $student_type, $admission_date, $address, $medical_info, $blood_group, $religion, $nationality, $previous_school, $transport_mode, $house, $dormitory, $bed_number]);
+                    $stmt = $db->prepare("INSERT INTO students (admission_number, first_name, last_name, date_of_birth, gender, class_id, student_type, admission_date, address, medical_info, blood_group, religion, nationality, previous_school, transport_mode, house, dormitory, bed_number, upi_number, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active')");
+                    $stmt->execute([$admission_number, $first_name, $last_name, $date_of_birth, $gender, $class_id, $student_type, $admission_date, $address, $medical_info, $blood_group, $religion, $nationality, $previous_school, $transport_mode, $house, $dormitory, $bed_number, $upi_number]);
                     $student_id = $db->lastInsertId();
                     
                     // Handle photo upload
@@ -234,23 +242,27 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                             
                             // Calculate total fees for this class
                             $stmt = $db->prepare("
-                                SELECT SUM(amount) as total_fees
-                                FROM fee_structure 
-                                WHERE class_id = ? 
-                                AND academic_year = ?
-                                AND term = ?
+                                SELECT fs.total_amount
+                                FROM classes c
+                                JOIN fee_structures fs
+                                  ON fs.grade_id = (SELECT id FROM cbc_grades WHERE grade_name = c.grade_level)
+                                 AND fs.student_type = ?
+                                 AND fs.academic_year = ?
+                                 AND fs.term = ?
+                                WHERE c.id = ?
+                                LIMIT 1
                             ");
-                            $stmt->execute([$class_id, $academic_year, $term]);
+                            $stmt->execute([$student_type, $academic_year, $term, $class_id]);
                             $fee_result = $stmt->fetch(PDO::FETCH_ASSOC);
                             
-                            $total_fees = $fee_result['total_fees'] ?? 0;
+                            $total_fees = $fee_result['total_amount'] ?? 0;
                             
                             if ($total_fees > 0) {
                                 // Insert initial fee balance
                                 $stmt = $db->prepare("
                                     INSERT INTO student_fee_balances 
-                                    (student_id, academic_year, term, total_fees, amount_paid, balance, last_updated)
-                                    VALUES (?, ?, ?, ?, 0, ?, NOW())
+                                    (student_id, academic_year, term, total_fees, amount_paid, balance)
+                                    VALUES (?, ?, ?, ?, 0, ?)
                                 ");
                                 $stmt->execute([$student_id, $academic_year, $term, $total_fees, $total_fees]);
                             }
@@ -293,6 +305,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 $house = isset($_POST['house']) ? sanitize($_POST['house']) : '';
                 $dormitory = isset($_POST['dormitory']) ? sanitize($_POST['dormitory']) : '';
                 $bed_number = isset($_POST['bed_number']) ? sanitize($_POST['bed_number']) : '';
+                $upi_number = isset($_POST['upi_number']) ? sanitize($_POST['upi_number']) : '';
                 
                 // Parent data
                 $parent_full_name = isset($_POST['parent_full_name']) ? sanitize($_POST['parent_full_name']) : '';
@@ -331,14 +344,14 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                         gender = ?, class_id = ?, student_type = ?, admission_date = ?, 
                         address = ?, medical_info = ?, blood_group = ?, religion = ?, 
                         nationality = ?, previous_school = ?, transport_mode = ?, 
-                        house = ?, dormitory = ?, bed_number = ?
+                        house = ?, dormitory = ?, bed_number = ?, upi_number = ?
                         WHERE id = ?");
                     $stmt->execute([
                         $admission_number, $first_name, $last_name, $date_of_birth,
                         $gender, $class_id, $student_type, $admission_date,
                         $address, $medical_info, $blood_group, $religion,
                         $nationality, $previous_school, $transport_mode,
-                        $house, $dormitory, $bed_number, $student_id
+                        $house, $dormitory, $bed_number, $upi_number, $student_id
                     ]);
                     
                     // Handle photo upload
@@ -414,7 +427,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                     $message_type = 'success';
                     
                     // Redirect to students page
-                    header("Location: students.php?message=" . urlencode($message) . "&type=success");
+                    header("Location: students?message=" . urlencode($message) . "&type=success");
                     exit;
                     
                 } catch (PDOException $e) {
@@ -478,6 +491,43 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                     $message_type = 'error';
                 }
                 break;
+
+            case 'delete_students_bulk': {
+                // Bulk-delete the students the user selected (the "Clear all"
+                // action sends the ids of every row currently visible).
+                $ids = array_values(array_filter(
+                    array_map('intval', (array)($_POST['student_ids'] ?? [])),
+                    static function ($v) { return $v > 0; }
+                ));
+                if (empty($ids)) {
+                    $message = "Select at least one student to delete.";
+                    $message_type = 'error';
+                    break;
+                }
+
+                try {
+                    $db->beginTransaction();
+                    $ph = implode(',', array_fill(0, count($ids), '?'));
+                    $db->prepare("DELETE FROM student_exam_results WHERE student_id IN ($ph)")->execute($ids);
+                    $db->prepare("DELETE FROM exam_positions WHERE student_id IN ($ph)")->execute($ids);
+                    $db->prepare("DELETE FROM student_parents WHERE student_id IN ($ph)")->execute($ids);
+                    $db->prepare("DELETE FROM sms_logs WHERE recipient_type = 'student' AND recipient_id IN ($ph)")->execute($ids);
+                    $del = $db->prepare("DELETE FROM students WHERE id IN ($ph)");
+                    $del->execute($ids);
+                    $deleted = $del->rowCount();
+                    $db->commit();
+
+                    $message = $deleted . " student record" . ($deleted === 1 ? '' : 's') . " permanently deleted.";
+                    $message_type = 'success';
+                } catch (Exception $e) {
+                    if ($db->inTransaction()) {
+                        $db->rollBack();
+                    }
+                    $message = "Error deleting students: " . $e->getMessage();
+                    $message_type = 'error';
+                }
+                break;
+            }
                 
             case 'add_disciplinary':
                 $student_id = (int)$_POST['student_id'];
@@ -566,8 +616,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                     $file_path = $upload_dir . $filename;
                     
                     if (move_uploaded_file($file['tmp_name'], $file_path)) {
-                        $stmt = $db->prepare("INSERT INTO student_documents (student_id, document_type, document_name, file_path, file_size, uploaded_by, description) VALUES (?, ?, ?, ?, ?, ?, ?)");
-                        $stmt->execute([$student_id, $document_type, $file['name'], $file_path, $file['size'], $_SESSION['user_id'], $description]);
+                        $stmt = $db->prepare("INSERT INTO student_documents (student_id, document_title, file_path, file_size) VALUES (?, ?, ?, ?)");
+                        $stmt->execute([$student_id, $document_type !== '' ? $document_type : $file['name'], $file_path, $file['size']]);
                         
                         $message = "Document uploaded successfully!";
                         $message_type = 'success';
@@ -661,8 +711,19 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                     break;
                 }
                 try {
-                    $db->prepare("UPDATE students SET status = ? WHERE id = ?")
-                       ->execute([$new_status, $student_id]);
+                    if ($new_status === 'graduated') {
+                        // Record the academic year the student left (used by the
+                        // Alumni year filter / grouping).
+                        $grad_year = (int)preg_replace('/\D.*/', '', (string)getCurrentAcademicYear());
+                        if ($grad_year <= 0) {
+                            $grad_year = (int)date('Y');
+                        }
+                        $db->prepare("UPDATE students SET status = ?, graduation_year = ? WHERE id = ?")
+                           ->execute([$new_status, $grad_year, $student_id]);
+                    } else {
+                        $db->prepare("UPDATE students SET status = ?, graduation_year = NULL WHERE id = ?")
+                           ->execute([$new_status, $student_id]);
+                    }
 
                     $s = $db->prepare("SELECT CONCAT(first_name,' ',last_name) as name FROM students WHERE id = ?");
                     $s->execute([$student_id]);
@@ -678,7 +739,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                     $message_type = 'success';
 
                     // Redirect to the new status tab
-                    header("Location: students.php?status={$new_status}&success=" . urlencode($message));
+                    header("Location: students?status={$new_status}&success=" . urlencode($message));
                     exit;
                 } catch (Exception $e) {
                     $message = "Error: " . $e->getMessage();
@@ -691,6 +752,9 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
 // Get status filter from URL
 $status_filter = isset($_GET['status']) ? sanitize($_GET['status']) : 'active';
+// Alumni year filter (only meaningful when viewing graduated students).
+$year_filter = isset($_GET['year']) ? trim((string)$_GET['year']) : '';
+$year_filter = ($year_filter !== '' && ctype_digit($year_filter)) ? (int)$year_filter : '';
 
 // Get all students with enhanced information
 try {
@@ -704,17 +768,35 @@ try {
                        LEFT JOIN student_parents sp ON s.id = sp.student_id
                        LEFT JOIN parents p ON sp.parent_id = p.id
                        LEFT JOIN users u ON p.user_id = u.id
-                       WHERE s.status = ?
+                       WHERE s.status = ?";
+    $student_params = [$status_filter];
+    if ($status_filter === 'graduated' && $year_filter !== '') {
+        $students_query .= " AND s.graduation_year = ?";
+        $student_params[] = $year_filter;
+    }
+    $students_query .= "
                        GROUP BY s.id, c.id
-                       ORDER BY s.admission_number";
+                       ORDER BY " . ($status_filter === 'graduated' ? "s.graduation_year DESC, " : "") . "s.admission_number";
     $stmt = $db->prepare($students_query);
-    $stmt->execute([$status_filter]);
+    $stmt->execute($student_params);
     $students = $stmt->fetchAll(PDO::FETCH_ASSOC);
 } catch (Exception $e) {
     $students = [];
     if (empty($message)) {
         $message = "Error fetching students: " . $e->getMessage();
         $message_type = 'error';
+    }
+}
+
+// Distinct graduation years, for the Alumni "Year" filter/grouping.
+$grad_years = [];
+if ($status_filter === 'graduated') {
+    try {
+        $grad_years = $db->query("SELECT DISTINCT graduation_year FROM students
+                                  WHERE status = 'graduated' AND graduation_year IS NOT NULL
+                                  ORDER BY graduation_year DESC")->fetchAll(PDO::FETCH_COLUMN);
+    } catch (Exception $e) {
+        $grad_years = [];
     }
 }
 
@@ -765,12 +847,10 @@ try {
 // Get all student documents
 try {
     $documents_query = "SELECT sd.*, 
-                               s.first_name, s.last_name, s.admission_number,
-                               u.full_name as uploaded_by_name
+                               s.first_name, s.last_name, s.admission_number
                         FROM student_documents sd
                         INNER JOIN students s ON sd.student_id = s.id
-                        LEFT JOIN users u ON sd.uploaded_by = u.id
-                        ORDER BY sd.upload_date DESC";
+                        ORDER BY sd.created_at DESC, sd.id DESC";
     $documents = $db->query($documents_query)->fetchAll(PDO::FETCH_ASSOC);
 } catch (Exception $e) {
     $documents = [];
@@ -1259,12 +1339,12 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
     }
 }
 
-/* Hide some columns on very small screens */
+/* Hide some columns on very small screens (offsets include the checkbox col) */
 @media (max-width: 480px) {
-    #profile-tab .material-table th:nth-child(5),
-    #profile-tab .material-table td:nth-child(5),
     #profile-tab .material-table th:nth-child(6),
-    #profile-tab .material-table td:nth-child(6) {
+    #profile-tab .material-table td:nth-child(6),
+    #profile-tab .material-table th:nth-child(7),
+    #profile-tab .material-table td:nth-child(7) {
         display: none;
     }
 }
@@ -2065,6 +2145,32 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
 .students-page .row-action-item:hover { background: var(--mono-hover); }
 .students-page .row-action-item.is-danger .mi { color: var(--mono-text); }
 .students-page .row-action-divider { height: 1px; margin: 4px 2px; background: var(--mono-border); }
+
+/* Bulk selection + alumni year grouping */
+.students-bulk-toolbar {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    padding: 8px 16px; border-bottom: 1px solid var(--mono-border);
+    background: var(--mono-surface-2);
+}
+.students-bulk-toolbar .bulk-count { font-size: 12px; color: var(--mono-muted); }
+.students-bulk-toolbar .bulk-actions { display: flex; gap: 8px; margin-left: auto; }
+.students-bulk-toolbar .material-btn { height: 30px; }
+.students-bulk-toolbar .material-btn:disabled { opacity: .5; cursor: not-allowed; }
+.material-table .check-col,
+.material-table .check-cell { width: 38px; text-align: center; }
+.material-table .check-col input[type=checkbox],
+.material-table .check-cell input[type=checkbox] {
+    width: 15px; height: 15px; margin: 0; cursor: pointer; accent-color: var(--mono-solid);
+}
+.material-table tr.year-row td {
+    background: var(--mono-surface-2) !important;
+    padding: 5px 12px !important;
+    border-bottom: 1px solid var(--mono-border) !important;
+}
+.year-tag {
+    display: inline-block; font-size: 11px; font-weight: 600;
+    letter-spacing: .4px; text-transform: uppercase; color: var(--mono-muted);
+}
 </style>
 
 <div class="students-page">
@@ -2072,7 +2178,7 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
 <nav style="margin-bottom: 20px; padding: 12px 0;">
     <ol style="list-style: none; display: flex; align-items: center; gap: 8px; margin: 0; padding: 0; font-size: 14px; color: #5f6368;">
         <li style="display: flex; align-items: center;">
-            <a href="super_admin_dashboard.php" style="color: #1976d2; text-decoration: none; display: flex; align-items: center; gap: 4px;">
+            <a href="super_admin_dashboard" style="color: #1976d2; text-decoration: none; display: flex; align-items: center; gap: 4px;">
                 <span class="mi mi-home" style="font-size: 18px;"></span>
                 <span>Dashboard</span>
             </a>
@@ -2110,7 +2216,7 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
             <span class="mi mi-download"></span>
             <span>Export</span>
         </button>
-        <button onclick="window.location.href='add_student.php'" class="material-btn" style="background: #1976d2; color: white;">
+        <button onclick="window.location.href='add_student'" class="material-btn" style="background: #1976d2; color: white;">
             <span class="mi mi-person_add"></span>
             <span>Add Student</span>
         </button>
@@ -2189,7 +2295,7 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
                 <?php endif; ?>
             </p>
             <?php if ($status_filter == 'active'): ?>
-            <button onclick="window.location.href='add_student.php'" class="material-btn" style="background: #1976d2; color: white;">
+            <button onclick="window.location.href='add_student'" class="material-btn" style="background: #1976d2; color: white;">
                 <span class="mi mi-person_add"></span>
                 <span>Add First Student</span>
             </button>
@@ -2238,6 +2344,14 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
                             <option value="Male">Male</option>
                             <option value="Female">Female</option>
                         </select>
+                        <?php if ($status_filter === 'graduated' && !empty($grad_years)): ?>
+                        <select id="alumniYearFilter" class="filter-select" onchange="filterAlumniYear(this.value)" title="Filter &amp; group alumni by graduation year">
+                            <option value="">All Years</option>
+                            <?php foreach ($grad_years as $gy): ?>
+                            <option value="<?php echo (int)$gy; ?>" <?php echo $year_filter === (int)$gy ? 'selected' : ''; ?>>Year <?php echo (int)$gy; ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                        <?php endif; ?>
                     </div>
                     <div class="table-actions">
                         <button class="material-btn outlined" onclick="printRegister()">
@@ -2255,11 +2369,27 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
                     </div>
                 </div>
             </div>
-            
+
+            <div class="students-bulk-toolbar" id="studentsBulkToolbar">
+                <span class="bulk-count" id="studentsSelCount">0 selected</span>
+                <div class="bulk-actions">
+                    <button type="button" class="material-btn" id="studentsDeleteSelBtn" disabled onclick="studentsBulkDelete('selected')">
+                        <span class="mi mi-delete"></span>
+                        <span>Delete selected</span>
+                    </button>
+                    <button type="button" class="material-btn" id="studentsClearAllBtn" onclick="studentsBulkDelete('view')">
+                        <span class="mi mi-clear"></span>
+                        <span>Clear all (this view)</span>
+                    </button>
+                </div>
+            </div>
             <div class="material-table" id="studentProfilesTable">
                 <table>
                     <thead>
                         <tr>
+                            <?php if (!empty($students)): ?>
+                            <th class="check-col"><input type="checkbox" id="studentsSelectAll" title="Select all"></th>
+                            <?php endif; ?>
                             <th class="photo-col">Photo</th>
                             <th>Student Details</th>
                             <th>Class</th>
@@ -2271,7 +2401,17 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
                         </tr>
                     </thead>
                     <tbody>
-                        <?php foreach ($students as $student): ?>
+                        <?php $alumni_year_seen = null; ?>
+                        <?php foreach ($students as $student):
+                            if ($status_filter === 'graduated') {
+                                $row_gy = !empty($student['graduation_year']) ? (string)(int)$student['graduation_year'] : '—';
+                                if ($row_gy !== $alumni_year_seen):
+                                    $alumni_year_seen = $row_gy;
+                        ?>
+                        <tr class="year-row"><td colspan="9"><span class="year-tag">Year <?php echo htmlspecialchars($row_gy === '—' ? 'Not set' : $row_gy); ?></span></td></tr>
+                        <?php   endif;
+                            }
+                        ?>
                         <tr data-house="<?php echo htmlspecialchars($student['house'] ?? ''); ?>"
                             data-dormitory="<?php echo htmlspecialchars($student['dormitory'] ?? ''); ?>"
                             data-bed-number="<?php echo htmlspecialchars($student['bed_number'] ?? ''); ?>"
@@ -2281,6 +2421,7 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
                             data-transport-mode="<?php echo htmlspecialchars($student['transport_mode'] ?? ''); ?>"
                             data-admission-date="<?php echo htmlspecialchars($student['admission_date'] ?? ''); ?>"
                             data-parent-phone="<?php echo htmlspecialchars($student['parent_phone'] ?? ''); ?>">
+                            <td class="check-cell"><input type="checkbox" class="student-check" name="student_ids[]" value="<?php echo (int)$student['id']; ?>"></td>
                             <td class="photo-cell">
                                 <?php if ($student['photo']): ?>
                                     <img src="<?php echo htmlspecialchars($student['photo']); ?>" alt="Student Photo" class="table-student-photo">
@@ -2619,16 +2760,16 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
                             </td>
                             <td>
                                 <span style="padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: 500; background: #e3f2fd; color: #1976d2;">
-                                    <?php echo htmlspecialchars($doc['document_type']); ?>
+                                    <?php echo htmlspecialchars(strtoupper(pathinfo($doc['file_path'], PATHINFO_EXTENSION) ?: 'DOC')); ?>
                                 </span>
                             </td>
                             <td>
                                 <div style="display: flex; align-items: center; gap: 8px;">
                                     <span class="mi mi-description" style="color: #5f6368; font-size: 20px;"></span>
-                                    <?php echo htmlspecialchars($doc['document_name']); ?>
+                                    <?php echo htmlspecialchars($doc['document_title']); ?>
                                 </div>
                             </td>
-                            <td><?php echo date('M d, Y', strtotime($doc['upload_date'])); ?></td>
+                            <td><?php echo date('M d, Y', strtotime($doc['created_at'])); ?></td>
                             <td><?php echo number_format($doc['file_size'] / 1024, 2); ?> KB</td>
                             <td>
                                 <div style="display: flex; gap: 8px;">
@@ -2775,6 +2916,10 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
                     <div class="form-group">
                         <label for="nationality">Nationality</label>
                         <input type="text" name="nationality" id="nationality" class="form-control" value="Kenyan">
+                    </div>
+                    <div class="form-group">
+                        <label for="upi_number">UPI / ULI Number <span style="font-weight:400;color:#9aa0a6;">(optional)</span></label>
+                        <input type="text" name="upi_number" id="upi_number" class="form-control" placeholder="e.g., 12345678901">
                     </div>
                     <div class="form-group">
                         <label for="transport_mode">Transport Mode</label>
@@ -3290,7 +3435,7 @@ const PHP_CLASSES     = <?php echo json_encode(array_values($classes)); ?>;
             </button>
         </div>
         
-        <form id="importStudentsForm" method="POST" enctype="multipart/form-data" action="import_students.php">
+        <form id="importStudentsForm" method="POST" enctype="multipart/form-data" action="import_students">
             <div style="background: #e3f2fd; padding: 16px; border-radius: 8px; margin-bottom: 24px; border-left: 4px solid #1976d2;">
                 <div style="display: flex; align-items: start; gap: 12px;">
                     <span class="mi mi-info" style="color: #1976d2; font-size: 24px;"></span>
@@ -3515,12 +3660,12 @@ function updateFileName(input) {
 // Student management functions
 function viewStudent(studentId) {
     // Redirect to student details page (to be implemented)
-    window.location.href = 'student_details.php?id=' + studentId;
+    window.location.href = 'student_details?id=' + studentId;
 }
 
 function editStudent(studentId) {
     // Redirect to edit student page (to be implemented)
-    window.location.href = 'edit_student.php?id=' + studentId;
+    window.location.href = 'edit_student?id=' + studentId;
 }
 
 function deleteStudent(studentId, studentName) {
@@ -3552,7 +3697,7 @@ function deleteStudent(studentId, studentName) {
 
 function generateSchoolId(studentId) {
     // Redirect to school ID generation page (to be implemented)
-    window.location.href = 'generate_school_id.php?id=' + studentId;
+    window.location.href = 'generate_school_id?id=' + studentId;
 }
 
 function exportStudents() {
@@ -3561,7 +3706,7 @@ function exportStudents() {
 
 function exportToExcel() {
     // Get filtered students data
-    const visibleRows = document.querySelectorAll('.material-table tbody tr:not([style*="display: none"])');
+    const visibleRows = document.querySelectorAll('.material-table tbody tr:not(.year-row):not([style*="display: none"])');
     
     if (visibleRows.length === 0) {
         showNotification('No students to export', 'warning');
@@ -3601,14 +3746,14 @@ function exportToExcel() {
         const cells = row.querySelectorAll('td');
         const studentData = [];
         
-        // Extract data from each visible row
-        const studentName = cells[1].querySelector('.student-name')?.textContent || '';
-        const admissionNumber = cells[1].querySelector('.student-admission')?.textContent || '';
-        const className = cells[2].textContent.trim();
-        const studentType = cells[3].textContent.trim();
-        const gender = cells[4].textContent.trim();
-        const age = cells[5].textContent.trim();
-        const parents = cells[6].querySelector('.parents-names')?.title || '';
+        // Extract data from each visible row (cells[0] is the checkbox column)
+        const studentName = cells[2].querySelector('.student-name')?.textContent || '';
+        const admissionNumber = cells[2].querySelector('.student-admission')?.textContent || '';
+        const className = cells[3].textContent.trim();
+        const studentType = cells[4].textContent.trim();
+        const gender = cells[5].textContent.trim();
+        const age = cells[6].textContent.trim();
+        const parents = cells[7].querySelector('.parents-names')?.title || '';
         
         studentData.push(
             `"${admissionNumber}"`,
@@ -3733,15 +3878,15 @@ function generateRegister() {
     closeRegisterModal();
     
     // Filter students by selected class
-    const allRows = document.querySelectorAll('.material-table tbody tr');
+    const allRows = document.querySelectorAll('.material-table tbody tr:not(.year-row)');
     const classStudents = [];
     
     allRows.forEach(row => {
-        const className = row.querySelector('td:nth-child(3)').textContent.trim();
+        const className = row.querySelector('.class-info')?.textContent.trim() || '';
         if (className === selectedClass) {
             const studentName = row.querySelector('.student-name').textContent;
             const admissionNumber = row.querySelector('.student-admission').textContent;
-            const gender = row.querySelector('td:nth-child(5)').textContent.trim();
+            const gender = row.querySelector('.gender-text')?.textContent.trim() || '';
             const photoSrc = row.querySelector('.table-student-photo')?.src || '';
             
             classStudents.push({
@@ -3896,15 +4041,15 @@ function printClassRegister(className, registerType, students, includePhotos) {
 let allStudents = [];
 
 document.addEventListener('DOMContentLoaded', function() {
-    // Store all student rows for filtering
-    const studentRows = document.querySelectorAll('.material-table tbody tr');
+    // Store all student rows for filtering (skip the alumni year group rows)
+    const studentRows = document.querySelectorAll('.material-table tbody tr:not(.year-row)');
     allStudents = Array.from(studentRows).map(row => ({
         element: row,
         name: row.querySelector('.student-name')?.textContent.toLowerCase() || '',
         admission: row.querySelector('.student-admission')?.textContent.toLowerCase() || '',
-        class: row.querySelector('td:nth-child(3)')?.textContent.trim() || '',
-        type: row.querySelector('td:nth-child(4)')?.textContent.trim() || '',
-        gender: row.querySelector('td:nth-child(5)')?.textContent.trim() || '',
+        class: row.querySelector('.class-info')?.textContent.trim() || '',
+        type: row.querySelector('.type-chip')?.textContent.trim() || '',
+        gender: row.querySelector('.gender-text')?.textContent.trim() || '',
         house: row.querySelector('.student-house')?.textContent.toLowerCase() || ''
     }));
     
@@ -3927,12 +4072,73 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 });
 
+// ── Alumni year filter & bulk selection ──────────────────────────────────────
+function filterAlumniYear(year) {
+    window.location.href = '?status=graduated' + (year ? '&year=' + encodeURIComponent(year) : '');
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+    const bar = document.getElementById('studentsBulkToolbar');
+    if (!bar) { return; }
+    const master = document.getElementById('studentsSelectAll');
+    const boxes  = Array.from(document.querySelectorAll('#studentProfilesTable .student-check'));
+    const count  = document.getElementById('studentsSelCount');
+    const delSel = document.getElementById('studentsDeleteSelBtn');
+
+    function refresh() {
+        const n = boxes.filter(b => b.checked).length;
+        if (count)  { count.textContent = n + ' selected'; }
+        if (delSel) { delSel.disabled = n === 0; }
+        if (master) { master.checked = n > 0 && n === boxes.length; master.indeterminate = n > 0 && n < boxes.length; }
+    }
+
+    if (master) {
+        master.addEventListener('change', function () {
+            // "Select all" only ticks rows currently visible (respects filters).
+            boxes.forEach(b => { if (b.closest('tr').style.display !== 'none') { b.checked = master.checked; } });
+            refresh();
+        });
+    }
+    boxes.forEach(b => b.addEventListener('change', refresh));
+    refresh();
+});
+
+// Bulk-delete students. The table rows already contain their own inline
+// forms (row actions), so submission is built in JS instead of a wrapper form.
+function studentsBulkDelete(mode) {
+    let ids;
+    if (mode === 'view') {
+        // Every student row currently visible (server + client filters applied).
+        const rows = Array.from(document.querySelectorAll('#studentProfilesTable tbody tr:not(.year-row)'))
+            .filter(r => r.style.display !== 'none');
+        ids = rows.map(r => { const cb = r.querySelector('.student-check'); return cb ? cb.value : null; }).filter(Boolean);
+        if (!ids.length) { return; }
+        if (!confirm('Delete ALL ' + ids.length + ' student(s) shown in this view and their related data? This cannot be undone.')) { return; }
+    } else {
+        ids = Array.from(document.querySelectorAll('.student-check:checked')).map(b => b.value);
+        if (!ids.length) { return; }
+        if (!confirm('Delete ' + ids.length + ' selected student record(s) and ALL their related data? This cannot be undone.')) { return; }
+    }
+
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = '';
+    const add = (name, value) => {
+        const i = document.createElement('input');
+        i.type = 'hidden'; i.name = name; i.value = value;
+        form.appendChild(i);
+    };
+    add('action', 'delete_students_bulk');
+    ids.forEach(id => add('student_ids[]', id));
+    document.body.appendChild(form);
+    form.submit();
+}
+
 function applyFilters() {
     const searchTerm = document.getElementById('studentSearch').value.toLowerCase();
     const classFilter = document.getElementById('classFilter').value;
     const typeFilter = document.getElementById('typeFilter').value;
     const genderFilter = document.getElementById('genderFilter').value;
-    
     let visibleCount = 0;
     
     allStudents.forEach(student => {
@@ -4790,28 +4996,31 @@ function gatherPrintListData(gradeFilter) {
         })
         .filter(function(row) {
             if (!gradeFilter) return true;
-            var cells = row.querySelectorAll('td');
-            var className = cells[2] ? cells[2].textContent.trim() : '';
+            var cEl = row.querySelector('.class-info');
+            var className = cEl ? cEl.textContent.trim() : '';
             return className === gradeFilter;
         })
         .map(function(row) {
-            var cells = row.querySelectorAll('td');
             var parentsTitle = '';
-            var pnEl = cells[6] ? cells[6].querySelector('.parents-names') : null;
+            var pnEl = row.querySelector('.parents-names');
             if (pnEl) parentsTitle = (pnEl.getAttribute('title') || '').trim();
-            if (!parentsTitle && cells[6]) {
-                var pcEl = cells[6].querySelector('.parents-count');
+            if (!parentsTitle) {
+                var pcEl = row.querySelector('.parents-count');
                 if (pcEl) parentsTitle = pcEl.textContent.trim();
             }
+            var admEl   = row.querySelector('.student-admission');
+            var nameEl2 = row.querySelector('.student-name');
+            var clsEl   = row.querySelector('.class-info');
+            var typEl   = row.querySelector('.type-chip');
+            var genEl   = row.querySelector('.gender-text');
+            var ageEl   = row.querySelector('.age-text');
             return {
-                admission_number: cells[1] && cells[1].querySelector('.student-admission')
-                    ? cells[1].querySelector('.student-admission').textContent.trim() : '',
-                full_name:        cells[1] && cells[1].querySelector('.student-name')
-                    ? cells[1].querySelector('.student-name').textContent.trim() : '',
-                class_name:       cells[2] ? cells[2].textContent.trim() : '',
-                student_type:     cells[3] ? cells[3].textContent.trim() : '',
-                gender:           cells[4] ? cells[4].textContent.trim() : '',
-                age:              cells[5] ? cells[5].textContent.trim() : '',
+                admission_number: admEl ? admEl.textContent.trim() : '',
+                full_name:        nameEl2 ? nameEl2.textContent.trim() : '',
+                class_name:       clsEl ? clsEl.textContent.trim() : '',
+                student_type:     typEl ? typEl.textContent.trim() : '',
+                gender:           genEl ? genEl.textContent.trim() : '',
+                age:              ageEl ? ageEl.textContent.trim() : '',
                 parents:          parentsTitle,
                 parent_phone:     row.dataset.parentPhone   || '',
                 house:            row.dataset.house         || '',

@@ -6,7 +6,7 @@
     <title>SuperAdmin Diagnostics</title>
     <script>(function(){var t=localStorage.getItem('sms_theme')||'light';document.documentElement.classList.add('theme-booting');document.documentElement.setAttribute('data-theme',t);})();</script>
     <link rel="stylesheet" href="assets/css/mono-theme.css?v=1">
-    <link rel="stylesheet" href="assets/css/icons.css?v=1">
+    <link rel="stylesheet" href="assets/css/icons.css?v=3">
     <style>
         * {
             margin: 0;

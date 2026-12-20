@@ -30,13 +30,35 @@ if (!$structure) {
 
 // Get school settings
 $school_settings = $db->query("SELECT * FROM school_settings LIMIT 1")->fetch(PDO::FETCH_ASSOC);
+if (!$school_settings) {
+    $school_settings = [];
+}
+
+// Signatures uploaded on Settings -> School Signatures. Prefer the principal's
+// signature for the approval block, falling back to the general school signature.
+$principal_signature = '';
+if (!empty($school_settings['principal_signature']) && file_exists($school_settings['principal_signature'])) {
+    $principal_signature = $school_settings['principal_signature'];
+} elseif (!empty($school_settings['school_signature']) && file_exists($school_settings['school_signature'])) {
+    $principal_signature = $school_settings['school_signature'];
+}
+
+$school_signature = '';
+if (!empty($school_settings['school_signature']) && file_exists($school_settings['school_signature'])) {
+    $school_signature = $school_settings['school_signature'];
+}
+
+$principal_name = trim((string)($school_settings['principal_name'] ?? ''));
+if ($principal_name === '') {
+    $principal_name = 'Principal';
+}
 ?>
 <!DOCTYPE html>
 <html>
 <head>
     <meta charset="UTF-8">
     <title>Fee Structure - <?php echo htmlspecialchars($structure['grade_name']); ?></title>
-    <link href="assets/css/icons.css?v=1" rel="stylesheet">
+    <link href="assets/css/icons.css?v=3" rel="stylesheet">
     <style>
         @media print {
             .no-print { display: none; }
@@ -55,6 +77,8 @@ $school_settings = $db->query("SELECT * FROM school_settings LIMIT 1")->fetch(PD
             padding: 20px;
             color: #202124;
             background: white;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
         }
         
         .document-container {
@@ -219,6 +243,49 @@ $school_settings = $db->query("SELECT * FROM school_settings LIMIT 1")->fetch(PD
             text-align: center;
             color: #5f6368;
             font-size: 11px;
+        }
+
+        .signature-section {
+            display: flex;
+            justify-content: space-between;
+            gap: 40px;
+            margin-top: 60px;
+            page-break-inside: avoid;
+        }
+
+        .signature-block {
+            flex: 1;
+            text-align: center;
+        }
+
+        .signature-img-wrap {
+            height: 60px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+        }
+
+        .signature-img {
+            max-height: 60px;
+            max-width: 200px;
+            object-fit: contain;
+        }
+
+        .signature-line {
+            border-top: 1px solid #333;
+            width: 80%;
+            margin: 6px auto 8px;
+        }
+
+        .signature-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: #202124;
+        }
+
+        .signature-role {
+            font-size: 11px;
+            color: #5f6368;
         }
         
         .print-btn {
@@ -391,6 +458,29 @@ $school_settings = $db->query("SELECT * FROM school_settings LIMIT 1")->fetch(PD
             </tr>
         </tbody>
     </table>
+
+    <div class="signature-section">
+        <div class="signature-block">
+            <div class="signature-img-wrap">
+                <?php if ($school_signature): ?>
+                    <img src="<?php echo htmlspecialchars($school_signature); ?>" alt="School Signature" class="signature-img">
+                <?php endif; ?>
+            </div>
+            <div class="signature-line"></div>
+            <div class="signature-name">School Finance Office</div>
+            <div class="signature-role">Prepared By</div>
+        </div>
+        <div class="signature-block">
+            <div class="signature-img-wrap">
+                <?php if ($principal_signature): ?>
+                    <img src="<?php echo htmlspecialchars($principal_signature); ?>" alt="Principal Signature" class="signature-img">
+                <?php endif; ?>
+            </div>
+            <div class="signature-line"></div>
+            <div class="signature-name"><?php echo htmlspecialchars($principal_name); ?></div>
+            <div class="signature-role">Principal / School Administrator</div>
+        </div>
+    </div>
 
     <div class="footer">
         <p style="margin-bottom: 8px;">Printed on: <?php echo date('l, F j, Y \a\t g:i A'); ?></p>

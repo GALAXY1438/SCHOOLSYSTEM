@@ -187,10 +187,10 @@ if ($tests_passed == $total_tests) {
     echo "</div>";
     
     echo "<p><strong>Access Your SMS:</strong></p>";
-    echo "<a href='index.php' class='btn'>Go to SMS Portal</a>";
-    echo "<a href='admin_login.php' class='btn'>Admin Login</a>";
-    echo "<a href='teacher_login.php' class='btn'>Teacher Login</a>";
-    echo "<a href='parent_login.php' class='btn'>Parent Login</a>";
+    echo "<a href='index' class='btn'>Go to SMS Portal</a>";
+    echo "<a href='admin_login' class='btn'>Admin Login</a>";
+    echo "<a href='teacher_login' class='btn'>Teacher Login</a>";
+    echo "<a href='parent_login' class='btn'>Parent Login</a>";
     
 } else {
     echo "<div class='error'>";

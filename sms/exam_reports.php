@@ -11,7 +11,7 @@ $db = (new Database())->connect();
 $exam_id = (int)($_GET['exam_id'] ?? $_GET['id'] ?? 0);
 
 if ($exam_id <= 0) {
-    header('Location: new_exams.php');
+    header('Location: new_exams');
     exit;
 }
 
@@ -31,7 +31,7 @@ try {
     $exam = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$exam) {
-        header('Location: new_exams.php');
+        header('Location: new_exams');
         exit;
     }
 
@@ -142,7 +142,7 @@ include 'includes/header.php';
 </style>
 
 <div class="reports-container">
-    <a href="new_exams.php" class="report-back">
+    <a href="new_exams" class="report-back">
         <span class="mi mi-arrow_back"></span> Back to Exams
     </a>
 

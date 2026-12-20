@@ -21,7 +21,7 @@ try {
         echo "✓ api_secret column already exists<br>";
     }
     
-    echo "<br><a href='notifications.php'>Go to Notifications Page</a>";
+    echo "<br><a href='notifications'>Go to Notifications Page</a>";
     
 } catch (PDOException $e) {
     echo "Error: " . $e->getMessage();

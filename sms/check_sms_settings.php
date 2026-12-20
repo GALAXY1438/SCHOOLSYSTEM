@@ -12,7 +12,7 @@ try {
 
     if (!$settings) {
         echo "<span style='color: red;'>❌ No SMS settings record found.</span><br>";
-        echo "<a href='settings.php'>Configure SMS Settings</a>";
+        echo "<a href='settings'>Configure SMS Settings</a>";
         exit;
     }
 

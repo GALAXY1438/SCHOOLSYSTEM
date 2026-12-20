@@ -38,7 +38,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                     $message = "Message sent successfully!";
                     $message_type = 'success';
                     // Redirect to avoid form resubmission
-                    header("Location: teacher_parent_chat.php?parent_id=" . $parent_id . "&sent=1");
+                    header("Location: teacher_parent_chat?parent_id=" . $parent_id . "&sent=1");
                     exit;
                 } else {
                     $message = "Failed to send message. Please try again.";

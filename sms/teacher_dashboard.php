@@ -7,6 +7,17 @@ require_once 'includes/functions.php';
 requireLogin();
 requireRole('teacher');
 
+// App Configuration guard: respect the Teacher App settings.
+$teacher_app = app_config('teacher');
+if (empty($teacher_app['enabled'])) {
+    session_unset();
+    session_destroy();
+    redirect('teacher_login.php');
+}
+$app_name  = $teacher_app['name'] ?? 'Teacher Portal';
+$app_color = $teacher_app['color'] ?? '#667eea';
+$tf = function ($feature) { return app_feature_enabled('teacher', $feature); };
+
 $db = (new Database())->connect();
 
 // Get teacher information
@@ -100,7 +111,7 @@ include 'includes/teacher_material_header.php';
         
         /* Header Section */
         .dashboard-header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, <?php echo htmlspecialchars($app_color); ?> 0%, #764ba2 100%);
             border-radius: 16px;
             padding: 40px;
             margin-bottom: 32px;
@@ -586,43 +597,61 @@ include 'includes/teacher_material_header.php';
                 Quick Actions
             </div>
             <div class="actions-grid">
-                <a href="my_classes.php" class="action-item">
+                <?php if ($tf('classes')): ?>
+                <a href="my_classes" class="action-item">
                     <span class="mi mi-class"></span>
                     <span>My Classes</span>
                 </a>
-                <a href="mark_attendance.php" class="action-item">
+                <?php endif; ?>
+                <?php if ($tf('attendance')): ?>
+                <a href="mark_attendance" class="action-item">
                     <span class="mi mi-how_to_reg"></span>
                     <span>Attendance</span>
                 </a>
-                <a href="teacher_homework.php" class="action-item">
+                <?php endif; ?>
+                <?php if ($tf('assignments')): ?>
+                <a href="teacher_homework" class="action-item">
                     <span class="mi mi-assignment"></span>
                     <span>Homework</span>
                 </a>
-                <a href="enter_grades.php" class="action-item">
+                <?php endif; ?>
+                <?php if ($tf('grades')): ?>
+                <a href="grades" class="action-item">
                     <span class="mi mi-grade"></span>
-                    <span>Enter Grades</span>
+                    <span>Exams &amp; Grades</span>
                 </a>
-                <a href="teacher_post_notification.php" class="action-item">
+                <?php endif; ?>
+                <?php if ($tf('notifications')): ?>
+                <a href="teacher_post_notification" class="action-item">
                     <span class="mi mi-notifications_active"></span>
                     <span>Post Notification</span>
                 </a>
-                <a href="my_timetable.php" class="action-item">
+                <?php endif; ?>
+                <?php if ($tf('timetable')): ?>
+                <a href="my_timetable" class="action-item">
                     <span class="mi mi-schedule"></span>
                     <span>Timetable</span>
                 </a>
-                <a href="teacher_parent_chat.php" class="action-item">
+                <?php endif; ?>
+                <?php if ($tf('chat')): ?>
+                <a href="teacher_parent_chat" class="action-item">
                     <span class="mi mi-chat"></span>
                     <span>Parent Chat</span>
                 </a>
-                <a href="teacher_reports.php" class="action-item">
+                <?php endif; ?>
+                <?php if ($tf('reports')): ?>
+                <a href="teacher_reports" class="action-item">
                     <span class="mi mi-assessment"></span>
                     <span>Reports</span>
                 </a>
+                <?php endif; ?>
             </div>
         </div>
         
         <!-- Announcements Widget -->
+        <?php if ($tf('notifications')): ?>
         <?php include 'includes/announcements_widget.php'; ?>
+        <?php endif; ?>
     </div>
     
     <!-- Material Bottom Navigation -->

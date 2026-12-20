@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Fix SMS Issue - Parent Phone Numbers</title>
-    <link href="assets/css/icons.css?v=1" rel="stylesheet">
+    <link href="assets/css/icons.css?v=3" rel="stylesheet">
     <style>
         * {
             margin: 0;
@@ -169,7 +169,7 @@
         <p>Click the button below to automatically create parent accounts with phone numbers for all students. This will enable SMS functionality immediately.</p>
     </div>
     
-    <form method="POST" action="fix_parent_phones_quick.php">
+    <form method="POST" action="fix_parent_phones_quick">
         <button type="submit" class="btn">
             <span class="mi mi-build"></span>
             Fix Parent Phone Numbers Now
@@ -187,7 +187,7 @@
     </div>
     
     <div style="text-align: center; margin-top: 20px; padding-top: 20px; border-top: 1px solid #e0e0e0;">
-        <a href="new_exams.php" style="color: #1976d2; text-decoration: none; font-size: 14px;">
+        <a href="new_exams" style="color: #1976d2; text-decoration: none; font-size: 14px;">
             ← Back to Exam Management
         </a>
     </div>

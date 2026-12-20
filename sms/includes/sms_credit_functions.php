@@ -91,4 +91,67 @@ function getSMSTransactionHistory($db, $user_id, $limit = 10) {
         return [];
     }
 }
+
+/**
+ * Ensure the manual SMS credit-request table exists (self-healing, idempotent).
+ */
+function smsCreditRequestsEnsureTable($db) {
+    static $done = false;
+    if ($done) {
+        return;
+    }
+    $done = true;
+
+    try {
+        if (defined('DB_DRIVER') && DB_DRIVER === 'mysql') {
+            $db->exec("CREATE TABLE IF NOT EXISTS sms_credit_requests (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                school_name VARCHAR(150) NOT NULL,
+                transaction_code VARCHAR(50) NOT NULL,
+                amount INT NOT NULL,
+                status VARCHAR(20) NOT NULL DEFAULT 'pending',
+                requested_by INT NULL,
+                created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )");
+        } else {
+            $db->exec("CREATE TABLE IF NOT EXISTS sms_credit_requests (
+                id SERIAL PRIMARY KEY,
+                school_name VARCHAR(150) NOT NULL,
+                transaction_code VARCHAR(50) NOT NULL,
+                amount INTEGER NOT NULL,
+                status VARCHAR(20) NOT NULL DEFAULT 'pending',
+                requested_by INTEGER NULL,
+                created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )");
+        }
+    } catch (Throwable $e) {
+        // Non-fatal: the request simply won't be recorded.
+    }
+
+    // Upgrade an earlier "credits" column to "amount" when present.
+    try {
+        if (defined('DB_DRIVER') && DB_DRIVER === 'mysql') {
+            $stmt = $db->prepare("SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'sms_credit_requests' AND column_name = 'credits'");
+        } else {
+            $stmt = $db->prepare("SELECT COUNT(*) FROM information_schema.columns WHERE table_name = 'sms_credit_requests' AND column_name = 'credits'");
+        }
+        $stmt->execute();
+        if ((int)$stmt->fetchColumn() > 0) {
+            $db->exec("ALTER TABLE sms_credit_requests RENAME COLUMN credits TO amount");
+        }
+    } catch (Throwable $e) {
+        // Non-fatal.
+    }
+}
+
+/**
+ * Record a manual M-PESA payment so an administrator can verify it and add
+ * the SMS credits. STK push will replace this once it is implemented.
+ */
+function saveSMSCreditRequest($db, $school_name, $transaction_code, $amount, $user_id = null) {
+    smsCreditRequestsEnsureTable($db);
+
+    $stmt = $db->prepare("INSERT INTO sms_credit_requests (school_name, transaction_code, amount, requested_by) VALUES (?, ?, ?, ?)");
+    return $stmt->execute([$school_name, $transaction_code, (int)$amount, $user_id]);
+}
 ?>

@@ -11,10 +11,31 @@ $db = (new Database())->connect();
 // Get filter parameters
 $grade_filter = isset($_GET['grade']) ? sanitize($_GET['grade']) : 'all';
 $class_filter = isset($_GET['class']) ? (int)$_GET['class'] : 0;
+$stream_filter = isset($_GET['stream']) ? sanitize($_GET['stream']) : 'all';
+$status_filter = isset($_GET['status']) ? sanitize($_GET['status']) : 'all';
 
 // Get school settings
 $stmt = $db->query("SELECT * FROM school_settings WHERE id = 1");
 $school = $stmt->fetch(PDO::FETCH_ASSOC);
+if (!$school) {
+    $school = [];
+}
+
+// Signatures uploaded on Settings -> School Signatures (used in the footer).
+$principal_signature = '';
+if (!empty($school['principal_signature']) && file_exists($school['principal_signature'])) {
+    $principal_signature = $school['principal_signature'];
+} elseif (!empty($school['school_signature']) && file_exists($school['school_signature'])) {
+    $principal_signature = $school['school_signature'];
+}
+$school_signature = '';
+if (!empty($school['school_signature']) && file_exists($school['school_signature'])) {
+    $school_signature = $school['school_signature'];
+}
+$principal_name = trim((string)($school['principal_name'] ?? ''));
+if ($principal_name === '') {
+    $principal_name = 'Principal';
+}
 
 // Get current academic year and term (Settings is authoritative)
 $current_year = ['year_name' => getCurrentAcademicYear()];
@@ -32,7 +53,8 @@ $query = "SELECT
             c.stream_name,
             COALESCE(fs.total_amount, 0) as total_fees,
             COALESCE(SUM(fp.amount_paid), 0) as amount_paid,
-            (COALESCE(fs.total_amount, 0) - COALESCE(SUM(fp.amount_paid), 0)) as balance
+            COALESCE(SUM(fd.discount_value), 0) as total_discount,
+            (COALESCE(fs.total_amount, 0) - COALESCE(SUM(fp.amount_paid), 0) - COALESCE(SUM(fd.discount_value), 0)) as balance
           FROM students s
           LEFT JOIN classes c ON s.class_id = c.id
           LEFT JOIN fee_structures fs ON c.grade_level = (SELECT grade_name FROM cbc_grades WHERE id = fs.grade_id)
@@ -42,18 +64,23 @@ $query = "SELECT
           LEFT JOIN fee_payments fp ON s.id = fp.student_id
               AND fp.academic_year = ?
               AND fp.term = ?
-          WHERE s.status = 'active'
-          GROUP BY s.id, s.admission_number, s.first_name, s.last_name, s.student_type,
-                   c.class_name, c.grade_level, c.stream_name, fs.total_amount";
+          LEFT JOIN fee_discounts fd ON s.id = fd.student_id
+              AND fd.academic_year = ?
+              AND fd.term = ?
+              AND fd.is_active = 1
+          WHERE s.status = 'active'";
 
 $params = [
+    $current_year['year_name'], 
+    $current_term['term_number'],
     $current_year['year_name'], 
     $current_term['term_number'],
     $current_year['year_name'], 
     $current_term['term_number']
 ];
 
-if ($grade_filter != 'all') {
+// Optional filters (must be added to the WHERE clause, before GROUP BY / ORDER BY).
+if ($grade_filter != 'all' && $grade_filter !== '') {
     $query .= " AND c.grade_level = ?";
     $params[] = $grade_filter;
 }
@@ -63,11 +90,34 @@ if ($class_filter > 0) {
     $params[] = $class_filter;
 }
 
-$query .= " ORDER BY c.grade_level, c.stream_name, s.admission_number";
+if ($stream_filter != 'all' && $stream_filter !== '') {
+    $query .= " AND c.stream_name = ?";
+    $params[] = $stream_filter;
+}
+
+$query .= " GROUP BY s.id, s.admission_number, s.first_name, s.last_name, s.student_type,
+                   c.class_name, c.grade_level, c.stream_name, fs.total_amount
+          ORDER BY c.grade_level, c.stream_name, s.admission_number";
 
 $stmt = $db->prepare($query);
 $stmt->execute($params);
 $students = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+// Status filter (depends on computed balance, so applied after fetching)
+if (in_array($status_filter, ['paid', 'partial', 'unpaid'], true)) {
+    $students = array_values(array_filter($students, function ($row) use ($status_filter) {
+        $balance = (float)$row['balance'];
+        $paid = (float)$row['amount_paid'];
+        if ($balance <= 0) {
+            $status = 'paid';
+        } elseif ($paid > 0) {
+            $status = 'partial';
+        } else {
+            $status = 'unpaid';
+        }
+        return $status === $status_filter;
+    }));
+}
 
 // Calculate totals
 $total_fees_sum = 0;
@@ -86,23 +136,92 @@ $grades = $db->query("SELECT DISTINCT grade_level FROM classes ORDER BY grade_le
 // Get all classes for filter
 $classes = $db->query("SELECT id, class_name, grade_level FROM classes ORDER BY grade_level, stream_name")->fetchAll(PDO::FETCH_ASSOC);
 
+// Get all streams for filter
+$streams = $db->query("SELECT DISTINCT stream_name FROM classes WHERE stream_name IS NOT NULL AND stream_name <> '' ORDER BY stream_name")->fetchAll(PDO::FETCH_COLUMN);
+
 $page_title = "Fee Balances Report";
 include 'includes/header.php';
 ?>
 
 <style>
+.signature-section {
+    display: flex;
+    justify-content: space-between;
+    gap: 60px;
+    margin-top: 60px;
+    page-break-inside: avoid;
+}
+
+.signature-block {
+    flex: 1;
+    text-align: center;
+}
+
+.signature-img-wrap {
+    height: 60px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+}
+
+.signature-img {
+    max-height: 60px;
+    max-width: 200px;
+    object-fit: contain;
+}
+
+.signature-line {
+    border-top: 1px solid #333;
+    width: 80%;
+    margin: 6px auto 8px;
+}
+
+.signature-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: #202124;
+}
+
+.signature-role {
+    font-size: 11px;
+    color: #5f6368;
+}
+
 @media print {
-    .no-print {
+    .no-print,
+    .sidebar,
+    .sidebar-overlay,
+    .top-bar,
+    .app-header {
         display: none !important;
     }
-    
+
+    .app-container {
+        display: block !important;
+    }
+
+    .main-content {
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+    }
+
+    .content-area {
+        padding: 0 !important;
+        background: #fff !important;
+    }
+
     body {
         margin: 0;
-        padding: 20px;
+        padding: 0;
+        background: #fff;
     }
-    
+
     .print-container {
         width: 100%;
+        max-width: none;
+        padding: 0;
+        box-shadow: none;
     }
 }
 
@@ -333,14 +452,14 @@ include 'includes/header.php';
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
         <div>
             <h2 style="font-size: 24px; font-weight: 500; color: #202124; margin: 0 0 8px 0;">Fee Balances Report</h2>
-            <p style="color: #5f6368; font-size: 14px; margin: 0;">View and print student fee balances by grade</p>
+            <p style="color: #5f6368; font-size: 14px; margin: 0;">View and print student fee balances by grade, stream and status</p>
         </div>
         <div style="display: flex; gap: 12px;">
             <button onclick="window.print()" class="btn btn-success">
                 <span class="mi mi-print"></span>
                 Print Report
             </button>
-            <a href="finance.php" class="btn btn-primary">
+            <a href="finance" class="btn btn-primary">
                 <span class="mi mi-arrow_back"></span>
                 Back to Finance
             </a>
@@ -372,6 +491,28 @@ include 'includes/header.php';
                                 <?php echo htmlspecialchars($class['class_name']); ?>
                             </option>
                         <?php endforeach; ?>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label>Filter by Stream</label>
+                    <select name="stream" onchange="this.form.submit()">
+                        <option value="all" <?php echo $stream_filter == 'all' ? 'selected' : ''; ?>>All Streams</option>
+                        <?php foreach ($streams as $stream): ?>
+                            <option value="<?php echo htmlspecialchars($stream); ?>" <?php echo $stream_filter == $stream ? 'selected' : ''; ?>>
+                                <?php echo htmlspecialchars($stream); ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label>Filter by Status</label>
+                    <select name="status" onchange="this.form.submit()">
+                        <option value="all" <?php echo $status_filter == 'all' ? 'selected' : ''; ?>>All Statuses</option>
+                        <option value="paid" <?php echo $status_filter == 'paid' ? 'selected' : ''; ?>>Fully Paid</option>
+                        <option value="partial" <?php echo $status_filter == 'partial' ? 'selected' : ''; ?>>Partial Payment</option>
+                        <option value="unpaid" <?php echo $status_filter == 'unpaid' ? 'selected' : ''; ?>>Unpaid</option>
                     </select>
                 </div>
                 
@@ -513,6 +654,30 @@ include 'includes/header.php';
         <p style="font-size: 12px; color: #5f6368; margin: 8px 0 0 0;">
             Generated by <?php echo htmlspecialchars($_SESSION['full_name']); ?> on <?php echo date('l, F j, Y \a\t g:i A'); ?>
         </p>
+    </div>
+
+    <!-- Signatures -->
+    <div class="signature-section">
+        <div class="signature-block">
+            <div class="signature-img-wrap">
+                <?php if (!empty($school_signature)): ?>
+                    <img src="<?php echo htmlspecialchars($school_signature); ?>" alt="Finance Signature" class="signature-img">
+                <?php endif; ?>
+            </div>
+            <div class="signature-line"></div>
+            <div class="signature-name">School Finance Office</div>
+            <div class="signature-role">Prepared By</div>
+        </div>
+        <div class="signature-block">
+            <div class="signature-img-wrap">
+                <?php if (!empty($principal_signature)): ?>
+                    <img src="<?php echo htmlspecialchars($principal_signature); ?>" alt="Principal Signature" class="signature-img">
+                <?php endif; ?>
+            </div>
+            <div class="signature-line"></div>
+            <div class="signature-name"><?php echo htmlspecialchars($principal_name); ?></div>
+            <div class="signature-role">Principal / School Administrator</div>
+        </div>
     </div>
 </div>
 

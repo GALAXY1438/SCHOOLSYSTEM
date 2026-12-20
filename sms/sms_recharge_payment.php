@@ -81,26 +81,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Check for API errors
     if ($curlError) {
         $_SESSION['error_message'] = "Network error: Unable to connect to payment gateway. Please try again.";
-        header('Location: sms.php?error=network');
+        header('Location: sms?error=network');
         exit;
     }
     
     if ($httpCode === 502) {
         $_SESSION['error_message'] = "Payment gateway is temporarily unavailable (502 error). Please try again in a few minutes.";
-        header('Location: sms.php?error=gateway_down');
+        header('Location: sms?error=gateway_down');
         exit;
     }
     
     if ($httpCode !== 201) {
         $_SESSION['error_message'] = "Payment initiation failed (HTTP {$httpCode}). Please try again.";
-        header('Location: sms.php?error=api_error&code=' . $httpCode);
+        header('Location: sms?error=api_error&code=' . $httpCode);
         exit;
     }
     
     if (!isset($result['success']) || !$result['success']) {
         $errorMsg = isset($result['message']) ? $result['message'] : 'Unknown API error';
         $_SESSION['error_message'] = "Payment failed: {$errorMsg}";
-        header('Location: sms.php?error=payment_failed');
+        header('Location: sms?error=payment_failed');
         exit;
     }
     
@@ -115,11 +115,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt->execute([$reference, $phone, $package, $amount, $credits]);
         
         // Return to SMS page with reference to track payment
-        header('Location: sms.php?payment_ref=' . $reference . '&payment_type=sms_recharge');
+        header('Location: sms?payment_ref=' . $reference . '&payment_type=sms_recharge');
         exit;
     } else {
         $_SESSION['error_message'] = "Payment initiation failed. Please try again.";
-        header('Location: sms.php');
+        header('Location: sms');
         exit;
     }
 }

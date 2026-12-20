@@ -11,7 +11,7 @@ $db = (new Database())->connect();
 $student_id = $_GET['id'] ?? '';
 
 if (empty($student_id)) {
-    header('Location: students.php');
+    header('Location: students');
     exit;
 }
 
@@ -26,7 +26,7 @@ $stmt->execute([$student_id]);
 $student = $stmt->fetch(PDO::FETCH_ASSOC);
 
 if (!$student) {
-    header('Location: students.php');
+    header('Location: students');
     exit;
 }
 
@@ -232,7 +232,7 @@ body {
 </style>
 
 <div class="records-container">
-    <a href="students.php" class="back-btn">
+    <a href="students" class="back-btn">
         <span class="mi mi-arrow_back"></span>
         Back to Students
     </a>

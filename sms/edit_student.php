@@ -8,10 +8,17 @@ requireRole('super_admin');
 
 $db = (new Database())->connect();
 
+// Make sure the optional Ministry identity column exists (student UPI / ULI).
+try {
+    ensure_general_info_columns($db);
+} catch (Throwable $e) {
+    // Ignore — the form simply falls back to the existing columns.
+}
+
 $student_id = $_GET['id'] ?? '';
 
 if (empty($student_id)) {
-    header('Location: students.php');
+    header('Location: students');
     exit;
 }
 
@@ -35,7 +42,7 @@ $stmt->execute([$student_id]);
 $student = $stmt->fetch(PDO::FETCH_ASSOC);
 
 if (!$student) {
-    header('Location: students.php');
+    header('Location: students');
     exit;
 }
 
@@ -531,7 +538,7 @@ textarea.form-control {
 </style>
 
 <div class="edit-container">
-    <a href="students.php" class="back-btn">
+    <a href="students" class="back-btn">
         <span class="mi mi-arrow_back"></span>
         Back to Students
     </a>
@@ -542,7 +549,7 @@ textarea.form-control {
     </div>
     
     <div class="form-card">
-        <form id="editStudentForm" method="POST" action="students.php" enctype="multipart/form-data">
+        <form id="editStudentForm" method="POST" action="students" enctype="multipart/form-data">
             <input type="hidden" name="action" value="edit_student">
             <input type="hidden" name="student_id" value="<?php echo $student_id; ?>">
             <input type="hidden" name="parent_id" value="<?php echo $student['parent_id'] ?? ''; ?>">
@@ -662,6 +669,10 @@ textarea.form-control {
                     <div class="form-group">
                         <label for="nationality">Nationality</label>
                         <input type="text" name="nationality" id="nationality" class="form-control" value="<?php echo htmlspecialchars($student['nationality'] ?? 'Kenyan'); ?>">
+                    </div>
+                    <div class="form-group">
+                        <label for="upi_number">UPI / ULI Number <span style="font-weight:400;color:#9aa0a6;">(optional)</span></label>
+                        <input type="text" name="upi_number" id="upi_number" class="form-control" value="<?php echo htmlspecialchars($student['upi_number'] ?? ''); ?>" placeholder="e.g., 12345678901">
                     </div>
                     <div class="form-group">
                         <label for="transport_mode">Transport Mode</label>
@@ -825,7 +836,7 @@ textarea.form-control {
 
             <!-- Form Actions -->
             <div class="form-actions">
-                <a href="students.php" class="material-btn outlined">
+                <a href="students" class="material-btn outlined">
                     <span class="mi mi-close"></span>
                     <span>Cancel</span>
                 </a>

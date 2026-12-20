@@ -8,10 +8,17 @@ requireRole('super_admin');
 
 $db = (new Database())->connect();
 
+// Make sure the optional Ministry identity column exists (student UPI / ULI).
+try {
+    ensure_general_info_columns($db);
+} catch (Throwable $e) {
+    // Ignore — the view simply falls back to the existing columns.
+}
+
 $student_id = $_GET['id'] ?? '';
 
 if (empty($student_id)) {
-    header('Location: students.php');
+    header('Location: students');
     exit;
 }
 
@@ -34,7 +41,7 @@ $stmt->execute([$student_id]);
 $student = $stmt->fetch(PDO::FETCH_ASSOC);
 
 if (!$student) {
-    header('Location: students.php');
+    header('Location: students');
     exit;
 }
 
@@ -535,7 +542,7 @@ body {
 </style>
 
 <div class="details-container">
-    <a href="students.php" class="back-btn">
+    <a href="students" class="back-btn">
         <span class="mi mi-arrow_back"></span>
         Back to Students
     </a>
@@ -569,7 +576,7 @@ body {
                 
                 <span class="status-badge" style="background: #fff3e0; color: #f57c00;">
                     <span class="mi <?php echo 'mi-' . ($student['student_type'] === 'Boarding' ? 'hotel' : 'home'); ?>" style="font-size: 16px;"></span>
-                    <?php echo htmlspecialchars($student['student_type']); ?>
+                    <?php echo htmlspecialchars($student['student_type'] ?? 'Not specified'); ?>
                 </span>
             </div>
         </div>
@@ -596,7 +603,7 @@ body {
             
             <div class="info-row">
                 <span class="info-label">Gender:</span>
-                <span class="info-value"><?php echo htmlspecialchars($student['gender']); ?></span>
+                <span class="info-value"><?php echo htmlspecialchars($student['gender'] ?? 'Not specified'); ?></span>
             </div>
             
             <div class="info-row">
@@ -612,6 +619,11 @@ body {
             <div class="info-row">
                 <span class="info-label">Nationality:</span>
                 <span class="info-value"><?php echo htmlspecialchars($student['nationality'] ?? 'Not specified'); ?></span>
+            </div>
+            
+            <div class="info-row">
+                <span class="info-label">UPI / ULI Number:</span>
+                <span class="info-value"><?php echo htmlspecialchars($student['upi_number'] ?? 'Not specified'); ?></span>
             </div>
         </div>
         
@@ -644,7 +656,7 @@ body {
             
             <div class="info-row">
                 <span class="info-label">Student Type:</span>
-                <span class="info-value"><?php echo htmlspecialchars($student['student_type']); ?></span>
+                <span class="info-value"><?php echo htmlspecialchars($student['student_type'] ?? 'Not specified'); ?></span>
             </div>
             
             <div class="info-row">

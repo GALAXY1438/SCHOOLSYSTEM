@@ -36,7 +36,7 @@ $school_settings = $db->query("SELECT * FROM school_settings LIMIT 1")->fetch(PD
 <head>
     <meta charset="UTF-8">
     <title>Fee Structure - <?php echo htmlspecialchars($structure['grade_name']); ?></title>
-    <link href="assets/css/icons.css?v=1" rel="stylesheet">
+    <link href="assets/css/icons.css?v=3" rel="stylesheet">
     <style>
         @media print {
             .no-print { display: none; }

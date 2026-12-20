@@ -17,7 +17,7 @@ try {
     $columns_to_add = [];
     
     if (!in_array('activation_key', $columns)) {
-        $columns_to_add[] = "ADD COLUMN activation_key VARCHAR(20) NULL AFTER api_key";
+        $columns_to_add[] = "ADD COLUMN activation_key VARCHAR(512) NULL AFTER api_key";
     }
     
     if (!in_array('activation_expiry', $columns)) {

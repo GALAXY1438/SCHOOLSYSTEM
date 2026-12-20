@@ -669,7 +669,7 @@ textarea.form-control {
     <div class="page-header-section">
         <div class="page-header">
             <div class="page-header-left">
-                <button class="back-button" onclick="window.location.href='teacher_dashboard.php'" title="Back to Dashboard">
+                <button class="back-button" onclick="window.location.href='teacher_dashboard'" title="Back to Dashboard">
                     <span class="mi mi-arrow_back"></span>
                 </button>
                 <div class="page-header-title">
@@ -781,7 +781,7 @@ textarea.form-control {
             </div>
             
             <div class="assignment-actions">
-                <a href="teacher_grade_assignment.php?assignment_id=<?php echo $assignment['id']; ?>" class="btn btn-primary">
+                <a href="teacher_grade_assignment?assignment_id=<?php echo $assignment['id']; ?>" class="btn btn-primary">
                     <span class="mi mi-grade"></span>
                     Grade
                 </a>

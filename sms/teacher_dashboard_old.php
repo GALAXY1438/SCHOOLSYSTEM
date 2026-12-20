@@ -92,7 +92,7 @@ include 'includes/header.php';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo $page_title; ?> - SMS</title>
-    <link href="assets/css/icons.css?v=1" rel="stylesheet">
+    <link href="assets/css/icons.css?v=3" rel="stylesheet">
     <style>
         * {
             margin: 0;
@@ -501,10 +501,10 @@ include 'includes/header.php';
                 <div class="welcome-text">Welcome, <?php echo htmlspecialchars($_SESSION['full_name']); ?></div>
             </div>
             <div class="header-actions">
-                <button class="icon-btn" onclick="window.location.href='notifications.php'" title="Notifications">
+                <button class="icon-btn" onclick="window.location.href='notifications'" title="Notifications">
                     <span class="mi mi-notifications"></span>
                 </button>
-                <button class="icon-btn" onclick="if(confirm('Are you sure you want to logout?')) window.location.href='logout.php'" title="Logout">
+                <button class="icon-btn" onclick="if(confirm('Are you sure you want to logout?')) window.location.href='logout'" title="Logout">
                     <span class="mi mi-logout"></span>
                 </button>
             </div>
@@ -598,27 +598,27 @@ include 'includes/header.php';
                 <h2>Quick Actions</h2>
             </div>
             <div class="quick-actions">
-                <a href="my_classes.php" class="action-btn">
+                <a href="my_classes" class="action-btn">
                     <span class="mi mi-class"></span>
                     <span>Classes</span>
                 </a>
-                <a href="teacher_assignments.php" class="action-btn">
+                <a href="teacher_assignments" class="action-btn">
                     <span class="mi mi-assignment"></span>
                     <span>Assignments</span>
                 </a>
-                <a href="mark_attendance.php" class="action-btn">
+                <a href="mark_attendance" class="action-btn">
                     <span class="mi mi-how_to_reg"></span>
                     <span>Attendance</span>
                 </a>
-                <a href="enter_grades.php" class="action-btn">
+                <a href="enter_grades" class="action-btn">
                     <span class="mi mi-grade"></span>
                     <span>Grades</span>
                 </a>
-                <a href="my_timetable.php" class="action-btn">
+                <a href="my_timetable" class="action-btn">
                     <span class="mi mi-schedule"></span>
                     <span>Timetable</span>
                 </a>
-                <a href="student_reports.php" class="action-btn">
+                <a href="student_reports" class="action-btn">
                     <span class="mi mi-assessment"></span>
                     <span>Reports</span>
                 </a>
@@ -631,23 +631,23 @@ include 'includes/header.php';
     
     <!-- Bottom Navigation (Mobile) -->
     <div class="bottom-nav">
-        <a href="teacher_dashboard.php" class="nav-item active">
+        <a href="teacher_dashboard" class="nav-item active">
             <span class="mi mi-home"></span>
             <span>Home</span>
         </a>
-        <a href="my_classes.php" class="nav-item">
+        <a href="my_classes" class="nav-item">
             <span class="mi mi-class"></span>
             <span>Classes</span>
         </a>
-        <a href="mark_attendance.php" class="nav-item">
+        <a href="mark_attendance" class="nav-item">
             <span class="mi mi-how_to_reg"></span>
             <span>Attendance</span>
         </a>
-        <a href="teacher_assignments.php" class="nav-item">
+        <a href="teacher_assignments" class="nav-item">
             <span class="mi mi-assignment"></span>
             <span>Tasks</span>
         </a>
-        <a href="my_account.php" class="nav-item">
+        <a href="my_account" class="nav-item">
             <span class="mi mi-person"></span>
             <span>Profile</span>
         </a>

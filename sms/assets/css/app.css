@@ -241,6 +241,10 @@ body {
     margin-right: 12px;
 }
 
+.nav-submenu .nav-section-title {
+    padding: 12px 20px 4px 54px;
+}
+
 /* Main Content - SUPER ADMIN AND CUSTOM ROLES */
 .super_admin-portal .main-content,
 .custom-portal .main-content {

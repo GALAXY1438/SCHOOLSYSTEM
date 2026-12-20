@@ -61,7 +61,7 @@ class Security {
         }
     }
     
-    public function checkRateLimit($username = null, $max_attempts = 5, $time_window = 300) {
+    public function checkRateLimit($username = null, $max_attempts = 5, $time_window = 300, $lockout_duration = null) {
         if (!$this->db) {
             return ['allowed' => true, 'remaining' => $max_attempts, 'reset_time' => 0];
         }
@@ -111,13 +111,19 @@ class Security {
             }
             
             if ($attempts >= $max_attempts) {
-                $this->blockIP($ip, $time_window, $attempts);
+                // A lockout duration of 0 means "do not block the IP".
+                if ($lockout_duration === null) {
+                    $lockout_duration = $time_window;
+                }
+                if ((int)$lockout_duration > 0) {
+                    $this->blockIP($ip, (int)$lockout_duration, $attempts);
+                }
                 
                 return [
                     'allowed' => false,
                     'remaining' => 0,
-                    'reset_time' => time() + $time_window,
-                    'message' => 'Too many failed login attempts. Please try again in ' . ceil($time_window / 60) . ' minutes.'
+                    'reset_time' => time() + ((int)$lockout_duration ?: $time_window),
+                    'message' => 'Too many failed login attempts. Please try again in ' . ceil(((int)$lockout_duration ?: $time_window) / 60) . ' minutes.'
                 ];
             }
             
@@ -161,16 +167,22 @@ class Security {
     private function blockIP($ip, $duration = 300, $attempts = 0) {
         if (!$this->db) return;
         
+        $duration = max(1, (int)$duration);
+        $reason = "Too many failed login attempts ($attempts)";
+        
         try {
-            $stmt = $this->db->prepare("INSERT INTO blocked_ips (ip_address, blocked_at, blocked_until, reason, attempts_count) VALUES (:ip, NOW(), DATE_ADD(NOW(), INTERVAL :duration SECOND), :reason, :attempts) ON DUPLICATE KEY UPDATE blocked_at = NOW(), blocked_until = DATE_ADD(NOW(), INTERVAL :duration SECOND), attempts_count = attempts_count + 1");
-            
-            $reason = "Too many failed login attempts ($attempts)";
+            $stmt = $this->db->prepare(
+                "INSERT INTO blocked_ips (ip_address, blocked_at, blocked_until, reason, attempts_count) "
+                . "VALUES (:ip, NOW(), DATE_ADD(NOW(), INTERVAL $duration SECOND), :reason, :attempts) "
+                . "ON DUPLICATE KEY UPDATE blocked_at = NOW(), "
+                . "blocked_until = DATE_ADD(NOW(), INTERVAL $duration SECOND), "
+                . "attempts_count = attempts_count + 1"
+            );
             
             $stmt->execute([
                 ':ip' => $ip,
-                ':duration' => $duration,
                 ':reason' => $reason,
-                ':attempts' => $attempts
+                ':attempts' => (int)$attempts
             ]);
             
         } catch (Exception $e) {

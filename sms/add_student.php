@@ -266,23 +266,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                             
                             // Calculate total fees for this class
                             $stmt = $db->prepare("
-                                SELECT SUM(amount) as total_fees
-                                FROM fee_structure 
-                                WHERE class_id = ? 
-                                AND academic_year = ?
-                                AND term = ?
+                                SELECT fs.total_amount
+                                FROM classes c
+                                JOIN fee_structures fs
+                                  ON fs.grade_id = (SELECT id FROM cbc_grades WHERE grade_name = c.grade_level)
+                                 AND fs.student_type = ?
+                                 AND fs.academic_year = ?
+                                 AND fs.term = ?
+                                WHERE c.id = ?
+                                LIMIT 1
                             ");
-                            $stmt->execute([$class_id, $academic_year, $term]);
+                            $stmt->execute([$student_type, $academic_year, $term, $class_id]);
                             $fee_result = $stmt->fetch(PDO::FETCH_ASSOC);
                             
-                            $total_fees = $fee_result['total_fees'] ?? 0;
+                            $total_fees = $fee_result['total_amount'] ?? 0;
                             
                             if ($total_fees > 0) {
                                 // Insert initial fee balance
                                 $stmt = $db->prepare("
                                     INSERT INTO student_fee_balances 
-                                    (student_id, academic_year, term, total_fees, amount_paid, balance, last_updated)
-                                    VALUES (?, ?, ?, ?, 0, ?, NOW())
+                                    (student_id, academic_year, term, total_fees, amount_paid, balance)
+                                    VALUES (?, ?, ?, ?, 0, ?)
                                 ");
                                 $stmt->execute([$student_id, $academic_year, $term, $total_fees, $total_fees]);
                             }
@@ -319,7 +323,7 @@ include 'includes/header.php';
 <nav style="margin-bottom: 20px; padding: 12px 0;">
     <ol style="list-style: none; display: flex; align-items: center; gap: 8px; margin: 0; padding: 0; font-size: 14px; color: #5f6368;">
         <li style="display: flex; align-items: center;">
-            <a href="super_admin_dashboard.php" style="color: #1976d2; text-decoration: none; display: flex; align-items: center; gap: 4px;">
+            <a href="super_admin_dashboard" style="color: #1976d2; text-decoration: none; display: flex; align-items: center; gap: 4px;">
                 <span class="mi mi-home" style="font-size: 18px;"></span>
                 <span>Dashboard</span>
             </a>
@@ -328,7 +332,7 @@ include 'includes/header.php';
             <span class="mi mi-chevron_right" style="font-size: 18px;"></span>
         </li>
         <li style="display: flex; align-items: center;">
-            <a href="students.php" style="color: #1976d2; text-decoration: none; display: flex; align-items: center; gap: 4px;">
+            <a href="students" style="color: #1976d2; text-decoration: none; display: flex; align-items: center; gap: 4px;">
                 <span class="mi mi-school" style="font-size: 18px;"></span>
                 <span>Students</span>
             </a>
@@ -617,7 +621,7 @@ include 'includes/header.php';
             <span class="mi mi-person_add" style="vertical-align: middle; margin-right: 8px; font-size: 32px;"></span>
             Add New Student & Parent
         </h1>
-        <button onclick="window.location.href='students.php'" class="material-btn" style="background: #5f6368; color: white; display: flex; align-items: center; gap: 8px;">
+        <button onclick="window.location.href='students'" class="material-btn" style="background: #5f6368; color: white; display: flex; align-items: center; gap: 8px;">
             <span class="mi mi-arrow_back"></span>
             <span>BACK TO STUDENTS</span>
         </button>
@@ -696,7 +700,7 @@ include 'includes/header.php';
                 </div>
 
                 <div class="form-actions">
-                    <button type="button" onclick="window.location.href='students.php'" class="btn btn-secondary">
+                    <button type="button" onclick="window.location.href='students'" class="btn btn-secondary">
                         <span class="mi mi-cancel"></span> Cancel
                     </button>
                     <button type="submit" class="btn btn-primary">
@@ -944,7 +948,7 @@ include 'includes/header.php';
         </div>
 
         <div class="form-actions">
-            <a href="students.php" class="btn btn-secondary">
+            <a href="students" class="btn btn-secondary">
                 <span class="mi mi-cancel"></span>
                 Cancel
             </a>

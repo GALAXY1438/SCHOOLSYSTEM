@@ -494,7 +494,7 @@ body {
             <span class="mi mi-filter_list"></span>
             Select Exam
         </label>
-        <select class="exam-select" onchange="window.location.href='teacher_reports.php?exam_id=' + this.value">
+        <select class="exam-select" onchange="window.location.href='teacher_reports?exam_id=' + this.value">
             <?php if (empty($available_exams)): ?>
             <option value="">No exams available</option>
             <?php else: ?>

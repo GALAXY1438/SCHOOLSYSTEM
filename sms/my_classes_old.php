@@ -281,11 +281,11 @@ include 'includes/header.php';
             </div>
             
             <div class="class-actions">
-                <a href="my_students.php?class_id=<?php echo $class['class_id']; ?>" class="btn-action btn-primary">
+                <a href="my_students?class_id=<?php echo $class['class_id']; ?>" class="btn-action btn-primary">
                     <span class="mi mi-groups"></span>
                     View Students
                 </a>
-                <a href="mark_attendance.php?class_id=<?php echo $class['class_id']; ?>" class="btn-action btn-secondary">
+                <a href="mark_attendance?class_id=<?php echo $class['class_id']; ?>" class="btn-action btn-secondary">
                     <span class="mi mi-how_to_reg"></span>
                     Attendance
                 </a>

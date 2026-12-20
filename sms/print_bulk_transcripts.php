@@ -398,84 +398,88 @@ $grade_scale = $stmt->fetchAll(PDO::FETCH_ASSOC);
             font-size: 9px;
         }
         
+        /* Top margin leaves headroom so the value label above a 100% bar is never clipped */
         .graph-container {
+            position: relative;
+            margin: 18px 12px 2px 26px;
+        }
+        
+        /* The y-axis (left) and x-axis (bottom) frame the plotting area */
+        .plot-area {
             position: relative;
             height: 80px;
             border-left: 1px solid #333;
             border-bottom: 1px solid #333;
-            margin: 6px 12px 4px 18px;
             background: white;
             background-image: 
-                linear-gradient(to top, #f0f0f0 0%, #f0f0f0 1px, transparent 1px),
-                linear-gradient(to top, transparent 0%, transparent 24%, #e0e0e0 25%, #e0e0e0 26%, transparent 26%);
+                linear-gradient(to top, #f0f0f0 0, #f0f0f0 1px, transparent 1px),
+                linear-gradient(to top, transparent 0, transparent 74%, #e6e6e6 75%, #e6e6e6 76%, transparent 76%);
             background-size: 100% 25%;
-            display: flex;
-            align-items: flex-end;
         }
         
         .y-axis {
             position: absolute;
-            left: -18px;
-            top: -3px;
-            height: 100%;
+            left: -26px;
+            top: 0;
+            height: 80px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
             font-size: 6px;
             font-weight: 600;
+            color: #333;
+            text-align: right;
         }
         
-        .x-axis {
+        /* One flex column per exam so bars and their labels can never drift apart */
+        .bars {
             display: flex;
-            justify-content: center;
-            margin-top: 3px;
-            font-size: 6px;
-            gap: 8px;
-        }
-        
-        .x-label {
-            text-align: center;
-            min-width: 35px;
-        }
-        
-        .bar-container {
-            display: flex;
-            justify-content: center;
             align-items: flex-end;
+            justify-content: space-around;
             height: 100%;
-            width: 100%;
-            padding: 3px;
-            gap: 8px;
+            padding: 0 6px;
         }
         
-        .bar-group {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: flex-end;
-            min-width: 28px;
+        .bar-col {
+            position: relative;
+            flex: 1 1 0;
             height: 100%;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
         }
         
         .bar {
-            width: 24px;
-            min-height: 3px;
-            border-radius: 2px 2px 0 0;
             position: relative;
-            transition: all 0.3s;
+            width: 22px;
+            min-height: 2px;
+            border-radius: 2px 2px 0 0;
             box-shadow: 0 1px 2px rgba(0,0,0,0.15);
-            border: 1px solid rgba(0,0,0,0.1);
+            border: 1px solid rgba(0,0,0,0.08);
         }
         
         .bar-value {
             position: absolute;
-            top: -10px;
+            bottom: 100%;
             left: 50%;
             transform: translateX(-50%);
+            margin-bottom: 2px;
             font-size: 6px;
-            font-weight: 600;
+            font-weight: 700;
             color: #333;
             white-space: nowrap;
+        }
+        
+        .bar-labels {
+            display: flex;
+            justify-content: space-around;
+            padding: 0 6px;
+            margin-top: 3px;
+        }
+        
+        .bar-label {
+            flex: 1 1 0;
+            text-align: center;
         }
         
         .footer {
@@ -836,38 +840,40 @@ $grade_scale = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 <div class="performance-graph">
                     <div class="graph-title">Performance Trend Across Exams</div>
                     <div class="graph-container">
-                        <div class="y-axis">
-                            <div>100%</div>
-                            <div>75%</div>
-                            <div>50%</div>
-                            <div>25%</div>
-                            <div>0%</div>
-                        </div>
-                        <div class="bar-container">
-                            <?php 
-                            $colors = ['#4285f4', '#ea4335', '#34a853', '#fbbc04', '#9c27b0', '#00bcd4', '#ff9800'];
-                            $color_index = 0;
-                            foreach ($graph_exams as $exam_item): 
-                            ?>
-                            <div class="bar-group">
-                                <div class="bar" style="height: <?php echo $exam_item['average']; ?>%; background: <?php echo $colors[$color_index % count($colors)]; ?>;">
-                                    <div class="bar-value"><?php echo number_format($exam_item['average'], 1); ?>%</div>
-                                </div>
+                        <div class="plot-area">
+                            <div class="y-axis">
+                                <div>100%</div>
+                                <div>75%</div>
+                                <div>50%</div>
+                                <div>25%</div>
+                                <div>0%</div>
                             </div>
-                            <?php 
-                            $color_index++;
-                            endforeach; 
-                            ?>
+                            <div class="bars">
+                                <?php 
+                                $colors = ['#4285f4', '#ea4335', '#34a853', '#fbbc04', '#9c27b0', '#00bcd4', '#ff9800'];
+                                $color_index = 0;
+                                foreach ($graph_exams as $exam_item): 
+                                ?>
+                                <div class="bar-col">
+                                    <div class="bar" style="height: <?php echo min(100, max(0, (float)$exam_item['average'])); ?>%; background: <?php echo $colors[$color_index % count($colors)]; ?>;">
+                                        <div class="bar-value"><?php echo number_format($exam_item['average'], 1); ?>%</div>
+                                    </div>
+                                </div>
+                                <?php 
+                                $color_index++;
+                                endforeach; 
+                                ?>
+                            </div>
                         </div>
-                    </div>
-                    <div class="x-axis">
-                        <?php foreach ($graph_exams as $exam_item): ?>
-                        <div class="x-label">
-                            <div style="font-weight: 600; font-size: 6px;"><?php echo htmlspecialchars($exam_item['exam_type']); ?></div>
-                            <div style="font-size: 6px; color: #666;"><?php echo htmlspecialchars($exam_item['term_name']); ?></div>
-                            <div style="font-size: 5px; color: #999;"><?php echo date('M Y', strtotime($exam_item['exam_date'])); ?></div>
+                        <div class="bar-labels">
+                            <?php foreach ($graph_exams as $exam_item): ?>
+                            <div class="bar-label">
+                                <div style="font-weight: 600; font-size: 6px;"><?php echo htmlspecialchars($exam_item['exam_type']); ?></div>
+                                <div style="font-size: 6px; color: #666;"><?php echo htmlspecialchars($exam_item['term_name']); ?></div>
+                                <div style="font-size: 5px; color: #999;"><?php echo date('M Y', strtotime($exam_item['exam_date'])); ?></div>
+                            </div>
+                            <?php endforeach; ?>
                         </div>
-                        <?php endforeach; ?>
                     </div>
                 </div>
             </div>

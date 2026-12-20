@@ -33,6 +33,18 @@ define('CENTRAL_API_URL', 'http://localhost/Humanresourse/superadmin/api/check_a
 define('SCHOOL_API_KEY', '6f6d8c18ee25bb63a13c8172d58ce0b02d7d0c34383ec8162c0e2a6492a75ca2');
 
 /**
+ * SMS Recharge API URL
+ *
+ * Points at the OWNER's super admin folder (never installed on this machine).
+ * The owner holds the M-Pesa / PayHero credentials; this install only calls
+ * the API with its SCHOOL_API_KEY.
+ *
+ * Development: http://localhost/Humanresourse/superadmin/api/sms_recharge.php
+ * Production:  https://api.yourdomain.com/api/sms_recharge.php
+ */
+define('SMS_RECHARGE_API_URL', 'http://localhost/Humanresourse/superadmin/api/sms_recharge.php');
+
+/**
  * Enable/Disable Activation Check
  * 
  * Set to false to disable activation checking (for testing)

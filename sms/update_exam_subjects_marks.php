@@ -89,7 +89,7 @@ try {
     echo "<br><h3>Summary:</h3>";
     echo "<p>✓ Updated: $updated_count exam subjects</p>";
     echo "<p>⚠ Skipped: $skipped_count exam subjects (no grade-specific settings configured)</p>";
-    echo "<br><p><a href='new_exams.php'>← Back to Exam Management</a></p>";
+    echo "<br><p><a href='new_exams'>← Back to Exam Management</a></p>";
     
 } catch (Exception $e) {
     $db->rollBack();

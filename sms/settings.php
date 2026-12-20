@@ -2,11 +2,44 @@
 require_once 'config/database.php';
 require_once 'config/session.php';
 require_once 'includes/functions.php';
+require_once 'includes/payment_methods.php';
 
 requireLogin();
 requireRole('super_admin');
 
 $db = (new Database())->connect();
+
+// Ensure the shared payment methods table exists (created once, then reused by
+// Finance and the future Payroll module).
+try {
+    payment_methods_ensure_table($db);
+} catch (Throwable $e) {
+    // Ignore — the Payments tab will surface any problem.
+}
+
+// Make sure the payroll access-gate columns exist before the Security tab is
+// rendered or saved.
+try {
+    ensure_payroll_gate_columns($db);
+} catch (Throwable $e) {
+    // Ignore — the Security tab will surface any problem.
+}
+
+// Same for the login-protection columns.
+try {
+    ensure_login_protection_columns($db);
+} catch (Throwable $e) {
+    // Ignore — login falls back to the built-in defaults.
+}
+
+// Ministry identity columns (school UIC, student UPI/ULI).
+try {
+    ensure_general_info_columns($db);
+} catch (Throwable $e) {
+    // Ignore — the General tab will surface any problem.
+}
+
+$activeSecTab = 'gates';
 
 $message = '';
 $message_type = '';
@@ -16,9 +49,16 @@ $toast_type = '';
 $tab_aliases = ['school' => 'general', 'signatures' => 'general', 'branding' => 'general'];
 $activeTab = $_GET['tab'] ?? 'general';
 $activeTab = $tab_aliases[$activeTab] ?? $activeTab;
-$valid_tabs = ['general', 'system', 'network', 'sms', 'email', 'payments', 'security', 'roles', 'docs', 'license'];
+$valid_tabs = ['general', 'system', 'network', 'sms', 'email', 'payments', 'printing', 'security', 'roles', 'docs', 'license'];
 if (!in_array($activeTab, $valid_tabs, true)) {
     $activeTab = 'general';
+}
+
+// Sub-tabs inside the Payments panel: Fees & Finance | Payroll | M-PESA | M-PESA API | Banking | Manage Methods
+$pay_tabs = ['fees', 'payroll', 'mpesa', 'mpesa_api', 'banking', 'manage'];
+$activePayTab = $_GET['ptab'] ?? 'fees';
+if (!in_array($activePayTab, $pay_tabs, true)) {
+    $activePayTab = 'fees';
 }
 
 function settings_e($value): string
@@ -87,6 +127,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'send_
             $reply = 'Test message sent to ' . $formatted . '. Check the phone.';
             if (!empty($result['message_id'])) {
                 $reply .= ' Message ID: ' . $result['message_id'];
+            }
+            if ($mode === 'system') {
+                require_once __DIR__ . '/includes/sms_credit_functions.php';
+                deductSchoolSMSCredit($db);
+                $reply .= ' Credits left: ' . getSchoolSMSBalance($db) . '.';
             }
             echo json_encode(['success' => true, 'message' => $reply]);
         } else {
@@ -214,13 +259,15 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             $school_name = sanitize($_POST['school_name']);
             $school_motto = sanitize($_POST['school_motto']);
             $school_website = sanitize($_POST['school_website']);
+            $school_uic = sanitize($_POST['school_uic'] ?? '');
 
             $stmt = $db->prepare("UPDATE school_settings SET
                 school_name = ?,
                 school_motto = ?,
-                school_website = ?
+                school_website = ?,
+                school_uic = ?
                 WHERE id = 1");
-            $stmt->execute([$school_name, $school_motto, $school_website]);
+            $stmt->execute([$school_name, $school_motto, $school_website, $school_uic]);
 
             $message = "Basic information updated successfully!";
             $message_type = 'success';
@@ -437,46 +484,165 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         }
 
         if ($tab == 'payment_details') {
-            $payment_paybill = sanitize($_POST['payment_paybill'] ?? '');
-            $payment_account_number = sanitize($_POST['payment_account_number'] ?? '');
-            $payment_till_number = sanitize($_POST['payment_till_number'] ?? '');
-            $payment_instructions = sanitize($_POST['payment_instructions'] ?? '');
-            $bank_name = sanitize($_POST['bank_name'] ?? '');
-            $bank_account_number = sanitize($_POST['bank_account_number'] ?? '');
-            $bank_account_name = sanitize($_POST['bank_account_name'] ?? '');
-            $bank_branch = sanitize($_POST['bank_branch'] ?? '');
-            $bank_swift_code = sanitize($_POST['bank_swift_code'] ?? '');
-            $bank_instructions = sanitize($_POST['bank_instructions'] ?? '');
+            // Only update the fields that were actually submitted, so the separate
+            // M-PESA and Banking tabs do not overwrite each other's values.
+            $payment_fields = [
+                'payment_paybill',
+                'payment_account_number',
+                'payment_till_number',
+                'payment_instructions',
+                'bank_name',
+                'bank_account_number',
+                'bank_account_name',
+                'bank_branch',
+                'bank_swift_code',
+                'bank_instructions',
+            ];
+            $set_parts = [];
+            $values = [];
+            // M-PESA instructions arrive as a list; store one instruction per line.
+            if (isset($_POST['payment_instructions']) && is_array($_POST['payment_instructions'])) {
+                $lines = array_map(static fn($l) => trim((string)$l), $_POST['payment_instructions']);
+                $lines = array_values(array_filter($lines, static fn($l) => $l !== ''));
+                $_POST['payment_instructions'] = implode("\n", $lines);
+            }
+            foreach ($payment_fields as $field) {
+                if (array_key_exists($field, $_POST)) {
+                    $set_parts[] = "$field = ?";
+                    $values[] = sanitize($_POST[$field]);
+                }
+            }
 
-            $stmt = $db->prepare("UPDATE school_settings SET
-                payment_paybill = ?,
-                payment_account_number = ?,
-                payment_till_number = ?,
-                payment_instructions = ?,
-                bank_name = ?,
-                bank_account_number = ?,
-                bank_account_name = ?,
-                bank_branch = ?,
-                bank_swift_code = ?,
-                bank_instructions = ?,
-                updated_at = NOW()
-                WHERE id = 1");
-            $stmt->execute([
-                $payment_paybill,
-                $payment_account_number,
-                $payment_till_number,
-                $payment_instructions,
-                $bank_name,
-                $bank_account_number,
-                $bank_account_name,
-                $bank_branch,
-                $bank_swift_code,
-                $bank_instructions,
-            ]);
+            if ($set_parts) {
+                $set_parts[] = "updated_at = NOW()";
+                $stmt = $db->prepare("UPDATE school_settings SET " . implode(', ', $set_parts) . " WHERE id = 1");
+                $stmt->execute($values);
+                $message = "Payment details saved. Fee statements and receipts will use them immediately.";
+                $message_type = 'success';
+            }
 
-            $message = "Payment details saved. Fee statements and receipts will use them immediately.";
-            $message_type = 'success';
             $activeTab = 'payments';
+            if (in_array($_POST['ptab'] ?? '', $pay_tabs, true)) {
+                $activePayTab = $_POST['ptab'];
+            }
+        }
+
+        if ($tab == 'receipt_printing') {
+            $activeTab = 'printing';
+
+            // Which receipt layouts Finance is allowed to produce.
+            $format_keys = [
+                '80mm' => 'receipt_enable_80mm',
+                'a4'   => 'receipt_enable_a4',
+                'fax'  => 'receipt_enable_fax',
+            ];
+            $enabled = [];
+            foreach ($format_keys as $fmt => $key) {
+                $on = isset($_POST[$key]) ? '1' : '0';
+                sys_setting_set($key, $on);
+                if ($on === '1') {
+                    $enabled[] = $fmt;
+                }
+            }
+
+            // Default layout (must be one of the enabled ones).
+            $default = $_POST['receipt_default_format'] ?? '';
+            if (!in_array($default, $enabled, true)) {
+                $default = $enabled[0] ?? '80mm';
+            }
+            sys_setting_set('receipt_default_format', $default);
+
+            // Optional printer names — a reminder of which device to pick in the dialog.
+            foreach (['receipt_printer_80mm', 'receipt_printer_a4', 'receipt_printer_fax'] as $key) {
+                sys_setting_set($key, sanitize($_POST[$key] ?? ''));
+            }
+
+            $message = "Receipt & printing preferences saved.";
+            $message_type = 'success';
+        }
+
+        if ($tab == 'payment_method_save') {
+            $activeTab = 'payments';
+            if (in_array($_POST['ptab'] ?? '', $pay_tabs, true)) {
+                $activePayTab = $_POST['ptab'];
+            }
+            payment_methods_save($db, [
+                'id'                  => $_POST['method_id'] ?? 0,
+                'name'                => $_POST['name'] ?? '',
+                'type'                => $_POST['type'] ?? '',
+                'scope'               => $_POST['scope'] ?? 'both',
+                'account_name'        => $_POST['account_name'] ?? '',
+                'account_number'      => $_POST['account_number'] ?? '',
+                'bank_name'           => $_POST['bank_name'] ?? '',
+                'branch'              => $_POST['branch'] ?? '',
+                'swift_code'          => $_POST['swift_code'] ?? '',
+                'paybill_number'      => $_POST['paybill_number'] ?? '',
+                'till_number'         => $_POST['till_number'] ?? '',
+                'instructions'        => $_POST['instructions'] ?? '',
+                'api_provider'        => $_POST['api_provider'] ?? '',
+                'api_environment'     => $_POST['api_environment'] ?? '',
+                'api_consumer_key'    => $_POST['api_consumer_key'] ?? '',
+                'api_consumer_secret' => $_POST['api_consumer_secret'] ?? '',
+                'api_shortcode'       => $_POST['api_shortcode'] ?? '',
+                'api_passkey'         => $_POST['api_passkey'] ?? '',
+                'api_base_url'        => $_POST['api_base_url'] ?? '',
+                'api_callback_url'    => $_POST['api_callback_url'] ?? '',
+                'api_extra'           => $_POST['api_extra'] ?? '',
+                'is_default'          => isset($_POST['is_default']),
+                'is_active'           => isset($_POST['is_active']),
+            ]);
+            $message = "Payment method saved.";
+            $message_type = 'success';
+        }
+
+        // Update only the API credentials of one existing method (per-method API keys).
+        if ($tab == 'payment_method_api_save') {
+            $activeTab = 'payments';
+            $activePayTab = 'mpesa_api';
+            $api_id = (int)($_POST['method_id'] ?? 0);
+            $api_row = payment_methods_find($db, $api_id);
+            if ($api_row) {
+                foreach (['api_provider', 'api_environment', 'api_consumer_key', 'api_consumer_secret',
+                          'api_shortcode', 'api_passkey', 'api_base_url', 'api_callback_url', 'api_extra'] as $col) {
+                    $api_row[$col] = $_POST[$col] ?? '';
+                }
+                payment_methods_save($db, $api_row);
+                $message = "API settings saved for “" . ($api_row['name'] ?? '') . "”.";
+                $message_type = 'success';
+            } else {
+                $message = "Select a payment method first.";
+                $message_type = 'error';
+            }
+        }
+
+        if ($tab == 'payment_method_default') {
+            $activeTab = 'payments';
+            if (in_array($_POST['ptab'] ?? '', $pay_tabs, true)) {
+                $activePayTab = $_POST['ptab'];
+            }
+            payment_methods_set_default($db, (int)($_POST['method_id'] ?? 0));
+            $message = "Default payment method updated.";
+            $message_type = 'success';
+        }
+
+        if ($tab == 'payment_method_toggle') {
+            $activeTab = 'payments';
+            if (in_array($_POST['ptab'] ?? '', $pay_tabs, true)) {
+                $activePayTab = $_POST['ptab'];
+            }
+            payment_methods_toggle_active($db, (int)($_POST['method_id'] ?? 0));
+            $message = "Payment method updated.";
+            $message_type = 'success';
+        }
+
+        if ($tab == 'payment_method_delete') {
+            $activeTab = 'payments';
+            if (in_array($_POST['ptab'] ?? '', $pay_tabs, true)) {
+                $activePayTab = $_POST['ptab'];
+            }
+            payment_methods_delete($db, (int)($_POST['method_id'] ?? 0));
+            $message = "Payment method deleted.";
+            $message_type = 'success';
         }
 
         if ($tab == 'security_settings') {
@@ -498,6 +664,88 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 : "Security settings saved. The finance access gate is off.";
             $message_type = 'success';
             $activeTab = 'security';
+        }
+
+        if ($tab == 'payroll_security_settings') {
+            $payroll_enabled = isset($_POST['payroll_access_enabled']) ? 1 : 0;
+            $payroll_key = sanitize($_POST['payroll_access_key'] ?? '');
+            $payroll_2fa = isset($_POST['payroll_2fa_enabled']) ? 1 : 0;
+            $otp_phone = sanitize($_POST['payroll_otp_phone'] ?? '');
+            $otp_email = trim((string)($_POST['payroll_otp_email'] ?? ''));
+
+            if ($otp_email !== '' && !filter_var($otp_email, FILTER_VALIDATE_EMAIL)) {
+                throw new Exception('Enter a valid email address to receive the payroll code.');
+            }
+
+            if ($payroll_enabled && $payroll_key === '' && !$payroll_2fa) {
+                throw new Exception('Set an access key or enable SMS/email verification before turning on the payroll gate.');
+            }
+
+            if ($payroll_2fa && !$payroll_enabled) {
+                throw new Exception('Turn on the payroll gate before enabling SMS/email verification.');
+            }
+
+            $stmt = $db->prepare("UPDATE school_settings SET
+                payroll_access_enabled = ?,
+                payroll_access_key = ?,
+                payroll_2fa_enabled = ?,
+                payroll_otp_phone = ?,
+                payroll_otp_email = ?
+                WHERE id = 1");
+            $stmt->execute([$payroll_enabled, $payroll_key, $payroll_2fa, $otp_phone, $otp_email]);
+
+            $message = $payroll_enabled
+                ? "Payroll security saved. Staff must unlock payroll with the access key"
+                    . ($payroll_2fa ? " or a code sent by SMS and email." : ".")
+                : "Payroll security saved. The payroll access gate is off.";
+            $message_type = 'success';
+            $activeTab = 'security';
+        }
+
+        if ($tab == 'login_protection_settings') {
+            $max_attempts = max(1, min(100, (int)($_POST['login_max_attempts'] ?? 5)));
+            $window_minutes = max(1, min(1440, (int)($_POST['login_window_minutes'] ?? 5)));
+            $lockout_minutes = max(1, min(1440, (int)($_POST['login_lockout_minutes'] ?? 15)));
+            $block_ip = isset($_POST['login_block_ip']) ? 1 : 0;
+
+            $stmt = $db->prepare("UPDATE school_settings SET
+                login_max_attempts = ?,
+                login_window_minutes = ?,
+                login_lockout_minutes = ?,
+                login_block_ip = ?
+                WHERE id = 1");
+            $stmt->execute([$max_attempts, $window_minutes, $lockout_minutes, $block_ip]);
+
+            $message = "Login protection saved. A user is locked out after {$max_attempts} failed attempts within {$window_minutes} minutes"
+                . ($block_ip ? ", and the IP address is blocked for {$lockout_minutes} minutes." : "; IP blocking is off.");
+            $message_type = 'success';
+            $activeTab = 'security';
+            $activeSecTab = 'login';
+        }
+
+        if ($tab == 'security_unblock_ip') {
+            $ip = trim((string)($_POST['ip_address'] ?? ''));
+            if ($ip !== '') {
+                $stmt = $db->prepare("DELETE FROM blocked_ips WHERE ip_address = ?");
+                $stmt->execute([$ip]);
+                $message = "Unblocked " . $ip . ".";
+                $message_type = 'success';
+            }
+            $activeTab = 'security';
+            $activeSecTab = 'login';
+        }
+
+        if ($tab == 'security_unblock_all') {
+            try {
+                $db->exec("DELETE FROM blocked_ips");
+                $message = "All blocked IP addresses cleared.";
+                $message_type = 'success';
+            } catch (Throwable $e) {
+                $message = "Blocked addresses could not be cleared.";
+                $message_type = 'error';
+            }
+            $activeTab = 'security';
+            $activeSecTab = 'login';
         }
 
         if ($tab == 'sms_config') {
@@ -913,9 +1161,13 @@ $net_http_port = '';
 if (strpos($net_http_host, ':') !== false) {
     $net_http_port = substr($net_http_host, strrpos($net_http_host, ':') + 1);
 }
-$net_share_url = $net_local_ips
-    ? $net_scheme . '://' . $net_local_ips[0] . ($net_http_port !== '' ? ':' . $net_http_port : '')
-    : '';
+$net_port_suffix = $net_http_port !== '' ? ':' . $net_http_port : '';
+$net_share_urls = [];
+foreach ($net_local_ips as $net_ip) {
+    $net_share_urls[] = $net_scheme . '://' . $net_ip . $net_port_suffix;
+}
+$net_share_url = $net_share_urls[0] ?? '';
+$net_web_port = $net_http_port !== '' ? $net_http_port : '80';
 
 $page_title = "Settings & Configuration";
 include 'includes/header.php';
@@ -1121,6 +1373,50 @@ include 'includes/header.php';
     to { opacity: 1; transform: translateY(0); }
 }
 
+/* ── Payments sub-tabs ─────────────────────────── */
+.pay-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0 0 20px;
+    padding: 6px;
+    border: 1px solid var(--border-color, #e0e0e0);
+    border-radius: 12px;
+    background: var(--bg-hover, #f8f9fa);
+}
+
+.pay-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 16px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--text-secondary, #5f6368);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.pay-tab .mi { font-size: 17px; }
+
+.pay-tab:hover {
+    background: var(--bg-card, #ffffff);
+    color: var(--text-primary, #202124);
+}
+
+.pay-tab.active {
+    background: var(--mono-solid, #111111);
+    color: var(--mono-on-solid, #ffffff);
+    border-color: var(--mono-solid, #111111);
+}
+
+.pay-panel { display: none; }
+.pay-panel.active { display: block; animation: panelIn 0.2s ease; }
+
 .panel-head { margin: 0 0 18px; padding: 0 4px; }
 
 .panel-head h2 {
@@ -1188,6 +1484,27 @@ include 'includes/header.php';
     margin-bottom: 20px;
 }
 
+/* M-PESA instruction list — add / edit / delete individual lines */
+.instr-list { display: flex; flex-direction: column; gap: 8px; }
+.instr-row { display: flex; align-items: center; gap: 8px; }
+.instr-row .instr-input { flex: 1; }
+.instr-del {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border: 1px solid var(--border-input, #dadce0);
+    border-radius: 10px;
+    background: var(--bg-input, #ffffff);
+    color: #d93025;
+    cursor: pointer;
+}
+.instr-del:hover { background: #fdecea; border-color: #f5c6c2; }
+.instr-del .mi { font-size: 18px; }
+.instr-add { margin-top: 10px; }
+
 .form-group { margin-bottom: 18px; }
 .form-group:last-child { margin-bottom: 0; }
 
@@ -1218,6 +1535,39 @@ include 'includes/header.php';
     box-shadow: 0 0 0 3px var(--mono-ring, rgba(0, 0, 0, 0.12));
 }
 
+/* Input with a reveal (eye) toggle, used for stored API keys */
+.input-reveal {
+    position: relative;
+    display: block;
+}
+.input-reveal .form-control {
+    padding-right: 44px;
+}
+.input-reveal .reveal-toggle {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    transform: translateY(-50%);
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    background: transparent;
+    color: var(--text-muted, #5f6368);
+    cursor: pointer;
+    border-radius: 8px;
+    transition: background 0.16s ease, color 0.16s ease;
+}
+.input-reveal .reveal-toggle:hover {
+    background: var(--mono-surface-2, rgba(0, 0, 0, 0.06));
+    color: var(--text-primary, #202124);
+}
+.input-reveal .reveal-toggle .mi {
+    font-size: 18px;
+}
+
 textarea.form-control { resize: vertical; min-height: 90px; }
 
 .field-hint {
@@ -1239,6 +1589,104 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 }
 
 .form-section-title:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+
+/* ── Guided payment-method form ───────────────── */
+.pm-form { display: flex; flex-direction: column; gap: 22px; }
+
+.pm-step {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+}
+
+.pm-step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--mono-solid, #111111);
+    color: var(--mono-on-solid, #ffffff);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.pm-step-body { min-width: 0; }
+
+.pm-step-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-primary, #202124);
+    margin-bottom: 10px;
+}
+
+.pm-optional {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted, #9aa0a6);
+    margin-left: 6px;
+}
+
+.pm-section + .pm-section { margin-top: 14px; }
+
+.pm-section-title {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: var(--text-muted, #9aa0a6);
+    margin-bottom: 12px;
+}
+
+.pm-advanced {
+    border: 1px solid var(--border-color, #e0e0e0);
+    border-radius: 12px;
+    background: var(--bg-hover, #f8f9fa);
+    overflow: hidden;
+}
+
+.pm-advanced summary {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 13px 16px;
+    cursor: pointer;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text-secondary, #5f6368);
+    list-style: none;
+}
+
+.pm-advanced summary::-webkit-details-marker { display: none; }
+.pm-advanced summary:hover { color: var(--text-primary, #202124); }
+.pm-advanced[open] summary { border-bottom: 1px solid var(--border-color, #e0e0e0); }
+.pm-advanced .mi { font-size: 18px; }
+
+.pm-advanced-body { padding: 16px; }
+
+/* ── Payment tables ───────────────────────────── */
+.pm-table th,
+.pm-table td {
+    padding: 13px 16px;
+    vertical-align: middle;
+    line-height: 1.5;
+}
+
+.pm-table th {
+    font-size: 11.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.pm-table td strong { font-weight: 600; }
+.pm-table .badge { margin-left: 6px; vertical-align: middle; }
+.pm-table .pm-details { min-width: 220px; color: var(--text-muted, #7c7c7c); }
+.pm-table td:last-child { white-space: nowrap; }
 
 .btn-primary,
 .btn-ghost {
@@ -1385,51 +1833,52 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 /* ── Branding uploads ─────────────────────────── */
 .split-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 18px;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 12px;
 }
 
 .image-preview {
-    margin-bottom: 16px;
-    padding: 12px;
+    margin-bottom: 10px;
+    padding: 8px;
     border: 1px solid var(--border-color, #e0e0e0);
-    border-radius: 12px;
+    border-radius: 10px;
     background: var(--bg-hover, #f8f9fa);
     text-align: center;
 }
 
 .image-preview img {
     max-width: 100%;
-    max-height: 120px;
+    max-height: 64px;
     object-fit: contain;
     border-radius: 8px;
 }
 
 .image-preview p {
-    margin: 0 0 8px;
-    font-size: 12px;
+    margin: 0 0 4px;
+    font-size: 11px;
     font-weight: 600;
     color: var(--text-secondary, #5f6368);
 }
 
 .upload-area {
     border: 1.5px dashed var(--border-input, #dadce0);
-    border-radius: 12px;
-    padding: 22px;
+    border-radius: 10px;
+    padding: 12px;
     text-align: center;
     background: var(--bg-hover, #f8f9fa);
     transition: border-color 0.16s ease;
-    margin-bottom: 16px;
+    margin-bottom: 10px;
 }
 
 .upload-area:hover { border-color: var(--mono-border-strong, #111111); }
-.upload-area .mi { font-size: 34px; color: var(--text-muted, #9aa0a6); }
-.upload-area p { margin: 8px 0 4px; font-weight: 600; font-size: 13.5px; color: var(--text-primary, #202124); }
-.upload-area small { color: var(--text-muted, #9aa0a6); font-size: 11.5px; }
-.upload-area input[type="file"] { margin-top: 12px; font-size: 12.5px; }
+.upload-area .mi { font-size: 24px; color: var(--text-muted, #9aa0a6); }
+.upload-area p { margin: 6px 0 2px; font-weight: 600; font-size: 12.5px; color: var(--text-primary, #202124); }
+.upload-area small { color: var(--text-muted, #9aa0a6); font-size: 11px; }
+.upload-area input[type="file"] { margin-top: 8px; font-size: 12px; }
 
 /* ── Toggle switch ────────────────────────────── */
-.switch {
+.form-group label.switch,
+label.switch {
     display: inline-flex;
     align-items: center;
     gap: 11px;
@@ -1443,25 +1892,33 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 .switch input { position: absolute; opacity: 0; pointer-events: none; }
 
 .switch .track {
-    width: 42px;
-    height: 24px;
+    width: 46px;
+    height: 26px;
     flex: 0 0 auto;
+    box-sizing: border-box;
     border-radius: 999px;
-    border: 1px solid var(--border-input, #dadce0);
-    background: var(--bg-hover, #f8f9fa);
+    border: 1.5px solid var(--text-muted, #7c7c7c);
+    background: var(--bg-card, #ffffff);
     position: relative;
     transition: background 0.16s ease, border-color 0.16s ease;
+}
+
+.switch:hover .track { border-color: var(--mono-border-strong, #111111); }
+
+.switch input:focus-visible + .track {
+    box-shadow: 0 0 0 3px var(--mono-ring, rgba(0, 0, 0, 0.16));
 }
 
 .switch .track::after {
     content: "";
     position: absolute;
-    top: 2px;
-    left: 2px;
-    width: 18px;
-    height: 18px;
+    top: 3px;
+    left: 3px;
+    width: 15px;
+    height: 15px;
     border-radius: 50%;
-    background: var(--text-muted, #9aa0a6);
+    background: var(--text-muted, #7c7c7c);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
     transition: transform 0.16s ease, background 0.16s ease;
 }
 
@@ -1471,7 +1928,7 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 }
 
 .switch input:checked + .track::after {
-    transform: translateX(18px);
+    transform: translateX(22px);
     background: var(--mono-on-solid, #ffffff);
 }
 
@@ -1682,7 +2139,74 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 .net-test.ok { border-color: #2e7d32; background: rgba(46, 125, 50, 0.10); color: #1b5e20; }
 .net-test.err { border-color: #b3261e; background: rgba(179, 38, 30, 0.10); color: #b3261e; }
 .net-grid .opt { font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--mono-muted, #7c7c7c); }
-@media (max-width: 760px) { .net-grid, .net-modes { grid-template-columns: 1fr; } }
+.share-url { margin: 6px 0 16px; padding: 14px 16px; border: 1px solid var(--mono-border, #dedede); border-radius: 10px; background: var(--mono-surface-2, #f7f7f7); }
+.share-url-label { display: block; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--mono-muted, #7c7c7c); margin-bottom: 8px; }
+.share-url-row { display: flex; gap: 8px; align-items: stretch; }
+.share-url-input { flex: 1 1 auto; min-width: 0; padding: 10px 12px; font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 15px; font-weight: 600; color: var(--mono-text, #0f0f0f); background: var(--mono-surface, #fff); border: 1px solid var(--mono-border, #dedede); border-radius: 8px; }
+.share-url-input:focus { outline: none; border-color: var(--mono-border-strong, #111111); }
+.share-url-alt { margin-top: 10px; font-size: 12px; color: var(--mono-muted, #7c7c7c); }
+.share-url-alt .mono { font-size: 12px; }
+@media (max-width: 760px) { .net-grid, .net-modes { grid-template-columns: 1fr; } .share-url-row { flex-wrap: wrap; } }
+
+/* ── Security section: compact layout + horizontal sub-tabs ── */
+.sec-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin: 0 0 16px;
+    padding: 5px;
+    border: 1px solid var(--border-color, #e0e0e0);
+    border-radius: 10px;
+    background: var(--bg-hover, #f8f9fa);
+}
+.sec-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 13px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-secondary, #5f6368);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .16s ease, color .16s ease, border-color .16s ease;
+}
+.sec-tab .mi { font-size: 15px; }
+.sec-tab:hover { background: var(--bg-card, #ffffff); color: var(--text-primary, #202124); }
+.sec-tab.active { background: var(--mono-solid, #111111); color: var(--mono-on-solid, #ffffff); border-color: var(--mono-solid, #111111); }
+.sec-panel { display: none; }
+.sec-panel.active { display: block; animation: panelIn .2s ease; }
+
+#security-panel { font-size: 12.5px; }
+#security-panel .panel-head h2 { font-size: 18px; }
+#security-panel .panel-head p { font-size: 12px; }
+#security-panel .settings-card { padding: 15px 16px; margin-bottom: 14px; }
+#security-panel .card-head h3 { font-size: 14px; }
+#security-panel .card-head h3 .mi { font-size: 16px; }
+#security-panel .card-note { font-size: 11.5px; }
+#security-panel .form-group { margin-bottom: 12px; }
+#security-panel .form-group label { font-size: 12px; }
+#security-panel .form-control { height: 32px; font-size: 12.5px; }
+#security-panel .field-hint { font-size: 11px; }
+#security-panel .switch { font-size: 12px; }
+#security-panel .kv-list { font-size: 12px; }
+#security-panel .kv .k, #security-panel .kv .v { font-size: 12px; }
+#security-panel .info-box { font-size: 11.5px; padding: 9px 11px; }
+#security-panel .btn-primary, #security-panel .btn-ghost { font-size: 12px; padding: 8px 14px; }
+#security-panel .actions-row { margin-top: 12px; gap: 8px; }
+#security-panel .stat .v { font-size: 18px; }
+
+.sec-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+.ip-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+.ip-table th, .ip-table td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border-color, #e6e6e6); }
+.ip-table th { font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: var(--text-secondary, #5f6368); font-weight: 700; }
+.ip-table tr:last-child td { border-bottom: none; }
+.ip-table .ip-mono { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-weight: 600; }
+.sec-empty { font-size: 11.5px; color: var(--text-secondary, #5f6368); padding: 6px 0; }
+@media (max-width: 640px) { .sec-tab { font-size: 11.5px; padding: 6px 10px; } .sec-grid { grid-template-columns: 1fr 1fr; } }
 </style>
 
 <div class="settings-container">
@@ -1749,6 +2273,9 @@ textarea.form-control { resize: vertical; min-height: 90px; }
                 <button type="button" data-tab="payments" class="<?php echo $activeTab == 'payments' ? 'active' : ''; ?>" onclick="switchTab('payments')">
                     <span class="mi mi-payments"></span><span>Payments</span>
                 </button>
+                <button type="button" data-tab="printing" class="<?php echo $activeTab == 'printing' ? 'active' : ''; ?>" onclick="switchTab('printing')">
+                    <span class="mi mi-print"></span><span>Receipts &amp; Printing</span>
+                </button>
                 <button type="button" data-tab="security" class="<?php echo $activeTab == 'security' ? 'active' : ''; ?>" onclick="switchTab('security')">
                     <span class="mi mi-admin_panel_settings"></span><span>Security</span>
                 </button>
@@ -1797,6 +2324,12 @@ textarea.form-control { resize: vertical; min-height: 90px; }
                         <div class="form-group">
                             <label>School Website</label>
                             <input type="url" name="school_website" class="form-control" value="<?php echo settings_e($settings['school_website'] ?? ''); ?>" placeholder="https://www.yourschool.ac.ke">
+                        </div>
+
+                        <div class="form-group">
+                            <label>UIC (School)</label>
+                            <input type="text" name="school_uic" class="form-control" value="<?php echo settings_e($settings['school_uic'] ?? ''); ?>" placeholder="e.g., 12345678">
+                            <small class="field-hint" style="display:block;">The Unique Institution Code that identifies a registered school in Ministry systems.</small>
                         </div>
 
                         <div class="actions-row">
@@ -2156,8 +2689,16 @@ textarea.form-control { resize: vertical; min-height: 90px; }
                                     <input type="url" id="ownApiUrl" name="own_api_url" class="form-control" value="<?php echo settings_e($sms_api['own_api_url'] ?? ''); ?>" placeholder="https://api.blessedtexts.com/api/sms/v1">
                                 </div>
                                 <div class="form-group">
-                                    <label>API Key</label>
-                                    <input type="password" id="ownApiKey" name="own_api_key" class="form-control" autocomplete="new-password" value="<?php echo settings_e($_SESSION['own_sms_api_key'] ?? ($sms_api['own_api_key'] ?? '')); ?>" placeholder="Enter your provider API key">
+                                    <label for="ownApiKey">API Key</label>
+                                    <div class="input-reveal">
+                                        <input type="password" id="ownApiKey" name="own_api_key" class="form-control" autocomplete="new-password" value="<?php echo settings_e($_SESSION['own_sms_api_key'] ?? ($sms_api['own_api_key'] ?? '')); ?>" placeholder="Enter your provider API key">
+                                        <button type="button" class="reveal-toggle" onclick="smsToggleReveal('ownApiKey', this)" title="Show / hide API key" aria-label="Show or hide API key" aria-pressed="false">
+                                            <span class="mi mi-visibility"></span>
+                                        </button>
+                                    </div>
+                                    <div class="field-hint">
+                                        <?php echo !empty($sms_api['own_api_key']) ? 'Saved in the database. It stays here after refreshing or signing out.' : 'Not saved yet — enter your provider API key and press Save.'; ?>
+                                    </div>
                                 </div>
                             </div>
                             <div class="info-box">
@@ -2288,135 +2829,745 @@ textarea.form-control { resize: vertical; min-height: 90px; }
             <section id="payments-panel" class="settings-panel <?php echo $activeTab == 'payments' ? 'active' : ''; ?>">
                 <div class="panel-head">
                     <h2>Payments</h2>
-                    <p>M-PESA and bank details printed on fee statements, receipts and parent notices.</p>
+                    <p>Choose how your school collects money. Add each payment method once — the same list is used for fees and for payroll.</p>
                 </div>
 
+                <?php
+                // ── Shared Payment Methods data ──
+                $pm_all     = payment_methods_all($db);
+                $pm_types   = payment_method_types();
+                $pm_scopes  = payment_method_scopes();
+                $pm_edit_id = (int)($_GET['method_id'] ?? 0);
+                $pm_edit    = $pm_edit_id ? payment_methods_find($db, $pm_edit_id) : null;
+                $pm_mpesa   = array_values(array_filter($pm_all, static fn($m) => in_array($m['type'], ['mpesa_paybill', 'mpesa_till'], true)));
+
+                $pm_providers = ['' => 'None (manual)', 'mpesa' => 'Safaricom M-PESA (Daraja)', 'kcb' => 'KCB Buni', 'equity' => 'Equity Jenga', 'coop' => 'Co-operative Bank', 'absa' => 'Absa', 'other' => 'Other'];
+                $pm_envs      = ['sandbox' => 'Sandbox / Testing', 'production' => 'Production / Live'];
+
+                // Reusable renderers: the read-only methods list, and the add/edit form.
+                $render_pm_list = function (string $scopeKey, string $ptab) use ($db, $pm_types, $pm_scopes) {
+                    $methods    = payment_methods_all($db, $scopeKey);
+                    $is_payroll = ($scopeKey === 'payroll');
+                    ?>
+                    <div class="settings-card">
+                        <div class="card-head">
+                            <h3><span class="mi mi-payments"></span><?php echo $is_payroll ? 'Payroll Payment Methods' : 'Payment Methods'; ?></h3>
+                            <div class="card-note"><?php echo $is_payroll ? 'Channels used to pay staff salaries and wages.' : 'Channels parents use to pay fees and other charges.'; ?></div>
+                        </div>
+
+                        <?php if (empty($methods)): ?>
+                            <p class="field-hint">No payment methods yet. <a href="settings?tab=payments&amp;ptab=manage#payments">Add your first one in Manage Methods</a>.</p>
+                        <?php else: ?>
+                            <div class="table-container">
+                                <table class="data-table pm-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Method</th>
+                                            <th>Type</th>
+                                            <th>Used For</th>
+                                            <th>Details</th>
+                                            <th>Status</th>
+                                            <th style="text-align:right;">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <?php foreach ($methods as $pm): ?>
+                                            <tr>
+                                                <td>
+                                                    <strong><?php echo settings_e($pm['name']); ?></strong>
+                                                    <?php if (!empty($pm['is_default'])): ?>
+                                                        <span class="badge badge-success">Default</span>
+                                                    <?php endif; ?>
+                                                </td>
+                                                <td><?php echo settings_e($pm_types[$pm['type']] ?? $pm['type']); ?></td>
+                                                <td><?php echo settings_e($pm_scopes[$pm['scope']] ?? $pm['scope']); ?></td>
+                                                <td class="pm-details"><?php echo settings_e(payment_methods_detail_line($pm)); ?></td>
+                                                <td>
+                                                    <?php if (!empty($pm['is_active'])): ?>
+                                                        <span class="badge badge-success">Active</span>
+                                                    <?php else: ?>
+                                                        <span class="badge badge-danger">Inactive</span>
+                                                    <?php endif; ?>
+                                                </td>
+                                                <td style="text-align:right;white-space:nowrap;">
+                                                    <a class="btn-ghost" href="settings?tab=payments&amp;ptab=manage&amp;method_id=<?php echo (int)$pm['id']; ?>#payments">Edit</a>
+                                                    <?php if (empty($pm['is_default'])): ?>
+                                                        <form method="POST" style="display:inline;">
+                                                            <input type="hidden" name="tab" value="payment_method_default">
+                                                            <input type="hidden" name="method_id" value="<?php echo (int)$pm['id']; ?>">
+                                                            <input type="hidden" name="ptab" value="<?php echo settings_e($ptab); ?>">
+                                                            <button type="submit" class="btn-ghost">Make Default</button>
+                                                        </form>
+                                                    <?php endif; ?>
+                                                    <form method="POST" style="display:inline;">
+                                                        <input type="hidden" name="tab" value="payment_method_toggle">
+                                                        <input type="hidden" name="method_id" value="<?php echo (int)$pm['id']; ?>">
+                                                        <input type="hidden" name="ptab" value="<?php echo settings_e($ptab); ?>">
+                                                        <button type="submit" class="btn-ghost"><?php echo !empty($pm['is_active']) ? 'Disable' : 'Enable'; ?></button>
+                                                    </form>
+                                                    <form method="POST" style="display:inline;" onsubmit="return confirm('Delete this payment method?');">
+                                                        <input type="hidden" name="tab" value="payment_method_delete">
+                                                        <input type="hidden" name="method_id" value="<?php echo (int)$pm['id']; ?>">
+                                                        <input type="hidden" name="ptab" value="<?php echo settings_e($ptab); ?>">
+                                                        <button type="submit" class="btn-danger">Delete</button>
+                                                    </form>
+                                                </td>
+                                            </tr>
+                                        <?php endforeach; ?>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+                    <?php
+                };
+
+                // Add / edit form — lives on the "Manage Methods" tab only.
+                $render_pm_form = function (string $ptab, string $default_scope) use ($db, $pm_types, $pm_scopes, $pm_providers, $pm_envs, $pm_edit) {
+                    ?>
+                    <div class="settings-card">
+                        <div class="card-head">
+                            <h3><span class="mi mi-add"></span><?php echo $pm_edit ? 'Edit Payment Method' : 'Add Payment Method'; ?></h3>
+                            <div class="card-note">Pick a type below — only the fields that type needs will appear.</div>
+                        </div>
+
+                        <form method="POST" class="pm-form">
+                            <input type="hidden" name="tab" value="payment_method_save">
+                            <input type="hidden" name="ptab" value="<?php echo settings_e($ptab); ?>">
+                            <input type="hidden" name="method_id" value="<?php echo $pm_edit ? (int)$pm_edit['id'] : 0; ?>">
+
+                            <div class="pm-step">
+                                <span class="pm-step-num">1</span>
+                                <div class="pm-step-body">
+                                    <div class="pm-step-title">Name it and choose the type</div>
+                                    <div class="settings-grid">
+                                        <div class="form-group">
+                                            <label>Method Name</label>
+                                            <input type="text" name="name" class="form-control" required placeholder="e.g. M-PESA Paybill" value="<?php echo settings_e($pm_edit['name'] ?? ''); ?>">
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Type</label>
+                                            <select name="type" class="form-control pm-type-select">
+                                                <?php foreach ($pm_types as $tk => $tl): ?>
+                                                    <option value="<?php echo settings_e($tk); ?>" <?php echo (($pm_edit['type'] ?? '') === $tk) ? 'selected' : ''; ?>><?php echo settings_e($tl); ?></option>
+                                                <?php endforeach; ?>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Used For</label>
+                                            <select name="scope" class="form-control">
+                                                <?php foreach ($pm_scopes as $sk => $sl): ?>
+                                                    <option value="<?php echo settings_e($sk); ?>" <?php echo (($pm_edit['scope'] ?? $default_scope) === $sk) ? 'selected' : ''; ?>><?php echo settings_e($sl); ?></option>
+                                                <?php endforeach; ?>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="pm-step">
+                                <span class="pm-step-num">2</span>
+                                <div class="pm-step-body">
+                                    <div class="pm-step-title">Enter the payment details</div>
+
+                                    <div class="pm-section" data-pm-for="mpesa">
+                                        <div class="pm-section-title">M-PESA Details</div>
+                                        <div class="settings-grid">
+                                            <div class="form-group">
+                                                <label>Paybill Number</label>
+                                                <input type="text" name="paybill_number" class="form-control" placeholder="e.g. 522522" value="<?php echo settings_e($pm_edit['paybill_number'] ?? ''); ?>">
+                                            </div>
+                                            <div class="form-group">
+                                                <label>Till Number</label>
+                                                <input type="text" name="till_number" class="form-control" placeholder="Buy Goods till" value="<?php echo settings_e($pm_edit['till_number'] ?? ''); ?>">
+                                            </div>
+                                        </div>
+                                        <div class="field-hint">Paybill is for school / business numbers; Till is for Buy Goods.</div>
+                                    </div>
+
+                                    <div class="pm-section" data-pm-for="bank">
+                                        <div class="pm-section-title">Bank / Account Details</div>
+                                        <div class="settings-grid">
+                                            <div class="form-group">
+                                                <label>Bank Name</label>
+                                                <input type="text" name="bank_name" class="form-control" placeholder="e.g. KCB Bank" value="<?php echo settings_e($pm_edit['bank_name'] ?? ''); ?>">
+                                            </div>
+                                            <div class="form-group">
+                                                <label>Branch</label>
+                                                <input type="text" name="branch" class="form-control" placeholder="e.g. Kerugoya" value="<?php echo settings_e($pm_edit['branch'] ?? ''); ?>">
+                                            </div>
+                                            <div class="form-group">
+                                                <label>Account Name</label>
+                                                <input type="text" name="account_name" class="form-control" placeholder="School account name" value="<?php echo settings_e($pm_edit['account_name'] ?? ''); ?>">
+                                            </div>
+                                            <div class="form-group">
+                                                <label>Account Number</label>
+                                                <input type="text" name="account_number" class="form-control" placeholder="Account or paybill account" value="<?php echo settings_e($pm_edit['account_number'] ?? ''); ?>">
+                                            </div>
+                                            <div class="form-group">
+                                                <label>SWIFT Code</label>
+                                                <input type="text" name="swift_code" class="form-control" placeholder="Optional" value="<?php echo settings_e($pm_edit['swift_code'] ?? ''); ?>">
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="pm-section" data-pm-for="none">
+                                        <div class="field-hint">This type needs no extra details — just give it a clear name above.</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="pm-step">
+                                <span class="pm-step-num">3</span>
+                                <div class="pm-step-body">
+                                    <div class="pm-step-title">Add instructions <span class="pm-optional">optional</span></div>
+                                    <div class="form-group">
+                                        <label>Instructions to Parents / Staff</label>
+                                        <textarea name="instructions" class="form-control" rows="3" placeholder="How to pay using this method"><?php echo settings_e($pm_edit['instructions'] ?? ''); ?></textarea>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <details class="pm-advanced">
+                                <summary><span class="mi mi-api"></span>API / Integration <span class="pm-optional">advanced · optional</span></summary>
+                                <div class="pm-advanced-body">
+                                    <div class="field-hint">Only fill this in if the method connects directly to a bank or M-PESA API. Skip it for manual payments.</div>
+                                    <div class="settings-grid">
+                                        <div class="form-group">
+                                            <label>API Provider</label>
+                                            <select name="api_provider" class="form-control">
+                                                <?php foreach ($pm_providers as $pk => $pl): ?>
+                                                    <option value="<?php echo settings_e($pk); ?>" <?php echo (($pm_edit['api_provider'] ?? '') === $pk) ? 'selected' : ''; ?>><?php echo settings_e($pl); ?></option>
+                                                <?php endforeach; ?>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Environment</label>
+                                            <select name="api_environment" class="form-control">
+                                                <?php foreach ($pm_envs as $ek => $el): ?>
+                                                    <option value="<?php echo settings_e($ek); ?>" <?php echo (($pm_edit['api_environment'] ?? 'sandbox') === $ek) ? 'selected' : ''; ?>><?php echo settings_e($el); ?></option>
+                                                <?php endforeach; ?>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Consumer Key</label>
+                                            <input type="text" name="api_consumer_key" class="form-control" placeholder="API consumer key" value="<?php echo settings_e($pm_edit['api_consumer_key'] ?? ''); ?>">
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Consumer Secret</label>
+                                            <input type="text" name="api_consumer_secret" class="form-control" placeholder="API consumer secret" value="<?php echo settings_e($pm_edit['api_consumer_secret'] ?? ''); ?>">
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Shortcode</label>
+                                            <input type="text" name="api_shortcode" class="form-control" placeholder="Business shortcode" value="<?php echo settings_e($pm_edit['api_shortcode'] ?? ''); ?>">
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Passkey</label>
+                                            <input type="text" name="api_passkey" class="form-control" placeholder="Lipa na M-PESA passkey" value="<?php echo settings_e($pm_edit['api_passkey'] ?? ''); ?>">
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Base URL</label>
+                                            <input type="text" name="api_base_url" class="form-control" placeholder="https://api.safaricom.co.ke" value="<?php echo settings_e($pm_edit['api_base_url'] ?? ''); ?>">
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Callback URL</label>
+                                            <input type="text" name="api_callback_url" class="form-control" placeholder="https://your-school/payment_callback" value="<?php echo settings_e($pm_edit['api_callback_url'] ?? ''); ?>">
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Extra API Settings (JSON, optional)</label>
+                                        <textarea name="api_extra" class="form-control" rows="2" placeholder='{"initiator_name":"...","security_credential":"..."}'><?php echo settings_e($pm_edit['api_extra'] ?? ''); ?></textarea>
+                                    </div>
+                                </div>
+                            </details>
+
+                            <div class="pm-step">
+                                <span class="pm-step-num">4</span>
+                                <div class="pm-step-body">
+                                    <div class="pm-step-title">Set its status</div>
+                                    <div class="settings-grid">
+                                        <div class="form-group">
+                                            <label class="switch">
+                                                <input type="checkbox" name="is_default" <?php echo !empty($pm_edit['is_default']) ? 'checked' : ''; ?>>
+                                                <span class="track"></span>
+                                                <span>Make this the default method</span>
+                                            </label>
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="switch">
+                                                <input type="checkbox" name="is_active" <?php echo (($pm_edit['is_active'] ?? 1)) ? 'checked' : ''; ?>>
+                                                <span class="track"></span>
+                                                <span>Active (available for selection)</span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="actions-row">
+                                <button type="submit" class="btn-primary"><?php echo $pm_edit ? 'Update Method' : 'Add Method'; ?></button>
+                                <?php if ($pm_edit): ?>
+                                    <a class="btn-ghost" href="settings?tab=payments&amp;ptab=<?php echo settings_e($ptab); ?>#payments">Cancel</a>
+                                <?php endif; ?>
+                            </div>
+                        </form>
+                    </div>
+                    <?php
+                };
+                ?>
+
+                <div class="pay-tabs" role="tablist">
+                    <button type="button" class="pay-tab <?php echo $activePayTab === 'fees' ? 'active' : ''; ?>" data-ptab="fees" onclick="switchPayTab('fees')"><span class="mi mi-payments"></span>Fees &amp; Finance</button>
+                    <button type="button" class="pay-tab <?php echo $activePayTab === 'payroll' ? 'active' : ''; ?>" data-ptab="payroll" onclick="switchPayTab('payroll')"><span class="mi mi-business"></span>Payroll</button>
+                    <button type="button" class="pay-tab <?php echo $activePayTab === 'mpesa' ? 'active' : ''; ?>" data-ptab="mpesa" onclick="switchPayTab('mpesa')"><span class="mi mi-phone"></span>M-PESA</button>
+                    <button type="button" class="pay-tab <?php echo $activePayTab === 'mpesa_api' ? 'active' : ''; ?>" data-ptab="mpesa_api" onclick="switchPayTab('mpesa_api')"><span class="mi mi-api"></span>M-PESA API</button>
+                    <button type="button" class="pay-tab <?php echo $activePayTab === 'banking' ? 'active' : ''; ?>" data-ptab="banking" onclick="switchPayTab('banking')"><span class="mi mi-account_balance"></span>Banking</button>
+                    <button type="button" class="pay-tab <?php echo $activePayTab === 'manage' ? 'active' : ''; ?>" data-ptab="manage" onclick="switchPayTab('manage')"><span class="mi mi-tune"></span>Manage Methods</button>
+                </div>
+
+                <!-- ══ FEES & FINANCE (overview only) ══ -->
+                <div id="pay-panel-fees" class="pay-panel <?php echo $activePayTab === 'fees' ? 'active' : ''; ?>">
+                    <?php
+                    $fee_methods = payment_methods_all($db, 'fees');
+                    $fee_active  = count(array_filter($fee_methods, static fn($m) => !empty($m['is_active'])));
+                    $fee_default = count(array_filter($fee_methods, static fn($m) => !empty($m['is_default'])));
+                    ?>
+                    <div class="stat-grid" style="margin-bottom:14px;">
+                        <div class="stat">
+                            <div class="k">Payment Methods</div>
+                            <div class="v"><?php echo count($fee_methods); ?></div>
+                        </div>
+                        <div class="stat">
+                            <div class="k">Active</div>
+                            <div class="v"><?php echo $fee_active; ?></div>
+                        </div>
+                        <div class="stat">
+                            <div class="k">Inactive</div>
+                            <div class="v"><?php echo count($fee_methods) - $fee_active; ?></div>
+                        </div>
+                        <div class="stat">
+                            <div class="k">Default Method</div>
+                            <div class="v"><?php echo $fee_default; ?></div>
+                        </div>
+                    </div>
+
+                    <?php $render_pm_list('fees', 'fees'); ?>
+
+                    <div class="info-box">
+                        <strong>Cheque, cash and other fee methods.</strong>
+                        Add a <em>Cheque</em>, <em>Cash</em> or <em>Card/POS</em> method from the <em>Manage Methods</em> tab so Finance can record offline fee payments. Each method can be limited to Fees, Payroll or both.
+                    </div>
+                </div>
+
+                <!-- ══ PAYROLL ══ -->
+                <div id="pay-panel-payroll" class="pay-panel <?php echo $activePayTab === 'payroll' ? 'active' : ''; ?>">
+                    <?php $render_pm_list('payroll', 'payroll'); ?>
+
+                    <div class="info-box">
+                        <strong>Salaries and wages.</strong>
+                        These channels are used to pay staff. Add or change them from the <em>Manage Methods</em> tab and the Payroll module picks them up automatically.
+                    </div>
+                </div>
+
+                <!-- ══ M-PESA ══ -->
+                <div id="pay-panel-mpesa" class="pay-panel <?php echo $activePayTab === 'mpesa' ? 'active' : ''; ?>">
+                    <div class="settings-card">
+                        <div class="card-head">
+                            <h3><span class="mi mi-phone"></span>M-PESA Instructions</h3>
+                            <div class="card-note">The numbers and steps parents see on fee statements and receipts.</div>
+                        </div>
+
+                        <form method="POST">
+                            <input type="hidden" name="tab" value="payment_details">
+                            <input type="hidden" name="ptab" value="mpesa">
+
+                            <div class="settings-grid">
+                                <div class="form-group">
+                                    <label>Paybill Number</label>
+                                    <input type="text" name="payment_paybill" class="form-control" value="<?php echo settings_e($settings['payment_paybill'] ?? ''); ?>" placeholder="e.g., 522522">
+                                </div>
+                                <div class="form-group">
+                                    <label>Account Number</label>
+                                    <input type="text" name="payment_account_number" class="form-control" value="<?php echo settings_e($settings['payment_account_number'] ?? ''); ?>" placeholder="e.g., Admission number">
+                                </div>
+                                <div class="form-group">
+                                    <label>Till Number</label>
+                                    <input type="text" name="payment_till_number" class="form-control" value="<?php echo settings_e($settings['payment_till_number'] ?? ''); ?>" placeholder="Optional">
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>M-PESA Instructions</label>
+                                <div id="mpesaInstrList" class="instr-list">
+                                    <?php
+                                    $instr_lines = preg_split('/\r\n|\r|\n/', (string)($settings['payment_instructions'] ?? ''));
+                                    $instr_lines = array_values(array_filter(array_map('trim', $instr_lines), static fn($l) => $l !== ''));
+                                    if (!$instr_lines) { $instr_lines = ['']; }
+                                    foreach ($instr_lines as $line): ?>
+                                    <div class="instr-row">
+                                        <input type="text" name="payment_instructions[]" class="form-control instr-input" value="<?php echo settings_e($line); ?>" placeholder="e.g. Go to M-PESA, choose Lipa na M-PESA, then Pay Bill">
+                                        <button type="button" class="instr-del" onclick="removeMpesaInstr(this)" title="Delete instruction" aria-label="Delete instruction"><span class="mi mi-delete"></span></button>
+                                    </div>
+                                    <?php endforeach; ?>
+                                </div>
+                                <button type="button" class="btn-ghost instr-add" onclick="addMpesaInstr()">
+                                    <span class="mi mi-add"></span>Add instruction
+                                </button>
+                                <div class="field-hint">Each line is shown to parents under the M-PESA numbers on their fee statements and payment page. Add as many as you need, edit any line, or delete the ones you do not want.</div>
+                            </div>
+
+                            <div class="actions-row">
+                                <button type="submit" class="btn-primary">
+                                    <span class="mi mi-save"></span>Save M-PESA Instructions
+                                </button>
+                            </div>
+                        </form>
+
+                        <div class="info-box">
+                            <strong>How parents use this.</strong>
+                            Paybill is the school's M-PESA business number. Account number is the format parents should type (for example the admission number). Till number is optional. Instructions appear under the numbers on statements and receipts. Leave a field empty to hide it.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ══ M-PESA API ══ -->
+                <div id="pay-panel-mpesa_api" class="pay-panel <?php echo $activePayTab === 'mpesa_api' ? 'active' : ''; ?>">
+                    <div class="settings-card">
+                        <div class="card-head">
+                            <h3><span class="mi mi-api"></span>M-PESA API (Daraja)</h3>
+                            <div class="card-note">Per-method API credentials used to collect fees automatically.</div>
+                        </div>
+
+                        <form method="GET">
+                            <input type="hidden" name="tab" value="payments">
+                            <input type="hidden" name="ptab" value="mpesa_api">
+                            <div class="form-group">
+                                <label>Payment Method</label>
+                                <select name="method_id" class="form-control" onchange="this.form.submit()">
+                                    <option value="">— Select a payment method —</option>
+                                    <?php foreach ($pm_all as $pm): ?>
+                                        <option value="<?php echo (int)$pm['id']; ?>" <?php echo ($pm_edit && (int)$pm_edit['id'] === (int)$pm['id']) ? 'selected' : ''; ?>><?php echo settings_e($pm['name']); ?> — <?php echo settings_e($pm_types[$pm['type']] ?? $pm['type']); ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                                <div class="field-hint">Pick a method, then enter its Daraja credentials below. Keys are stored per method.</div>
+                            </div>
+                        </form>
+
+                        <?php if ($pm_edit): ?>
+                            <form method="POST">
+                                <input type="hidden" name="tab" value="payment_method_api_save">
+                                <input type="hidden" name="method_id" value="<?php echo (int)$pm_edit['id']; ?>">
+
+                                <div class="form-section-title">API Credentials — <?php echo settings_e($pm_edit['name']); ?></div>
+                                <div class="settings-grid">
+                                    <div class="form-group">
+                                        <label>API Provider</label>
+                                        <select name="api_provider" class="form-control">
+                                            <?php foreach ($pm_providers as $pk => $pl): ?>
+                                                <option value="<?php echo settings_e($pk); ?>" <?php echo (($pm_edit['api_provider'] ?? '') === $pk) ? 'selected' : ''; ?>><?php echo settings_e($pl); ?></option>
+                                            <?php endforeach; ?>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Environment</label>
+                                        <select name="api_environment" class="form-control">
+                                            <?php foreach ($pm_envs as $ek => $el): ?>
+                                                <option value="<?php echo settings_e($ek); ?>" <?php echo (($pm_edit['api_environment'] ?? 'sandbox') === $ek) ? 'selected' : ''; ?>><?php echo settings_e($el); ?></option>
+                                            <?php endforeach; ?>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Consumer Key</label>
+                                        <input type="text" name="api_consumer_key" class="form-control" placeholder="API consumer key" value="<?php echo settings_e($pm_edit['api_consumer_key'] ?? ''); ?>">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Consumer Secret</label>
+                                        <input type="text" name="api_consumer_secret" class="form-control" placeholder="API consumer secret" value="<?php echo settings_e($pm_edit['api_consumer_secret'] ?? ''); ?>">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Shortcode</label>
+                                        <input type="text" name="api_shortcode" class="form-control" placeholder="Business shortcode" value="<?php echo settings_e($pm_edit['api_shortcode'] ?? ''); ?>">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Passkey</label>
+                                        <input type="text" name="api_passkey" class="form-control" placeholder="Lipa na M-PESA passkey" value="<?php echo settings_e($pm_edit['api_passkey'] ?? ''); ?>">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Base URL</label>
+                                        <input type="text" name="api_base_url" class="form-control" placeholder="https://api.safaricom.co.ke" value="<?php echo settings_e($pm_edit['api_base_url'] ?? ''); ?>">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Callback URL</label>
+                                        <input type="text" name="api_callback_url" class="form-control" placeholder="https://your-school/payment_callback" value="<?php echo settings_e($pm_edit['api_callback_url'] ?? ''); ?>">
+                                        <div class="field-hint">Where Safaricom sends the payment confirmation (C2B / STK callback).</div>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Extra API Settings (JSON, optional)</label>
+                                    <textarea name="api_extra" class="form-control" rows="2" placeholder='{"initiator_name":"...","security_credential":"..."}'><?php echo settings_e($pm_edit['api_extra'] ?? ''); ?></textarea>
+                                </div>
+
+                                <div class="actions-row">
+                                    <button type="submit" class="btn-primary">
+                                        <span class="mi mi-save"></span>Save API Settings
+                                    </button>
+                                </div>
+                            </form>
+                        <?php else: ?>
+                            <p class="field-hint">Select a payment method above to edit its API credentials.</p>
+                        <?php endif; ?>
+                    </div>
+                </div>
+
+                <!-- ══ BANKING ══ -->
+                <div id="pay-panel-banking" class="pay-panel <?php echo $activePayTab === 'banking' ? 'active' : ''; ?>">
+                    <?php
+                    $banks        = array_values(array_filter($pm_all, static fn($m) => $m['type'] === 'bank_transfer'));
+                    $bank_edit_id = (int)($_GET['bank_id'] ?? 0);
+                    $bank_edit    = $bank_edit_id ? payment_methods_find($db, $bank_edit_id) : null;
+                    if ($bank_edit && $bank_edit['type'] !== 'bank_transfer') {
+                        $bank_edit = null;
+                    }
+                    $bank_count = count($banks);
+                    ?>
+
+                    <div class="settings-card">
+                        <div class="card-head">
+                            <h3><span class="mi mi-account_balance"></span>Bank Accounts</h3>
+                            <div class="card-note"><?php echo $bank_count; ?> bank account<?php echo $bank_count === 1 ? '' : 's'; ?> parents can deposit into.</div>
+                        </div>
+
+                        <?php if (empty($banks)): ?>
+                            <p class="field-hint">No bank accounts yet. Add your first one below.</p>
+                        <?php else: ?>
+                            <div class="table-container">
+                                <table class="data-table pm-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Bank</th>
+                                            <th>Account Name</th>
+                                            <th>Account Number</th>
+                                            <th>Branch</th>
+                                            <th>Status</th>
+                                            <th style="text-align:right;">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <?php foreach ($banks as $b): ?>
+                                            <tr>
+                                                <td>
+                                                    <strong><?php echo settings_e($b['bank_name'] ?: $b['name']); ?></strong>
+                                                    <?php if (!empty($b['is_default'])): ?>
+                                                        <span class="badge badge-success">Default</span>
+                                                    <?php endif; ?>
+                                                </td>
+                                                <td><?php echo settings_e($b['account_name'] ?: '—'); ?></td>
+                                                <td><?php echo settings_e($b['account_number'] ?: '—'); ?></td>
+                                                <td><?php echo settings_e($b['branch'] ?: '—'); ?></td>
+                                                <td>
+                                                    <?php if (!empty($b['is_active'])): ?>
+                                                        <span class="badge badge-success">Active</span>
+                                                    <?php else: ?>
+                                                        <span class="badge badge-danger">Inactive</span>
+                                                    <?php endif; ?>
+                                                </td>
+                                                <td style="text-align:right;white-space:nowrap;">
+                                                    <a class="btn-ghost" href="settings?tab=payments&amp;ptab=banking&amp;bank_id=<?php echo (int)$b['id']; ?>#payments">Edit</a>
+                                                    <?php if (empty($b['is_default'])): ?>
+                                                        <form method="POST" style="display:inline;">
+                                                            <input type="hidden" name="tab" value="payment_method_default">
+                                                            <input type="hidden" name="method_id" value="<?php echo (int)$b['id']; ?>">
+                                                            <input type="hidden" name="ptab" value="banking">
+                                                            <button type="submit" class="btn-ghost">Make Default</button>
+                                                        </form>
+                                                    <?php endif; ?>
+                                                    <form method="POST" style="display:inline;">
+                                                        <input type="hidden" name="tab" value="payment_method_toggle">
+                                                        <input type="hidden" name="method_id" value="<?php echo (int)$b['id']; ?>">
+                                                        <input type="hidden" name="ptab" value="banking">
+                                                        <button type="submit" class="btn-ghost"><?php echo !empty($b['is_active']) ? 'Disable' : 'Enable'; ?></button>
+                                                    </form>
+                                                    <form method="POST" style="display:inline;" onsubmit="return confirm('Delete this bank account?');">
+                                                        <input type="hidden" name="tab" value="payment_method_delete">
+                                                        <input type="hidden" name="method_id" value="<?php echo (int)$b['id']; ?>">
+                                                        <input type="hidden" name="ptab" value="banking">
+                                                        <button type="submit" class="btn-danger">Delete</button>
+                                                    </form>
+                                                </td>
+                                            </tr>
+                                        <?php endforeach; ?>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+
+                    <div class="settings-card">
+                        <div class="card-head">
+                            <h3><span class="mi mi-add"></span><?php echo $bank_edit ? 'Edit Bank Account' : 'Add Bank Account'; ?></h3>
+                            <div class="card-note">Record each bank account parents can use — add as many as you need.</div>
+                        </div>
+
+                        <form method="POST" onsubmit="this.bank_name.value = this.name.value;">
+                            <input type="hidden" name="tab" value="payment_method_save">
+                            <input type="hidden" name="ptab" value="banking">
+                            <input type="hidden" name="type" value="bank_transfer">
+                            <input type="hidden" name="scope" value="both">
+                            <input type="hidden" name="bank_name" value="">
+                            <input type="hidden" name="method_id" value="<?php echo $bank_edit ? (int)$bank_edit['id'] : 0; ?>">
+
+                            <div class="settings-grid">
+                                <div class="form-group">
+                                    <label>Bank Name</label>
+                                    <input type="text" name="name" class="form-control" required placeholder="e.g. EQUITY BANK" value="<?php echo settings_e($bank_edit['bank_name'] ?? $bank_edit['name'] ?? ''); ?>">
+                                </div>
+                                <div class="form-group">
+                                    <label>Account Name</label>
+                                    <input type="text" name="account_name" class="form-control" placeholder="School account name" value="<?php echo settings_e($bank_edit['account_name'] ?? ''); ?>">
+                                </div>
+                                <div class="form-group">
+                                    <label>Account Number</label>
+                                    <input type="text" name="account_number" class="form-control" placeholder="Bank account number" value="<?php echo settings_e($bank_edit['account_number'] ?? ''); ?>">
+                                </div>
+                                <div class="form-group">
+                                    <label>Branch</label>
+                                    <input type="text" name="branch" class="form-control" placeholder="e.g. NAIROBI" value="<?php echo settings_e($bank_edit['branch'] ?? ''); ?>">
+                                </div>
+                                <div class="form-group">
+                                    <label>SWIFT Code</label>
+                                    <input type="text" name="swift_code" class="form-control" placeholder="Optional" value="<?php echo settings_e($bank_edit['swift_code'] ?? ''); ?>">
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Bank Instructions</label>
+                                <textarea name="instructions" class="form-control" rows="3" placeholder="Any notes for bank deposits"><?php echo settings_e($bank_edit['instructions'] ?? ''); ?></textarea>
+                            </div>
+
+                            <div class="settings-grid">
+                                <div class="form-group">
+                                    <label class="switch">
+                                        <input type="checkbox" name="is_default" <?php echo !empty($bank_edit['is_default']) ? 'checked' : ''; ?>>
+                                        <span class="track"></span>
+                                        <span>Use as the default bank on statements &amp; receipts</span>
+                                    </label>
+                                </div>
+                                <div class="form-group">
+                                    <label class="switch">
+                                        <input type="checkbox" name="is_active" <?php echo (($bank_edit['is_active'] ?? 1)) ? 'checked' : ''; ?>>
+                                        <span class="track"></span>
+                                        <span>Active (shown to parents)</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="actions-row">
+                                <button type="submit" class="btn-primary">
+                                    <span class="mi mi-save"></span><?php echo $bank_edit ? 'Update Bank Account' : 'Add Bank Account'; ?>
+                                </button>
+                                <?php if ($bank_edit): ?>
+                                    <a class="btn-ghost" href="settings?tab=payments&amp;ptab=banking#payments">Cancel</a>
+                                <?php endif; ?>
+                            </div>
+                        </form>
+
+                        <div class="info-box">
+                            <strong>Where these are used.</strong>
+                            The bank marked <em>Default</em> is the one printed on fee statements and receipts. Banks added here also appear in the Fees &amp; Finance payment methods list.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ══ MANAGE METHODS ══ -->
+                <div id="pay-panel-manage" class="pay-panel <?php echo $activePayTab === 'manage' ? 'active' : ''; ?>">
+                    <?php $render_pm_form('manage', 'fees'); ?>
+
+                    <div class="info-box">
+                        <strong>Where this is used.</strong>
+                        Methods added here appear in the <em>Fees &amp; Finance</em> and <em>Payroll</em> lists. Choose <em>Used For</em> to limit a method to fees, payroll, or both.
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- ══════════════ RECEIPTS & PRINTING ══════════════ -->
+            <section id="printing-panel" class="settings-panel <?php echo $activeTab == 'printing' ? 'active' : ''; ?>">
+                <div class="panel-head">
+                    <h2>Receipts &amp; Printing</h2>
+                    <p>Choose which receipt layouts Finance can print, name the printer used for each, and set the default format.</p>
+                </div>
+
+                <?php
+                $rp_enable_80mm  = sys_setting_get('receipt_enable_80mm', '1');
+                $rp_enable_a4    = sys_setting_get('receipt_enable_a4', '1');
+                $rp_enable_fax   = sys_setting_get('receipt_enable_fax', '0');
+                $rp_default      = sys_setting_get('receipt_default_format', '80mm');
+                $rp_printer_80mm = sys_setting_get('receipt_printer_80mm', '');
+                $rp_printer_a4   = sys_setting_get('receipt_printer_a4', '');
+                $rp_printer_fax  = sys_setting_get('receipt_printer_fax', '');
+                ?>
                 <div class="settings-card">
                     <div class="card-head">
-                        <h3><span class="mi mi-payments"></span>Payment Channels</h3>
-                        <div class="card-note">Saved changes appear immediately on parent-facing documents.</div>
+                        <h3><span class="mi mi-print"></span>Receipt Formats</h3>
+                        <div class="card-note">Enable the layouts Finance can produce and name the printer to use for each.</div>
                     </div>
 
                     <form method="POST">
-                        <input type="hidden" name="tab" value="payment_details">
-
-                        <div class="form-section-title">M-PESA</div>
+                        <input type="hidden" name="tab" value="receipt_printing">
 
                         <div class="settings-grid">
                             <div class="form-group">
-                                <label>Paybill Number</label>
-                                <input type="text" name="payment_paybill" class="form-control" value="<?php echo settings_e($settings['payment_paybill'] ?? ''); ?>" placeholder="e.g., 522522">
+                                <label class="switch">
+                                    <input type="checkbox" name="receipt_enable_80mm" value="1" <?php echo $rp_enable_80mm === '1' ? 'checked' : ''; ?>>
+                                    <span class="track"></span>
+                                    <span>80mm Thermal Receipt</span>
+                                </label>
+                                <div class="field-hint">Compact till-slip for a thermal POS printer.</div>
+                                <input type="text" name="receipt_printer_80mm" class="form-control" value="<?php echo settings_e($rp_printer_80mm); ?>" placeholder="Printer to use (e.g. EPSON TM-T20 80mm)">
                             </div>
 
                             <div class="form-group">
-                                <label>Account Number</label>
-                                <input type="text" name="payment_account_number" class="form-control" value="<?php echo settings_e($settings['payment_account_number'] ?? ''); ?>" placeholder="e.g., Admission number">
+                                <label class="switch">
+                                    <input type="checkbox" name="receipt_enable_a4" value="1" <?php echo $rp_enable_a4 === '1' ? 'checked' : ''; ?>>
+                                    <span class="track"></span>
+                                    <span>A4 Full-Page Receipt</span>
+                                </label>
+                                <div class="field-hint">Official letterhead receipt on plain A4, with logo and signatures.</div>
+                                <input type="text" name="receipt_printer_a4" class="form-control" value="<?php echo settings_e($rp_printer_a4); ?>" placeholder="Printer to use (e.g. HP LaserJet A4)">
                             </div>
 
                             <div class="form-group">
-                                <label>Till Number</label>
-                                <input type="text" name="payment_till_number" class="form-control" value="<?php echo settings_e($settings['payment_till_number'] ?? ''); ?>" placeholder="Optional">
+                                <label class="switch">
+                                    <input type="checkbox" name="receipt_enable_fax" value="1" <?php echo $rp_enable_fax === '1' ? 'checked' : ''; ?>>
+                                    <span class="track"></span>
+                                    <span>Plain / Fax Receipt</span>
+                                </label>
+                                <div class="field-hint">Plain high-contrast black &amp; white layout for fax machines or emailing.</div>
+                                <input type="text" name="receipt_printer_fax" class="form-control" value="<?php echo settings_e($rp_printer_fax); ?>" placeholder="Printer / fax to use">
                             </div>
                         </div>
 
                         <div class="form-group">
-                            <label>M-PESA Instructions</label>
-                            <textarea name="payment_instructions" class="form-control" rows="4" placeholder="Steps parents should follow when paying"><?php echo settings_e($settings['payment_instructions'] ?? ''); ?></textarea>
-                        </div>
-
-                        <div class="form-section-title">Bank Transfer</div>
-
-                        <div class="settings-grid">
-                            <div class="form-group">
-                                <label>Bank Name</label>
-                                <input type="text" name="bank_name" class="form-control" value="<?php echo settings_e($settings['bank_name'] ?? ''); ?>" placeholder="e.g., KCB Bank">
-                            </div>
-
-                            <div class="form-group">
-                                <label>Account Name</label>
-                                <input type="text" name="bank_account_name" class="form-control" value="<?php echo settings_e($settings['bank_account_name'] ?? ''); ?>" placeholder="School account name">
-                            </div>
-
-                            <div class="form-group">
-                                <label>Account Number</label>
-                                <input type="text" name="bank_account_number" class="form-control" value="<?php echo settings_e($settings['bank_account_number'] ?? ''); ?>" placeholder="Bank account number">
-                            </div>
-
-                            <div class="form-group">
-                                <label>Branch</label>
-                                <input type="text" name="bank_branch" class="form-control" value="<?php echo settings_e($settings['bank_branch'] ?? ''); ?>" placeholder="e.g., Kerugoya">
-                            </div>
-
-                            <div class="form-group">
-                                <label>SWIFT Code</label>
-                                <input type="text" name="bank_swift_code" class="form-control" value="<?php echo settings_e($settings['bank_swift_code'] ?? ''); ?>" placeholder="Optional">
-                            </div>
-                        </div>
-
-                        <div class="form-group">
-                            <label>Bank Instructions</label>
-                            <textarea name="bank_instructions" class="form-control" rows="3" placeholder="Any notes for bank deposits"><?php echo settings_e($settings['bank_instructions'] ?? ''); ?></textarea>
+                            <label>Default receipt format</label>
+                            <select name="receipt_default_format" class="form-control">
+                                <option value="80mm" <?php echo $rp_default === '80mm' ? 'selected' : ''; ?>>80mm Thermal Receipt</option>
+                                <option value="a4" <?php echo $rp_default === 'a4' ? 'selected' : ''; ?>>A4 Full-Page Receipt</option>
+                                <option value="fax" <?php echo $rp_default === 'fax' ? 'selected' : ''; ?>>Plain / Fax Receipt</option>
+                            </select>
+                            <div class="field-hint">The layout that opens first when Finance clicks Print on a fee payment.</div>
                         </div>
 
                         <div class="actions-row">
                             <button type="submit" class="btn-primary">
-                                <span class="mi mi-save"></span>Save Payment Details
+                                <span class="mi mi-save"></span>Save Printing Preferences
                             </button>
                         </div>
                     </form>
 
                     <div class="info-box">
-                        <strong>How parents use this.</strong>
-                        Paybill is the school's M-PESA business number. Account number is the format parents should type (for example the admission number). Till number is optional. Instructions appear under the numbers on statements and receipts. Leave a field empty to hide it.
+                        <strong>Note.</strong>
+                        A web page cannot pick the physical printer for you — these toggles decide which layout opens, and you choose the actual printer in the browser's print dialog. The printer names above are a reminder of which device to select.
                     </div>
-                </div>
-
-                <div class="settings-card">
-                    <div class="card-head">
-                        <h3><span class="mi mi-visibility"></span>What Parents See</h3>
-                        <div class="card-note">Preview of the details printed on fee documents.</div>
-                    </div>
-
-                    <?php
-                    $has_pay_preview = !empty($settings['payment_paybill'])
-                        || !empty($settings['payment_till_number'])
-                        || !empty($settings['payment_account_number'])
-                        || !empty($settings['bank_name'])
-                        || !empty($settings['bank_account_number']);
-                    ?>
-                    <?php if (!$has_pay_preview): ?>
-                        <p class="field-hint">No payment information configured yet. Save the form above and it will show here.</p>
-                    <?php else: ?>
-                        <div class="kv-list">
-                            <?php if (!empty($settings['payment_paybill'])): ?>
-                                <div class="kv"><span class="k">Paybill Number</span><span class="v"><?php echo settings_e($settings['payment_paybill']); ?></span></div>
-                            <?php endif; ?>
-                            <?php if (!empty($settings['payment_account_number'])): ?>
-                                <div class="kv"><span class="k">Account Number</span><span class="v"><?php echo settings_e($settings['payment_account_number']); ?></span></div>
-                            <?php endif; ?>
-                            <?php if (!empty($settings['payment_till_number'])): ?>
-                                <div class="kv"><span class="k">Till Number</span><span class="v"><?php echo settings_e($settings['payment_till_number']); ?></span></div>
-                            <?php endif; ?>
-                            <?php if (!empty($settings['payment_instructions'])): ?>
-                                <div class="kv"><span class="k">M-PESA Instructions</span><span class="v"><?php echo nl2br(settings_e($settings['payment_instructions'])); ?></span></div>
-                            <?php endif; ?>
-                            <?php if (!empty($settings['bank_name'])): ?>
-                                <div class="kv"><span class="k">Bank</span><span class="v"><?php echo settings_e($settings['bank_name']); ?></span></div>
-                            <?php endif; ?>
-                            <?php if (!empty($settings['bank_account_name'])): ?>
-                                <div class="kv"><span class="k">Account Name</span><span class="v"><?php echo settings_e($settings['bank_account_name']); ?></span></div>
-                            <?php endif; ?>
-                            <?php if (!empty($settings['bank_account_number'])): ?>
-                                <div class="kv"><span class="k">Bank Account</span><span class="v"><?php echo settings_e($settings['bank_account_number']); ?></span></div>
-                            <?php endif; ?>
-                            <?php if (!empty($settings['bank_branch'])): ?>
-                                <div class="kv"><span class="k">Branch</span><span class="v"><?php echo settings_e($settings['bank_branch']); ?></span></div>
-                            <?php endif; ?>
-                            <?php if (!empty($settings['bank_instructions'])): ?>
-                                <div class="kv"><span class="k">Bank Instructions</span><span class="v"><?php echo nl2br(settings_e($settings['bank_instructions'])); ?></span></div>
-                            <?php endif; ?>
-                        </div>
-                    <?php endif; ?>
                 </div>
             </section>
 
@@ -2427,6 +3578,13 @@ textarea.form-control { resize: vertical; min-height: 90px; }
                     <p>Control sensitive areas, review login protection and keep data recoverable.</p>
                 </div>
 
+                <div class="sec-tabs" role="tablist">
+                    <button type="button" class="sec-tab <?php echo $activeSecTab === 'gates' ? 'active' : ''; ?>" data-stab="gates" onclick="switchSecTab('gates')"><span class="mi mi-lock"></span>Access Gates</button>
+                    <button type="button" class="sec-tab <?php echo $activeSecTab === 'login' ? 'active' : ''; ?>" data-stab="login" onclick="switchSecTab('login')"><span class="mi mi-security"></span>Login Protection</button>
+                    <button type="button" class="sec-tab <?php echo $activeSecTab === 'data' ? 'active' : ''; ?>" data-stab="data" onclick="switchSecTab('data')"><span class="mi mi-backup"></span>Data &amp; Backup</button>
+                </div>
+
+                <div class="sec-panel <?php echo $activeSecTab === 'gates' ? 'active' : ''; ?>" id="sec-panel-gates">
                 <div class="settings-card">
                     <div class="card-head">
                         <h3><span class="mi mi-lock"></span>Finance Access Gate</h3>
@@ -2460,17 +3618,163 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 
                 <div class="settings-card">
                     <div class="card-head">
+                        <h3><span class="mi mi-lock"></span>Payroll Access Gate</h3>
+                        <div class="card-note">When enabled, staff must unlock the payroll module before it opens — with the access key and/or a one-time code.</div>
+                    </div>
+
+                    <form method="POST">
+                        <input type="hidden" name="tab" value="payroll_security_settings">
+
+                        <div class="form-group">
+                            <label class="switch">
+                                <input type="checkbox" name="payroll_access_enabled" <?php echo !empty($settings['payroll_access_enabled']) ? 'checked' : ''; ?>>
+                                <span class="track"></span>
+                                <span>Require a key or code for the Payroll module</span>
+                            </label>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Payroll Access Key</label>
+                            <input type="text" name="payroll_access_key" class="form-control" value="<?php echo settings_e($settings['payroll_access_key'] ?? ''); ?>" placeholder="Set a private key">
+                            <div class="field-hint">Staff type this key to open payroll. Share it only with the staff who run payroll.</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="switch">
+                                <input type="checkbox" name="payroll_2fa_enabled" <?php echo !empty($settings['payroll_2fa_enabled']) ? 'checked' : ''; ?>>
+                                <span class="track"></span>
+                                <span>Also allow unlocking with a one-time code by SMS and email</span>
+                            </label>
+                            <div class="field-hint">When on, a 6-digit code can be requested instead of the key.</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Mobile number to receive the code</label>
+                            <input type="tel" name="payroll_otp_phone" class="form-control" value="<?php echo settings_e($settings['payroll_otp_phone'] ?? ''); ?>" placeholder="e.g. 0712345678">
+                            <div class="field-hint">The code is sent to this number. Leave blank to use the phone on each signed-in account.</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Email to receive the code</label>
+                            <input type="email" name="payroll_otp_email" class="form-control" value="<?php echo settings_e($settings['payroll_otp_email'] ?? ''); ?>" placeholder="e.g. payroll@yourschool.ac.ke">
+                            <div class="field-hint">The code is sent to this address. Leave blank to use the email on each signed-in account.</div>
+                        </div>
+
+                        <div class="actions-row">
+                            <button type="submit" class="btn-primary">
+                                <span class="mi mi-save"></span>Save Payroll Security
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                </div><!-- /sec-panel-gates -->
+
+                <div class="sec-panel <?php echo $activeSecTab === 'login' ? 'active' : ''; ?>" id="sec-panel-login">
+                <div class="settings-card">
+                    <div class="card-head">
+                        <h3><span class="mi mi-security"></span>Login Attempts &amp; Lockout</h3>
+                        <div class="card-note">Decide how many failed sign-ins are allowed, and what happens when they are exceeded.</div>
+                    </div>
+
+                    <form method="POST">
+                        <input type="hidden" name="tab" value="login_protection_settings">
+
+                        <div class="sec-grid">
+                            <div class="form-group">
+                                <label>Failed attempts allowed</label>
+                                <input type="number" min="1" max="100" name="login_max_attempts" class="form-control" value="<?php echo (int)($settings['login_max_attempts'] ?? 5); ?>">
+                                <div class="field-hint">Sign-ins allowed before the lockout starts.</div>
+                            </div>
+                            <div class="form-group">
+                                <label>Counting window (minutes)</label>
+                                <input type="number" min="1" max="1440" name="login_window_minutes" class="form-control" value="<?php echo (int)($settings['login_window_minutes'] ?? 5); ?>">
+                                <div class="field-hint">Failures older than this are forgotten.</div>
+                            </div>
+                            <div class="form-group">
+                                <label>Lockout length (minutes)</label>
+                                <input type="number" min="1" max="1440" name="login_lockout_minutes" class="form-control" value="<?php echo (int)($settings['login_lockout_minutes'] ?? 15); ?>">
+                                <div class="field-hint">How long the block lasts.</div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="switch">
+                                <input type="checkbox" name="login_block_ip" <?php echo (!array_key_exists('login_block_ip', $settings) || !empty($settings['login_block_ip'])) ? 'checked' : ''; ?>>
+                                <span class="track"></span>
+                                <span>Block the IP address after too many failures</span>
+                            </label>
+                            <div class="field-hint">When off, failed sign-ins are still rejected and counted, but the address is not blocked.</div>
+                        </div>
+
+                        <div class="actions-row">
+                            <button type="submit" class="btn-primary"><span class="mi mi-save"></span>Save Login Protection</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="settings-card">
+                    <div class="card-head">
+                        <h3><span class="mi mi-block"></span>Currently Blocked Addresses</h3>
+                        <div class="card-note">Addresses blocked for failing too many sign-ins. Unblock one to let it back in immediately.</div>
+                    </div>
+
+                    <?php
+                    $blocked_ips = [];
+                    try {
+                        $blocked_ips = $db->query("SELECT ip_address, reason, attempts_count, blocked_until FROM blocked_ips WHERE blocked_until > NOW() ORDER BY blocked_until DESC LIMIT 25")->fetchAll(PDO::FETCH_ASSOC);
+                    } catch (Throwable $e) {
+                        $blocked_ips = [];
+                    }
+                    ?>
+
+                    <?php if ($blocked_ips): ?>
+                    <table class="ip-table">
+                        <thead>
+                            <tr><th>Address</th><th>Reason</th><th>Blocked until</th><th></th></tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($blocked_ips as $row): ?>
+                            <tr>
+                                <td class="ip-mono"><?php echo settings_e($row['ip_address']); ?></td>
+                                <td><?php echo settings_e($row['reason'] ?: 'Too many failed attempts'); ?></td>
+                                <td><?php echo settings_e(date('d M H:i', strtotime($row['blocked_until']))); ?></td>
+                                <td style="text-align:right;">
+                                    <form method="POST" style="display:inline;">
+                                        <input type="hidden" name="tab" value="security_unblock_ip">
+                                        <input type="hidden" name="ip_address" value="<?php echo settings_e($row['ip_address']); ?>">
+                                        <button type="submit" class="btn-ghost"><span class="mi mi-check_circle"></span>Unblock</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                    <div class="actions-row">
+                        <form method="POST" style="display:inline;">
+                            <input type="hidden" name="tab" value="security_unblock_all">
+                            <button type="submit" class="btn-ghost"><span class="mi mi-delete"></span>Clear all</button>
+                        </form>
+                    </div>
+                    <?php else: ?>
+                    <div class="sec-empty">No addresses are blocked right now.</div>
+                    <?php endif; ?>
+                </div>
+                </div><!-- /sec-panel-login -->
+
+                <div class="sec-panel <?php echo $activeSecTab === 'data' ? 'active' : ''; ?>" id="sec-panel-data">
+                <div class="settings-card">
+                    <div class="card-head">
                         <h3><span class="mi mi-shield"></span>Account &amp; Login Protection</h3>
                     </div>
 
                     <div class="kv-list">
                         <div class="kv">
                             <span class="k">Two-factor authentication</span>
-                            <span class="v">Available per user · <a href="my_account.php" style="color: inherit;">My Account</a></span>
+                            <span class="v">Available per user · <a href="my_account" style="color: inherit;">My Account</a></span>
                         </div>
                         <div class="kv">
                             <span class="k">Login rate limiting</span>
-                            <span class="v"><?php echo (int)$rate_attempts; ?> attempts / <?php echo max(1, (int)round($rate_window / 60)); ?> min</span>
+                            <span class="v"><?php $lp = login_protection_config(); echo (int)$lp['max_attempts']; ?> attempts / <?php echo (int)$lp['window_minutes']; ?> min · lockout <?php echo (int)$lp['lockout_minutes']; ?> min · IP block <?php echo $lp['block_ip'] ? 'on' : 'off'; ?></span>
                         </div>
                         <div class="kv">
                             <span class="k">Session lifetime</span>
@@ -2478,7 +3782,7 @@ textarea.form-control { resize: vertical; min-height: 90px; }
                         </div>
                         <div class="kv">
                             <span class="k">Role-based access</span>
-                            <span class="v">Enforced · <a href="permissions.php" style="color: inherit;">Manage roles</a></span>
+                            <span class="v">Enforced · <a href="permissions" style="color: inherit;">Manage roles</a></span>
                         </div>
                     </div>
 
@@ -2505,14 +3809,19 @@ textarea.form-control { resize: vertical; min-height: 90px; }
                             <span class="k">Finance gate</span>
                             <span class="v"><?php echo !empty($settings['finance_access_enabled']) ? 'Enabled' : 'Disabled'; ?></span>
                         </div>
+                        <div class="kv">
+                            <span class="k">Payroll gate</span>
+                            <span class="v"><?php echo !empty($settings['payroll_access_enabled']) ? (!empty($settings['payroll_2fa_enabled']) ? 'Key or SMS/email code' : 'Key only') : 'Disabled'; ?></span>
+                        </div>
                     </div>
 
                     <div class="actions-row">
-                        <a href="backup_settings.php" class="btn-ghost">
+                        <a href="backup_settings" class="btn-ghost">
                             <span class="mi mi-settings_backup_restore"></span>Backup Settings
                         </a>
                     </div>
                 </div>
+                </div><!-- /sec-panel-data -->
             </section>
 
             <!-- ══════════════ ROLE MANAGEMENT ══════════════ -->
@@ -2546,13 +3855,13 @@ textarea.form-control { resize: vertical; min-height: 90px; }
                     </div>
 
                     <div class="actions-row">
-                        <a href="permissions.php" class="btn-primary">
+                        <a href="permissions" class="btn-primary">
                             <span class="mi mi-admin_panel_settings"></span>Manage Roles &amp; Permissions
                         </a>
-                        <a href="users.php" class="btn-ghost">
+                        <a href="users" class="btn-ghost">
                             <span class="mi mi-group"></span>Manage Users
                         </a>
-                        <a href="manage_credentials.php" class="btn-ghost">
+                        <a href="manage_credentials" class="btn-ghost">
                             <span class="mi mi-key"></span>Credentials
                         </a>
                     </div>
@@ -2601,28 +3910,28 @@ textarea.form-control { resize: vertical; min-height: 90px; }
                     </div>
 
                     <div class="doc-grid">
-                        <a class="doc-link" href="documentation.php">
+                        <a class="doc-link" href="documentation">
                             <span class="mi mi-description"></span>
                             <div>
                                 <h4>System Documentation</h4>
                                 <p>Setup, modules, permissions and day-to-day operations.</p>
                             </div>
                         </a>
-                        <a class="doc-link" href="school_resources.php">
+                        <a class="doc-link" href="school_resources">
                             <span class="mi mi-library_books"></span>
                             <div>
                                 <h4>School Resources</h4>
                                 <p>Upload and share files staff can download from the portal.</p>
                             </div>
                         </a>
-                        <a class="doc-link" href="backup_settings.php">
+                        <a class="doc-link" href="backup_settings">
                             <span class="mi mi-settings_backup_restore"></span>
                             <div>
                                 <h4>Backup &amp; Recovery</h4>
                                 <p>Schedule backups and keep a safe copy of school data.</p>
                             </div>
                         </a>
-                        <a class="doc-link" href="my_account.php">
+                        <a class="doc-link" href="my_account">
                             <span class="mi mi-account_circle"></span>
                             <div>
                                 <h4>Account &amp; Security</h4>
@@ -2714,10 +4023,10 @@ textarea.form-control { resize: vertical; min-height: 90px; }
                     </div>
 
                     <div class="actions-row">
-                        <a href="activate_school.php" class="btn-primary">
+                        <a href="activate_school" class="btn-primary">
                             <span class="mi mi-verified_user"></span>Activate / Renew License
                         </a>
-                        <a href="subscription_payment.php" class="btn-ghost">
+                        <a href="subscription_payment" class="btn-ghost">
                             <span class="mi mi-payments"></span>Subscription Payment
                         </a>
                     </div>
@@ -2749,23 +4058,30 @@ textarea.form-control { resize: vertical; min-height: 90px; }
                     </div>
                 </div>
 
-                <?php if ($net_mode === 'local' && $net_local_ips): ?>
+                <?php if ($net_mode === 'local' && $net_share_url !== ''): ?>
                 <div class="settings-card">
                     <div class="card-head">
-                        <h3><span class="mi mi-devices"></span>Connect the other computers</h3>
+                        <h3><span class="mi mi-devices"></span>Open on other computers</h3>
                     </div>
-                    <p style="margin-top:0;color:var(--mono-muted,#7c7c7c);font-size:13px;">On every other computer, point the app at this server's database, then open the app from this server's address. The data all stays on the server.</p>
+                    <p style="margin-top:0;color:var(--mono-muted,#7c7c7c);font-size:13px;">Type this address into a web browser on any other computer or phone that is on the same network (Wi&#8209;Fi or LAN) as this server.</p>
+                    <div class="share-url">
+                        <span class="share-url-label">Local network address</span>
+                        <div class="share-url-row">
+                            <input type="text" id="shareUrlInput" class="share-url-input" value="<?php echo settings_e($net_share_url); ?>" readonly onclick="this.select()">
+                            <button type="button" class="btn-ghost" onclick="copyShareUrl(this)"><span class="mi mi-content_copy"></span>Copy</button>
+                        </div>
+                        <?php if (count($net_share_urls) > 1): ?>
+                        <div class="share-url-alt">Other addresses for this server: <span class="mono"><?php echo settings_e(implode('   ', array_slice($net_share_urls, 1))); ?></span></div>
+                        <?php endif; ?>
+                    </div>
                     <ol class="net-steps">
-                        <li>On the server, let PostgreSQL accept network connections: in <code>postgresql.conf</code> set <code>listen_addresses = '*'</code>, and add the client subnet in <code>pg_hba.conf</code>.</li>
-                        <li>On each client computer, edit its <code>.env</code> and set <code>DB_HOST=<?php echo settings_e($net_local_ips[0]); ?></code>, keeping the same <code>DB_PORT</code>, <code>DB_NAME</code>, <code>DB_USER</code> and <code>DB_PASS</code>.</li>
-                        <li>Allow port <code><?php echo settings_e($net_port); ?></code> (PostgreSQL) through the server's firewall.</li>
-                        <li>Open the shared address below in a browser on the client computers.</li>
+                        <li>Keep this server computer switched on with the app running. Every other computer reads and writes the same data through the address above.</li>
+                        <li>Allow the web port <code><?php echo settings_e($net_web_port); ?></code> and the database port <code><?php echo settings_e($net_port); ?></code> through this server's firewall.</li>
+                        <li>Optional — to run the app directly on another computer as well, set <code>DB_HOST=<?php echo settings_e($net_local_ips[0]); ?></code> there and let PostgreSQL accept network connections (<code>listen_addresses = '*'</code> in <code>postgresql.conf</code>, plus the client subnet in <code>pg_hba.conf</code>).</li>
                     </ol>
-                    <?php if ($net_share_url !== ''): ?>
                     <div class="info-box">
-                        <strong>Shared address:</strong> <span class="mono"><?php echo settings_e($net_share_url); ?></span>
+                        If other computers cannot reach the address, the server was most likely started for this computer only (<code>127.0.0.1</code>). Restart it listening on the network (<code>0.0.0.0</code>) and allow the port through the firewall.
                     </div>
-                    <?php endif; ?>
                 </div>
                 <?php endif; ?>
 
@@ -2907,12 +4223,104 @@ function switchTab(name, silent) {
     }
 }
 
+function switchPayTab(name) {
+    document.querySelectorAll('.pay-tab').forEach(function (btn) {
+        btn.classList.toggle('active', btn.getAttribute('data-ptab') === name);
+    });
+    document.querySelectorAll('.pay-panel').forEach(function (panel) {
+        panel.classList.toggle('active', panel.id === 'pay-panel-' + name);
+    });
+    try {
+        history.replaceState(null, '', '#payments');
+    } catch (e) {
+        /* Ignore environments that block history updates. */
+    }
+}
+
+function switchSecTab(name) {
+    document.querySelectorAll('.sec-tab').forEach(function (btn) {
+        btn.classList.toggle('active', btn.getAttribute('data-stab') === name);
+    });
+    document.querySelectorAll('.sec-panel').forEach(function (panel) {
+        panel.classList.toggle('active', panel.id === 'sec-panel-' + name);
+    });
+    try {
+        history.replaceState(null, '', '#security');
+    } catch (e) {
+        /* Ignore environments that block history updates. */
+    }
+}
+
+/* M-PESA instruction list — add, edit and delete individual lines. */
+function addMpesaInstr() {
+    var list = document.getElementById('mpesaInstrList');
+    if (!list) return;
+    var row = document.createElement('div');
+    row.className = 'instr-row';
+    row.innerHTML = '<input type="text" name="payment_instructions[]" class="form-control instr-input" placeholder="e.g. Go to M-PESA, choose Lipa na M-PESA, then Pay Bill">'
+        + '<button type="button" class="instr-del" onclick="removeMpesaInstr(this)" title="Delete instruction" aria-label="Delete instruction"><span class="mi mi-delete"></span></button>';
+    list.appendChild(row);
+    var input = row.querySelector('input');
+    if (input) input.focus();
+}
+
+function removeMpesaInstr(btn) {
+    var list = document.getElementById('mpesaInstrList');
+    if (!list) return;
+    var row = btn.closest('.instr-row');
+    if (!row) return;
+    /* Keep at least one row; clear it instead of removing the last one. */
+    if (list.querySelectorAll('.instr-row').length <= 1) {
+        var input = row.querySelector('input');
+        if (input) { input.value = ''; input.focus(); }
+        return;
+    }
+    row.parentNode.removeChild(row);
+}
+
+/* Show only the payment-detail fields relevant to the chosen method type. */
+function pmSyncType(form) {
+    if (!form) return;
+    var sel = form.querySelector('.pm-type-select');
+    if (!sel) return;
+    var t = sel.value;
+    var group = (t === 'mpesa_paybill' || t === 'mpesa_till') ? 'mpesa'
+              : (t === 'cash' ? 'none' : 'bank');
+    form.querySelectorAll('[data-pm-for]').forEach(function (sec) {
+        sec.style.display = (sec.getAttribute('data-pm-for') === group) ? '' : 'none';
+    });
+}
+
+document.addEventListener('change', function (e) {
+    if (e.target && e.target.classList && e.target.classList.contains('pm-type-select')) {
+        pmSyncType(e.target.closest('.pm-form'));
+    }
+});
+
+document.querySelectorAll('.pm-form').forEach(pmSyncType);
+
 function toggleSmsModePanels() {
     var checked = document.querySelector('#sms-panel input[name="sms_mode"]:checked');
     if (!checked) return;
     var mode = checked.value;
     document.getElementById('smsSystemPanel').hidden = mode !== 'system';
     document.getElementById('smsOwnPanel').hidden = mode !== 'own';
+}
+
+/* Reveal / hide a stored API key (eye toggle). */
+function smsToggleReveal(inputId, btn) {
+    var input = document.getElementById(inputId);
+    if (!input) return;
+    var icon = btn ? btn.querySelector('.mi') : null;
+    if (input.type === 'password') {
+        input.type = 'text';
+        if (icon) { icon.classList.remove('mi-visibility'); icon.classList.add('mi-visibility_off'); }
+        if (btn) btn.setAttribute('aria-pressed', 'true');
+    } else {
+        input.type = 'password';
+        if (icon) { icon.classList.remove('mi-visibility_off'); icon.classList.add('mi-visibility'); }
+        if (btn) btn.setAttribute('aria-pressed', 'false');
+    }
 }
 
 function sendTestSMS() {
@@ -2974,6 +4382,27 @@ function toggleHostingMode() {
         hostField.placeholder = mode === 'online'
             ? 'db.school.example.com'
             : '127.0.0.1 or the server computer\'s IP';
+    }
+}
+
+function copyShareUrl(btn) {
+    var input = document.getElementById('shareUrlInput');
+    if (!input) return;
+    var value = input.value;
+    var done = function () {
+        var original = btn.innerHTML;
+        btn.innerHTML = '<span class="mi mi-check"></span>Copied';
+        setTimeout(function () { btn.innerHTML = original; }, 1600);
+    };
+    if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(value).then(done, function () {
+            input.select();
+            document.execCommand('copy');
+            done();
+        });
+    } else {
+        input.select();
+        try { document.execCommand('copy'); done(); } catch (e) { /* leave it selected for manual copy */ }
     }
 }
 

@@ -9,7 +9,7 @@ requireRole('super_admin');
 $db = (new Database())->connect();
 
 $parent_id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
-if ($parent_id <= 0) { header('Location: parents.php'); exit; }
+if ($parent_id <= 0) { header('Location: parents'); exit; }
 
 $message      = '';
 $message_type = '';
@@ -24,9 +24,9 @@ try {
     ");
     $stmt->execute([$parent_id]);
     $parent = $stmt->fetch(PDO::FETCH_ASSOC);
-    if (!$parent) { header('Location: parents.php'); exit; }
+    if (!$parent) { header('Location: parents'); exit; }
 } catch (Exception $e) {
-    header('Location: parents.php'); exit;
+    header('Location: parents'); exit;
 }
 
 // ── Handle save ──────────────────────────────────────────────────────────────
@@ -154,9 +154,9 @@ include 'includes/header.php';
 
     <!-- Breadcrumb -->
     <nav style="margin-bottom:18px;font-size:13px;color:#5f6368;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-        <a href="super_admin_dashboard.php" style="color:#1976d2;text-decoration:none;">Dashboard</a>
+        <a href="super_admin_dashboard" style="color:#1976d2;text-decoration:none;">Dashboard</a>
         <span class="mi mi-chevron_right" style="font-size:16px;"></span>
-        <a href="parents.php" style="color:#1976d2;text-decoration:none;">Parents</a>
+        <a href="parents" style="color:#1976d2;text-decoration:none;">Parents</a>
         <span class="mi mi-chevron_right" style="font-size:16px;"></span>
         <span style="color:#202124;font-weight:500;">Edit Parent</span>
     </nav>
@@ -172,7 +172,7 @@ include 'includes/header.php';
                 Username: <code style="background:#f5f5f5;padding:2px 6px;border-radius:3px;"><?php echo htmlspecialchars($parent['username']); ?></code>
             </p>
         </div>
-        <a href="parents.php" class="btn btn-grey">
+        <a href="parents" class="btn btn-grey">
             <span class="mi mi-arrow_back" style="font-size:18px;"></span> Back to Parents
         </a>
     </div>
@@ -272,7 +272,7 @@ include 'includes/header.php';
 
         <!-- Actions -->
         <div style="display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap;">
-            <a href="parents.php" class="btn btn-grey">
+            <a href="parents" class="btn btn-grey">
                 <span class="mi mi-cancel"></span> Cancel
             </a>
             <button type="submit" class="btn btn-blue">
@@ -304,7 +304,7 @@ include 'includes/header.php';
                         <?php echo htmlspecialchars($child['relationship']); ?>
                     </div>
                 </div>
-                <a href="student_details.php?id=<?php echo $child['id']; ?>"
+                <a href="student_details?id=<?php echo $child['id']; ?>"
                    style="color:#1976d2;font-size:13px;text-decoration:none;display:flex;align-items:center;gap:4px;">
                     <span class="mi mi-open_in_new" style="font-size:16px;"></span> View
                 </a>

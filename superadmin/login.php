@@ -89,7 +89,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         })();
     </script>
 
-    <link href="assets/css/icons.css?v=1" rel="stylesheet">
+    <link href="assets/css/icons.css?v=3" rel="stylesheet">
     <style>
         * {
             margin: 0;
@@ -296,7 +296,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
     <!-- Mono theme (black & white UI, matches the school app) -->
     <link rel="stylesheet" href="assets/css/mono-theme.css?v=1">
-    <link rel="stylesheet" href="assets/css/icons.css?v=1">
+    <link rel="stylesheet" href="assets/css/icons.css?v=3">
 </head>
 <body>
     <button class="mono-theme-toggle" onclick="toggleTheme()" id="themeToggleBtn" title="Switch theme" aria-label="Switch theme">

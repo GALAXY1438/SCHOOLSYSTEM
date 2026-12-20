@@ -1,8 +1,8 @@
-﻿<?php
-session_start();
+<?php
 require_once 'config/database.php';
 require_once 'config/session.php';
 require_once 'includes/functions.php';
+require_once 'includes/security.php';
 
 // Check if user is logged in and is super admin
 requireLogin();
@@ -185,6 +185,34 @@ $stmt = $db->query("SELECT c.class_name, COUNT(s.id) as count
     GROUP BY c.id, c.class_name 
     ORDER BY c.class_name");
 $students_by_class = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+// Handle manual SMS credit top-up request (payment details for admin review)
+$topup_open = false;
+$topup_message = '';
+$topup_message_type = '';
+$topup_school_name = $school_settings['school_name'] ?? '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['sms_topup_submit'])) {
+    $topup_open = true;
+    $topup_school_name  = trim(sanitize($_POST['topup_school_name'] ?? ''));
+    $topup_transaction  = trim(sanitize($_POST['topup_transaction_code'] ?? ''));
+    $topup_amount       = (int)($_POST['topup_amount'] ?? 0);
+
+    if ($topup_school_name === '' || $topup_transaction === '' || $topup_amount <= 0) {
+        $topup_message = 'Please fill in the school name, the M-PESA transaction code and the amount of money.';
+        $topup_message_type = 'error';
+    } else {
+        try {
+            saveSMSCreditRequest($db, $topup_school_name, $topup_transaction, $topup_amount, (int)$_SESSION['user_id']);
+            $topup_message = 'Thank you. Your payment details were received and are pending verification — '
+                . 'KSh ' . number_format($topup_amount) . ' will be credited once the transaction is confirmed.';
+            $topup_message_type = 'success';
+        } catch (Throwable $e) {
+            $topup_message = 'Could not save your request. Please try again.';
+            $topup_message_type = 'error';
+        }
+    }
+}
 
 $page_title = "Super Admin Dashboard";
 
@@ -807,34 +835,60 @@ include 'includes/header.php';
 
 .sa-analytics-body .charts-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
+    gap: 14px;
     margin-bottom: 0;
 }
 
-.sa-analytics-body .chart-card {
-    height: 260px;
-    padding: 14px;
+.sa-analytics-body .chart-card,
+.sa-analytics-body .chart-card.full-width {
+    height: auto;
+    padding: 12px 14px 6px;
+    display: flex;
+    flex-direction: column;
+    border-radius: 8px;
 }
 
 .sa-analytics-body .chart-card.full-width {
-    height: 240px;
+    grid-column: 1 / -1;
 }
 
-.sa-analytics-body .chart-card canvas {
-    max-height: 200px;
+.sa-analytics-body .chart-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
 }
 
 .sa-analytics-body .chart-title {
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 600;
-    margin-bottom: 10px;
+    margin: 0;
+    color: var(--mono-text, #0f0f0f);
+}
+
+.sa-analytics-body .chart-sub {
+    font-size: 11px;
+    color: var(--mono-muted, #7c7c7c);
+    white-space: nowrap;
+}
+
+.sa-analytics-body .chart-canvas {
+    position: relative;
+    height: 186px;
+}
+
+.sa-analytics-body .chart-card.full-width .chart-canvas {
+    height: 206px;
 }
 
 @media (max-width: 1100px) {
     .sa-stats {
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
+}
 
+@media (max-width: 900px) {
     .sa-analytics-body .charts-grid {
         grid-template-columns: 1fr;
     }
@@ -894,6 +948,12 @@ require_once 'daily_backup_check.php';
 .sub-success h4 { margin: 8px 0 6px; font-size: 14px; font-weight: 600; }
 .sub-success p { margin: 0 0 10px; font-size: 12px; color: var(--mono-muted, #7c7c7c); }
 #subscriptionModal { display: none; position: fixed; inset: 0; z-index: 9999; align-items: center; justify-content: center; padding: 16px; background: rgba(0,0,0,.45); }
+#smsTopupModal { display: none; position: fixed; inset: 0; z-index: 9999; align-items: center; justify-content: center; padding: 16px; background: rgba(0,0,0,.45); }
+.sub-note { display: flex; align-items: flex-start; gap: 8px; padding: 9px 11px; margin-bottom: 12px; font-size: 12px; line-height: 1.5; border-radius: 6px; border: 1px solid var(--mono-border, #dedede); }
+.sub-note .mi { font-size: 16px; flex: 0 0 auto; margin-top: 1px; }
+.sub-note.ok  { background: rgba(46,125,50,.10); border-color: rgba(46,125,50,.35); color: #1b5e20; }
+.sub-note.err { background: rgba(211,47,47,.10); border-color: rgba(211,47,47,.35); color: #b71c1c; }
+.sub-pay strong { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13.5px; color: var(--mono-text, #111); }
 #expiryBlockerModal { display: flex; position: fixed; inset: 0; z-index: 10000; align-items: center; justify-content: center; padding: 16px; background: rgba(0,0,0,.55); }
 .expiry-dialog { width: 100%; max-width: 360px; padding: 20px; text-align: center; background: var(--mono-surface, #fff); border: 1px solid var(--mono-border, #dedede); border-radius: 10px; box-shadow: var(--mono-shadow, 0 18px 40px rgba(0,0,0,.18)); }
 .expiry-dialog .expiry-icon { font-size: 30px; }
@@ -918,15 +978,15 @@ require_once 'daily_backup_check.php';
             <span><?php echo $is_expired ? 'Renew Subscription' : 'Activate Subscription'; ?></span>
         </button>
 
-        <!-- SMS Credits / Provider -->
-        <a href="sms.php" class="sa-chip">
+        <!-- SMS Credits / Provider — opens the buy-credits popup -->
+        <button type="button" class="sa-chip" onclick="openSmsTopup()">
             <span class="mi mi-account_balance_wallet"></span>
             <?php if ($sms_mode === 'own'): ?>
                 <span><?php echo $sms_balance !== null ? 'SMS Balance: ' . htmlspecialchars((string)$sms_balance) : 'SMS: Own Provider'; ?></span>
             <?php else: ?>
                 <span>SMS Credits: <?php echo number_format($school_sms_balance); ?></span>
             <?php endif; ?>
-        </a>
+        </button>
     </div>
 </div>
 
@@ -969,43 +1029,6 @@ require_once 'daily_backup_check.php';
     </div>
 </section>
 
-<!-- Quick Actions -->
-<p class="sa-section-label">Quick actions</p>
-<nav class="sa-actions" aria-label="Quick actions">
-    <a href="students.php" class="sa-action">
-        <span class="mi mi-groups"></span>
-        <span>Students</span>
-    </a>
-    <a href="teachers.php" class="sa-action">
-        <span class="mi mi-people"></span>
-        <span>Teachers</span>
-    </a>
-    <a href="classes.php" class="sa-action">
-        <span class="mi mi-school"></span>
-        <span>Classes</span>
-    </a>
-    <a href="finance.php" class="sa-action">
-        <span class="mi mi-account_balance_wallet"></span>
-        <span>Finance</span>
-    </a>
-    <a href="printouts.php" class="sa-action">
-        <span class="mi mi-print"></span>
-        <span>Reports</span>
-    </a>
-    <a href="timetable.php" class="sa-action">
-        <span class="mi mi-schedule"></span>
-        <span>Timetable</span>
-    </a>
-    <a href="settings.php?tab=payments" class="sa-action">
-        <span class="mi mi-payment"></span>
-        <span>Payment Settings</span>
-    </a>
-    <a href="school_resources.php" class="sa-action">
-        <span class="mi mi-library_books"></span>
-        <span>Resources</span>
-    </a>
-</nav>
-
 <!-- System control center -->
 <?php
 $app_activated  = !empty($activation_status['is_activated']);
@@ -1038,83 +1061,35 @@ $license_status = $subscription_active ? ($is_expired ? 'Expired' : 'Active') : 
             </div>
         </div>
         <?php endif; ?>
-        <a href="activate_school.php" class="sa-chip">
+        <a href="activate_school" class="sa-chip">
             <span class="mi mi-vpn_key"></span>
             <span><?php echo $app_activated ? 'Manage activation' : 'Activate app'; ?></span>
         </a>
     </div>
 </section>
 
-<section class="sa-control-group" aria-label="Messaging controls">
-    <p class="sa-section-label">Messaging</p>
-    <nav class="sa-actions">
-        <a href="announcements.php" class="sa-action">
-            <span class="mi mi-campaign"></span>
-            <span>Announcements</span>
-        </a>
-        <a href="sms.php" class="sa-action">
-            <span class="mi mi-sms"></span>
-            <span>Send SMS</span>
-        </a>
-        <a href="send_message.php" class="sa-action">
-            <span class="mi mi-forum"></span>
-            <span>Send Message</span>
-        </a>
-        <a href="email.php" class="sa-action">
-            <span class="mi mi-email"></span>
-            <span>Email</span>
-        </a>
-        <a href="whatsapp.php" class="sa-action">
-            <span class="mi mi-chat"></span>
-            <span>WhatsApp</span>
-        </a>
-        <a href="admin_notifications.php" class="sa-action">
-            <span class="mi mi-notifications_active"></span>
-            <span>Notifications</span>
-        </a>
-    </nav>
-</section>
-
-<section class="sa-control-group" aria-label="App control">
-    <p class="sa-section-label">App control</p>
-    <nav class="sa-actions">
-        <a href="app_config.php" class="sa-action">
-            <span class="mi mi-phone_android"></span>
-            <span>App Config</span>
-        </a>
-        <a href="permissions.php" class="sa-action">
-            <span class="mi mi-lock"></span>
-            <span>Permissions</span>
-        </a>
-        <a href="users.php" class="sa-action">
-            <span class="mi mi-manage_accounts"></span>
-            <span>Users</span>
-        </a>
-        <a href="manage_credentials.php" class="sa-action">
-            <span class="mi mi-vpn_key"></span>
-            <span>Login Credentials</span>
-        </a>
-        <a href="settings.php" class="sa-action">
-            <span class="mi mi-settings"></span>
-            <span>System Settings</span>
-        </a>
-        <a href="settings.php#network" class="sa-action">
-            <span class="mi mi-lan"></span>
-            <span>Network &amp; Hosting</span>
-        </a>
-        <a href="backup_settings.php" class="sa-action">
-            <span class="mi mi-backup"></span>
-            <span>Backup</span>
-        </a>
-        <a href="check_system_status.php" class="sa-action">
-            <span class="mi mi-monitor_heart"></span>
-            <span>System Status</span>
-        </a>
-        <a href="security_dashboard.php" class="sa-action">
-            <span class="mi mi-security"></span>
-            <span>Security</span>
-        </a>
-    </nav>
+<!-- Server status & connections launcher — opens a live terminal monitor -->
+<section class="srv-launch">
+    <style>
+    .srv-launch { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; background: var(--mono-surface, #fff); border: 1px solid var(--mono-border, #dedede); border-radius: 12px; padding: 14px 16px; margin-bottom: 20px; }
+    .srv-launch-icon { width: 42px; height: 42px; border-radius: 10px; background: #0b0f0c; display: flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+    .srv-launch-icon .mi { font-size: 21px; color: #33ff88; }
+    .srv-launch-text { flex: 1 1 auto; min-width: 0; }
+    .srv-launch-text h3 { margin: 0; font-size: 15px; font-weight: 600; color: var(--mono-text, #111); }
+    .srv-launch-text p { margin: 2px 0 0; font-size: 12.5px; color: var(--mono-muted, #7c7c7c); }
+    .srv-launch-btn { margin-left: auto; display: inline-flex; align-items: center; gap: 7px; padding: 9px 16px; border: none; border-radius: 8px; background: var(--mono-solid, #111); color: var(--mono-on-solid, #fff); font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap; }
+    .srv-launch-btn:hover { opacity: .88; }
+    .srv-launch-btn .mi { font-size: 17px; }
+    @media (max-width: 640px) { .srv-launch-btn { margin-left: 0; } }
+    </style>
+    <div class="srv-launch-icon"><span class="mi mi-dns"></span></div>
+    <div class="srv-launch-text">
+        <h3>Server status &amp; connections</h3>
+        <p>Live monitor of every device connected to this server — disconnect or reconnect any of them.</p>
+    </div>
+    <button type="button" class="srv-launch-btn" onclick="openServerMonitor()">
+        <span class="mi mi-dns"></span><span>Open server monitor</span>
+    </button>
 </section>
 
 <!-- Finance Management launcher — opens the finance workspace in a new window -->
@@ -1136,7 +1111,7 @@ $license_status = $subscription_active ? ($is_expired ? 'Expired' : 'Active') : 
         <h3>Finance Management</h3>
         <p>Fee structures, payments, accounts and reports — opens in a new window.</p>
     </div>
-    <a class="fin-launch-btn" href="finance.php" target="_blank" rel="noopener">
+    <a class="fin-launch-btn" href="finance" target="_blank" rel="noopener">
         <span class="mi mi-open_in_new"></span><span>Open Finance Management</span>
     </a>
 </section>
@@ -1151,43 +1126,47 @@ $license_status = $subscription_active ? ($is_expired ? 'Expired' : 'Active') : 
     </button>
 
     <div class="sa-analytics-body" id="analyticsBody">
-<div class="charts-grid">
-    <!-- Pie Chart - Users by Role -->
-    <div class="chart-card">
-        <h3 class="chart-title">Users Distribution by Role</h3>
-        <canvas id="rolesPieChart"></canvas>
-    </div>
-    
-    <!-- Doughnut Chart - Status Distribution -->
-    <div class="chart-card">
-        <h3 class="chart-title">Users Status Distribution</h3>
-        <canvas id="statusDoughnutChart"></canvas>
-    </div>
-    
-    <!-- Bar Chart - Students by Class -->
-    <div class="chart-card full-width">
-        <h3 class="chart-title">Students Distribution by Class</h3>
-        <canvas id="studentsBarChart"></canvas>
-    </div>
-    
-    <!-- Line Chart - User Registrations -->
-    <div class="chart-card full-width">
-        <h3 class="chart-title">User Registrations Trend (Last 6 Months)</h3>
-        <canvas id="registrationsLineChart"></canvas>
-    </div>
-    
-    <!-- Area Chart - Student Enrollments -->
-    <div class="chart-card full-width">
-        <h3 class="chart-title">Student Enrollment Trend (Last 6 Months)</h3>
-        <canvas id="enrollmentAreaChart"></canvas>
-    </div>
-    
-    <!-- Stacked Bar Chart - Users Growth by Role -->
-    <div class="chart-card full-width">
-        <h3 class="chart-title">User Growth by Role (Last 6 Months)</h3>
-        <canvas id="rolesStackedChart"></canvas>
-    </div>
-</div>
+        <div class="charts-grid">
+            <div class="chart-card">
+                <div class="chart-head">
+                    <h3 class="chart-title">Students by class</h3>
+                    <span class="chart-sub">Active enrolment</span>
+                </div>
+                <div class="chart-canvas"><canvas id="studentsBarChart"></canvas></div>
+            </div>
+
+            <div class="chart-card">
+                <div class="chart-head">
+                    <h3 class="chart-title">Users by role</h3>
+                    <span class="chart-sub">All accounts</span>
+                </div>
+                <div class="chart-canvas"><canvas id="rolesDoughnutChart"></canvas></div>
+            </div>
+
+            <div class="chart-card">
+                <div class="chart-head">
+                    <h3 class="chart-title">Accounts by status</h3>
+                    <span class="chart-sub">Active vs inactive</span>
+                </div>
+                <div class="chart-canvas"><canvas id="statusDoughnutChart"></canvas></div>
+            </div>
+
+            <div class="chart-card">
+                <div class="chart-head">
+                    <h3 class="chart-title">Accounts by role</h3>
+                    <span class="chart-sub">Last 6 months</span>
+                </div>
+                <div class="chart-canvas"><canvas id="roleTrendChart"></canvas></div>
+            </div>
+
+            <div class="chart-card full-width">
+                <div class="chart-head">
+                    <h3 class="chart-title">School growth trend</h3>
+                    <span class="chart-sub">Last 6 months</span>
+                </div>
+                <div class="chart-canvas"><canvas id="growthLineChart"></canvas></div>
+            </div>
+        </div>
     </div>
 </section>
 </div>
@@ -1235,11 +1214,14 @@ $license_status = $subscription_active ? ($is_expired ? 'Expired' : 'Active') : 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script>
 // Prepare data for charts
-const monthsData = <?php echo json_encode($months_data); ?>;
 const registrationData = <?php echo json_encode($registration_data); ?>;
 const studentEnrollmentData = <?php echo json_encode($student_enrollment_data); ?>;
-const statusData = <?php echo json_encode($status_data); ?>;
 const studentsByClass = <?php echo json_encode($students_by_class); ?>;
+const statusBreakdown = <?php echo json_encode($status_data); ?>;
+const monthsByRole = <?php echo json_encode($months_data); ?>;
+const totalUsers = <?php echo (int)$stats['total_users']; ?>;
+const totalTeachers = <?php echo (int)$stats['total_teachers']; ?>;
+const totalParents = <?php echo (int)$stats['total_parents']; ?>;
 
 // Chart colors â€” 2 colors only: blue + green + a light grey for 3rd series
 const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
@@ -1247,291 +1229,303 @@ const gridColor  = isDark ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.06)';
 const tickColor  = isDark ? '#9aa0a6' : '#5f6368';
 const legendColor = isDark ? '#e8eaed' : '#202124';
 
-const colors = {
-    admin:     '#1976d2',
-    teacher:   '#2e7d32',
-    parent:    '#546e7a',
-    student:   '#1976d2',
-    active:    '#1976d2',
-    inactive:  '#546e7a',
-    suspended: '#b0bec5'
+// Fluent-inspired restrained palette
+const palette = {
+    blue:     '#0f6cbd',
+    blueSoft: 'rgba(15,108,189,0.12)',
+    green:    '#107c10',
+    grey:     '#8a8886'
 };
 
-// Chart.js global defaults for dark mode compatibility
+// Chart.js global defaults
+Chart.defaults.font.family = "'Segoe UI', 'Roboto', Arial, sans-serif";
+Chart.defaults.font.size = 11;
 Chart.defaults.color = tickColor;
 Chart.defaults.borderColor = gridColor;
 
-// 1. Pie Chart - Users by Role
-const rolesPieCtx = document.getElementById('rolesPieChart').getContext('2d');
-new Chart(rolesPieCtx, {
-    type: 'pie',
-    data: {
-        labels: ['Super Admins', 'Teachers', 'Parents'],
-        datasets: [{
-            data: [<?php echo $stats['total_users'] - $stats['total_teachers'] - $stats['total_parents']; ?>, <?php echo $stats['total_teachers']; ?>, <?php echo $stats['total_parents']; ?>],
-            backgroundColor: [colors.admin, colors.teacher, colors.parent],
-            borderWidth: 2,
-            borderColor: '#fff'
-        }]
-    },
-    options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-            legend: {
-                position: 'bottom',
-                labels: {
-                    padding: 10,
-                    font: { size: 11 },
-                    boxWidth: 12
-                }
-            },
-            tooltip: {
-                callbacks: {
-                    label: function(context) {
-                        const label = context.label || '';
-                        const value = context.parsed || 0;
-                        const total = context.dataset.data.reduce((a, b) => a + b, 0);
-                        const percentage = total > 0 ? ((value / total) * 100).toFixed(1) : 0;
-                        return label + ': ' + value + ' (' + percentage + '%)';
-                    }
-                }
-            }
-        }
+// Shared, professional tooltip + legend styling
+const tooltipBase = {
+    backgroundColor: isDark ? '#252525' : '#ffffff',
+    titleColor: legendColor,
+    bodyColor: tickColor,
+    borderColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(17,17,17,0.10)',
+    borderWidth: 1,
+    padding: 10,
+    cornerRadius: 6,
+    boxPadding: 4,
+    displayColors: true
+};
+
+const legendBase = {
+    position: 'bottom',
+    labels: {
+        boxWidth: 10,
+        boxHeight: 10,
+        usePointStyle: true,
+        pointStyle: 'circle',
+        padding: 14,
+        color: legendColor,
+        font: { size: 11 }
     }
-});
+};
 
-// 2. Doughnut Chart - Status Distribution
-const statusDoughnutCtx = document.getElementById('statusDoughnutChart').getContext('2d');
-const statusLabels = statusData.map(item => item.status.charAt(0).toUpperCase() + item.status.slice(1));
-const statusCounts = statusData.map(item => item.count);
-const statusColors = statusData.map(item => colors[item.status] || '#9e9e9e');
-
-new Chart(statusDoughnutCtx, {
+// 1. Users by role (doughnut)
+const rolesDoughnutCtx = document.getElementById('rolesDoughnutChart').getContext('2d');
+new Chart(rolesDoughnutCtx, {
     type: 'doughnut',
     data: {
-        labels: statusLabels,
+        labels: ['Administrators', 'Teachers', 'Parents'],
         datasets: [{
-            data: statusCounts,
-            backgroundColor: statusColors,
+            data: [
+                Math.max(totalUsers - totalTeachers - totalParents, 0),
+                totalTeachers,
+                totalParents
+            ],
+            backgroundColor: [palette.blue, palette.green, palette.grey],
+            borderColor: isDark ? '#1f1f1f' : '#ffffff',
             borderWidth: 2,
-            borderColor: '#fff'
+            hoverOffset: 4
         }]
     },
     options: {
         responsive: true,
         maintainAspectRatio: false,
+        cutout: '62%',
         plugins: {
-            legend: {
-                position: 'bottom',
-                labels: {
-                    padding: 10,
-                    font: { size: 11 },
-                    boxWidth: 12
-                }
-            },
-            tooltip: {
+            legend: legendBase,
+            tooltip: Object.assign({}, tooltipBase, {
                 callbacks: {
                     label: function(context) {
-                        const label = context.label || '';
                         const value = context.parsed || 0;
                         const total = context.dataset.data.reduce((a, b) => a + b, 0);
-                        const percentage = total > 0 ? ((value / total) * 100).toFixed(1) : 0;
-                        return label + ': ' + value + ' (' + percentage + '%)';
+                        const percentage = total > 0 ? ((value / total) * 100).toFixed(1) : '0.0';
+                        return ' ' + context.label + ': ' + value + ' (' + percentage + '%)';
                     }
                 }
-            }
+            })
         }
     }
 });
 
-// 3. Bar Chart - Students by Class
+// 2. Students by class (bar)
 const studentsBarCtx = document.getElementById('studentsBarChart').getContext('2d');
 new Chart(studentsBarCtx, {
     type: 'bar',
     data: {
         labels: studentsByClass.map(item => item.class_name),
         datasets: [{
-            label: 'Number of Students',
+            label: 'Students',
             data: studentsByClass.map(item => item.count),
-            backgroundColor: colors.student,
-            borderRadius: 4
+            backgroundColor: palette.blue,
+            hoverBackgroundColor: '#0a5490',
+            borderRadius: 4,
+            maxBarThickness: 38
         }]
     },
     options: {
         responsive: true,
         maintainAspectRatio: false,
+        layout: { padding: { top: 4 } },
         scales: {
             x: {
                 grid: { display: false },
-                ticks: { font: { size: 10 } }
+                border: { display: false },
+                ticks: { font: { size: 10 }, maxRotation: 0, autoSkip: true }
             },
             y: {
                 beginAtZero: true,
-                ticks: { 
-                    stepSize: 1,
+                ticks: {
+                    precision: 0,
                     font: { size: 10 }
                 },
-                grid: { color: gridColor }
+                grid: { color: gridColor, drawTicks: false },
+                border: { display: false }
             }
         },
         plugins: {
-            legend: { display: false }
+            legend: { display: false },
+            tooltip: Object.assign({}, tooltipBase, { displayColors: false })
         }
     }
 });
 
-// 4. Line Chart - User Registrations
-const registrationsLineCtx = document.getElementById('registrationsLineChart').getContext('2d');
-new Chart(registrationsLineCtx, {
+// 3. School growth trend (line, last 6 months)
+const growthLineCtx = document.getElementById('growthLineChart').getContext('2d');
+new Chart(growthLineCtx, {
     type: 'line',
     data: {
         labels: registrationData.map(item => item.month),
-        datasets: [{
-            label: 'New Registrations',
-            data: registrationData.map(item => item.count),
-            borderColor: colors.admin,
-            backgroundColor: 'rgba(25, 118, 210, 0.12)',
-            borderWidth: 2,
-            fill: true,
-            tension: 0.4,
-            pointRadius: 3,
-            pointHoverRadius: 5,
-            pointBackgroundColor: colors.admin,
-            pointBorderColor: '#fff',
-            pointBorderWidth: 2
-        }]
-    },
-    options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        scales: {
-            x: {
-                grid: { display: false },
-                ticks: { font: { size: 10 } }
-            },
-            y: {
-                beginAtZero: true,
-                ticks: { 
-                    stepSize: 1,
-                    font: { size: 10 }
-                },
-                grid: { color: gridColor }
-            }
-        },
-        plugins: {
-            legend: { display: false },
-            tooltip: {
-                mode: 'index',
-                intersect: false
-            }
-        }
-    }
-});
-
-// 5. Area Chart - Student Enrollments
-const enrollmentAreaCtx = document.getElementById('enrollmentAreaChart').getContext('2d');
-new Chart(enrollmentAreaCtx, {
-    type: 'line',
-    data: {
-        labels: studentEnrollmentData.map(item => item.month),
-        datasets: [{
-            label: 'New Enrollments',
-            data: studentEnrollmentData.map(item => item.count),
-            borderColor: colors.student,
-            backgroundColor: 'rgba(25, 118, 210, 0.12)',
-            borderWidth: 2,
-            fill: true,
-            tension: 0.4,
-            pointRadius: 3,
-            pointHoverRadius: 5,
-            pointBackgroundColor: colors.student,
-            pointBorderColor: '#fff',
-            pointBorderWidth: 2
-        }]
-    },
-    options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        scales: {
-            x: {
-                grid: { display: false },
-                ticks: { font: { size: 10 } }
-            },
-            y: {
-                beginAtZero: true,
-                ticks: { 
-                    stepSize: 1,
-                    font: { size: 10 }
-                },
-                grid: { color: gridColor }
-            }
-        },
-        plugins: {
-            legend: { display: false },
-            tooltip: {
-                mode: 'index',
-                intersect: false
-            }
-        }
-    }
-});
-
-// 6. Stacked Bar Chart - Users Growth by Role
-const rolesStackedCtx = document.getElementById('rolesStackedChart').getContext('2d');
-new Chart(rolesStackedCtx, {
-    type: 'bar',
-    data: {
-        labels: monthsData.map(item => item.month),
         datasets: [
             {
-                label: 'Super Admins',
-                data: monthsData.map(item => item.admins),
-                backgroundColor: colors.admin,
-                borderRadius: 4
+                label: 'New users',
+                data: registrationData.map(item => item.count),
+                borderColor: palette.blue,
+                backgroundColor: palette.blueSoft,
+                borderWidth: 2,
+                fill: true,
+                tension: 0.35,
+                pointRadius: 2.5,
+                pointHoverRadius: 5,
+                pointBackgroundColor: palette.blue,
+                pointBorderColor: isDark ? '#1f1f1f' : '#ffffff',
+                pointBorderWidth: 1.5
             },
             {
-                label: 'Teachers',
-                data: monthsData.map(item => item.teachers),
-                backgroundColor: colors.teacher,
-                borderRadius: 4
-            },
-            {
-                label: 'Parents',
-                data: monthsData.map(item => item.parents),
-                backgroundColor: colors.parent,
-                borderRadius: 4
+                label: 'New students',
+                data: studentEnrollmentData.map(item => item.count),
+                borderColor: palette.green,
+                backgroundColor: 'rgba(16,124,16,0.10)',
+                borderWidth: 2,
+                fill: true,
+                tension: 0.35,
+                pointRadius: 2.5,
+                pointHoverRadius: 5,
+                pointBackgroundColor: palette.green,
+                pointBorderColor: isDark ? '#1f1f1f' : '#ffffff',
+                pointBorderWidth: 1.5
             }
         ]
     },
     options: {
         responsive: true,
         maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        layout: { padding: { top: 4 } },
         scales: {
             x: {
-                stacked: true,
                 grid: { display: false },
+                border: { display: false },
                 ticks: { font: { size: 10 } }
             },
             y: {
-                stacked: true,
                 beginAtZero: true,
-                ticks: { 
-                    stepSize: 1,
+                ticks: {
+                    precision: 0,
                     font: { size: 10 }
                 },
-                grid: { color: gridColor }
+                grid: { color: gridColor, drawTicks: false },
+                border: { display: false }
             }
         },
         plugins: {
-            legend: {
-                position: 'top',
-                labels: {
-                    padding: 10,
-                    font: { size: 11 },
-                    boxWidth: 12
+            legend: legendBase,
+            tooltip: tooltipBase
+        }
+    }
+});
+
+// 4. Accounts by status (doughnut)
+const statusDoughnutCtx = document.getElementById('statusDoughnutChart').getContext('2d');
+new Chart(statusDoughnutCtx, {
+    type: 'doughnut',
+    data: {
+        labels: statusBreakdown.map(item => {
+            const s = String(item.status || 'unknown');
+            return s.charAt(0).toUpperCase() + s.slice(1);
+        }),
+        datasets: [{
+            data: statusBreakdown.map(item => parseInt(item.count, 10) || 0),
+            backgroundColor: [palette.blue, palette.green, palette.grey],
+            borderColor: isDark ? '#1f1f1f' : '#ffffff',
+            borderWidth: 2,
+            hoverOffset: 4
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '62%',
+        plugins: {
+            legend: legendBase,
+            tooltip: Object.assign({}, tooltipBase, {
+                callbacks: {
+                    label: function(context) {
+                        const value = context.parsed || 0;
+                        const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                        const percentage = total > 0 ? ((value / total) * 100).toFixed(1) : '0.0';
+                        return ' ' + context.label + ': ' + value + ' (' + percentage + '%)';
+                    }
                 }
+            })
+        }
+    }
+});
+
+// 5. Accounts by role over time (line, last 6 months)
+const roleTrendCtx = document.getElementById('roleTrendChart').getContext('2d');
+new Chart(roleTrendCtx, {
+    type: 'line',
+    data: {
+        labels: monthsByRole.map(item => item.month),
+        datasets: [
+            {
+                label: 'Administrators',
+                data: monthsByRole.map(item => item.admins),
+                borderColor: palette.blue,
+                backgroundColor: palette.blueSoft,
+                borderWidth: 2,
+                fill: false,
+                tension: 0.35,
+                pointRadius: 2.5,
+                pointHoverRadius: 5,
+                pointBackgroundColor: palette.blue,
+                pointBorderColor: isDark ? '#1f1f1f' : '#ffffff',
+                pointBorderWidth: 1.5
+            },
+            {
+                label: 'Teachers',
+                data: monthsByRole.map(item => item.teachers),
+                borderColor: palette.green,
+                backgroundColor: 'rgba(16,124,16,0.10)',
+                borderWidth: 2,
+                fill: false,
+                tension: 0.35,
+                pointRadius: 2.5,
+                pointHoverRadius: 5,
+                pointBackgroundColor: palette.green,
+                pointBorderColor: isDark ? '#1f1f1f' : '#ffffff',
+                pointBorderWidth: 1.5
+            },
+            {
+                label: 'Parents',
+                data: monthsByRole.map(item => item.parents),
+                borderColor: palette.grey,
+                backgroundColor: 'rgba(138,136,134,0.10)',
+                borderWidth: 2,
+                fill: false,
+                tension: 0.35,
+                pointRadius: 2.5,
+                pointHoverRadius: 5,
+                pointBackgroundColor: palette.grey,
+                pointBorderColor: isDark ? '#1f1f1f' : '#ffffff',
+                pointBorderWidth: 1.5
             }
+        ]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        layout: { padding: { top: 4 } },
+        scales: {
+            x: {
+                grid: { display: false },
+                border: { display: false },
+                ticks: { font: { size: 10 } }
+            },
+            y: {
+                beginAtZero: true,
+                ticks: {
+                    precision: 0,
+                    font: { size: 10 }
+                },
+                grid: { color: gridColor, drawTicks: false },
+                border: { display: false }
+            }
+        },
+        plugins: {
+            legend: legendBase,
+            tooltip: tooltipBase
         }
     }
 });
@@ -1572,7 +1566,7 @@ new Chart(rolesStackedCtx, {
                 <?php endif; ?>
             </div>
 
-            <form method="POST" action="subscription_payment.php" id="subscriptionPaymentForm">
+            <form method="POST" action="subscription_payment" id="subscriptionPaymentForm">
                 <div class="sub-field">
                     <label for="sub_phone">Phone number</label>
                     <input type="text" id="sub_phone" name="phone_number" placeholder="0712345678" required pattern="[0-9]{10}" class="sub-input">
@@ -1604,6 +1598,80 @@ new Chart(rolesStackedCtx, {
     </div>
 </div>
 
+<!-- Buy SMS Credits Modal -->
+<div id="smsTopupModal" style="display: <?php echo $topup_open ? 'flex' : 'none'; ?>;">
+    <div class="sub-dialog">
+        <div class="sub-head">
+            <div>
+                <h3>Buy SMS credits</h3>
+                <p>Pay via M-PESA, then record your details below.</p>
+            </div>
+            <button type="button" onclick="closeSmsTopup()" class="sub-close" aria-label="Close">
+                <span class="mi mi-close"></span>
+            </button>
+        </div>
+
+        <div class="sub-body">
+            <div class="sub-summary">
+                <div>
+                    <div class="sub-lbl">Paybill</div>
+                    <div class="sub-val sub-pay"><strong>247247</strong></div>
+                </div>
+                <div>
+                    <div class="sub-lbl">Account no.</div>
+                    <div class="sub-val sub-pay"><strong>554926</strong></div>
+                </div>
+            </div>
+
+            <ol class="sub-steps">
+                <li>On your phone: <strong>M-PESA → Lipa na M-PESA → Pay Bill</strong>.</li>
+                <li>Business no. <strong>247247</strong>, Account no. <strong>554926</strong>.</li>
+                <li>Enter the amount of money you want to pay and confirm.</li>
+                <li>Record the M-PESA code below so we can verify it.</li>
+            </ol>
+
+            <div class="sub-note">
+                <span class="mi mi-info"></span>
+                <span>Automatic STK push payment will be implemented soon. For now, credits are added after the administrator verifies your M-PESA transaction code.</span>
+            </div>
+
+            <?php if ($topup_message): ?>
+            <div class="sub-note <?php echo $topup_message_type === 'success' ? 'ok' : 'err'; ?>">
+                <span class="mi mi-<?php echo $topup_message_type === 'success' ? 'check_circle' : 'error'; ?>"></span>
+                <span><?php echo htmlspecialchars($topup_message); ?></span>
+            </div>
+            <?php endif; ?>
+
+            <form method="POST" action="" id="smsTopupForm">
+                <div class="sub-field">
+                    <label for="topup_school_name">Name of school</label>
+                    <input type="text" id="topup_school_name" name="topup_school_name" class="sub-input" required
+                           value="<?php echo htmlspecialchars($topup_school_name); ?>">
+                </div>
+
+                <div class="sub-field">
+                    <label for="topup_transaction_code">M-PESA transaction code</label>
+                    <input type="text" id="topup_transaction_code" name="topup_transaction_code" class="sub-input" required
+                           placeholder="e.g. QTX1A2B3C4" value="">
+                </div>
+
+                <div class="sub-field">
+                    <label for="topup_amount">Amount of money (KSh)</label>
+                    <input type="number" id="topup_amount" name="topup_amount" class="sub-input" required
+                           min="1" step="1" placeholder="e.g. 1000">
+                </div>
+
+                <input type="hidden" name="sms_topup_submit" value="1">
+
+                <button type="submit" class="sub-btn sub-btn-primary">
+                    <span class="mi mi-save"></span>
+                    Submit payment details
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
 <!-- Expiry Blocker Modal (Shows when expired) -->
 <?php if ($is_expired): ?>
 <div id="expiryBlockerModal">
@@ -1625,6 +1693,14 @@ new Chart(rolesStackedCtx, {
 
 <script>
 let paymentCheckInterval = null;
+
+function openSmsTopup() {
+    document.getElementById('smsTopupModal').style.display = 'flex';
+}
+
+function closeSmsTopup() {
+    document.getElementById('smsTopupModal').style.display = 'none';
+}
 
 function openSubscriptionModal() {
     document.getElementById('subscriptionModal').style.display = 'flex';
@@ -1882,7 +1958,7 @@ function showPaymentStatus(reference, type) {
                     
                     // Auto-close and reload after 2 seconds
                     setTimeout(function() {
-                        window.location.href = 'super_admin_dashboard.php?success=Subscription activated successfully!';
+                        window.location.href = 'super_admin_dashboard?success=Subscription activated successfully!';
                     }, 2000);
                     
                 } else if (data.status === 'failed') {
@@ -1950,6 +2026,227 @@ window.addEventListener('appinstalled', () => {
     installButton.style.display = 'none';
     console.log('PWA was installed');
 });
+</script>
+
+<!-- Server status & connections — live terminal monitor -->
+<div id="serverMonitorModal" role="dialog" aria-modal="true" aria-label="Server status and connections">
+    <style>
+    #serverMonitorModal { display: none; position: fixed; inset: 0; z-index: 10001; align-items: center; justify-content: center; padding: 16px; background: rgba(0,0,0,.62); }
+    #serverMonitorModal.open { display: flex; }
+    .srv-dialog { width: 100%; max-width: 780px; max-height: 88vh; display: flex; flex-direction: column; background: #0b0f0c; border: 1px solid #1f3a2a; border-radius: 12px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,.5); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Courier New", monospace; }
+    .srv-bar { display: flex; align-items: center; gap: 8px; padding: 9px 12px; background: #0f1a12; border-bottom: 1px solid #1f3a2a; }
+    .srv-dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; flex: 0 0 auto; }
+    .srv-dot.r { background: #ff5f56; } .srv-dot.y { background: #ffbd2e; } .srv-dot.g { background: #27c93f; }
+    .srv-bar-title { flex: 1 1 auto; margin-left: 6px; font-size: 11.5px; color: #6fdc9b; letter-spacing: .3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .srv-bar-btn { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 24px; background: transparent; border: 1px solid #1f3a2a; border-radius: 6px; color: #6fdc9b; cursor: pointer; }
+    .srv-bar-btn:hover { background: #16261c; }
+    .srv-bar-btn .mi { font-size: 15px; }
+    .srv-term { padding: 14px; overflow-y: auto; font-size: 12px; line-height: 1.6; color: #b6f7cf; }
+    .srv-line { white-space: pre-wrap; word-break: break-word; }
+    .srv-dim { color: #4c8a63; }
+    .srv-ok { color: #33ff88; }
+    .srv-warn { color: #ffd166; }
+    .srv-kv { display: grid; grid-template-columns: 84px 1fr; gap: 2px 10px; margin-bottom: 6px; }
+    .srv-kv .k { color: #4c8a63; }
+    .srv-kv .v { color: #d6ffe7; }
+    .srv-sep { border-top: 1px dashed #1f3a2a; margin: 10px 0; }
+    .srv-dev { border: 1px solid #1f3a2a; border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; background: #0e1712; }
+    .srv-dev-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .srv-badge { font-size: 10px; font-weight: 700; letter-spacing: .5px; padding: 2px 7px; border-radius: 20px; }
+    .srv-badge.on { background: rgba(51,255,136,.14); color: #33ff88; border: 1px solid rgba(51,255,136,.4); }
+    .srv-badge.off { background: rgba(255,209,102,.12); color: #ffd166; border: 1px solid rgba(255,209,102,.35); }
+    .srv-badge.rev { background: rgba(255,107,107,.14); color: #ff6b6b; border: 1px solid rgba(255,107,107,.4); }
+    .srv-dev-name { font-weight: 700; color: #e9fff2; }
+    .srv-dev-meta { margin-top: 5px; color: #7fbf98; font-size: 11px; display: flex; flex-wrap: wrap; gap: 4px 14px; }
+    .srv-dev-actions { margin-left: auto; display: flex; gap: 6px; }
+    .srv-act { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 6px; font-family: inherit; font-size: 11px; font-weight: 600; cursor: pointer; border: 1px solid; background: transparent; }
+    .srv-act.disc { color: #ff6b6b; border-color: rgba(255,107,107,.5); }
+    .srv-act.disc:hover { background: rgba(255,107,107,.14); }
+    .srv-act.recon { color: #33ff88; border-color: rgba(51,255,136,.5); }
+    .srv-act.recon:hover { background: rgba(51,255,136,.14); }
+    .srv-act .mi { font-size: 14px; }
+    .srv-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; border-top: 1px solid #1f3a2a; background: #0f1a12; font-size: 11px; color: #6fdc9b; }
+    @media (max-width: 560px) { .srv-dev-actions { margin-left: 0; width: 100%; } }
+    .srv-net-badge { display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: .4px; padding: 1px 7px; border-radius: 20px; margin-right: 6px; }
+    .srv-net-badge.up { background: rgba(51,255,136,.14); color: #33ff88; border: 1px solid rgba(51,255,136,.4); }
+    .srv-net-badge.down { background: rgba(255,107,107,.14); color: #ff6b6b; border: 1px solid rgba(255,107,107,.4); }
+    .srv-alert { margin: 8px 0; padding: 7px 10px; border-radius: 8px; background: rgba(255,107,107,.12); border: 1px solid rgba(255,107,107,.4); color: #ffb3b3; }
+    .srv-alert.ok { background: rgba(51,255,136,.10); border-color: rgba(51,255,136,.35); color: #9ff7c2; }
+    </style>
+    <div class="srv-dialog">
+        <div class="srv-bar">
+            <span class="srv-dot r"></span><span class="srv-dot y"></span><span class="srv-dot g"></span>
+            <span class="srv-bar-title">server@school:~$ status --connections --live</span>
+            <button type="button" class="srv-bar-btn" onclick="refreshServerMonitor()" title="Refresh now" aria-label="Refresh"><span class="mi mi-sync"></span></button>
+            <button type="button" class="srv-bar-btn" onclick="closeServerMonitor()" title="Close" aria-label="Close"><span class="mi mi-close"></span></button>
+        </div>
+        <div class="srv-term" id="srvTerm">
+            <div class="srv-line srv-dim">Connecting to server monitor…</div>
+        </div>
+        <div class="srv-foot">
+            <span id="srvStatus">initialising…</span>
+            <span class="srv-dim">auto-refresh every 5s</span>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    var URL = 'server_status';
+    var CSRF = '<?php echo Security::generateCSRFToken(); ?>';
+    var timer = null;
+    var busy = false;
+
+    function esc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+            return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+        });
+    }
+
+    function renderInfo(info, school, net) {
+        var html = '<div class="srv-kv">'
+            + '<span class="k">host</span><span class="v">' + esc(info.hostname) + '</span>'
+            + '<span class="k">address</span><span class="v">' + esc(info.url) + '</span>'
+            + '<span class="k">server</span><span class="v">' + esc(info.server) + '</span>'
+            + '<span class="k">php</span><span class="v">' + esc(info.php) + '</span>'
+            + '<span class="k">os</span><span class="v">' + esc(info.os) + '</span>'
+            + '<span class="k">time</span><span class="v">' + esc(info.time) + '</span>';
+        if (school) {
+            html += '<span class="k">school</span><span class="v">' + esc(school)
+                 + ' <span class="srv-dim">(this school only)</span></span>';
+        }
+        html += '</div>';
+        if (net) {
+            var lan = net.lan
+                ? '<span class="srv-net-badge up">LAN UP</span>'
+                : '<span class="srv-net-badge down">LAN?</span>';
+            var inet = net.internet
+                ? '<span class="srv-net-badge up">INTERNET UP</span>'
+                : '<span class="srv-net-badge down">NO INTERNET</span>';
+            var sms = net.sms_ready
+                ? '<span class="srv-ok">SMS ready</span>'
+                : '<span class="srv-warn">SMS will fail</span>';
+            html += '<div class="srv-kv"><span class="k">network</span><span class="v">'
+                 + lan + inet + sms
+                 + '<span class="srv-dim"> &nbsp;checked ' + esc(net.checked_ago) + '</span></span></div>';
+        }
+        return html;
+    }
+
+    function renderConnections(list) {
+        if (!list.length) {
+            return '<div class="srv-line srv-dim">No devices have connected yet.</div>';
+        }
+        var html = '';
+        list.forEach(function (c) {
+            var badge = c.revoked ? '<span class="srv-badge rev">DISCONNECTED</span>'
+                     : (c.online ? '<span class="srv-badge on">ONLINE</span>'
+                                 : '<span class="srv-badge off">IDLE</span>');
+            var name = esc(c.user) + (c.username && c.username !== c.user ? ' <span class="srv-dim">(' + esc(c.username) + ')</span>' : '');
+            var actions;
+            if (c.self) {
+                actions = '<span class="srv-dim" style="font-size:11px;">this device</span>';
+            } else if (c.revoked) {
+                actions = '<button type="button" class="srv-act recon" onclick="serverMonitorAct(\'reconnect\',' + c.id + ')"><span class="mi mi-play_arrow"></span>Reconnect</button>';
+            } else {
+                actions = '<button type="button" class="srv-act disc" onclick="serverMonitorAct(\'disconnect\',' + c.id + ')"><span class="mi mi-logout"></span>Disconnect</button>';
+            }
+            html += '<div class="srv-dev">'
+                + '<div class="srv-dev-head">' + badge
+                + '<span class="srv-dev-name">' + name + '</span>'
+                + '<span class="srv-dim">' + esc(c.role) + '</span>'
+                + '<span class="srv-dev-actions">' + actions + '</span></div>'
+                + '<div class="srv-dev-meta">'
+                + '<span>IP ' + esc(c.ip) + '</span>'
+                + '<span>' + esc(c.device) + '</span>'
+                + '<span>seen ' + esc(c.last_seen_ago) + '</span>'
+                + '</div></div>';
+        });
+        return html;
+    }
+
+    function paint(data) {
+        var term = document.getElementById('srvTerm');
+        var alert = '';
+        if (data.net && !data.net.internet) {
+            alert = '<div class="srv-alert">No internet access detected on the server — SMS messages cannot be sent until the connection is restored.</div>';
+        } else if (data.net && data.net.internet) {
+            alert = '<div class="srv-alert ok">Internet reachable — SMS gateway ' + esc(data.net.gateway) + ' is available.</div>';
+        }
+
+        term.innerHTML = '<div class="srv-line srv-ok">$ status --connections</div>'
+            + renderInfo(data.server, data.school, data.net)
+            + '<div class="srv-sep"></div>'
+            + alert
+            + '<div class="srv-line"><span class="srv-ok">' + data.online + '</span> online &middot; '
+            + data.total + ' tracked</div><div style="height:8px"></div>'
+            + renderConnections(data.connections);
+
+        var st = document.getElementById('srvStatus');
+        st.textContent = 'updated ' + data.generated_at + ' · ' + data.online + ' online / ' + data.total + ' devices';
+        st.className = data.online > 0 ? 'srv-ok' : '';
+    }
+
+    function load() {
+        if (busy) { return; }
+        busy = true;
+        fetch(URL + '?action=list', { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' })
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                if (data && data.success) { paint(data); }
+                else { document.getElementById('srvStatus').textContent = (data && data.error) || 'Monitor unavailable.'; }
+            })
+            .catch(function () {
+                document.getElementById('srvStatus').textContent = 'Connection to monitor failed.';
+            })
+            .then(function () { busy = false; });
+    }
+
+    window.openServerMonitor = function () {
+        document.getElementById('serverMonitorModal').classList.add('open');
+        load();
+        if (timer) { clearInterval(timer); }
+        timer = setInterval(load, 5000);
+    };
+
+    window.closeServerMonitor = function () {
+        document.getElementById('serverMonitorModal').classList.remove('open');
+        if (timer) { clearInterval(timer); timer = null; }
+    };
+
+    window.refreshServerMonitor = load;
+
+    window.serverMonitorAct = function (action, id) {
+        var msg = action === 'disconnect'
+            ? 'Disconnect this device? It will be signed out immediately.'
+            : 'Reconnect this device so it can sign in again?';
+        if (!window.confirm(msg)) { return; }
+
+        var body = new URLSearchParams();
+        body.append('action', action);
+        body.append('id', id);
+        body.append('csrf_token', CSRF);
+
+        fetch(URL, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: body.toString()
+        })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+            if (!data.success) { alert(data.error || 'Action failed.'); }
+            load();
+        })
+        .catch(function () { alert('Action failed — could not reach the server.'); });
+    };
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && document.getElementById('serverMonitorModal').classList.contains('open')) {
+            window.closeServerMonitor();
+        }
+    });
+})();
 </script>
 
 <?php include 'includes/footer.php'; ?>

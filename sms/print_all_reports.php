@@ -41,9 +41,11 @@ try {
 // Get all students for this exam
 try {
     $students_query = "
-        SELECT s.id, s.first_name, s.last_name, s.admission_number, s.photo,
+        SELECT s.id, s.first_name, s.last_name, s.admission_number, s.photo, s.class_id,
+               c.stream_name,
                CONCAT(s.first_name, ' ', s.last_name) as full_name
         FROM students s 
+        LEFT JOIN classes c ON s.class_id = c.id
         WHERE s.class_id = ? AND s.status = 'active'
         ORDER BY s.first_name, s.last_name
     ";
@@ -108,7 +110,7 @@ function generateRemark($percentage, $pass_percentage) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Print All Reports - <?php echo htmlspecialchars($exam['exam_name']); ?></title>
-    <link href="assets/css/icons.css?v=1" rel="stylesheet">
+    <link href="assets/css/icons.css?v=3" rel="stylesheet">
     <style>
         * {
             margin: 0;
@@ -427,13 +429,13 @@ function generateRemark($percentage, $pass_percentage) {
     try {
         $stmt = $db->prepare("
             SELECT ser.*, s.subject_name, es.total_marks as subject_total_marks, es.pass_percentage,
-                   t.first_name as teacher_first_name, t.last_name as teacher_last_name,
-                   CONCAT(t.first_name, ' ', t.last_name) as teacher_name
+                   u.full_name as teacher_name
             FROM student_exam_results ser
             JOIN subjects s ON ser.subject_id = s.id
             JOIN exam_subjects es ON ser.exam_id = es.exam_id AND ser.subject_id = es.subject_id
             LEFT JOIN teacher_subject_assignments tsa ON s.id = tsa.subject_id AND tsa.class_id = ?
             LEFT JOIN teachers t ON tsa.teacher_id = t.id
+            LEFT JOIN users u ON t.user_id = u.id
             WHERE ser.exam_id = ? AND ser.student_id = ?
             ORDER BY s.subject_name
         ");
@@ -455,13 +457,13 @@ function generateRemark($percentage, $pass_percentage) {
         // Get stream position (position within the same stream)
         $stream_position = 'N/A';
         $total_in_stream = 0;
-        if (!empty($student['stream_name'])) {
+        if (!empty($student['class_id'])) {
             $stmt = $db->prepare("
                 SELECT COUNT(*) as total
                 FROM students s
-                WHERE s.class_id = ? AND s.stream_name = ? AND s.status = 'active'
+                WHERE s.class_id = ? AND s.status = 'active'
             ");
-            $stmt->execute([$student['class_id'], $student['stream_name']]);
+            $stmt->execute([$student['class_id']]);
             $total_in_stream = $stmt->fetchColumn() ?: 0;
             
             if ($total_in_stream > 0) {
@@ -471,14 +473,13 @@ function generateRemark($percentage, $pass_percentage) {
                     JOIN students s ON ep.student_id = s.id
                     WHERE ep.exam_id = ?
                     AND s.class_id = ?
-                    AND s.stream_name = ?
                     AND ep.total_marks > (
                         SELECT total_marks 
                         FROM exam_positions 
                         WHERE exam_id = ? AND student_id = ?
                     )
                 ");
-                $stmt->execute([$exam_id, $student['class_id'], $student['stream_name'], $exam_id, $student['id']]);
+                $stmt->execute([$exam_id, $student['class_id'], $exam_id, $student['id']]);
                 $stream_position = $stmt->fetchColumn() ?: 1;
             }
         }

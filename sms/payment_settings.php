@@ -33,5 +33,5 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'updat
     }
 }
 
-header('Location: settings.php?tab=payments');
+header('Location: settings?tab=payments');
 exit;

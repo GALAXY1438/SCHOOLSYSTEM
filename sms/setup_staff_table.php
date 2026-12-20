@@ -42,7 +42,7 @@ try {
     echo "</div>";
     
     echo "<div style='margin-top: 20px;'>";
-    echo "<a href='staff.php' style='display: inline-block; padding: 12px 24px; background: #1976d2; color: white; text-decoration: none; border-radius: 4px; font-weight: 500;'>Go to Staff Management →</a>";
+    echo "<a href='staff' style='display: inline-block; padding: 12px 24px; background: #1976d2; color: white; text-decoration: none; border-radius: 4px; font-weight: 500;'>Go to Staff Management →</a>";
     echo "</div>";
     
 } catch (Exception $e) {

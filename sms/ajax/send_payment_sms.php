@@ -1,7 +1,7 @@
 <?php
-require_once '../config/database.php';
-require_once '../config/session.php';
-require_once '../includes/functions.php';
+require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../config/session.php';
+require_once __DIR__ . '/../includes/functions.php';
 
 requireLogin();
 requireRole('super_admin');
@@ -75,7 +75,7 @@ try {
     $stmt = $db->query("SELECT * FROM api_settings WHERE api_type = 'sms' LIMIT 1");
     $sms_settings = $stmt->fetch(PDO::FETCH_ASSOC);
 
-    require_once '../includes/sms_wrapper.php';
+    require_once __DIR__ . '/../includes/sms_wrapper.php';
 
     $own_mode = $sms_settings ? (sms_delivery_mode($sms_settings) === 'own') : false;
     $sms_ready = $sms_settings && ($own_mode
@@ -108,10 +108,10 @@ try {
         try {
             $stmt = $db->prepare("
                 INSERT INTO sms_logs 
-                (recipient_phone, message, status, sent_at, category, reference_id)
-                VALUES (?, ?, 'sent', NOW(), 'fee_payment', ?)
+                (recipient_type, recipient_id, phone_number, message, message_type, status, sent_at)
+                VALUES ('parent', ?, ?, ?, 'fee_payment', 'sent', NOW())
             ");
-            $stmt->execute([$phone, $message_text, $payment_id]);
+            $stmt->execute([$payment['student_id'], $phone, $message_text]);
         } catch (Exception $e) {
             // Ignore logging errors
         }

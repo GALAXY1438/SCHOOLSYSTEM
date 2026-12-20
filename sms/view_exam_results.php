@@ -11,7 +11,7 @@ $db = (new Database())->connect();
 $exam_id = isset($_GET['exam_id']) ? (int)$_GET['exam_id'] : 0;
 
 if ($exam_id <= 0) {
-    header('Location: new_exams.php');
+    header('Location: new_exams');
     exit;
 }
 
@@ -29,7 +29,7 @@ $stmt->execute([$exam_id]);
 $exam = $stmt->fetch(PDO::FETCH_ASSOC);
 
 if (!$exam) {
-    header('Location: new_exams.php');
+    header('Location: new_exams');
     exit;
 }
 
@@ -48,16 +48,31 @@ $streams = $stmt->fetchAll(PDO::FETCH_ASSOC);
 // Get selected stream filter
 $selected_stream = isset($_GET['stream_id']) ? (int)$_GET['stream_id'] : 0;
 
-// Get exam subjects
+// Get exam subjects — use the subjects configured on the exam itself
+// (exam_subjects_new), in the same order the exam form/print page use. This is
+// the authoritative "created exam" data. Only if the exam has no configured
+// subjects do we fall back to whatever subjects actually have marks.
 $stmt = $db->prepare("
-    SELECT DISTINCT s.id, s.subject_name, s.subject_code
-    FROM student_exam_results_new ser
-    JOIN subjects s ON ser.subject_id = s.id
-    WHERE ser.exam_id = ?
-    ORDER BY s.subject_name
+    SELECT es.subject_id AS id, s.subject_name, s.subject_code
+    FROM exam_subjects_new es
+    JOIN subjects s ON es.subject_id = s.id
+    WHERE es.exam_id = ?
+    ORDER BY es.sort_order, s.subject_name
 ");
 $stmt->execute([$exam_id]);
 $subjects = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+if (empty($subjects)) {
+    $stmt = $db->prepare("
+        SELECT DISTINCT s.id, s.subject_name, s.subject_code
+        FROM student_exam_results_new ser
+        JOIN subjects s ON ser.subject_id = s.id
+        WHERE ser.exam_id = ?
+        ORDER BY s.subject_name
+    ");
+    $stmt->execute([$exam_id]);
+    $subjects = $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
 
 // Get student results with positions
 if ($selected_stream > 0) {
@@ -129,29 +144,93 @@ if (!empty($students)) {
     }
 }
 
+// ── Derive Total / Average / Position from the saved results ─────────────────
+// exam_positions_new is only populated when marks are saved through the exam
+// form; imported or seeded results leave it empty, which made Total / Average /
+// Grade / Pos render as "-". Compute them here so these columns are always shown.
+// The exam's total possible marks is the sum of the configured subject maxima —
+// the same basis the printable results table uses, so both pages agree.
+$total_possible = 0.0;
+try {
+    $total_possible = (float)$db->query("SELECT COALESCE(SUM(total_marks),0) FROM exam_subjects_new WHERE exam_id = " . (int)$exam_id)->fetchColumn();
+} catch (Exception $e) {
+    $total_possible = 0.0;
+}
+
+foreach ($students as &$student) {
+    $sum_marks = 0.0;   // SUM(marks_obtained) — the "Total" column
+    $has_abs   = false;
+    foreach ($subjects as $subj) {
+        $r = $results_map[$student['student_id']][$subj['id']] ?? null;
+        if (!$r) continue;
+        if ($r['remarks'] === 'ABS' || $r['marks_obtained'] === null) { $has_abs = true; continue; }
+        $sum_marks += (float)$r['marks_obtained'];
+    }
+    $student['__total']   = $sum_marks;
+    $student['__avg']     = $total_possible > 0 ? round($sum_marks / $total_possible * 100, 2) : null;
+    $student['__has_abs'] = $has_abs;
+}
+unset($student);
+
+// Rank by total marks (then average) descending — students with an ABS subject
+// are left unranked (position 0), exactly like new_exams.php.
+$rank_candidates = array_values(array_filter($students, function ($s) {
+    return !$s['__has_abs'] && $s['__avg'] !== null;
+}));
+usort($rank_candidates, function ($a, $b) {
+    if ($b['__total'] != $a['__total']) return $b['__total'] < $a['__total'] ? -1 : 1;
+    if ($b['__avg']   != $a['__avg'])   return $b['__avg']   < $a['__avg']   ? -1 : 1;
+    return strcmp($a['first_name'] . ' ' . $a['last_name'], $b['first_name'] . ' ' . $b['last_name']);
+});
+$rank_map = [];
+$rank = 1;
+foreach ($rank_candidates as $s) { $rank_map[$s['student_id']] = $rank++; }
+
+foreach ($students as &$student) {
+    $student['total_marks']        = $student['__total'];
+    $student['average_percentage'] = $student['__avg'];
+    $student['position']           = $rank_map[$student['student_id']] ?? 0;
+}
+unset($student);
+
+// Present ranked students first (in position order), unranked ones last.
+usort($students, function ($a, $b) {
+    $pa = $a['position'] > 0 ? $a['position'] : PHP_INT_MAX;
+    $pb = $b['position'] > 0 ? $b['position'] : PHP_INT_MAX;
+    if ($pa != $pb) return $pa < $pb ? -1 : 1;
+    return strcmp($a['first_name'] . ' ' . $a['last_name'], $b['first_name'] . ' ' . $b['last_name']);
+});
+
 $page_title = "View Exam Results";
 include 'includes/header.php';
 ?>
 
 <style>
+/* ---- All colours come from the system mono theme (light + dark) ---- */
 .results-container {
-    background: white;
-    border-radius: 8px;
+    background: var(--mono-surface, #ffffff);
+    color: var(--mono-text, #0f0f0f);
+    border: 1px solid var(--mono-border, #dedede);
+    border-radius: 10px;
     padding: 24px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    box-shadow: var(--mono-shadow, 0 2px 4px rgba(0,0,0,0.1));
 }
 
 .exam-header {
     margin-bottom: 24px;
     padding-bottom: 16px;
-    border-bottom: 2px solid #e0e0e0;
+    border-bottom: 1px solid var(--mono-border, #e0e0e0);
 }
 
 .exam-title {
     font-size: 24px;
     font-weight: 600;
-    color: #202124;
+    color: var(--mono-text, #0f0f0f);
     margin: 0 0 8px 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
 }
 
 .exam-meta {
@@ -165,55 +244,100 @@ include 'includes/header.php';
     border-radius: 16px;
     font-size: 13px;
     font-weight: 500;
+    background: var(--mono-surface-2, #f0f0f0);
+    color: var(--mono-text, #0f0f0f);
+    border: 1px solid var(--mono-border, #dedede);
 }
 
-.badge-type { background: #e3f2fd; color: #1976d2; }
-.badge-grade { background: #e8f5e9; color: #2e7d32; }
-.badge-term { background: #fff3e0; color: #f57c00; }
-.badge-year { background: #f3e5f5; color: #7b1fa2; }
+.badge-type, .badge-grade, .badge-term, .badge-year {
+    background: var(--mono-surface-2, #f0f0f0);
+    color: var(--mono-text, #0f0f0f);
+}
+
+.stream-badge {
+    background: var(--mono-surface-2, #f0f0f0);
+    color: var(--mono-text, #0f0f0f);
+    border: 1px solid var(--mono-border, #dedede);
+    padding: 6px 16px;
+    border-radius: 16px;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.table-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
 
 .results-table {
     width: 100%;
     border-collapse: collapse;
     margin-top: 20px;
+    table-layout: fixed;
 }
 
 .results-table th {
-    background: #f8f9fa;
-    padding: 12px;
+    background: var(--mono-surface-2, #f0f0f0);
+    padding: 8px 5px;
     text-align: left;
     font-weight: 600;
-    color: #202124;
-    border-bottom: 2px solid #e0e0e0;
+    font-size: 12px;
+    line-height: 1.2;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    color: var(--mono-text, #0f0f0f);
+    border-bottom: 1px solid var(--mono-border, #dedede);
     position: sticky;
     top: 0;
     z-index: 10;
 }
 
 .results-table td {
-    padding: 12px;
-    border-bottom: 1px solid #e0e0e0;
+    padding: 8px 5px;
+    font-size: 12.5px;
+    overflow-wrap: anywhere;
+    border-bottom: 1px solid var(--mono-border, #dedede);
+    color: var(--mono-text, #0f0f0f);
 }
+
+/* Fixed widths for the identifying columns so the subject columns can share
+   the remaining space and the whole table fits without a horizontal scroll. */
+.results-table th:nth-child(1), .results-table td:nth-child(1) { width: 42px; }
+.results-table th:nth-child(2), .results-table td:nth-child(2) { width: 74px; }
+.results-table th:nth-child(3), .results-table td:nth-child(3) { width: 140px; }
+.results-table th:nth-child(4), .results-table td:nth-child(4) { width: 90px; }
 
 .results-table tbody tr:hover {
-    background: #f8f9fa;
+    background: var(--mono-hover, #ededed);
 }
 
+/* Monochrome grade scale — higher grades solid, lower grades outlined */
 .grade-badge {
-    padding: 4px 12px;
-    border-radius: 12px;
+    padding: 2px 10px;
+    border-radius: 10px;
     font-weight: 600;
-    font-size: 13px;
+    font-size: 11px;
     display: inline-block;
+    background: var(--mono-surface-2, #f0f0f0);
+    color: var(--mono-text, #0f0f0f);
+    border: 1px solid var(--mono-border, #dedede);
 }
 
-.grade-7 { background: #1b5e20; color: #ffffff; }
-.grade-6 { background: #2e7d32; color: #ffffff; }
-.grade-5 { background: #388e3c; color: #ffffff; }
-.grade-4 { background: #fbc02d; color: #000000; }
-.grade-3 { background: #f57c00; color: #ffffff; }
-.grade-2 { background: #e64a19; color: #ffffff; }
-.grade-1 { background: #d32f2f; color: #ffffff; }
+.grade-7, .grade-6, .grade-5 {
+    background: var(--mono-solid, #111111);
+    color: var(--mono-on-solid, #ffffff);
+    border-color: var(--mono-border-strong, #111111);
+}
+.grade-4 {
+    background: var(--mono-surface-2, #f0f0f0);
+    color: var(--mono-text, #0f0f0f);
+    border-color: var(--mono-border-strong, #111111);
+}
+.grade-3, .grade-2, .grade-1 {
+    background: transparent;
+    color: var(--mono-text, #0f0f0f);
+    border: 1px dashed var(--mono-border-strong, #111111);
+}
 
 .position-badge {
     padding: 6px 12px;
@@ -223,76 +347,174 @@ include 'includes/header.php';
     display: inline-block;
     min-width: 36px;
     text-align: center;
+    background: transparent;
+    color: var(--mono-text, #0f0f0f);
+    border: 1px solid var(--mono-border, #dedede);
 }
 
-.position-1 { background: #ffd700; color: #000; }
-.position-2 { background: #c0c0c0; color: #000; }
-.position-3 { background: #cd7f32; color: #fff; }
-.position-other { background: #e0e0e0; color: #202124; }
+.position-1 {
+    background: var(--mono-solid, #111111);
+    color: var(--mono-on-solid, #ffffff);
+    border-color: var(--mono-border-strong, #111111);
+}
+.position-2 {
+    background: var(--mono-surface-2, #f0f0f0);
+    color: var(--mono-text, #0f0f0f);
+    border-color: var(--mono-border-strong, #111111);
+}
+.position-3 {
+    background: var(--mono-surface-2, #f0f0f0);
+    color: var(--mono-text, #0f0f0f);
+}
+.position-other {
+    background: transparent;
+    color: var(--mono-muted, #7c7c7c);
+}
 
 .action-buttons {
     display: flex;
     gap: 12px;
     margin-bottom: 20px;
+    flex-wrap: wrap;
 }
-
-.btn {
-    padding: 10px 20px;
-    border: none;
-    border-radius: 4px;
-    font-size: 14px;
-    font-weight: 500;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    text-decoration: none;
-    transition: all 0.2s;
-}
-
-.btn-primary { background: #1976d2; color: white; }
-.btn-success { background: #2e7d32; color: white; }
-.btn:hover { opacity: 0.9; transform: translateY(-1px); }
 
 .filter-section {
-    background: #f8f9fa;
+    background: var(--mono-surface-2, #f0f0f0);
+    border: 1px solid var(--mono-border, #dedede);
     padding: 16px;
     border-radius: 8px;
     margin-bottom: 20px;
     display: flex;
     align-items: center;
     gap: 12px;
+    flex-wrap: wrap;
 }
 
 .filter-section label {
     font-weight: 500;
-    color: #202124;
+    color: var(--mono-text, #0f0f0f);
     font-size: 14px;
 }
 
 .filter-section select {
     padding: 8px 12px;
-    border: 1px solid #dadce0;
-    border-radius: 4px;
+    border: 1px solid var(--mono-border, #dedede);
+    border-radius: 6px;
     font-size: 14px;
-    background: white;
+    background: var(--mono-surface, #ffffff);
+    color: var(--mono-text, #0f0f0f);
     cursor: pointer;
     min-width: 200px;
 }
 
 .filter-section select:focus {
     outline: none;
-    border-color: #1976d2;
+    border-color: var(--mono-border-strong, #111111);
 }
 
-.stream-badge {
-    background: #e8f5e9;
-    color: #2e7d32;
-    padding: 6px 16px;
-    border-radius: 16px;
+.filter-hint {
+    color: var(--mono-muted, #7c7c7c);
     font-size: 13px;
-    font-weight: 500;
-    margin-left: 8px;
+}
+
+.results-table tfoot .foot-total td {
+    background: var(--mono-surface-2, #f0f0f0);
+    border-top: 2px solid var(--mono-border-strong, #111111);
+    font-weight: 700;
+    font-size: 13px;
+}
+.results-table tfoot .foot-ms td {
+    background: var(--mono-surface-2, #f0f0f0);
+    border-bottom: 2px solid var(--mono-border-strong, #111111);
+    font-weight: 700;
+    font-size: 13px;
+}
+
+.empty-state-box {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--mono-muted, #7c7c7c);
+}
+.empty-state-box .mi {
+    font-size: 56px;
+    color: var(--mono-border, #dedede);
+}
+.empty-state-box h3 { color: var(--mono-text, #0f0f0f); margin: 12px 0 4px; }
+
+/* ── Responsive: stack the wide results table into cards on small screens ──
+   No horizontal scrolling — every value is labelled and wraps on its own row. */
+@media (max-width: 1100px) {
+    .results-container { padding: 14px; }
+    .exam-title { font-size: 18px; }
+    .filter-section { flex-direction: column; align-items: stretch; gap: 8px; }
+    .filter-section label { display: flex; align-items: center; gap: 6px; }
+    .filter-section select { min-width: 0; width: 100%; }
+    .action-buttons .btn { flex: 1 1 45%; }
+
+    .table-scroll { overflow-x: visible; }
+
+    .results-table { margin-top: 12px; }
+    .results-table thead { display: none; }
+    .results-table,
+    .results-table tbody,
+    .results-table tfoot,
+    .results-table tr,
+    .results-table td { display: block; width: 100%; }
+
+    .results-table tbody tr,
+    .results-table tfoot tr {
+        background: var(--mono-surface, #ffffff) !important;
+        border: 1px solid var(--mono-border, #dedede);
+        border-radius: 10px;
+        margin-bottom: 12px;
+        padding: 4px 14px;
+    }
+    .results-table tbody tr:hover { background: var(--mono-surface, #ffffff); }
+
+    .results-table tbody td { background: transparent !important; }
+    .results-table td {
+        background: transparent !important;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 8px 0;
+        border-bottom: 1px solid var(--mono-border, #dedede);
+        text-align: right !important;
+        word-break: break-word;
+    }
+    .results-table td:last-child { border-bottom: 0; }
+
+    .results-table td[data-label]::before {
+        content: attr(data-label);
+        flex: 0 0 auto;
+        margin-right: 10px;
+        font-weight: 600;
+        font-size: 11px;
+        letter-spacing: 0.4px;
+        text-transform: uppercase;
+        color: var(--mono-muted, #7c7c7c);
+        text-align: left;
+    }
+
+    /* Student name acts as the card header */
+    .results-table td.cell-name {
+        font-size: 15px;
+        padding: 10px 0;
+    }
+
+    .results-table tfoot td[colspan] {
+        display: block;
+        text-align: left !important;
+        padding: 8px 0 4px;
+        font-size: 12px;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        color: var(--mono-muted, #7c7c7c);
+        border-bottom: 1px solid var(--mono-border, #dedede);
+    }
+    .results-table tfoot td[colspan]::before { content: none; }
+    .results-table tfoot td:empty { display: none; }
 }
 
 @media print {
@@ -340,7 +562,7 @@ include 'includes/header.php';
             <?php endforeach; ?>
         </select>
         <?php if ($selected_stream > 0): ?>
-            <span style="color: #5f6368; font-size: 13px;">
+            <span class="filter-hint">
                 (Positions calculated within this stream only)
             </span>
         <?php endif; ?>
@@ -360,27 +582,27 @@ include 'includes/header.php';
     </script>
 
     <div class="action-buttons">
-        <a href="new_exams.php" class="btn btn-primary">
+        <a href="new_exams" class="btn btn-primary">
             <span class="mi mi-arrow_back"></span>
             Back to Exams
         </a>
-        <a href="new_exams.php?edit_results=<?php echo $exam_id; ?>" class="btn" style="background: #f57c00; color: white;">
+        <a href="new_exams?edit_results=<?php echo $exam_id; ?>" class="btn btn-outline">
             <span class="mi mi-edit"></span>
             Edit Results
         </a>
         <button onclick="printExamPage()" class="btn btn-success">
-            <span class="mi mi-print"></span>W
+            <span class="mi mi-print"></span>
             Print Results
         </button>
-        <button onclick="exportViewToExcel()" class="btn" style="background: #1e7e34; color: white;">
+        <button onclick="exportViewToExcel()" class="btn btn-outline">
             <span class="mi mi-download"></span>
             Export Excel
         </button>
     </div>
 
     <?php if (empty($students)): ?>
-        <div style="text-align: center; padding: 60px 20px; color: #5f6368;">
-            <span class="mi mi-assignment" style="font-size: 64px; color: #e0e0e0;"></span>
+        <div class="empty-state-box">
+            <span class="mi mi-list_alt"></span>
             <h3>No Results Found</h3>
             <p>No results have been saved for this exam yet.</p>
         </div>
@@ -406,7 +628,7 @@ include 'includes/header.php';
             }
         }
         ?>
-        <div style="overflow-x: auto;">
+        <div class="table-scroll">
             <table class="results-table">
                 <thead>
                     <tr>
@@ -425,7 +647,7 @@ include 'includes/header.php';
                 <tbody>
                     <?php foreach ($students as $student): ?>
                         <tr>
-                            <td>
+                            <td class="cell-pos" data-label="Pos">
                                 <?php 
                                 $pos = $student['position'] ?? 0;
                                 $pos_class = 'position-other';
@@ -437,11 +659,11 @@ include 'includes/header.php';
                                     <?php echo $pos > 0 ? $pos : '-'; ?>
                                 </span>
                             </td>
-                            <td><?php echo htmlspecialchars($student['admission_number']); ?></td>
-                            <td style="font-weight: 500;">
+                            <td class="cell-adm" data-label="Admission No"><?php echo htmlspecialchars($student['admission_number']); ?></td>
+                            <td class="cell-name" data-label="Student Name" style="font-weight: 500;">
                                 <?php echo htmlspecialchars($student['first_name'] . ' ' . $student['last_name']); ?>
                             </td>
-                            <td><?php echo htmlspecialchars($student['class_name']); ?></td>
+                            <td class="cell-class" data-label="Class"><?php echo htmlspecialchars($student['class_name']); ?></td>
                             <?php 
                             $total = 0;
                             $count = 0;
@@ -449,30 +671,35 @@ include 'includes/header.php';
                             
                             foreach ($subjects as $subject): 
                                 $result = $results_map[$student['student_id']][$subject['id']] ?? null;
-                                if ($result):
-                                    $total += $result['marks_obtained'];
+                                if ($result && ($result['marks_obtained'] === null || $result['remarks'] === 'ABS')):
+                                    // Absent / no mark — never pass null to number_format()
+                            ?>
+                                <td class="cell-subj" data-label="<?php echo htmlspecialchars($subject['subject_name']); ?>" style="text-align: center;">
+                                    <span class="grade-badge">ABS</span>
+                                </td>
+                            <?php elseif ($result):
+                                    $mark = (float)$result['marks_obtained'];
+                                    $total += $mark;
                                     $count++;
                                     $overall_grade = $result['grade'];
                             ?>
-                                <td style="text-align: center;">
-                                    <div><?php echo number_format($result['marks_obtained'], 1); ?></div>
-                                    <div style="font-size: 11px; color: #5f6368;">
-                                        <span class="grade-badge grade-<?php echo $result['grade']; ?>">
-                                            <?php echo $result['grade']; ?>
-                                        </span>
-                                    </div>
+                                <td class="cell-subj" data-label="<?php echo htmlspecialchars($subject['subject_name']); ?>" style="text-align: center;">
+                                    <span><?php echo number_format($mark, 1); ?></span>
+                                    <span class="grade-badge grade-<?php echo htmlspecialchars((string)$result['grade']); ?>">
+                                        <?php echo htmlspecialchars((string)$result['grade']); ?>
+                                    </span>
                                 </td>
                             <?php else: ?>
-                                <td style="text-align: center; color: #9aa0a6;">-</td>
+                                <td class="cell-subj" data-label="<?php echo htmlspecialchars($subject['subject_name']); ?>" style="text-align: center; color: var(--mono-muted, #9aa0a6);">-</td>
                             <?php endif; endforeach; ?>
                             
-                            <td style="text-align: center; font-weight: 600; color: #1976d2;">
+                            <td class="cell-total" data-label="Total" style="text-align: center; font-weight: 700; color: var(--mono-text, #0f0f0f);">
                                 <?php echo $student['total_marks'] ? number_format($student['total_marks'], 1) : '-'; ?>
                             </td>
-                            <td style="text-align: center; font-weight: 500;">
+                            <td class="cell-avg" data-label="Average" style="text-align: center; font-weight: 500;">
                                 <?php echo $student['average_percentage'] ? number_format($student['average_percentage'], 1) . '%' : '-'; ?>
                             </td>
-                            <td style="text-align: center;">
+                            <td class="cell-grade" data-label="Grade" style="text-align: center;">
                                 <?php if ($student['average_percentage']): 
                                     $avg_grade = calculateGrade($student['average_percentage']);
                                 ?>
@@ -489,7 +716,7 @@ include 'includes/header.php';
 
                 <!-- ── TOTAL row ── -->
                 <tfoot>
-                <tr style="background:#dce8ff; font-weight:700; border-top:3px double #1976d2; font-size:13px;">
+                <tr class="foot-total">
                     <td colspan="4" style="text-align:left; padding:8px 12px; letter-spacing:0.5px;">TOTAL</td>
                     <?php
                     $grand_col_sum = 0;
@@ -497,16 +724,16 @@ include 'includes/header.php';
                         $grand_col_sum += $col;
                         $d = ($col == floor($col)) ? (int)$col : number_format($col, 2);
                     ?>
-                    <td style="text-align:center;"><?php echo $d; ?></td>
+                    <td data-label="<?php echo htmlspecialchars($subjects[$si]['subject_name'] ?? 'Subject'); ?>" style="text-align:center;"><?php echo $d; ?></td>
                     <?php endforeach; ?>
-                    <td style="text-align:center; font-weight:700;">
+                    <td data-label="Total" style="text-align:center; font-weight:700;">
                         <?php echo ($grand_col_sum == floor($grand_col_sum)) ? (int)$grand_col_sum : number_format($grand_col_sum, 2); ?>
                     </td>
                     <td colspan="2"></td>
                 </tr>
 
                 <!-- ── M.S row ── -->
-                <tr style="background:#fff8e1; font-weight:700; border-bottom:2px solid #f57c00; font-size:13px;">
+                <tr class="foot-ms">
                     <td colspan="4" style="text-align:left; padding:8px 12px; letter-spacing:0.5px;">M.S</td>
                     <?php
                     $grand_ms = 0;
@@ -515,9 +742,9 @@ include 'includes/header.php';
                         $mean = $sit > 0 ? $col / $sit : 0;
                         $grand_ms += $mean;
                     ?>
-                    <td style="text-align:center;"><?php echo number_format($mean, 2); ?></td>
+                    <td data-label="<?php echo htmlspecialchars($subjects[$si]['subject_name'] ?? 'Subject'); ?>" style="text-align:center;"><?php echo number_format($mean, 2); ?></td>
                     <?php endforeach; ?>
-                    <td style="text-align:center; font-weight:700;">
+                    <td data-label="Mean" style="text-align:center; font-weight:700;">
                         <?php echo $grand_sit > 0 ? number_format($grand_total / $grand_sit, 2) : '0.00'; ?>
                     </td>
                     <td colspan="2"></td>
@@ -651,17 +878,18 @@ function doExportWithCols(selected) {
     display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5);
     z-index:9999; align-items:center; justify-content:center;">
     <div style="
-        background:white; border-radius:10px; width:520px; max-width:95vw;
+        background:var(--mono-surface, #ffffff); border-radius:10px; width:520px; max-width:95vw;
         max-height:85vh; overflow:hidden; display:flex; flex-direction:column;
-        box-shadow:0 8px 32px rgba(0,0,0,0.3);">
+        box-shadow:var(--mono-shadow, 0 8px 32px rgba(0,0,0,0.3));
+        border:1px solid var(--mono-border, #dedede);">
 
         <!-- Header -->
-        <div style="padding:16px 20px; border-bottom:1px solid #e0e0e0; display:flex; align-items:center; gap:10px;">
-            <span class="mi mi-tune" style="color:#1976d2;"></span>
-            <strong id="colModalTitle" style="font-size:16px; flex:1;">Choose Columns</strong>
+        <div style="padding:16px 20px; border-bottom:1px solid var(--mono-border, #dedede); display:flex; align-items:center; gap:10px;">
+            <span class="mi mi-tune" style="color:var(--mono-text, #0f0f0f);"></span>
+            <strong id="colModalTitle" style="font-size:16px; flex:1; color:var(--mono-text, #0f0f0f);">Choose Columns</strong>
             <button onclick="closeColumnModal()"
                 style="background:none;border:none;cursor:pointer;padding:4px;border-radius:4px;">
-                <span class="mi mi-close" style="font-size:20px;color:#757575;"></span>
+                <span class="mi mi-close" style="font-size:20px;color:var(--mono-muted, #7c7c7c);"></span>
             </button>
         </div>
 
@@ -670,7 +898,7 @@ function doExportWithCols(selected) {
 
             <!-- Select All -->
             <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;
-                        padding-bottom:10px; border-bottom:1px solid #f0f0f0;">
+                        padding-bottom:10px; border-bottom:1px solid var(--mono-border, #dedede);">
                 <input type="checkbox" id="colSelectAll" checked
                        onchange="toggleAllCols(this.checked)"
                        style="width:16px;height:16px;cursor:pointer;">
@@ -680,7 +908,7 @@ function doExportWithCols(selected) {
             </div>
 
             <!-- Fixed columns -->
-            <p style="font-size:11px; color:#9e9e9e; margin-bottom:8px; text-transform:uppercase; letter-spacing:0.5px;">Fixed Columns</p>
+            <p style="font-size:11px; color:var(--mono-muted, #7c7c7c); margin-bottom:8px; text-transform:uppercase; letter-spacing:0.5px;">Fixed Columns</p>
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:14px;">
                 <?php
                 $fixed_cols = [
@@ -691,7 +919,7 @@ function doExportWithCols(selected) {
                 ];
                 foreach ($fixed_cols as $col): ?>
                 <label style="display:flex; align-items:center; gap:8px; cursor:pointer;
-                              padding:7px 10px; border-radius:6px; border:1px solid #e0e0e0;
+                              padding:7px 10px; border-radius:6px; border:1px solid var(--mono-border, #dedede);
                               font-size:13px;">
                     <input type="checkbox" class="col-check" value="<?php echo $col['idx']; ?>" checked
                            style="width:15px;height:15px;cursor:pointer;">
@@ -701,26 +929,26 @@ function doExportWithCols(selected) {
             </div>
 
             <!-- Subject columns -->
-            <p style="font-size:11px; color:#9e9e9e; margin-bottom:8px; text-transform:uppercase; letter-spacing:0.5px;">Subjects</p>
+            <p style="font-size:11px; color:var(--mono-muted, #7c7c7c); margin-bottom:8px; text-transform:uppercase; letter-spacing:0.5px;">Subjects</p>
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:14px;">
                 <?php foreach ($subjects as $si => $subj):
                     $col_idx = 4 + $si; // 0=POS,1=ADM,2=NAME,3=CLASS, then subjects
                 ?>
                 <label style="display:flex; align-items:center; gap:8px; cursor:pointer;
-                              padding:7px 10px; border-radius:6px; border:1px solid #e0e0e0;
+                              padding:7px 10px; border-radius:6px; border:1px solid var(--mono-border, #dedede);
                               font-size:13px;">
                     <input type="checkbox" class="col-check" value="<?php echo $col_idx; ?>" checked
                            style="width:15px;height:15px;cursor:pointer;">
                     <span title="<?php echo htmlspecialchars($subj['subject_name']); ?>">
                         <?php echo htmlspecialchars($subj['subject_code'] ?: $subj['subject_name']); ?>
-                        <small style="color:#9e9e9e;">(<?php echo htmlspecialchars($subj['subject_name']); ?>)</small>
+                        <small style="color:var(--mono-muted, #7c7c7c);">(<?php echo htmlspecialchars($subj['subject_name']); ?>)</small>
                     </span>
                 </label>
                 <?php endforeach; ?>
             </div>
 
             <!-- Summary columns -->
-            <p style="font-size:11px; color:#9e9e9e; margin-bottom:8px; text-transform:uppercase; letter-spacing:0.5px;">Summary</p>
+            <p style="font-size:11px; color:var(--mono-muted, #7c7c7c); margin-bottom:8px; text-transform:uppercase; letter-spacing:0.5px;">Summary</p>
             <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px;">
                 <?php
                 $subj_count = count($subjects);
@@ -731,7 +959,7 @@ function doExportWithCols(selected) {
                 ];
                 foreach ($summary_cols as $col): ?>
                 <label style="display:flex; align-items:center; gap:8px; cursor:pointer;
-                              padding:7px 10px; border-radius:6px; border:1px solid #e0e0e0;
+                              padding:7px 10px; border-radius:6px; border:1px solid var(--mono-border, #dedede);
                               font-size:13px;">
                     <input type="checkbox" class="col-check" value="<?php echo $col['idx']; ?>" checked
                            style="width:15px;height:15px;cursor:pointer;">
@@ -742,15 +970,16 @@ function doExportWithCols(selected) {
         </div>
 
         <!-- Footer -->
-        <div style="padding:14px 20px; border-top:1px solid #e0e0e0; display:flex; justify-content:flex-end; gap:10px; background:#fafafa;">
+        <div style="padding:14px 20px; border-top:1px solid var(--mono-border, #dedede); display:flex; justify-content:flex-end; gap:10px; background:var(--mono-surface-2, #f0f0f0);">
             <button onclick="closeColumnModal()"
-                    style="padding:9px 20px; background:#f5f5f5; border:1px solid #ddd;
+                    style="padding:9px 20px; background:transparent; color:var(--mono-text, #0f0f0f);
+                           border:1px solid var(--mono-border-strong, #111111);
                            border-radius:6px; cursor:pointer; font-size:14px;">
                 Cancel
             </button>
             <button id="colModalActionBtn" onclick="doColAction()"
-                    style="padding:9px 24px; background:#1976d2; color:white;
-                           border:none; border-radius:6px; cursor:pointer;
+                    style="padding:9px 24px; background:var(--mono-solid, #111111); color:var(--mono-on-solid, #ffffff);
+                           border:1px solid var(--mono-border-strong, #111111); border-radius:6px; cursor:pointer;
                            font-size:14px; font-weight:500;">
                 Continue
             </button>

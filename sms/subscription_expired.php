@@ -1,5 +1,4 @@
 <?php
-session_start();
 require_once 'config/database.php';
 require_once 'config/session.php';
 require_once 'includes/functions.php';
@@ -34,7 +33,7 @@ $expiry_formatted = $expiry_date ? date('d M Y', strtotime($expiry_date)) : 'Unk
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Subscription Expired</title>
-    <link href="assets/css/icons.css?v=1" rel="stylesheet">
+    <link href="assets/css/icons.css?v=3" rel="stylesheet">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -117,12 +116,12 @@ $expiry_formatted = $expiry_date ? date('d M Y', strtotime($expiry_date)) : 'Unk
                 <p><strong>Expiry Date:</strong> <?php echo htmlspecialchars($expiry_formatted); ?></p>
             </div>
 
-            <a href="subscription_payment.php" class="btn btn-primary">
+            <a href="subscription_payment" class="btn btn-primary">
                 <span class="mi mi-payment"></span>
                 Renew Subscription Now
             </a>
 
-            <a href="manual_subscription_payment.php" class="btn btn-secondary">
+            <a href="manual_subscription_payment" class="btn btn-secondary">
                 <span class="mi mi-account_balance"></span>
                 Pay Manually via Till
             </a>

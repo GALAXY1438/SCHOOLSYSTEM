@@ -1,15 +1,16 @@
-﻿<?php
+<?php
 require_once 'config/database.php';
 require_once 'config/session.php';
 require_once 'includes/functions.php';
 require_once 'includes/notification_helper.php';
+require_once 'includes/results_workflow.php';
 
 requireLogin();
 
 // Allow super_admin or custom role users with exam permissions
 if ($_SESSION['role'] !== 'super_admin') {
     if ($_SESSION['role'] !== 'custom' || !userHasPermission('exams.view')) {
-        header('Location: index.php');
+        header('Location: index');
         exit;
     }
 }
@@ -83,6 +84,7 @@ if (isset($_GET['ajax'])) {
     }
     
     if ($_GET['ajax'] === 'export_exam_results') {
+        header('Content-Type: application/json');
         $exam_id = (int)$_GET['exam_id'];
         $stream_filter = isset($_GET['stream']) ? trim($_GET['stream']) : '';
         
@@ -247,6 +249,7 @@ if (isset($_GET['ajax'])) {
     }
 
     if ($_GET['ajax'] === 'load_exam_results') {
+    header('Content-Type: application/json');
     $exam_id = (int)$_GET['exam_id'];
     $stream_filter = isset($_GET['stream']) ? trim($_GET['stream']) : '';
     
@@ -352,6 +355,7 @@ if (isset($_GET['ajax'])) {
         exit;
     }
 } elseif ($_GET['ajax'] === 'load_exam_details') {
+    header('Content-Type: application/json');
     $exam_id = (int)$_GET['exam_id'];
     
     try {
@@ -847,7 +851,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                                 );
                             }
                             
-                            header("Location: new_exams.php?tab=results&success=" . urlencode("âœ… Successfully saved $saved_count results! Check debug file: $debug_file"));
+                            header("Location: new_exams?tab=results&success=" . urlencode("âœ… Successfully saved $saved_count results! Check debug file: $debug_file"));
                             exit;
                             
                         } catch (Exception $e) {
@@ -999,7 +1003,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                     $message_type = 'success';
                     
                     // Redirect back to subjects tab with grade selected
-                    header("Location: new_exams.php?tab=subjects&grade_id=$grade_id&success=" . urlencode($message));
+                    header("Location: new_exams?tab=subjects&grade_id=$grade_id&success=" . urlencode($message));
                     exit;
                 } catch (Exception $e) {
                     if ($db->inTransaction()) {
@@ -1009,7 +1013,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                     $message_type = 'error';
                     
                     // Redirect back to subjects tab with error
-                    header("Location: new_exams.php?tab=subjects&error=" . urlencode($message));
+                    header("Location: new_exams?tab=subjects&error=" . urlencode($message));
                     exit;
                 }
                 break;
@@ -1207,6 +1211,57 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                     exit;
                 }
                 break;
+
+            case 'allow_result_edit':
+            case 'lock_result_edit':
+            case 'allow_all_result_edit':
+            case 'lock_all_result_edit':
+                // Results already on record are locked for teachers; the admin
+                // unlocks a class + subject — or every sheet of an exam — here
+                // so the teacher may revise the marks.
+                $perm_action     = (string)($_POST['action'] ?? '');
+                $perm_exam_id    = (int)($_POST['exam_id'] ?? 0);
+                $perm_class_id   = (int)($_POST['class_id'] ?? 0);
+                $perm_subject_id = (int)($_POST['subject_id'] ?? 0);
+                $admin_id        = (int)$_SESSION['user_id'];
+                $admin_name      = (string)($_SESSION['full_name'] ?? 'Administrator');
+
+                $ok    = false;
+                $flash = 'Could not update the editing permission.';
+
+                if ($perm_exam_id <= 0) {
+                    $flash = 'Choose an exam first.';
+                } elseif ($perm_action === 'allow_all_result_edit' || $perm_action === 'lock_all_result_edit') {
+                    $ok = true;
+                    if ($perm_action === 'allow_all_result_edit') {
+                        $count = 0;
+                        foreach (rw_result_sheets_for_exam($db, $perm_exam_id) as $sheet) {
+                            if (rw_edit_grant_set($db, $perm_exam_id, (int)$sheet['class_id'], (int)$sheet['subject_id'], $admin_id, $admin_name)) {
+                                $count++;
+                            }
+                        }
+                        $flash = $count > 0
+                            ? 'Editing allowed for ' . $count . ' mark sheet' . ($count === 1 ? '' : 's') . '.'
+                            : 'There are no results on record for this exam yet.';
+                    } else {
+                        rw_edit_grant_clear_all($db, $perm_exam_id);
+                        $flash = 'Editing locked again for every mark sheet in this exam.';
+                    }
+                } elseif ($perm_class_id > 0 && $perm_subject_id > 0) {
+                    $ok = ($perm_action === 'allow_result_edit')
+                        ? rw_edit_grant_set($db, $perm_exam_id, $perm_class_id, $perm_subject_id, $admin_id, $admin_name)
+                        : rw_edit_grant_clear($db, $perm_exam_id, $perm_class_id, $perm_subject_id);
+                    $flash = $ok
+                        ? ($perm_action === 'allow_result_edit' ? 'Editing allowed for that mark sheet.' : 'Editing locked again for that mark sheet.')
+                        : 'Could not update the editing permission.';
+                }
+
+                header('Location: new_exams?' . http_build_query([
+                    'tab' => 'results',
+                    'perm_exam_id' => $perm_exam_id,
+                    ($ok ? 'success' : 'error') => $flash,
+                ]));
+                exit;
         }
     }
 }
@@ -1622,6 +1677,17 @@ body .btn-secondary { background: transparent !important; color: var(--mono-text
 
 .alert { padding: 9px 12px; margin-bottom: 12px; font-size: 12.5px; border-radius: 8px; background: var(--mono-surface) !important; color: var(--mono-text) !important; border: 1px solid var(--mono-border-strong) !important; border-left-width: 3px; }
 .alert-success, .alert-error { background: var(--mono-surface) !important; color: var(--mono-text) !important; }
+
+/* Exam list filters (All Exams tab) */
+.exam-filters { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.exam-search { position: relative; display: flex; align-items: center; }
+.exam-search .mi { position: absolute; left: 10px; font-size: 18px; color: var(--mono-muted); pointer-events: none; }
+.exam-search input { width: 100%; height: 34px; padding: 0 10px 0 36px; font-size: 12.5px; background: var(--mono-surface-2); border: 1px solid var(--mono-border); border-radius: 6px; color: var(--mono-text); }
+.exam-search input:focus { outline: none; border-color: var(--mono-border-strong); }
+.exam-no-match { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 40px 20px; color: var(--mono-muted); border: 1px dashed var(--mono-border); border-radius: 10px; }
+.exam-no-match .mi { font-size: 32px; }
+@media (max-width: 900px) { .exam-filters { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { .exam-filters { grid-template-columns: 1fr; } }
 </style>
 
 <?php if ($message): ?>
@@ -1659,8 +1725,52 @@ body .btn-secondary { background: transparent !important; color: var(--mono-text
             <button onclick="openCreateModal()" class="btn btn-primary">Create Exam</button>
         </div>
     <?php else: ?>
+        <?php
+        // Distinct filter options for the exam list
+        $list_grades = $list_terms = $list_types = [];
+        foreach ($exams as $e) {
+            $list_grades[$e['grade_name']] = $e['grade_name'];
+            $list_terms[$e['term_name']]   = $e['term_name'];
+            $list_types[$e['type_name']]   = $e['type_name'];
+        }
+        ksort($list_grades); ksort($list_terms); ksort($list_types);
+        ?>
+        <div class="exam-filters">
+            <div class="exam-search">
+                <span class="mi mi-search"></span>
+                <input type="text" id="examSearch" placeholder="Search exams by name, grade, term..." oninput="filterExams()">
+            </div>
+            <select id="examGradeFilter" class="form-control" onchange="filterExams()">
+                <option value="">All Grades</option>
+                <?php foreach ($list_grades as $g): ?>
+                <option value="<?php echo htmlspecialchars($g); ?>"><?php echo htmlspecialchars($g); ?></option>
+                <?php endforeach; ?>
+            </select>
+            <select id="examTermFilter" class="form-control" onchange="filterExams()">
+                <option value="">All Terms</option>
+                <?php foreach ($list_terms as $t): ?>
+                <option value="<?php echo htmlspecialchars($t); ?>"><?php echo htmlspecialchars($t); ?></option>
+                <?php endforeach; ?>
+            </select>
+            <select id="examTypeFilter" class="form-control" onchange="filterExams()">
+                <option value="">All Exam Types</option>
+                <?php foreach ($list_types as $ty): ?>
+                <option value="<?php echo htmlspecialchars($ty); ?>"><?php echo htmlspecialchars($ty); ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+
+        <div id="examNoMatch" class="exam-no-match" style="display:none;">
+            <span class="mi mi-search_off"></span>
+            No exams match your filters.
+        </div>
+
         <?php foreach ($exams as $exam): ?>
-        <div class="exam-card">
+        <div class="exam-card"
+             data-name="<?php echo htmlspecialchars(strtolower($exam['exam_name'] . ' ' . $exam['grade_name'] . ' ' . $exam['term_name'] . ' ' . $exam['type_name'] . ' ' . $exam['year_name'])); ?>"
+             data-grade="<?php echo htmlspecialchars($exam['grade_name']); ?>"
+             data-term="<?php echo htmlspecialchars($exam['term_name']); ?>"
+             data-type="<?php echo htmlspecialchars($exam['type_name']); ?>">
             <div class="exam-header">
                 <div style="flex: 1;">
                     <h3 class="exam-title"><?php echo htmlspecialchars($exam['exam_name']); ?></h3>
@@ -1700,6 +1810,28 @@ body .btn-secondary { background: transparent !important; color: var(--mono-text
             </div>
         </div>
         <?php endforeach; ?>
+        <script>
+        // Filter the exam cards by search text + Grade / Term / Exam Type
+        function filterExams() {
+            const q  = (document.getElementById('examSearch').value || '').toLowerCase().trim();
+            const g  = document.getElementById('examGradeFilter').value;
+            const t  = document.getElementById('examTermFilter').value;
+            const ty = document.getElementById('examTypeFilter').value;
+            const cards = document.querySelectorAll('#exams-tab .exam-card');
+            let shown = 0;
+            cards.forEach(function (card) {
+                const name = card.getAttribute('data-name') || '';
+                const ok = (!q  || name.indexOf(q) !== -1)
+                        && (!g  || card.getAttribute('data-grade') === g)
+                        && (!t  || card.getAttribute('data-term') === t)
+                        && (!ty || card.getAttribute('data-type') === ty);
+                card.style.display = ok ? '' : 'none';
+                if (ok) shown++;
+            });
+            const noMatch = document.getElementById('examNoMatch');
+            if (noMatch) noMatch.style.display = (shown === 0 && cards.length > 0) ? 'flex' : 'none';
+        }
+        </script>
     <?php endif; ?>
 </div>
 
@@ -1758,6 +1890,129 @@ body .btn-secondary { background: transparent !important; color: var(--mono-text
         </div>
     </div>
 
+    <?php
+    /* ------------------------------------------------------------------
+       Result editing permissions
+       Results already on record are locked for teachers. Allow editing for
+       a class & subject here so the teacher may revise the marks and
+       resubmit them for approval.
+       ------------------------------------------------------------------ */
+    rw_ensure_tables($db);
+    $perm_exam_id = isset($_GET['perm_exam_id']) ? (int)$_GET['perm_exam_id'] : 0;
+    $perm_sheets  = $perm_exam_id > 0 ? rw_result_sheets_for_exam($db, $perm_exam_id) : [];
+    $perm_grants  = $perm_exam_id > 0 ? rw_edit_grants_for_exam($db, $perm_exam_id) : [];
+    ?>
+    <div style="background: white; border-radius: 8px; padding: 24px; margin-bottom: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+        <h3 style="margin: 0 0 6px 0;">Result Editing Permissions</h3>
+        <p style="color: #5f6368; font-size: 13px; margin: 0 0 16px 0;">
+            Results that have already been entered are locked for teachers. Allow editing for a class &amp; subject so the teacher can revise the marks and resubmit them for approval.
+        </p>
+
+        <form method="GET" style="margin-bottom: 16px;">
+            <input type="hidden" name="tab" value="results">
+            <div class="form-group" style="margin-bottom: 0; max-width: 420px;">
+                <label style="font-size: 13px; font-weight: 600; color: #5f6368; margin-bottom: 6px; display: block;">
+                    <span class="mi mi-quiz" style="font-size: 16px; vertical-align: middle; color: #1976d2;"></span>
+                    Choose Exam
+                </label>
+                <select name="perm_exam_id" class="form-control" onchange="this.form.submit()">
+                    <option value="">-- Select an exam --</option>
+                    <?php foreach ($exams as $exam): ?>
+                    <option value="<?php echo (int)$exam['id']; ?>" <?php echo $perm_exam_id == $exam['id'] ? 'selected' : ''; ?>>
+                        <?php echo htmlspecialchars($exam['exam_name'] . ' - ' . $exam['grade_name']); ?>
+                    </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+        </form>
+
+        <?php if ($perm_exam_id > 0 && !empty($perm_sheets)): ?>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+            <span style="font-size:12.5px; color:#5f6368;">
+                <?php echo count($perm_sheets); ?> mark sheet<?php echo count($perm_sheets) === 1 ? '' : 's'; ?>
+                &middot; <?php echo count($perm_grants); ?> allowed to edit
+            </span>
+            <span style="flex:1 1 20px;"></span>
+            <form method="POST" style="display:inline;" onsubmit="return confirm('Allow teachers to edit ALL mark sheets for this exam?');">
+                <input type="hidden" name="action" value="allow_all_result_edit">
+                <input type="hidden" name="exam_id" value="<?php echo $perm_exam_id; ?>">
+                <button type="submit" class="btn btn-success" style="padding:6px 12px; font-size:12.5px;">
+                    <span class="mi mi-done_all"></span> Allow all
+                </button>
+            </form>
+            <form method="POST" style="display:inline;" onsubmit="return confirm('Lock editing again for ALL mark sheets in this exam?');">
+                <input type="hidden" name="action" value="lock_all_result_edit">
+                <input type="hidden" name="exam_id" value="<?php echo $perm_exam_id; ?>">
+                <button type="submit" class="btn" style="padding:6px 12px; font-size:12.5px;">
+                    <span class="mi mi-lock"></span> Lock all
+                </button>
+            </form>
+        </div>
+        <?php endif; ?>
+
+        <?php if ($perm_exam_id > 0): ?>
+            <?php if (empty($perm_sheets)): ?>
+            <p style="color: #5f6368; font-size: 13px; margin: 0;">No results have been entered for this exam yet.</p>
+            <?php else: ?>
+            <div style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr>
+                            <th style="text-align: left; padding: 10px 12px; font-size: 12px; color: #5f6368; border-bottom: 1px solid #e6e8eb; text-transform: uppercase; letter-spacing: .3px;">Class</th>
+                            <th style="text-align: left; padding: 10px 12px; font-size: 12px; color: #5f6368; border-bottom: 1px solid #e6e8eb; text-transform: uppercase; letter-spacing: .3px;">Subject</th>
+                            <th style="text-align: center; padding: 10px 12px; font-size: 12px; color: #5f6368; border-bottom: 1px solid #e6e8eb; text-transform: uppercase; letter-spacing: .3px;">Marks</th>
+                            <th style="text-align: left; padding: 10px 12px; font-size: 12px; color: #5f6368; border-bottom: 1px solid #e6e8eb; text-transform: uppercase; letter-spacing: .3px;">Editing</th>
+                            <th style="text-align: right; padding: 10px 12px; font-size: 12px; color: #5f6368; border-bottom: 1px solid #e6e8eb; text-transform: uppercase; letter-spacing: .3px;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($perm_sheets as $sheet):
+                            $grant = $perm_grants[(int)$sheet['class_id'] . ':' . (int)$sheet['subject_id']] ?? null;
+                        ?>
+                        <tr>
+                            <td style="padding: 10px 12px; font-size: 13.5px;"><?php echo htmlspecialchars($sheet['class_name']); ?></td>
+                            <td style="padding: 10px 12px; font-size: 13.5px;"><?php echo htmlspecialchars($sheet['subject_name']); ?></td>
+                            <td style="padding: 10px 12px; font-size: 13.5px; text-align: center;"><?php echo (int)$sheet['marks_count']; ?></td>
+                            <td style="padding: 10px 12px; font-size: 13px;">
+                                <?php if ($grant): ?>
+                                    <span style="color: #1b7f3b; font-weight: 600;">Allowed</span>
+                                    <div style="font-size: 11.5px; color: #80868b;">by <?php echo htmlspecialchars((string)($grant['granted_by_name'] ?: 'administrator')); ?></div>
+                                <?php else: ?>
+                                    <span style="color: #5f6368; font-weight: 600;">Locked</span>
+                                <?php endif; ?>
+                            </td>
+                            <td style="padding: 10px 12px; text-align: right;">
+                                <?php if ($grant): ?>
+                                <form method="POST" style="display: inline;" onsubmit="return confirm('Lock editing again for this class & subject?');">
+                                    <input type="hidden" name="action" value="lock_result_edit">
+                                    <input type="hidden" name="exam_id" value="<?php echo $perm_exam_id; ?>">
+                                    <input type="hidden" name="class_id" value="<?php echo (int)$sheet['class_id']; ?>">
+                                    <input type="hidden" name="subject_id" value="<?php echo (int)$sheet['subject_id']; ?>">
+                                    <button type="submit" class="btn" style="padding: 6px 12px; font-size: 12.5px;">
+                                        <span class="mi mi-lock"></span> Lock
+                                    </button>
+                                </form>
+                                <?php else: ?>
+                                <form method="POST" style="display: inline;">
+                                    <input type="hidden" name="action" value="allow_result_edit">
+                                    <input type="hidden" name="exam_id" value="<?php echo $perm_exam_id; ?>">
+                                    <input type="hidden" name="class_id" value="<?php echo (int)$sheet['class_id']; ?>">
+                                    <input type="hidden" name="subject_id" value="<?php echo (int)$sheet['subject_id']; ?>">
+                                    <button type="submit" class="btn btn-success" style="padding: 6px 12px; font-size: 12.5px;">
+                                        <span class="mi mi-edit"></span> Allow editing
+                                    </button>
+                                </form>
+                                <?php endif; ?>
+                            </td>
+                        </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+            <?php endif; ?>
+        <?php endif; ?>
+    </div>
+
     <!-- Student search bar for results entry -->
     <div id="resultsSearchBar" style="display:none; padding: 10px 0 4px 0;">
         <div style="position:relative; max-width:360px;">
@@ -1787,7 +2042,7 @@ body .btn-secondary { background: transparent !important; color: var(--mono-text
 <div id="reports-tab" class="tab-content <?php echo $active_tab == 'reports' ? 'active' : ''; ?>">
     <div style="background: white; border-radius: 8px; padding: 24px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
         <h3 style="margin: 0 0 20px 0;">Exam Reports & Analytics</h3>
-        <iframe src="exam_analytics.php" style="width: 100%; height: 800px; border: none; border-radius: 8px;"></iframe>
+        <iframe id="reportsFrame" src="exam_analytics.php" style="width: 100%; height: 900px; border: none; border-radius: 8px;"></iframe>
     </div>
 </div>
 
@@ -2098,6 +2353,30 @@ function switchTab(tabName) {
     document.getElementById(tabName + '-tab').classList.add('active');
 }
 
+// Print the report held in an iframe (called from the report page itself, so
+// only the report is printed — not the surrounding Exams page chrome).
+function smsPrintFrame(frame) {
+    if (!frame) { window.print(); return; }
+    const prevHeight = frame.style.height;
+    const prevWidth = frame.style.width;
+    try {
+        const doc = frame.contentDocument;
+        if (doc && doc.body) {
+            // Expand the frame to its full content height so nothing is clipped.
+            frame.style.height = (doc.body.scrollHeight + 40) + 'px';
+            frame.style.width = '100%';
+        }
+        frame.contentWindow.focus();
+        frame.contentWindow.print();
+    } catch (e) {
+        try { frame.contentWindow.print(); } catch (e2) { window.print(); }
+    }
+    setTimeout(function () {
+        frame.style.height = prevHeight;
+        frame.style.width = prevWidth;
+    }, 800);
+}
+
 function openCreateModal() {
     document.getElementById('createModal').classList.add('show');
 }
@@ -2172,7 +2451,7 @@ function loadStreamsForGrade(gradeName, callback) {
     streamFilter.innerHTML = '<option value="">Loading streamsâ€¦</option>';
 
     fetch('new_exams.php?ajax=get_grade_streams&grade_name=' + encodeURIComponent(gradeName))
-        .then(r => r.json())
+        .then(examJson)
         .then(data => {
             streamFilter.innerHTML = '<option value="">-- All Streams (Combined) --</option>';
             if (data.success && data.streams && data.streams.length > 0) {
@@ -2193,7 +2472,11 @@ function loadStreamsForGrade(gradeName, callback) {
             }
             if (typeof callback === 'function') callback();
         })
-        .catch(() => {
+        .catch(error => {
+            if (error && error.sessionExpired) {
+                handleExamAjaxError(error, null);
+                return;
+            }
             streamFilter.innerHTML = '<option value="">-- Error loading streams --</option>';
             if (typeof callback === 'function') callback();
         });
@@ -2239,18 +2522,45 @@ function loadSelectedExam() {
 }
 
 function viewReports(examId) {
-    window.location.href = 'exam_reports.php?exam_id=' + examId;
+    window.location.href = 'exam_reports?exam_id=' + examId;
 }
 
 function viewResults(examId) {
-    window.location.href = 'view_exam_results.php?exam_id=' + examId;
+    window.location.href = 'view_exam_results?exam_id=' + examId;
 }
 
 // New functions for Edit, Delete
+
+// Protected AJAX endpoints answer with JSON. When the session has expired the
+// server replies with 401 JSON (or an HTML login page), so response.json()
+// throws and the user would only see a misleading "failed to load" message.
+// Detect that case and return the user to the login screen instead.
+function examJson(response) {
+    const ctype = (response.headers.get('content-type') || '').toLowerCase();
+    if (response.status === 401 || ctype.indexOf('application/json') === -1) {
+        const err = new Error('session_expired');
+        err.sessionExpired = true;
+        return Promise.reject(err);
+    }
+    return response.json();
+}
+
+function handleExamAjaxError(error, fallbackMessage) {
+    console.error('Error:', error);
+    if (error && error.sessionExpired) {
+        alert('Your session has expired. Please log in again.');
+        window.location.href = 'index';
+        return;
+    }
+    if (fallbackMessage) {
+        alert(fallbackMessage);
+    }
+}
+
 function editExam(examId) {
     // Load complete exam data including subject marks
     fetch('new_exams.php?ajax=load_exam_details&exam_id=' + examId)
-        .then(response => response.json())
+        .then(examJson)
         .then(data => {
             if (data.success) {
                 // Populate basic exam info
@@ -2377,15 +2687,14 @@ function editExam(examId) {
             }
         })
         .catch(error => {
-            console.error('Error:', error);
-            alert('Failed to load exam data. Please try again.');
+            handleExamAjaxError(error, 'Failed to load exam data. Please try again.');
         });
 }
 
 function deleteExam(examId) {
     // Get exam name for confirmation
     fetch('new_exams.php?ajax=load_exam_details&exam_id=' + examId)
-        .then(response => response.json())
+        .then(examJson)
         .then(data => {
             if (data.success) {
                 document.getElementById('delete_exam_id').value = examId;
@@ -2396,8 +2705,7 @@ function deleteExam(examId) {
             }
         })
         .catch(error => {
-            console.error('Error:', error);
-            alert('Failed to load exam data');
+            handleExamAjaxError(error, 'Failed to load exam data');
         });
 }
 
@@ -2420,7 +2728,7 @@ function loadGradeSubjects(gradeId) {
     
     // Fetch subjects for the selected grade
     fetch('new_exams.php?ajax=get_grade_subjects&grade_id=' + gradeId)
-        .then(response => response.json())
+        .then(examJson)
         .then(data => {
             if (data.success) {
                 let html = '';
@@ -2468,6 +2776,7 @@ function loadGradeSubjects(gradeId) {
             }
         })
         .catch(error => {
+            handleExamAjaxError(error, null);
             subjectsList.innerHTML = '<div style="text-align: center; padding: 20px; color: #d32f2f;">Error loading subjects</div>';
         });
 }
@@ -2480,7 +2789,7 @@ function loadExamDetails(examId) {
     const container = document.getElementById('viewExamContent');
     
     fetch('new_exams.php?ajax=load_exam_details&exam_id=' + examId)
-        .then(response => response.json())
+        .then(examJson)
         .then(data => {
             if (data.success) {
                 const exam = data.exam;
@@ -2570,7 +2879,7 @@ function loadExamDetails(examId) {
             }
         })
         .catch(error => {
-            console.error('Error:', error);
+            handleExamAjaxError(error, null);
             container.innerHTML = `
                 <div style="text-align: center; padding: 40px; color: #d32f2f;">
                     <span class="mi mi-error" style="font-size: 48px;"></span>
@@ -2632,7 +2941,7 @@ function loadExamResults(examId) {
     if (stream) url += '&stream=' + encodeURIComponent(stream);
 
     fetch(url)
-        .then(response => response.json())
+        .then(examJson)
         .then(data => {
             if (data.success) {
                 renderResultsForm(data);
@@ -2650,7 +2959,7 @@ function loadExamResults(examId) {
             }
         })
         .catch(error => {
-            console.error('Error:', error);
+            handleExamAjaxError(error, null);
             container.innerHTML = `
                 <div style="text-align: center; padding: 40px; color: #d32f2f;">
                     <span class="mi mi-error" style="font-size: 48px;"></span>
@@ -2694,7 +3003,7 @@ function renderResultsForm(data) {
                 <span class="mi mi-subject" style="font-size: 48px;"></span>
                 <h4>No Subjects Configured</h4>
                 <p>No subjects are linked to this exam yet. This usually happens when an exam was created before subjects were assigned to the grade.</p>
-                <a href="sync_exam_subjects.php" target="_blank"
+                <a href="sync_exam_subjects" target="_blank"
                    style="display:inline-block;margin-top:12px;padding:10px 20px;background:#1a73e8;color:#fff;border-radius:6px;text-decoration:none;font-weight:500;">
                    <span class="mi mi-sync" style="vertical-align:middle;font-size:18px;"></span>
                    Fix: Sync Exam Subjects
@@ -3149,7 +3458,7 @@ function saveSubjectOrder(examId) {
     order.forEach((id, i) => formData.append('order[' + i + ']', id));
 
     fetch('new_exams.php?ajax=save_subject_order', { method: 'POST', body: formData })
-        .then(r => r.json())
+        .then(examJson)
         .then(data => {
             if (data.success) {
                 // Flash success on the panel header
@@ -3354,7 +3663,7 @@ function downloadTemplate(examId, examName) {
     if (activeStream) url += '&stream=' + encodeURIComponent(activeStream);
 
     fetch(url)
-        .then(response => response.json())
+        .then(examJson)
         .then(data => {
             if (!data.success) {
                 alert('Error loading exam data: ' + (data.error || 'Unknown error'));
@@ -3634,7 +3943,7 @@ function exportResults(examId, examName) {
 
     // Fetch exam results data with school settings
     fetch(exportUrl)
-        .then(response => response.json())
+        .then(examJson)
         .then(data => {
             if (!data.success) {
                 alert('Error loading exam data: ' + (data.error || 'Unknown error'));

@@ -66,7 +66,7 @@ try {
     echo "- Due Date: $due_date<br>";
     echo "- Total Marks: $total_marks<br>";
     
-    echo "<br><a href='teacher_homework.php' style='padding: 10px 20px; background: #667eea; color: white; text-decoration: none; border-radius: 6px; display: inline-block;'>View in Teacher Homework Page</a>";
+    echo "<br><a href='teacher_homework' style='padding: 10px 20px; background: #667eea; color: white; text-decoration: none; border-radius: 6px; display: inline-block;'>View in Teacher Homework Page</a>";
     
 } catch (PDOException $e) {
     echo "❌ Error creating assignment: " . $e->getMessage();

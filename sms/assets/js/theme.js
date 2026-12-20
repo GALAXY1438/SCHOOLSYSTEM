@@ -3,34 +3,83 @@
     'use strict';
 
     var STORAGE_KEY = 'sms_theme';
+    /* Preference cycle: light -> dark -> system (follows the operating system). */
+    var NEXT_MODE  = { light: 'dark', dark: 'system', system: 'light' };
+
+    function prefersDark() {
+        return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    }
+
+    /* Resolve a stored mode (light | dark | system) to the appearance to paint. */
+    function resolve(mode) {
+        if (mode === 'light' || mode === 'dark') return mode;
+        return prefersDark() ? 'dark' : 'light';
+    }
+
+    /* Stored preference, defaulting to following the operating system. */
+    function mode() {
+        var m = null;
+        try { m = localStorage.getItem(STORAGE_KEY); } catch (e) {}
+        if (m !== 'light' && m !== 'dark' && m !== 'system') {
+            m = document.documentElement.getAttribute('data-theme-mode');
+        }
+        return (m === 'light' || m === 'dark' || m === 'system') ? m : 'system';
+    }
 
     function current() {
         return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
     }
 
-    function syncUi(theme) {
+    function syncUi(m) {
+        var applied  = resolve(m);
+        var iconName = applied === 'dark' ? 'mi-light_mode' : 'mi-dark_mode';
+        var label    = m === 'system' ? 'System' : (m === 'dark' ? 'Dark' : 'Light');
         var icon = document.getElementById('themeIcon');
-        if (icon) icon.className = 'mi ' + (theme === 'dark' ? 'mi-light_mode' : 'mi-dark_mode');
+        if (icon) icon.className = 'mi ' + iconName;
+        var labelEl = document.getElementById('themeLabel');
+        if (labelEl) labelEl.textContent = label;
         var btn = document.getElementById('themeToggleBtn');
-        if (btn) btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+        if (btn) {
+            btn.setAttribute('aria-pressed', applied === 'dark' ? 'true' : 'false');
+            btn.setAttribute('title', 'Theme: ' + label);
+        }
         var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute('content', theme === 'dark' ? '#0a0a0a' : '#ffffff');
+        if (meta) meta.setAttribute('content', applied === 'dark' ? '#0a0a0a' : '#ffffff');
         document.querySelectorAll('[data-theme-icon]').forEach(function (el) {
-            el.className = 'mi ' + (theme === 'dark' ? 'mi-light_mode' : 'mi-dark_mode');
+            el.className = 'mi ' + iconName;
         });
     }
 
-    function apply(theme) {
-        theme = theme === 'dark' ? 'dark' : 'light';
-        document.documentElement.setAttribute('data-theme', theme);
-        try { localStorage.setItem(STORAGE_KEY, theme); } catch (e) {}
-        syncUi(theme);
-        recolorCharts(theme);
+    function apply(m) {
+        if (m !== 'light' && m !== 'dark' && m !== 'system') m = 'system';
+        var applied = resolve(m);
+        document.documentElement.setAttribute('data-theme-mode', m);
+        document.documentElement.setAttribute('data-theme', applied);
+        try { localStorage.setItem(STORAGE_KEY, m); } catch (e) {}
+        syncUi(m);
+        recolorCharts(applied);
     }
 
     function toggle() {
-        apply(current() === 'dark' ? 'light' : 'dark');
+        apply(NEXT_MODE[mode()] || 'light');
     }
+
+    /* One-time migration: before "system" existed the app wrote a stored 'light'
+       default on every page load, so a stored 'light' is indistinguishable from
+       "never chosen". Treat it as no preference and start following the OS;
+       an explicit 'dark' choice is preserved. */
+    (function migrateOldDefault() {
+        try {
+            var MARK = STORAGE_KEY + '_auto';
+            if (localStorage.getItem(MARK) === '1') return;
+            localStorage.setItem(MARK, '1');
+            if (localStorage.getItem(STORAGE_KEY) === 'light') {
+                localStorage.setItem(STORAGE_KEY, 'system');
+                document.documentElement.setAttribute('data-theme-mode', 'system');
+                document.documentElement.setAttribute('data-theme', resolve('system'));
+            }
+        } catch (e) {}
+    })();
 
     var monoColors = {
         light: ['#111111', '#3a3a3a', '#5c5c5c', '#7a7a7a', '#9a9a9a', '#b5b5b5', '#cfcfcf', '#e2e2e2'],
@@ -75,10 +124,17 @@
 
     window.applyTheme = apply;
     window.toggleTheme = toggle;
-    window.monoTheme = { apply: apply, toggle: toggle, current: current, palette: monoColors };
+    window.monoTheme = { apply: apply, toggle: toggle, current: current, mode: mode, resolve: resolve, palette: monoColors };
 
     function init() {
-        syncUi(current());
+        syncUi(mode());
+        /* While following the system, repaint when the OS switches appearance. */
+        if (window.matchMedia) {
+            var mq = window.matchMedia('(prefers-color-scheme: dark)');
+            var onScheme = function () { if (mode() === 'system') apply('system'); };
+            if (mq.addEventListener) mq.addEventListener('change', onScheme);
+            else if (mq.addListener) mq.addListener(onScheme);
+        }
         var bootCleared = false;
         var clearBoot = function () {
             if (bootCleared) return;

@@ -251,8 +251,8 @@ try {
     echo "<hr>";
     echo "<h3>Summary</h3>";
     echo "✓ Total notifications created: {$notifications_created}<br>";
-    echo "<br><a href='notifications.php'>View Notifications</a> | ";
-    echo "<a href='super_admin_dashboard.php'>Back to Dashboard</a>";
+    echo "<br><a href='notifications'>View Notifications</a> | ";
+    echo "<a href='super_admin_dashboard'>Back to Dashboard</a>";
     
 } catch (Exception $e) {
     echo "Fatal Error: " . $e->getMessage();

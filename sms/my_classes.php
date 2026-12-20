@@ -361,11 +361,11 @@ include 'includes/teacher_material_header.php';
                     </div>
                     
                     <div class="class-actions">
-                        <a href="my_students.php?class_id=<?php echo $class['class_id']; ?>" class="action-button">
+                        <a href="my_students?class_id=<?php echo $class['class_id']; ?>" class="action-button">
                             <span class="mi mi-groups"></span>
                             <span>View Students</span>
                         </a>
-                        <a href="mark_attendance.php?class_id=<?php echo $class['class_id']; ?>" class="action-button secondary">
+                        <a href="mark_attendance?class_id=<?php echo $class['class_id']; ?>" class="action-button secondary">
                             <span class="mi mi-how_to_reg"></span>
                             <span>Attendance</span>
                         </a>

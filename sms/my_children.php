@@ -308,7 +308,9 @@ body {
     <?php else: ?>
     <div class="children-grid">
         <?php foreach ($children as $child): 
-            $age = date_diff(date_create($child['date_of_birth']), date_create('today'))->y;
+            $age = !empty($child['date_of_birth'])
+                ? date_diff(date_create($child['date_of_birth']), date_create('today'))->y
+                : null;
             $initials = strtoupper(substr($child['first_name'], 0, 1) . substr($child['last_name'], 0, 1));
         ?>
         <div class="child-card">
@@ -323,7 +325,9 @@ body {
                 <div class="child-info">
                     <h3>
                         <?php echo htmlspecialchars($child['first_name'] . ' ' . $child['last_name']); ?>
+                        <?php if (!empty($child['relationship'])): ?>
                         <span class="relationship-badge"><?php echo htmlspecialchars($child['relationship']); ?></span>
+                        <?php endif; ?>
                     </h3>
                     <span class="admission-badge">Adm: <?php echo htmlspecialchars($child['admission_number']); ?></span>
                 </div>
@@ -333,38 +337,38 @@ body {
                 <div class="detail-row">
                     <span class="mi mi-school"></span>
                     <span class="detail-label">Class:</span>
-                    <span class="detail-value"><?php echo htmlspecialchars($child['class_name']); ?></span>
+                    <span class="detail-value"><?php echo htmlspecialchars($child['class_name'] ?? 'Not assigned'); ?></span>
                 </div>
                 
                 <div class="detail-row">
                     <span class="mi mi-cake"></span>
                     <span class="detail-label">Age:</span>
-                    <span class="detail-value"><?php echo $age; ?> years old</span>
+                    <span class="detail-value"><?php echo $age !== null ? $age . ' years old' : 'N/A'; ?></span>
                 </div>
                 
                 <div class="detail-row">
                     <span class="mi mi-wc"></span>
                     <span class="detail-label">Gender:</span>
-                    <span class="gender-badge gender-<?php echo strtolower($child['gender']); ?>">
-                        <?php echo htmlspecialchars($child['gender']); ?>
+                    <span class="gender-badge gender-<?php echo strtolower($child['gender'] ?? ''); ?>">
+                        <?php echo htmlspecialchars($child['gender'] ?? 'N/A'); ?>
                     </span>
                 </div>
             </div>
             
             <div class="child-actions">
-                <a href="parent_view_results.php?student_id=<?php echo $child['id']; ?>" class="action-btn primary">
+                <a href="parent_view_results?student_id=<?php echo $child['id']; ?>" class="action-btn primary">
                     <span class="mi mi-assessment"></span>
                     View Results
                 </a>
-                <a href="parent_assignments.php?student_id=<?php echo $child['id']; ?>" class="action-btn secondary">
+                <a href="parent_assignments?student_id=<?php echo $child['id']; ?>" class="action-btn secondary">
                     <span class="mi mi-assignment"></span>
                     Assignments
                 </a>
-                <a href="attendance_reports.php?student_id=<?php echo $child['id']; ?>" class="action-btn secondary">
+                <a href="all_attendance?student_id=<?php echo $child['id']; ?>" class="action-btn secondary">
                     <span class="mi mi-how_to_reg"></span>
                     Attendance
                 </a>
-                <a href="fee_statements.php?student_id=<?php echo $child['id']; ?>" class="action-btn secondary">
+                <a href="fee_statements?student_id=<?php echo $child['id']; ?>" class="action-btn secondary">
                     <span class="mi mi-account_balance_wallet"></span>
                     Fee Statement
                 </a>

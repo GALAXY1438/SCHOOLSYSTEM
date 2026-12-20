@@ -33,7 +33,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 
                 $message = "Fee component added successfully!";
                 $message_type = 'success';
-                header("Location: manage_fee_components.php?success=" . urlencode($message));
+                header("Location: manage_fee_components?success=" . urlencode($message));
                 exit;
             } catch (Exception $e) {
                 $message = "Error: " . $e->getMessage();
@@ -61,7 +61,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 
                 $message = "Fee component updated successfully!";
                 $message_type = 'success';
-                header("Location: manage_fee_components.php?success=" . urlencode($message));
+                header("Location: manage_fee_components?success=" . urlencode($message));
                 exit;
             } catch (Exception $e) {
                 $message = "Error: " . $e->getMessage();
@@ -80,7 +80,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 
                 $message = "Fee component deleted successfully!";
                 $message_type = 'success';
-                header("Location: manage_fee_components.php?success=" . urlencode($message));
+                header("Location: manage_fee_components?success=" . urlencode($message));
                 exit;
             } catch (Exception $e) {
                 $message = "Error: " . $e->getMessage();
@@ -98,7 +98,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 
                 $message = "Component status updated!";
                 $message_type = 'success';
-                header("Location: manage_fee_components.php?success=" . urlencode($message));
+                header("Location: manage_fee_components?success=" . urlencode($message));
                 exit;
             } catch (Exception $e) {
                 $message = "Error: " . $e->getMessage();
@@ -574,7 +574,7 @@ textarea.form-control:focus {
             <p>Manage the types of fees that can be charged (Tuition, Transport, Uniform, Lab Fee, etc.)</p>
         </div>
         <div class="header-actions">
-            <a href="finance.php?tab=components" class="btn btn-white">
+            <a href="finance?tab=components" class="btn btn-white">
                 <span class="mi mi-arrow_back"></span>
                 Back to Finance
             </a>

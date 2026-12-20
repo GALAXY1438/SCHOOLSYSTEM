@@ -62,7 +62,7 @@ try {
     }
     
     echo "<h3 style='color: green;'>Setup completed successfully!</h3>";
-    echo "<p><a href='students.php'>Go to Students Management</a></p>";
+    echo "<p><a href='students'>Go to Students Management</a></p>";
     
 } catch (Exception $e) {
     echo "<p style='color: red;'>Error: " . $e->getMessage() . "</p>";

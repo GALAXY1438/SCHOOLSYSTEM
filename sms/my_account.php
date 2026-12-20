@@ -178,7 +178,7 @@ if ($_SESSION['role'] == 'super_admin' || $_SESSION['role'] == 'admin' || $_SESS
 
 <style>
 .account-container {
-    max-width: 100%;
+    max-width: 880px;
     margin: 0 auto;
 }
 
@@ -368,17 +368,50 @@ if ($_SESSION['role'] == 'super_admin' || $_SESSION['role'] == 'admin' || $_SESS
 }
 
 .upload-area {
-    border: 2px dashed #dadce0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    border: 1px dashed var(--mono-border, #dedede);
     border-radius: 8px;
-    padding: 32px;
-    text-align: center;
-    background: #f8f9fa;
-    transition: all 0.2s;
+    padding: 14px 16px;
+    text-align: left;
+    background: var(--mono-surface-2, #f0f0f0);
+    transition: border-color 0.2s, background 0.2s;
 }
 
 .upload-area:hover {
-    border-color: #1976d2;
-    background: #e3f2fd;
+    border-color: var(--mono-border-strong, #111111);
+    background: var(--mono-hover, #ededed);
+}
+
+.upload-icon {
+    font-size: 28px;
+    color: var(--mono-muted, #7c7c7c);
+}
+
+.upload-text {
+    flex: 1 1 180px;
+    min-width: 150px;
+}
+
+.upload-title {
+    margin: 0;
+    font-weight: 500;
+    font-size: 14px;
+    color: var(--mono-text, #0f0f0f);
+}
+
+.upload-hint {
+    margin: 2px 0 0;
+    font-size: 12px;
+    color: var(--mono-muted, #7c7c7c);
+}
+
+.upload-input {
+    flex: 0 1 300px;
+    max-width: 100%;
+    padding: 8px;
 }
 
 .info-box {
@@ -449,6 +482,10 @@ input:checked + .slider:before {
     
     .form-grid {
         grid-template-columns: 1fr;
+    }
+
+    .upload-input {
+        flex: 1 1 100%;
     }
 }
 
@@ -525,10 +562,12 @@ input:checked + .slider:before {
                 <input type="hidden" name="tab" value="upload_avatar">
                 
                 <div class="upload-area">
-                    <span class="mi mi-cloud_upload" style="font-size: 48px; color: #5f6368;"></span>
-                    <p style="margin: 12px 0 8px 0; font-weight: 500;">Upload Profile Image</p>
-                    <p style="margin: 0; font-size: 13px; color: #5f6368;">Recommended: Square image, 200x200px minimum</p>
-                    <input type="file" name="profile_image" accept="image/*" class="form-control" style="margin-top: 16px; max-width: 400px; margin-left: auto; margin-right: auto;" required>
+                    <span class="mi mi-cloud_upload upload-icon"></span>
+                    <div class="upload-text">
+                        <p class="upload-title">Upload Profile Image</p>
+                        <p class="upload-hint">Square image, 200&times;200px minimum</p>
+                    </div>
+                    <input type="file" name="profile_image" accept="image/*" class="form-control upload-input" required>
                 </div>
                 
                 <button type="submit" class="btn-primary" style="margin-top: 16px;">

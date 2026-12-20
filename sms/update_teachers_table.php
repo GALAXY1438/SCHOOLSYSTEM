@@ -50,7 +50,7 @@ try {
     echo "</table>\n";
     
     echo "<h3>✅ Teachers table updated successfully!</h3>\n";
-    echo "<p><a href='teachers.php'>Go to Teachers Management</a></p>\n";
+    echo "<p><a href='teachers'>Go to Teachers Management</a></p>\n";
     
 } catch (Exception $e) {
     echo "<h3>❌ Error updating teachers table:</h3>\n";

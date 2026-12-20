@@ -90,7 +90,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['register_channel'])) 
     <title>Register Payment Channel - PayHero</title>
     
     <!-- Icons -->
-    <link href="assets/css/icons.css?v=1" rel="stylesheet">
+    <link href="assets/css/icons.css?v=3" rel="stylesheet">
     <!-- Google Fonts -->
     
     <style>
@@ -519,7 +519,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['register_channel'])) 
                 </div>
             </div>
             
-            <a href="paymenttest.php" class="back-link">
+            <a href="paymenttest" class="back-link">
                 <span class="mi mi-arrow_back" style="font-size: 18px;"></span>
                 Back to Payment Test
             </a>

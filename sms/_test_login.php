@@ -6,5 +6,5 @@ $_SESSION['username'] = 'admin';
 $_SESSION['full_name'] = 'Super Administrator';
 $_SESSION['role'] = 'super_admin';
 $_SESSION['last_regeneration'] = time();
-header('Location: settings.php');
+header('Location: settings');
 exit;

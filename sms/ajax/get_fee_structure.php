@@ -1,7 +1,7 @@
 <?php
-require_once '../config/database.php';
-require_once '../config/session.php';
-require_once '../includes/functions.php';
+require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../config/session.php';
+require_once __DIR__ . '/../includes/functions.php';
 
 requireLogin();
 requireRole('super_admin');
@@ -10,8 +10,12 @@ header('Content-Type: application/json');
 
 try {
     $db = (new Database())->connect();
-    
-    $structure_id = (int)$_GET['id'];
+
+    $structure_id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
+    if ($structure_id <= 0) {
+        echo json_encode(['error' => 'Fee structure ID is required']);
+        exit;
+    }
     
     $stmt = $db->prepare("
         SELECT fs.*, g.grade_name 

@@ -6,7 +6,7 @@
 
 // Check if setup_database.php exists and redirect to it
 if (file_exists(__DIR__ . '/setup_database.php')) {
-    header("Location: setup_database.php");
+    header("Location: setup_database");
     exit;
 }
 
@@ -24,7 +24,7 @@ echo "<!DOCTYPE html>
     <div class='error'>
         <h2>Setup Error</h2>
         <p>The setup_database.php file is missing. Please make sure all SMS files are properly uploaded.</p>
-        <p><a href='index.php'>Go to Main Page</a></p>
+        <p><a href='index'>Go to Main Page</a></p>
     </div>
 </body>
 </html>";

@@ -279,7 +279,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         'msg'  => 'Database restored from <strong>' . htmlspecialchars($fn) . '</strong>.',
                         'type' => 'success',
                     ];
-                    header('Location: backup_settings.php');
+                    header('Location: backup_settings');
                     exit;
                 }
                 $msg = 'Restore failed: ' . pg_error_text($stderr, $code);

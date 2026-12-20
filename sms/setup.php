@@ -53,7 +53,7 @@ if (!$installed && $_SERVER['REQUEST_METHOD'] === 'GET' && $step > 1) {
     }
     $maxStep = min(5, $completed + 1);
     if ($step > $maxStep) {
-        header('Location: setup.php?step=' . $maxStep);
+        header('Location: setup?step=' . $maxStep);
         exit;
     }
 }
@@ -93,7 +93,7 @@ if (!$installed && $_SERVER['REQUEST_METHOD'] === 'POST') {
         $step = $postedStep ?: 1;
     } elseif ($action === 'mark_installed' && $dbState && $dbState['has_school_settings']) {
         if (installer_write_lock(['source' => 'existing database'])) {
-            header('Location: setup.php');
+            header('Location: setup');
             exit;
         }
         $errors[] = 'Could not write config/install.lock. Check folder permissions.';
@@ -220,7 +220,7 @@ if (!$installed && $_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if (!$errors) {
             $_SESSION['sms_setup'] = $data;
-            header('Location: setup.php?step=' . min(5, $postedStep + 1));
+            header('Location: setup?step=' . min(5, $postedStep + 1));
             exit;
         }
         $state = $data;
@@ -252,7 +252,7 @@ $stepLabels = [1 => 'School', 2 => 'Academic calendar', 3 => 'Payments', 4 => 'A
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Setup - School Management System</title>
-    <link href="assets/css/icons.css?v=1" rel="stylesheet">
+    <link href="assets/css/icons.css?v=3" rel="stylesheet">
     <style>
         :root {
             --bg: #f4f4f4;
@@ -441,7 +441,7 @@ $stepLabels = [1 => 'School', 2 => 'Academic calendar', 3 => 'Payments', 4 => 'A
         <h1>Already installed</h1>
         <p class="lead">This system has already been set up on this server. The installer is locked to protect school data.</p>
         <div class="actions">
-            <a class="btn primary" href="admin_login.php">Go to login</a>
+            <a class="btn primary" href="admin_login">Go to login</a>
         </div>
     </div>
 <?php elseif ($done): ?>
@@ -462,8 +462,8 @@ $stepLabels = [1 => 'School', 2 => 'Academic calendar', 3 => 'Payments', 4 => 'A
             <li><span class="mi mi-info"></span><span>Next steps inside the app: classes, subjects, teachers, fee structure, then students.</span></li>
         </ul>
         <div class="actions">
-            <a class="btn ghost" href="activate_school.php">Activate license</a>
-            <a class="btn primary" href="admin_login.php">Go to login</a>
+            <a class="btn ghost" href="activate_school">Activate license</a>
+            <a class="btn primary" href="admin_login">Go to login</a>
         </div>
     </div>
 <?php elseif ($cfg === null): ?>
@@ -481,7 +481,7 @@ $stepLabels = [1 => 'School', 2 => 'Academic calendar', 3 => 'Payments', 4 => 'A
         <h1>Database not empty</h1>
         <p class="lead">This database already contains <?php echo (int)$dbState['tables']; ?> tables, but it is not a recognised school database. Setup was stopped so nothing is overwritten.</p>
         <p class="hint">Point <code>DB_NAME</code> in <code>.env</code> at a new, empty PostgreSQL database and reload.</p>
-        <div class="actions"><a class="btn ghost" href="setup.php">Reload</a></div>
+        <div class="actions"><a class="btn ghost" href="setup">Reload</a></div>
     </div>
 <?php elseif ($markExisting): ?>
     <div class="card">
@@ -598,7 +598,7 @@ $stepLabels = [1 => 'School', 2 => 'Academic calendar', 3 => 'Payments', 4 => 'A
                     </div>
                 <?php endfor; ?>
                 <div class="actions">
-                    <a class="btn ghost" href="setup.php?step=1">Back</a>
+                    <a class="btn ghost" href="setup?step=1">Back</a>
                     <button class="btn primary" type="submit">Continue</button>
                 </div>
             </form>
@@ -662,7 +662,7 @@ $stepLabels = [1 => 'School', 2 => 'Academic calendar', 3 => 'Payments', 4 => 'A
                     <textarea id="bank_instructions" name="bank_instructions" maxlength="400"><?php echo e($payment['bank_instructions']); ?></textarea>
                 </div>
                 <div class="actions">
-                    <a class="btn ghost" href="setup.php?step=2">Back</a>
+                    <a class="btn ghost" href="setup?step=2">Back</a>
                     <button class="btn primary" type="submit">Continue</button>
                 </div>
             </form>
@@ -699,7 +699,7 @@ $stepLabels = [1 => 'School', 2 => 'Academic calendar', 3 => 'Payments', 4 => 'A
                 </div>
                 <p class="hint">Minimum 8 characters. This password is stored hashed.</p>
                 <div class="actions">
-                    <a class="btn ghost" href="setup.php?step=3">Back</a>
+                    <a class="btn ghost" href="setup?step=3">Back</a>
                     <button class="btn primary" type="submit">Continue</button>
                 </div>
             </form>
@@ -727,7 +727,7 @@ $stepLabels = [1 => 'School', 2 => 'Academic calendar', 3 => 'Payments', 4 => 'A
                 <input type="hidden" name="step" value="5">
                 <input type="hidden" name="action" value="install">
                 <div class="actions">
-                    <a class="btn ghost" href="setup.php?step=4">Back</a>
+                    <a class="btn ghost" href="setup?step=4">Back</a>
                     <button class="btn primary" type="submit"><span class="mi mi-bolt"></span>Install now</button>
                 </div>
             </form>

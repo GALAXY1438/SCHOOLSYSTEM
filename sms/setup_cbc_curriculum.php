@@ -73,7 +73,7 @@ try {
     ];
     
     foreach ($preprimary_subjects as $subject) {
-        $stmt = $db->prepare("INSERT INTO subjects (subject_name, description, subject_category) VALUES (?, ?, 'Pre-Primary')");
+        $stmt = $db->prepare("INSERT INTO subjects (subject_name, description) VALUES (?, ?)");
         $stmt->execute($subject);
         $subject_id = $db->lastInsertId();
         
@@ -103,7 +103,7 @@ try {
     ];
     
     foreach ($lower_primary_subjects as $subject) {
-        $stmt = $db->prepare("INSERT INTO subjects (subject_name, description, subject_category) VALUES (?, ?, 'Lower Primary')");
+        $stmt = $db->prepare("INSERT INTO subjects (subject_name, description) VALUES (?, ?)");
         $stmt->execute($subject);
         $subject_id = $db->lastInsertId();
         
@@ -133,7 +133,7 @@ try {
     ];
     
     foreach ($upper_primary_subjects as $subject) {
-        $stmt = $db->prepare("INSERT INTO subjects (subject_name, description, subject_category) VALUES (?, ?, 'Upper Primary')");
+        $stmt = $db->prepare("INSERT INTO subjects (subject_name, description) VALUES (?, ?)");
         $stmt->execute($subject);
         $subject_id = $db->lastInsertId();
         
@@ -156,8 +156,8 @@ try {
     ];
     
     foreach ($upper_primary_optional as $subject) {
-        $stmt = $db->prepare("INSERT INTO subjects (subject_name, description, subject_category) VALUES (?, ?, ?)");
-        $stmt->execute($subject);
+        $stmt = $db->prepare("INSERT INTO subjects (subject_name, description) VALUES (?, ?)");
+        $stmt->execute([$subject[0], $subject[1]]);
         echo "<p>✓ Added {$subject[0]} (Optional) for Grades 4-6</p>";
     }
     
@@ -181,7 +181,7 @@ try {
     ];
     
     foreach ($lower_secondary_core as $subject) {
-        $stmt = $db->prepare("INSERT INTO subjects (subject_name, description, subject_category) VALUES (?, ?, 'Lower Secondary Core')");
+        $stmt = $db->prepare("INSERT INTO subjects (subject_name, description) VALUES (?, ?)");
         $stmt->execute($subject);
         $subject_id = $db->lastInsertId();
         
@@ -211,7 +211,7 @@ try {
     ];
     
     foreach ($lower_secondary_optional as $subject) {
-        $stmt = $db->prepare("INSERT INTO subjects (subject_name, description, subject_category) VALUES (?, ?, 'Lower Secondary Optional')");
+        $stmt = $db->prepare("INSERT INTO subjects (subject_name, description) VALUES (?, ?)");
         $stmt->execute($subject);
         echo "<p>✓ Added {$subject[0]} (Optional) for Grades 7-9</p>";
     }
@@ -226,7 +226,7 @@ try {
     ];
     
     foreach ($senior_school_core as $subject) {
-        $stmt = $db->prepare("INSERT INTO subjects (subject_name, description, subject_category) VALUES (?, ?, 'Senior School Core')");
+        $stmt = $db->prepare("INSERT INTO subjects (subject_name, description) VALUES (?, ?)");
         $stmt->execute($subject);
         $subject_id = $db->lastInsertId();
         
@@ -275,8 +275,8 @@ try {
     ];
     
     foreach ($senior_school_pathways as $subject) {
-        $stmt = $db->prepare("INSERT INTO subjects (subject_name, description, subject_category) VALUES (?, ?, ?)");
-        $stmt->execute($subject);
+        $stmt = $db->prepare("INSERT INTO subjects (subject_name, description) VALUES (?, ?)");
+        $stmt->execute([$subject[0], $subject[1]]);
         echo "<p>✓ Added {$subject[0]} ({$subject[2]}) for Grades 10-12</p>";
     }
     
@@ -296,8 +296,8 @@ try {
     echo "</ul>";
     echo "</div>";
     
-    echo "<p><a href='classes.php' style='background: #1976d2; color: white; padding: 12px 24px; text-decoration: none; border-radius: 4px; display: inline-block; margin: 10px 5px;'>Go to Classes Management</a>";
-    echo "<a href='subjects.php' style='background: #388e3c; color: white; padding: 12px 24px; text-decoration: none; border-radius: 4px; display: inline-block; margin: 10px 5px;'>Go to Subjects Management</a></p>";
+    echo "<p><a href='classes' style='background: #1976d2; color: white; padding: 12px 24px; text-decoration: none; border-radius: 4px; display: inline-block; margin: 10px 5px;'>Go to Classes Management</a>";
+    echo "<a href='subjects' style='background: #388e3c; color: white; padding: 12px 24px; text-decoration: none; border-radius: 4px; display: inline-block; margin: 10px 5px;'>Go to Subjects Management</a></p>";
     
 } catch (Exception $e) {
     $db->rollBack();

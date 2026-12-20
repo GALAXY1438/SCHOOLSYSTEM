@@ -166,8 +166,8 @@ if ($tests_passed == $total_tests) {
     echo "<p><strong>Next Steps:</strong></p>";
     echo "<ol>";
     echo "<li>Configure your database credentials in the .env file</li>";
-    echo "<li>Run the database setup: <a href='setup_database.php' class='btn'>Setup Database</a></li>";
-    echo "<li>Access the system: <a href='index.php' class='btn'>Go to SMS</a></li>";
+    echo "<li>Run the database setup: <a href='setup_database' class='btn'>Setup Database</a></li>";
+    echo "<li>Access the system: <a href='index' class='btn'>Go to SMS</a></li>";
     echo "</ol>";
 } else {
     echo "<div class='error'>";
@@ -178,8 +178,8 @@ if ($tests_passed == $total_tests) {
 echo "</div>";
 
 echo "<div style='margin-top: 20px; text-align: center;'>";
-echo "<a href='index.php' class='btn'>View SMS Portal</a>";
-echo "<a href='setup_database.php' class='btn'>Database Setup</a>";
+echo "<a href='index' class='btn'>View SMS Portal</a>";
+echo "<a href='setup_database' class='btn'>Database Setup</a>";
 echo "<a href='README.md' class='btn' target='_blank'>View Documentation</a>";
 echo "</div>";
 

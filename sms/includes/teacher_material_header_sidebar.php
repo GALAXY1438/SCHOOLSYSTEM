@@ -31,7 +31,7 @@
         }
     </script>
 
-    <link href="assets/css/icons.css?v=1" rel="stylesheet">
+    <link href="assets/css/icons.css?v=3" rel="stylesheet">
     <style>
         * {
             margin: 0;
@@ -308,39 +308,39 @@
             </div>
             
             <div class="nav-menu">
-                <a href="teacher_dashboard.php" class="nav-item <?php echo basename($_SERVER['PHP_SELF']) == 'teacher_dashboard.php' ? 'active' : ''; ?>">
+                <a href="teacher_dashboard" class="nav-item <?php echo basename($_SERVER['PHP_SELF']) == 'teacher_dashboard.php' ? 'active' : ''; ?>">
                     <span class="mi mi-dashboard"></span>
                     <span>Dashboard</span>
                 </a>
-                <a href="my_classes.php" class="nav-item <?php echo basename($_SERVER['PHP_SELF']) == 'my_classes.php' ? 'active' : ''; ?>">
+                <a href="my_classes" class="nav-item <?php echo basename($_SERVER['PHP_SELF']) == 'my_classes.php' ? 'active' : ''; ?>">
                     <span class="mi mi-class"></span>
                     <span>My Classes</span>
                 </a>
-                <a href="my_students.php" class="nav-item <?php echo basename($_SERVER['PHP_SELF']) == 'my_students.php' ? 'active' : ''; ?>">
+                <a href="my_students" class="nav-item <?php echo basename($_SERVER['PHP_SELF']) == 'my_students.php' ? 'active' : ''; ?>">
                     <span class="mi mi-groups"></span>
                     <span>My Students</span>
                 </a>
-                <a href="mark_attendance.php" class="nav-item <?php echo basename($_SERVER['PHP_SELF']) == 'mark_attendance.php' ? 'active' : ''; ?>">
+                <a href="mark_attendance" class="nav-item <?php echo basename($_SERVER['PHP_SELF']) == 'mark_attendance.php' ? 'active' : ''; ?>">
                     <span class="mi mi-how_to_reg"></span>
                     <span>Mark Attendance</span>
                 </a>
-                <a href="teacher_assignments.php" class="nav-item <?php echo basename($_SERVER['PHP_SELF']) == 'teacher_assignments.php' ? 'active' : ''; ?>">
+                <a href="teacher_assignments" class="nav-item <?php echo basename($_SERVER['PHP_SELF']) == 'teacher_assignments.php' ? 'active' : ''; ?>">
                     <span class="mi mi-assignment"></span>
                     <span>Assignments</span>
                 </a>
-                <a href="my_timetable.php" class="nav-item <?php echo basename($_SERVER['PHP_SELF']) == 'my_timetable.php' ? 'active' : ''; ?>">
+                <a href="my_timetable" class="nav-item <?php echo basename($_SERVER['PHP_SELF']) == 'my_timetable.php' ? 'active' : ''; ?>">
                     <span class="mi mi-schedule"></span>
                     <span>My Timetable</span>
                 </a>
-                <a href="student_reports.php" class="nav-item <?php echo basename($_SERVER['PHP_SELF']) == 'student_reports.php' ? 'active' : ''; ?>">
+                <a href="student_reports" class="nav-item <?php echo basename($_SERVER['PHP_SELF']) == 'student_reports.php' ? 'active' : ''; ?>">
                     <span class="mi mi-assessment"></span>
                     <span>Reports</span>
                 </a>
-                <a href="notifications.php" class="nav-item <?php echo basename($_SERVER['PHP_SELF']) == 'notifications.php' ? 'active' : ''; ?>">
+                <a href="notifications" class="nav-item <?php echo basename($_SERVER['PHP_SELF']) == 'notifications.php' ? 'active' : ''; ?>">
                     <span class="mi mi-notifications"></span>
                     <span>Notifications</span>
                 </a>
-                <a href="my_account.php" class="nav-item <?php echo basename($_SERVER['PHP_SELF']) == 'my_account.php' ? 'active' : ''; ?>">
+                <a href="my_account" class="nav-item <?php echo basename($_SERVER['PHP_SELF']) == 'my_account.php' ? 'active' : ''; ?>">
                     <span class="mi mi-person"></span>
                     <span>My Account</span>
                 </a>
@@ -357,10 +357,10 @@
                         <div class="welcome-text"><?php echo $page_subtitle ?? 'Welcome, ' . htmlspecialchars($_SESSION['full_name']); ?></div>
                     </div>
                     <div class="toolbar-actions">
-                        <button class="icon-button" onclick="window.location.href='notifications.php'" title="Notifications">
+                        <button class="icon-button" onclick="window.location.href='notifications'" title="Notifications">
                             <span class="mi mi-notifications"></span>
                         </button>
-                        <button class="icon-button" onclick="if(confirm('Are you sure you want to logout?')) window.location.href='logout.php'" title="Logout">
+                        <button class="icon-button" onclick="if(confirm('Are you sure you want to logout?')) window.location.href='logout'" title="Logout">
                             <span class="mi mi-logout"></span>
                         </button>
                     </div>

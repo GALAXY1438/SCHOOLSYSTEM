@@ -9,7 +9,7 @@ requireRole('super_admin');
 $db = (new Database())->connect();
 
 echo "<!DOCTYPE html><html><head><title>SMS Debug</title>";
-echo "<link href='assets/css/icons.css?v=1' rel='stylesheet'>";
+echo "<link href='assets/css/icons.css?v=3' rel='stylesheet'>";
 echo "<style>body{font-family:Arial;padding:20px;} .success{color:green;} .error{color:red;} .info{color:blue;}</style>";
 echo "</head><body>";
 

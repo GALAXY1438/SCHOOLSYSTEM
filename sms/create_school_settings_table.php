@@ -64,7 +64,7 @@ try {
     }
     
     echo "You can now configure your school settings.<br>";
-    echo "<a href='school_settings.php' style='display: inline-block; margin-top: 10px; padding: 10px 20px; background: #1976d2; color: white; text-decoration: none; border-radius: 4px;'>Go to School Settings</a>";
+    echo "<a href='school_settings' style='display: inline-block; margin-top: 10px; padding: 10px 20px; background: #1976d2; color: white; text-decoration: none; border-radius: 4px;'>Go to School Settings</a>";
     
 } catch (PDOException $e) {
     echo "❌ Error creating school settings table: " . $e->getMessage();

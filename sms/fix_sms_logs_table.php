@@ -82,8 +82,8 @@ try {
     echo "</div>";
     
     echo "<div style='margin-top: 20px;'>";
-    echo "<a href='sms_status.php' style='display: inline-block; padding: 12px 24px; background: #1976d2; color: white; text-decoration: none; border-radius: 4px; font-weight: 500;'>Check SMS Status →</a> ";
-    echo "<a href='new_exams.php' style='display: inline-block; padding: 12px 24px; background: #2e7d32; color: white; text-decoration: none; border-radius: 4px; font-weight: 500;'>Send Exam Results SMS →</a>";
+    echo "<a href='sms_status' style='display: inline-block; padding: 12px 24px; background: #1976d2; color: white; text-decoration: none; border-radius: 4px; font-weight: 500;'>Check SMS Status →</a> ";
+    echo "<a href='new_exams' style='display: inline-block; padding: 12px 24px; background: #2e7d32; color: white; text-decoration: none; border-radius: 4px; font-weight: 500;'>Send Exam Results SMS →</a>";
     echo "</div>";
     
 } catch (Exception $e) {

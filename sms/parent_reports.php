@@ -264,7 +264,7 @@ include 'includes/parent_material_header.php';
     <?php if (!empty($children)): ?>
     <div class="child-selector">
         <label>Select Child</label>
-        <select onchange="window.location.href='parent_reports.php?student_id=' + this.value">
+        <select onchange="window.location.href='parent_reports?student_id=' + this.value">
             <?php foreach ($children as $child): ?>
             <option value="<?php echo $child['id']; ?>" <?php echo $selected_child_id == $child['id'] ? 'selected' : ''; ?>>
                 <?php echo htmlspecialchars($child['first_name'] . ' ' . $child['last_name'] . ' - ' . $child['class_name']); ?>
@@ -306,11 +306,11 @@ include 'includes/parent_material_header.php';
                 </div>
             </div>
             <div class="report-actions">
-                <a href="parent_view_results.php?student_id=<?php echo $selected_child_id; ?>&exam_id=<?php echo $exam['id']; ?>" class="btn-action btn-secondary">
+                <a href="parent_view_results?student_id=<?php echo $selected_child_id; ?>&exam_id=<?php echo $exam['id']; ?>" class="btn-action btn-secondary">
                     <span class="mi mi-visibility"></span>
                     View Results
                 </a>
-                <a href="print_transcript.php?student_id=<?php echo $selected_child_id; ?>&exam_id=<?php echo $exam['id']; ?>" target="_blank" class="btn-action btn-primary">
+                <a href="print_transcript?student_id=<?php echo $selected_child_id; ?>&exam_id=<?php echo $exam['id']; ?>" target="_blank" class="btn-action btn-primary">
                     <span class="mi mi-print"></span>
                     Print
                 </a>
@@ -335,7 +335,7 @@ include 'includes/parent_material_header.php';
                 </div>
             </div>
             <div class="report-actions">
-                <a href="attendance_reports.php?student_id=<?php echo $selected_child_id; ?>" class="btn-action btn-primary">
+                <a href="all_attendance?student_id=<?php echo $selected_child_id; ?>" class="btn-action btn-primary">
                     <span class="mi mi-visibility"></span>
                     View Report
                 </a>
@@ -354,7 +354,7 @@ include 'includes/parent_material_header.php';
                 </div>
             </div>
             <div class="report-actions">
-                <a href="fee_statements.php?student_id=<?php echo $selected_child_id; ?>" class="btn-action btn-primary">
+                <a href="fee_statements?student_id=<?php echo $selected_child_id; ?>" class="btn-action btn-primary">
                     <span class="mi mi-visibility"></span>
                     View Statement
                 </a>
@@ -373,7 +373,7 @@ include 'includes/parent_material_header.php';
                 </div>
             </div>
             <div class="report-actions">
-                <a href="parent_assignments.php?student_id=<?php echo $selected_child_id; ?>" class="btn-action btn-primary">
+                <a href="parent_assignments?student_id=<?php echo $selected_child_id; ?>" class="btn-action btn-primary">
                     <span class="mi mi-visibility"></span>
                     View Assignments
                 </a>

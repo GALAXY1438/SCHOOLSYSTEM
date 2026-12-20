@@ -7,7 +7,7 @@ echo "<h2>Adding Activation Key Column to School Settings</h2>";
 
 try {
     // Add activation_key column
-    $db->exec("ALTER TABLE school_settings ADD COLUMN IF NOT EXISTS activation_key VARCHAR(255) DEFAULT NULL");
+    $db->exec("ALTER TABLE school_settings ADD COLUMN IF NOT EXISTS activation_key TEXT DEFAULT NULL");
     echo "✅ Added activation_key column<br>";
     
     // Add activation_expiry column
@@ -23,7 +23,7 @@ try {
     echo "✅ Added activated_at column<br>";
     
     echo "<br><span style='color: green; font-size: 18px; font-weight: bold;'>✅ Activation key columns added successfully!</span><br>";
-    echo "<br><a href='super_admin_dashboard.php' style='padding: 10px 20px; background: #1976d2; color: white; text-decoration: none; border-radius: 4px;'>Go to Dashboard</a>";
+    echo "<br><a href='super_admin_dashboard' style='padding: 10px 20px; background: #1976d2; color: white; text-decoration: none; border-radius: 4px;'>Go to Dashboard</a>";
     
 } catch (Exception $e) {
     echo "<span style='color: red;'>❌ Error: " . $e->getMessage() . "</span><br>";

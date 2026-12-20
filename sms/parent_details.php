@@ -17,7 +17,7 @@ if (!$db) {
 $parent_id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 
 if ($parent_id <= 0) {
-    header('Location: parents.php');
+    header('Location: parents');
     exit;
 }
 
@@ -36,11 +36,11 @@ try {
     $parent = $stmt->fetch(PDO::FETCH_ASSOC);
     
     if (!$parent) {
-        header('Location: parents.php');
+        header('Location: parents');
         exit;
     }
 } catch (Exception $e) {
-    header('Location: parents.php');
+    header('Location: parents');
     exit;
 }
 
@@ -439,7 +439,7 @@ include 'includes/header.php';
     <div class="page-header">
         <div class="header-content">
             <div class="header-left">
-                <a href="parents.php" class="back-btn">
+                <a href="parents" class="back-btn">
                     <span class="mi mi-arrow_back"></span>
                 </a>
                 <div>
@@ -451,11 +451,11 @@ include 'includes/header.php';
                 </div>
             </div>
             <div class="header-actions">
-                <button onclick="window.location.href='parents.php?action=sms&id=<?php echo $parent['id']; ?>'" class="material-btn" style="background: #1976d2; color: white;">
+                <button onclick="window.location.href='parents?action=sms&id=<?php echo $parent['id']; ?>'" class="material-btn" style="background: #1976d2; color: white;">
                     <span class="mi mi-sms"></span>
                     <span>Send SMS</span>
                 </button>
-                <a href="parents.php?action=edit&id=<?php echo $parent['id']; ?>" class="material-btn" style="background: #388e3c; color: white;">
+                <a href="parents?action=edit&id=<?php echo $parent['id']; ?>" class="material-btn" style="background: #388e3c; color: white;">
                     <span class="mi mi-edit"></span>
                     <span>Edit Parent</span>
                 </a>
@@ -618,7 +618,7 @@ include 'includes/header.php';
                                     </span>
                                 </td>
                                 <td>
-                                    <a href="student_details.php?id=<?php echo $child['id']; ?>" class="btn-sm btn-primary" title="View Student">
+                                    <a href="student_details?id=<?php echo $child['id']; ?>" class="btn-sm btn-primary" title="View Student">
                                         <span class="mi mi-visibility"></span>
                                     </a>
                                 </td>

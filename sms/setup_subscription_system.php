@@ -61,7 +61,7 @@ try {
     echo "✓ Subscription set as EXPIRED (Expired: $expired_date)<br>";
     
     echo "<br><h3 style='color: green;'>✓ Subscription system setup complete!</h3>";
-    echo "<p><a href='super_admin_dashboard.php' style='display: inline-block; padding: 10px 20px; background: #1976d2; color: white; text-decoration: none; border-radius: 4px; margin-top: 10px;'>Go to Dashboard</a></p>";
+    echo "<p><a href='super_admin_dashboard' style='display: inline-block; padding: 10px 20px; background: #1976d2; color: white; text-decoration: none; border-radius: 4px; margin-top: 10px;'>Go to Dashboard</a></p>";
     
 } catch (Exception $e) {
     echo "<p style='color: red;'>Error: " . $e->getMessage() . "</p>";

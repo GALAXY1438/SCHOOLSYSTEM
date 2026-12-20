@@ -84,7 +84,7 @@ try {
             id                  SERIAL PRIMARY KEY,
             school_name         VARCHAR(255) NOT NULL,
             school_code         VARCHAR(50) UNIQUE,
-            activation_key      VARCHAR(255) UNIQUE,
+            activation_key      TEXT UNIQUE,
             database_name       VARCHAR(100),
             contact_person      VARCHAR(255),
             email               VARCHAR(255),

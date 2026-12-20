@@ -234,7 +234,7 @@ $db = (new Database())->connect();
                 You have <?php echo $students_with_phones; ?> students with parent phone numbers. 
                 The SMS system will now work correctly using phone numbers from student registration.
             </p>
-            <a href="new_exams.php" class="btn">Go to Send SMS →</a>
+            <a href="new_exams" class="btn">Go to Send SMS →</a>
         </div>
     <?php else: ?>
         <div style="background: #fff3e0; padding: 20px; border-radius: 8px; margin-top: 30px; border-left: 4px solid #f57c00;">
@@ -243,7 +243,7 @@ $db = (new Database())->connect();
                 No students have parent phone numbers in the database. 
                 Phone numbers should be entered when adding students in the "Parent/Guardian Information" section.
             </p>
-            <a href="students.php" class="btn">Add Students with Parent Info →</a>
+            <a href="students" class="btn">Add Students with Parent Info →</a>
         </div>
     <?php endif; ?>
 </div>

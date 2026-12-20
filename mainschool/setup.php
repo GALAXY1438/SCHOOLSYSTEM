@@ -141,6 +141,14 @@ if (!$installed && $_SERVER['REQUEST_METHOD'] === 'POST') {
                 $data['license'] = ['key' => $licenseKey, 'expiry' => $licenseCheck['expiry']];
             }
         }
+
+        if (!$errors) {
+            $_SESSION['sms_setup'] = $data;
+            header('Location: setup.php?step=6');
+            exit;
+        }
+        $state = $data;
+        $step = 5;
     } elseif ($postedStep >= 1 && $postedStep <= 4) {
         $data = $state;
         if ($postedStep === 1) {
@@ -278,7 +286,7 @@ $stepLabels = [1 => 'School', 2 => 'Academic calendar', 3 => 'Payments', 4 => 'A
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Setup - School Management System</title>
-    <link href="assets/css/icons.css?v=1" rel="stylesheet">
+    <link href="assets/css/icons.css?v=3" rel="stylesheet">
     <style>
         :root {
             --bg: #f4f4f4;

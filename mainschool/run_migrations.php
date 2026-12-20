@@ -195,7 +195,7 @@ $exam_subjects_count = $pdo->query("SELECT COUNT(DISTINCT subject_id) FROM exam_
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Database Migration Runner</title>
-    <link href="assets/css/icons.css?v=1" rel="stylesheet">
+    <link href="assets/css/icons.css?v=3" rel="stylesheet">
     <style>
         body { font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif; background: #f5f5f5; margin: 0; padding: 24px; color: #212121; }
         .wrap { max-width: 900px; margin: 0 auto; }

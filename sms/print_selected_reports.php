@@ -111,7 +111,7 @@ function getGradeFromPercentage($percentage, $grade_scales) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Print Selected Reports - <?php echo htmlspecialchars($exam['exam_name']); ?></title>
-    <link href="assets/css/icons.css?v=1" rel="stylesheet">
+    <link href="assets/css/icons.css?v=3" rel="stylesheet">
     <style>
         * {
             margin: 0;
@@ -430,13 +430,13 @@ function getGradeFromPercentage($percentage, $grade_scales) {
     try {
         $stmt = $db->prepare("
             SELECT ser.*, s.subject_name, es.total_marks as subject_total_marks, es.pass_percentage,
-                   t.first_name as teacher_first_name, t.last_name as teacher_last_name,
-                   CONCAT(t.first_name, ' ', t.last_name) as teacher_name
+                   u.full_name as teacher_name
             FROM student_exam_results ser
             JOIN subjects s ON ser.subject_id = s.id
             JOIN exam_subjects es ON ser.exam_id = es.exam_id AND ser.subject_id = es.subject_id
             LEFT JOIN teacher_subject_assignments tsa ON s.id = tsa.subject_id AND tsa.class_id = ?
             LEFT JOIN teachers t ON tsa.teacher_id = t.id
+            LEFT JOIN users u ON t.user_id = u.id
             WHERE ser.exam_id = ? AND ser.student_id = ?
             ORDER BY s.subject_name
         ");

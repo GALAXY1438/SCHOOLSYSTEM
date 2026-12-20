@@ -106,7 +106,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['initiate_payment'])) 
     <title>Payment Gateway - PayHero</title>
     
     <!-- Icons -->
-    <link href="assets/css/icons.css?v=1" rel="stylesheet">
+    <link href="assets/css/icons.css?v=3" rel="stylesheet">
     <!-- Google Fonts -->
     
     <style>
@@ -474,12 +474,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['initiate_payment'])) 
             </div>
             
             <div style="margin-top: 16px; text-align: center;">
-                <a href="register_channel.php" style="color: #1976d2; text-decoration: none; font-weight: 500; display: inline-flex; align-items: center; gap: 4px;">
+                <a href="register_channel" style="color: #1976d2; text-decoration: none; font-weight: 500; display: inline-flex; align-items: center; gap: 4px;">
                     <span class="mi mi-add_circle" style="font-size: 18px;"></span>
                     Register New Payment Channel
                 </a>
                 <span style="margin: 0 12px; color: #bdbdbd;">|</span>
-                <a href="get_channels.php" style="color: #1976d2; text-decoration: none; font-weight: 500; display: inline-flex; align-items: center; gap: 4px;">
+                <a href="get_channels" style="color: #1976d2; text-decoration: none; font-weight: 500; display: inline-flex; align-items: center; gap: 4px;">
                     <span class="mi mi-list" style="font-size: 18px;"></span>
                     View All Channels
                 </a>

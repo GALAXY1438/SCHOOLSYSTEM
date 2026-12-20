@@ -16,9 +16,9 @@ $message_type = '';
 if (isset($_GET['mark_read'])) {
     $notification_id = (int)$_GET['mark_read'];
     try {
-        $stmt = $db->prepare("UPDATE notifications SET is_read = 1 WHERE id = ? AND user_id = ?");
+        $stmt = $db->prepare("UPDATE notifications SET is_read = 1 WHERE id = ? AND (user_id = ? OR user_id IS NULL)");
         $stmt->execute([$notification_id, $_SESSION['user_id']]);
-        header('Location: admin_notifications.php');
+        header('Location: admin_notifications');
         exit;
     } catch (Exception $e) {
         $message = "Error: " . $e->getMessage();
@@ -29,9 +29,22 @@ if (isset($_GET['mark_read'])) {
 // Handle mark all as read
 if (isset($_GET['mark_all_read'])) {
     try {
-        $stmt = $db->prepare("UPDATE notifications SET is_read = 1 WHERE user_id = ?");
+        $stmt = $db->prepare("UPDATE notifications SET is_read = 1 WHERE user_id = ? OR user_id IS NULL");
         $stmt->execute([$_SESSION['user_id']]);
         $message = "All notifications marked as read!";
+        $message_type = 'success';
+    } catch (Exception $e) {
+        $message = "Error: " . $e->getMessage();
+        $message_type = 'error';
+    }
+}
+
+// Handle delete all notifications
+if (isset($_GET['delete_all'])) {
+    try {
+        $stmt = $db->prepare("DELETE FROM notifications WHERE user_id = ? OR user_id IS NULL");
+        $stmt->execute([$_SESSION['user_id']]);
+        $message = "All notifications deleted!";
         $message_type = 'success';
     } catch (Exception $e) {
         $message = "Error: " . $e->getMessage();
@@ -43,7 +56,7 @@ if (isset($_GET['mark_all_read'])) {
 if (isset($_GET['delete'])) {
     $notification_id = (int)$_GET['delete'];
     try {
-        $stmt = $db->prepare("DELETE FROM notifications WHERE id = ? AND user_id = ?");
+        $stmt = $db->prepare("DELETE FROM notifications WHERE id = ? AND (user_id = ? OR user_id IS NULL)");
         $stmt->execute([$notification_id, $_SESSION['user_id']]);
         $message = "Notification deleted!";
         $message_type = 'success';
@@ -71,6 +84,7 @@ try {
 // Get SMS balance
 $sms_balance = null;
 $sms_balance_error = null;
+$sms_settings = null;
 
 // Get SMS settings from api_settings table
 try {
@@ -102,6 +116,9 @@ try {
 } catch (Exception $e) {
     $sms_balance_error = 'SMS settings not found';
 }
+
+// Which provider the balance came from (mirrors the Settings page)
+$sms_balance_caption = (($sms_settings['sms_mode'] ?? 'system') === 'own') ? 'Own provider' : 'System credits';
 
 // Count unread notifications
 $unread_count = count(array_filter($notifications, fn($n) => !$n['is_read']));
@@ -417,6 +434,48 @@ include 'includes/header.php';
 .stat-header { gap: 8px !important; margin-bottom: 8px !important; }
 .stat-icon { width: 30px !important; height: 30px !important; border-radius: 8px !important; background: var(--mono-solid) !important; color: var(--mono-on-solid) !important; }
 .stat-icon .mi { font-size: 16px !important; color: var(--mono-on-solid) !important; }
+.stat-value { font-size: 24px !important; font-weight: 600 !important; color: var(--mono-text) !important; margin-bottom: 2px !important; }
+.stat-label { font-size: 12px !important; color: var(--mono-muted) !important; }
+.stat-status { display: inline-flex; align-items: center; gap: 5px; font-size: 12px !important; color: var(--mono-text-2) !important; }
+.stat-status .mi { font-size: 14px !important; }
+.stat-link { display: inline-flex; align-items: center; gap: 5px; font-size: 12px !important; color: var(--mono-text) !important; text-decoration: underline; margin-top: 4px; }
+.actions-bar {
+    background: var(--mono-surface) !important;
+    padding: 12px 16px !important;
+    border: 1px solid var(--mono-border) !important;
+    border-radius: 10px !important;
+    box-shadow: none !important;
+    margin-bottom: 14px !important;
+}
+.actions-bar h3 { font-size: 13px !important; font-weight: 600 !important; color: var(--mono-text) !important; text-transform: none !important; }
+.btn { padding: 8px 14px !important; font-size: 12.5px !important; border-radius: 8px !important; border: 1px solid var(--mono-border) !important; }
+.btn .mi { font-size: 15px !important; }
+.btn-primary { background: var(--mono-solid) !important; color: var(--mono-on-solid) !important; }
+.btn-primary:hover { background: var(--mono-solid) !important; opacity: .88; }
+.btn-success { background: var(--mono-surface-2) !important; color: var(--mono-text) !important; }
+.btn-success:hover { background: var(--mono-hover) !important; }
+.btn-outlined { background: var(--mono-surface) !important; color: var(--mono-text) !important; }
+.btn-outlined:hover { background: var(--mono-hover) !important; }
+.btn-danger { background: #c62828 !important; color: #ffffff !important; border-color: #c62828 !important; }
+.btn-danger:hover { background: #b71c1c !important; border-color: #b71c1c !important; }
+.btn-danger .mi { color: #ffffff !important; }
+.notifications-container { background: var(--mono-surface) !important; border: 1px solid var(--mono-border) !important; border-radius: 10px !important; box-shadow: none !important; }
+.notification-item { padding: 12px 16px !important; border-bottom: 1px solid var(--mono-border) !important; gap: 12px !important; }
+.notification-item:hover { background: var(--mono-hover) !important; }
+.notification-item.unread { background: var(--mono-surface-2) !important; border-left: 3px solid var(--mono-solid) !important; }
+.notification-icon { width: 32px !important; height: 32px !important; border-radius: 8px !important; background: var(--mono-surface-2) !important; color: var(--mono-text) !important; }
+.notification-icon .mi { font-size: 17px !important; color: var(--mono-text) !important; }
+.notification-title { font-size: 13.5px !important; font-weight: 600 !important; color: var(--mono-text) !important; margin: 0 0 3px !important; }
+.notification-message { font-size: 12.5px !important; color: var(--mono-text-2) !important; margin: 0 0 4px !important; line-height: 1.5 !important; }
+.notification-time { font-size: 11.5px !important; color: var(--mono-muted) !important; margin: 0 !important; }
+.btn-icon { width: 32px !important; height: 32px !important; padding: 0 !important; border-radius: 8px !important; }
+.empty-state { padding: 56px 20px !important; }
+.empty-state .mi { font-size: 48px !important; color: var(--mono-border) !important; margin-bottom: 12px !important; }
+.empty-state h3 { font-size: 15px !important; color: var(--mono-text) !important; }
+.empty-state p { font-size: 12.5px !important; color: var(--mono-muted) !important; }
+.alert { padding: 11px 16px !important; border-radius: 8px !important; font-size: 12.5px !important; margin-bottom: 14px !important; }
+.alert-success { background: var(--mono-surface-2) !important; color: var(--mono-text) !important; border-left: 3px solid var(--mono-solid) !important; }
+.alert-error { background: var(--mono-surface-2) !important; color: #c62828 !important; border-left: 3px solid #c62828 !important; }
 </style>
 
 <div class="notifications-page">
@@ -448,18 +507,11 @@ include 'includes/header.php';
             </div>
             <div class="stat-label">
                 <?php if ($sms_balance !== null): ?>
-                    <?php 
-                    if ($sms_balance < 500) echo '<span style="color: #d32f2f;">⚠️ Critical - Recharge Now</span>';
-                    elseif ($sms_balance < 1000) echo '<span style="color: #f57c00;">⚠️ Low Balance</span>';
-                    else echo '<span style="color: #2e7d32;">✓ Healthy Balance</span>';
-                    ?>
+                    <span class="stat-status"><span class="mi mi-check_circle"></span><?php echo htmlspecialchars($sms_balance_caption); ?></span>
                 <?php else: ?>
-                    <span style="color: #d32f2f; font-size: 12px;"><?php echo htmlspecialchars($sms_balance_error); ?></span>
+                    <span class="stat-status"><span class="mi mi-info"></span><?php echo htmlspecialchars($sms_balance_error); ?></span>
                     <br>
-                    <a href="settings.php" style="color: #1976d2; font-size: 12px; text-decoration: none; margin-top: 4px; display: inline-block;">
-                        <span class="mi mi-settings" style="font-size: 14px; vertical-align: middle;"></span>
-                        Configure SMS
-                    </a>
+                    <a href="settings" class="stat-link"><span class="mi mi-settings"></span>Configure SMS</a>
                 <?php endif; ?>
             </div>
         </div>
@@ -467,7 +519,7 @@ include 'includes/header.php';
         <div class="stat-card unread">
             <div class="stat-header">
                 <div class="stat-icon orange">
-                    <span class="mi mi-notifications_active"></span>
+                    <span class="mi mi-notifications"></span>
                 </div>
                 <div>
                     <div class="stat-label">Unread Notifications</div>
@@ -494,15 +546,15 @@ include 'includes/header.php';
     <!-- Actions Bar -->
     <div class="actions-bar">
         <div>
-            <h3 style="margin: 0; font-size: 18px; color: #202124;">All Notifications</h3>
+            <h3>All Notifications</h3>
         </div>
         <div style="display: flex; gap: 12px; flex-wrap: wrap;">
-            <a href="recharge_sms.php" class="btn btn-primary">
+            <a href="recharge_sms" class="btn btn-primary">
                 <span class="mi mi-add_card"></span>
                 Recharge SMS
             </a>
             <?php if ($sms_balance !== null): ?>
-            <a href="sms.php" class="btn btn-outlined">
+            <a href="sms" class="btn btn-outlined">
                 <span class="mi mi-sms"></span>
                 Send SMS
             </a>
@@ -513,6 +565,12 @@ include 'includes/header.php';
                 Mark All Read
             </a>
             <?php endif; ?>
+            <?php if (!empty($notifications)): ?>
+            <a href="?delete_all=1" class="btn btn-danger" onclick="return confirm('Delete all notifications? This cannot be undone.');">
+                <span class="mi mi-delete"></span>
+                Delete All
+            </a>
+            <?php endif; ?>
         </div>
     </div>
 
@@ -521,23 +579,23 @@ include 'includes/header.php';
         <?php if (empty($notifications)): ?>
         <div class="empty-state">
             <span class="mi mi-notifications_none"></span>
-            <h3 style="margin: 0 0 8px 0; color: #5f6368;">No Notifications</h3>
-            <p style="margin: 0; color: #9aa0a6;">You're all caught up! No notifications to display.</p>
+            <h3>No Notifications</h3>
+            <p>You're all caught up! No notifications to display.</p>
         </div>
         <?php else: ?>
             <?php foreach ($notifications as $notification): ?>
+            <?php
+            $n_type = $notification['type'] ?? 'info';
+            switch ($n_type) {
+                case 'success': $n_icon = 'check_circle'; break;
+                case 'warning': $n_icon = 'warning'; break;
+                case 'error':   $n_icon = 'error'; break;
+                default:        $n_icon = 'info'; break;
+            }
+            ?>
             <div class="notification-item <?php echo !$notification['is_read'] ? 'unread' : ''; ?>">
-                <div class="notification-icon <?php echo $notification['type'] ?? 'info'; ?>">
-                    <span class="mi">
-                        <?php
-                        switch ($notification['type'] ?? 'info') {
-                            case 'success': echo 'check_circle'; break;
-                            case 'warning': echo 'warning'; break;
-                            case 'error': echo 'error'; break;
-                            default: echo 'info'; break;
-                        }
-                        ?>
-                    </span>
+                <div class="notification-icon <?php echo htmlspecialchars($n_type); ?>">
+                    <span class="mi mi-<?php echo $n_icon; ?>"></span>
                 </div>
                 
                 <div class="notification-content">

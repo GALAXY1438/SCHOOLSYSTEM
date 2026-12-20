@@ -269,7 +269,7 @@ include 'includes/header.php';
             </button>
         </div>
         
-        <form action="print_class_register.php" method="GET" target="_blank">
+        <form action="print_class_register" method="GET" target="_blank">
             <div class="form-group">
                 <label>Select Grade *</label>
                 <select name="grade_id" class="form-control" required>
@@ -313,7 +313,7 @@ include 'includes/header.php';
             </button>
         </div>
         
-        <form action="print_transcript.php" method="GET" target="_blank">
+        <form action="print_transcript" method="GET" target="_blank">
             <div class="form-group">
                 <label>Student Admission Number *</label>
                 <input type="text" name="admission_number" class="form-control" placeholder="Enter admission number" required>
@@ -431,7 +431,7 @@ include 'includes/header.php';
             </button>
         </div>
         
-        <form action="print_grade_report.php" method="GET" target="_blank">
+        <form action="print_grade_report" method="GET" target="_blank">
             <div class="form-group">
                 <label>Select Exam *</label>
                 <select name="exam_id" class="form-control" required>
@@ -477,7 +477,7 @@ include 'includes/header.php';
             </button>
         </div>
         
-        <form action="print_subject_analysis.php" method="GET" target="_blank">
+        <form action="print_subject_analysis" method="GET" target="_blank">
             <div class="form-group">
                 <label>Select Exam *</label>
                 <select name="exam_id" class="form-control" required>
@@ -511,7 +511,7 @@ include 'includes/header.php';
             </button>
         </div>
         
-        <form action="print_merit_list.php" method="GET" target="_blank">
+        <form action="print_merit_list" method="GET" target="_blank">
             <div class="form-group">
                 <label>Select Exam *</label>
                 <select name="exam_id" class="form-control" required>
@@ -550,7 +550,7 @@ include 'includes/header.php';
             </button>
         </div>
         
-        <form action="print_attendance.php" method="GET" target="_blank">
+        <form action="print_attendance" method="GET" target="_blank">
             <div class="form-group">
                 <label>Select Grade *</label>
                 <select name="grade_id" class="form-control" required>
@@ -588,7 +588,7 @@ include 'includes/header.php';
             </button>
         </div>
         
-        <form action="print_progress_report.php" method="GET" target="_blank">
+        <form action="print_progress_report" method="GET" target="_blank">
             <div class="form-group">
                 <label>Student Admission Number *</label>
                 <input type="text" name="admission_number" class="form-control" placeholder="Enter admission number" required>

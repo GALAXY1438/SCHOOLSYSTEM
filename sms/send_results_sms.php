@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 // Allow enough time for bulk SMS sending (1 SMS per student, large classes)
 set_time_limit(0);   // 0 = no limit for this script
 ignore_user_abort(true); // Keep running even if browser disconnects
@@ -178,15 +178,26 @@ if (isset($_GET['ajax'])) {
     }
 }
 
-// Handle SMS sending
-if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['action']) && $_POST['action'] === 'send_sms') {
-    $exam_id = (int)$_POST['exam_id'];
-    $student_ids = isset($_POST['student_ids']) ? $_POST['student_ids'] : [];
-    $send_to_all = isset($_POST['send_to_all']) && $_POST['send_to_all'] === '1';
-    @ini_set('max_input_vars', 10000);
-    
+// Send the SMS for a SINGLE student (JSON response). The parent page calls this
+// once per selected student so it can show live sent / failed progress.
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'send_sms_one') {
+    header('Content-Type: application/json');
+
+    $exam_id    = (int)($_POST['exam_id'] ?? 0);
+    $student_id = (int)($_POST['student_id'] ?? 0);
+    $reset      = isset($_POST['reset']) && $_POST['reset'] === '1';
+
+    // Start of a new run: clear any results left over from the previous run.
+    if ($reset) {
+        $_SESSION['sms_send_results'] = [];
+        $_SESSION['sms_send_summary'] = null;
+        unset($_SESSION['sms_rank_cache_' . $exam_id]);
+    }
+    if (!isset($_SESSION['sms_send_results']) || !is_array($_SESSION['sms_send_results'])) {
+        $_SESSION['sms_send_results'] = [];
+    }
+
     try {
-        // Get exam details
         $stmt = $db->prepare("
             SELECT e.*, et.type_name, g.grade_name, t.term_name, ay.year_name
             FROM exams_new e
@@ -198,243 +209,53 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['action']) && $_POST['a
         ");
         $stmt->execute([$exam_id]);
         $exam = $stmt->fetch(PDO::FETCH_ASSOC);
-        
+
         if (!$exam) {
-            $message = "Exam not found";
-            $message_type = 'error';
-        } else {
-            // Ranked map for this exam, derived from results (not exam_positions_new)
-            $rankings = [];
-            $stmt = $db->prepare("
-                WITH pos AS (
-                    SELECT student_id,
-                           SUM(CASE WHEN remarks = 'ABS' OR marks_obtained IS NULL THEN 0 ELSE marks_obtained END) AS total_marks,
-                           AVG(CASE WHEN remarks = 'ABS' OR marks_obtained IS NULL THEN NULL ELSE percentage END) AS average_percentage,
-                           COUNT(*) AS subjects_count,
-                           SUM(CASE WHEN remarks = 'ABS' OR marks_obtained IS NULL THEN 1 ELSE 0 END) AS abs_count
-                    FROM student_exam_results_new
-                    WHERE exam_id = ?
-                    GROUP BY student_id
-                ),
-                ranked AS (
-                    SELECT *,
-                           ROW_NUMBER() OVER (
-                               PARTITION BY (abs_count > 0)
-                               ORDER BY total_marks DESC, average_percentage DESC NULLS LAST
-                           ) AS rn
-                    FROM pos
-                )
-                SELECT s.id AS student_id, c.class_name,
-                       CASE WHEN ranked.abs_count > 0 THEN 0 ELSE ranked.rn END AS position,
-                       COALESCE(ranked.total_marks, 0) AS total_marks,
-                       COALESCE(ranked.average_percentage, 0) AS average_percentage,
-                       ranked.subjects_count
-                FROM students s
-                JOIN classes c ON s.class_id = c.id
-                JOIN ranked ON s.id = ranked.student_id
-                WHERE c.grade_level = ? AND s.status = 'active'
-            ");
-            $stmt->execute([$exam_id, $exam['grade_name']]);
-            foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $r) {
-                $rankings[(int)$r['student_id']] = $r;
-            }
+            echo json_encode(['success' => false, 'error' => 'Exam not found']);
+            exit;
+        }
 
-            // Stream rank within each class
-            $by_class = [];
-            foreach ($rankings as $sid => $r) {
-                $by_class[$r['class_name']][] = $sid;
-            }
-            foreach ($by_class as $ids) {
-                usort($ids, fn($a, $b) => (float)$rankings[$b]['total_marks'] <=> (float)$rankings[$a]['total_marks']);
-                foreach ($ids as $i => $sid) {
-                    $rankings[$sid]['stream_position'] = $i + 1;
-                    $rankings[$sid]['stream_total']    = count($ids);
-                }
-            }
+        // Rankings are computed once per run and cached in the session so the
+        // per-message request stays fast.
+        $cache_key = 'sms_rank_cache_' . $exam_id;
+        if (empty($_SESSION[$cache_key])) {
+            $_SESSION[$cache_key] = computeExamRankings($db, $exam_id, $exam['grade_name']);
+        }
 
-            // Get students to send SMS to
-            if ($send_to_all) {
-                $student_ids = array_map('strval', array_keys($rankings));
-            }
-            
-            if (empty($student_ids)) {
-                $message = "No students selected";
-                $message_type = 'error';
-            } else {
-                $sent_count    = 0;
-                $failed_count  = 0;
-                $no_phone_count = 0;
+        $result = sendExamSMSForStudent($db, $exam, $_SESSION[$cache_key], $student_id, (int)($_SESSION['user_id'] ?? 0));
 
-                // Detailed per-student results for the status report
-                $sms_results = [];   // [ ['name'=>..,'phone'=>..,'status'=>'sent'|'failed'|'no_phone','reason'=>..] ]
+        // Persist the rows so a page reload still shows the full report.
+        foreach ($result['rows'] as $row) {
+            $_SESSION['sms_send_results'][] = $row;
+        }
 
-                foreach ($student_ids as $student_id) {
-                    try {
-                    $stmt = $db->prepare("
-                        SELECT
-                            s.id,
-                            s.first_name, s.last_name,
-                            CONCAT(s.first_name, ' ', s.last_name) as full_name,
-                            s.admission_number,
-                            c.class_name,
-                            COALESCE(p.phone, u.phone) as parent_phone,
-                            u.full_name as parent_name,
-                            p.emergency_contact
-                        FROM students s
-                        JOIN classes c ON s.class_id = c.id
-                        LEFT JOIN student_parents sp ON s.id = sp.student_id AND sp.is_primary = 1
-                        LEFT JOIN parents p ON sp.parent_id = p.id
-                        LEFT JOIN users u ON p.user_id = u.id
-                        WHERE s.id = ?
-                    ");
-                    $stmt->execute([$student_id]);
-                    $student = $stmt->fetch(PDO::FETCH_ASSOC);
-
-                    if (!$student) continue;
-
-                    // Rank data derived from results
-                    $rank = $rankings[(int)$student_id] ?? [];
-                    $student['position']           = $rank['position'] ?? 0;
-                    $student['total_marks']        = $rank['total_marks'] ?? 0;
-                    $student['average_percentage'] = $rank['average_percentage'] ?? 0;
-                    $student['subjects_count']     = $rank['subjects_count'] ?? 0;
-                    $student['stream_position']    = $rank['stream_position'] ?? null;
-                    $student['stream_total']       = $rank['stream_total'] ?? null;
-
-                    // No phone?
-                    if (empty($student['parent_phone'])) {
-                        $no_phone_count++;
-                        $sms_results[] = [
-                            'name'   => $student['full_name'],
-                            'adm'    => $student['admission_number'],
-                            'phone'  => '—',
-                            'parent' => $student['parent_name'] ?? '—',
-                            'status' => 'no_phone',
-                            'reason' => 'No parent phone number registered',
-                        ];
-                        continue;
-                    }
-
-                    // Subject results
-                    $stmt = $db->prepare("
-                        SELECT
-                            COALESCE(ps.id, s.id) AS core_id,
-                            COALESCE(ps.subject_name, s.subject_name) AS subject_name,
-                            COALESCE(ps.subject_code, s.subject_code) AS subject_code,
-                            MAX(CASE WHEN ser.remarks = 'ABS' OR ser.marks_obtained IS NULL THEN 1 ELSE 0 END) AS is_abs,
-                            SUM(CASE WHEN ser.remarks != 'ABS' AND ser.marks_obtained IS NOT NULL THEN ser.marks_obtained ELSE 0 END) AS marks_obtained,
-                            SUM(esn.total_marks) AS total_marks,
-                            MAX(CASE WHEN ser.remarks != 'ABS' THEN ser.grade ELSE NULL END) AS grade,
-                            MAX(ser.remarks) AS remarks
-                        FROM student_exam_results_new ser
-                        JOIN subjects s ON ser.subject_id = s.id
-                        JOIN exam_subjects_new esn ON esn.exam_id = ser.exam_id AND esn.subject_id = s.id
-                        LEFT JOIN subjects ps ON s.parent_subject_id = ps.id
-                        WHERE ser.exam_id = ? AND ser.student_id = ?
-                        GROUP BY 1, 2, 3
-                        ORDER BY 2
-                    ");
-                    $stmt->execute([$exam_id, $student_id]);
-                    $subjects = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-
-                    foreach ($subjects as &$row) {
-                        if ($row['is_abs']) { $row['grade'] = 'ABS'; $row['remarks'] = 'ABS'; $row['marks_obtained'] = null; }
-                    }
-                    unset($row);
-
-                    $sms_message = buildSMSMessage($exam, $student, $subjects);
-                    $sms_sent    = sendSMS($student['parent_phone'], $sms_message);
-
-                    if ($sms_sent) {
-                        $sent_count++;
-                        $sms_results[] = [
-                            'name'   => $student['full_name'],
-                            'adm'    => $student['admission_number'],
-                            'phone'  => $student['parent_phone'],
-                            'parent' => $student['parent_name'] ?? '—',
-                            'status' => 'sent',
-                            'reason' => '',
-                        ];
-                        try {
-                            $db->prepare("INSERT INTO sms_log (exam_id, student_id, parent_phone, message, status, sent_by, sent_at) VALUES (?, ?, ?, ?, 'sent', ?, NOW())")
-                               ->execute([$exam_id, $student_id, $student['parent_phone'], $sms_message, $_SESSION['user_id']]);
-                        } catch (Exception $e) {}
-
-                        // ── Also send to emergency contact if set ─────────────
-                        $emergency = trim($student['emergency_contact'] ?? '');
-                        if (!empty($emergency) && $emergency !== $student['parent_phone']) {
-                            $ec_sent = sendSMS($emergency, $sms_message);
-                            if ($ec_sent) {
-                                $sent_count++;
-                                $sms_results[] = [
-                                    'name'   => $student['full_name'],
-                                    'adm'    => $student['admission_number'],
-                                    'phone'  => $emergency,
-                                    'parent' => 'Emergency Contact',
-                                    'status' => 'sent',
-                                    'reason' => '',
-                                ];
-                                try {
-                                    $db->prepare("INSERT INTO sms_log (exam_id, student_id, parent_phone, message, status, sent_by, sent_at) VALUES (?, ?, ?, ?, 'sent', ?, NOW())")
-                                       ->execute([$exam_id, $student_id, $emergency, $sms_message, $_SESSION['user_id']]);
-                                } catch (Exception $e) {}
-                            } else {
-                                $failed_count++;
-                                $sms_results[] = [
-                                    'name'   => $student['full_name'],
-                                    'adm'    => $student['admission_number'],
-                                    'phone'  => $emergency,
-                                    'parent' => 'Emergency Contact',
-                                    'status' => 'failed',
-                                    'reason' => 'SMS gateway error on emergency contact',
-                                ];
-                            }
-                        }
-                    } else {
-                        $failed_count++;
-                        $sms_results[] = [
-                            'name'   => $student['full_name'],
-                            'adm'    => $student['admission_number'],
-                            'phone'  => $student['parent_phone'],
-                            'parent' => $student['parent_name'] ?? '—',
-                            'status' => 'failed',
-                            'reason' => 'SMS gateway error — check API credentials / balance',
-                        ];
-                    }
-                    } catch (Exception $e) {
-                        $failed_count++;
-                        $sms_results[] = [
-                            'name'   => 'Student ID: ' . $student_id,
-                            'adm'    => '—',
-                            'phone'  => '—',
-                            'parent' => '—',
-                            'status' => 'failed',
-                            'reason' => 'Error: ' . $e->getMessage(),
-                        ];
-                    }
-                }
-
-                // Build summary message (stored in session for display)
-                $message = "SMS Sending Complete — Sent: <strong>{$sent_count}</strong> &nbsp;|&nbsp; Failed: <strong>{$failed_count}</strong> &nbsp;|&nbsp; No Phone: <strong>{$no_phone_count}</strong>";
-                $message_type = $failed_count > 0 ? 'warning' : 'success';
-
-                // Store results for the status table
-                $_SESSION['sms_send_results'] = $sms_results;
-                $_SESSION['sms_send_summary'] = [
-                    'sent'     => $sent_count,
-                    'failed'   => $failed_count,
-                    'no_phone' => $no_phone_count,
-                    'exam'     => $exam['exam_name'],
-                    'time'     => date('d M Y H:i'),
-                ];
+        $totals = ['sent' => 0, 'failed' => 0, 'no_phone' => 0];
+        foreach ($_SESSION['sms_send_results'] as $row) {
+            if (isset($totals[$row['status']])) {
+                $totals[$row['status']]++;
             }
         }
-        
-    } catch (Exception $e) {
-        $message = "Error sending SMS: " . $e->getMessage();
-        $message_type = 'error';
+        $_SESSION['sms_send_summary'] = [
+            'sent'     => $totals['sent'],
+            'failed'   => $totals['failed'],
+            'no_phone' => $totals['no_phone'],
+            'exam'     => $exam['exam_name'],
+            'time'     => date('d M Y H:i'),
+        ];
+
+        echo json_encode([
+            'success' => true,
+            'student' => $result['name'],
+            'adm'     => $result['adm'],
+            'status'  => $result['status'],
+            'rows'    => $result['rows'],
+            'totals'  => $totals,
+        ]);
+    } catch (Throwable $e) {
+        error_log('send_sms_one: ' . $e->getMessage());
+        echo json_encode(['success' => false, 'error' => 'Could not send this message. Please try again.']);
     }
+    exit;
 }
 
 // Get school name from settings for SMS footer
@@ -597,6 +418,227 @@ function sendSMS($phone, $message) {
         return false;
     }
 }
+
+/**
+ * Build the grade-wide and stream-wide rank map for one exam.
+ * Derived from student_exam_results_new (not exam_positions_new).
+ */
+function computeExamRankings($db, $exam_id, $grade_name) {
+    $rankings = [];
+    $stmt = $db->prepare("
+        WITH pos AS (
+            SELECT student_id,
+                   SUM(CASE WHEN remarks = 'ABS' OR marks_obtained IS NULL THEN 0 ELSE marks_obtained END) AS total_marks,
+                   AVG(CASE WHEN remarks = 'ABS' OR marks_obtained IS NULL THEN NULL ELSE percentage END) AS average_percentage,
+                   COUNT(*) AS subjects_count,
+                   SUM(CASE WHEN remarks = 'ABS' OR marks_obtained IS NULL THEN 1 ELSE 0 END) AS abs_count
+            FROM student_exam_results_new
+            WHERE exam_id = ?
+            GROUP BY student_id
+        ),
+        ranked AS (
+            SELECT *,
+                   ROW_NUMBER() OVER (
+                       PARTITION BY (abs_count > 0)
+                       ORDER BY total_marks DESC, average_percentage DESC NULLS LAST
+                   ) AS rn
+            FROM pos
+        )
+        SELECT s.id AS student_id, c.class_name,
+               CASE WHEN ranked.abs_count > 0 THEN 0 ELSE ranked.rn END AS position,
+               COALESCE(ranked.total_marks, 0) AS total_marks,
+               COALESCE(ranked.average_percentage, 0) AS average_percentage,
+               ranked.subjects_count
+        FROM students s
+        JOIN classes c ON s.class_id = c.id
+        JOIN ranked ON s.id = ranked.student_id
+        WHERE c.grade_level = ? AND s.status = 'active'
+    ");
+    $stmt->execute([$exam_id, $grade_name]);
+    foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $r) {
+        $rankings[(int)$r['student_id']] = $r;
+    }
+
+    // Stream rank within each class
+    $by_class = [];
+    foreach ($rankings as $sid => $r) {
+        $by_class[$r['class_name']][] = $sid;
+    }
+    foreach ($by_class as $ids) {
+        usort($ids, fn($a, $b) => (float)$rankings[$b]['total_marks'] <=> (float)$rankings[$a]['total_marks']);
+        foreach ($ids as $i => $sid) {
+            $rankings[$sid]['stream_position'] = $i + 1;
+            $rankings[$sid]['stream_total']    = count($ids);
+        }
+    }
+    return $rankings;
+}
+
+/**
+ * Send the result SMS for one student and return the report rows.
+ * Returns: ['name'=>, 'adm'=>, 'status'=>'sent'|'failed'|'no_phone', 'rows'=>[...]]
+ */
+function sendExamSMSForStudent($db, $exam, $rankings, $student_id, $user_id) {
+    $student_id = (int)$student_id;
+
+    try {
+        $stmt = $db->prepare("
+            SELECT
+                s.id,
+                s.first_name, s.last_name,
+                CONCAT(s.first_name, ' ', s.last_name) as full_name,
+                s.admission_number,
+                c.class_name,
+                COALESCE(p.phone, u.phone) as parent_phone,
+                u.full_name as parent_name,
+                p.emergency_contact
+            FROM students s
+            JOIN classes c ON s.class_id = c.id
+            LEFT JOIN student_parents sp ON s.id = sp.student_id AND sp.is_primary = 1
+            LEFT JOIN parents p ON sp.parent_id = p.id
+            LEFT JOIN users u ON p.user_id = u.id
+            WHERE s.id = ?
+        ");
+        $stmt->execute([$student_id]);
+        $student = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$student) {
+            return smsStudentFailedRow('Student ID: ' . $student_id, 'Student record not found');
+        }
+
+        // Rank data derived from results
+        $rank = $rankings[$student_id] ?? [];
+        $student['position']           = $rank['position'] ?? 0;
+        $student['total_marks']        = $rank['total_marks'] ?? 0;
+        $student['average_percentage'] = $rank['average_percentage'] ?? 0;
+        $student['subjects_count']     = $rank['subjects_count'] ?? 0;
+        $student['stream_position']    = $rank['stream_position'] ?? null;
+        $student['stream_total']       = $rank['stream_total'] ?? null;
+
+        $name = $student['full_name'];
+        $adm  = $student['admission_number'];
+
+        // No parent phone number
+        if (empty($student['parent_phone'])) {
+            return [
+                'name'   => $name,
+                'adm'    => $adm,
+                'status' => 'no_phone',
+                'rows'   => [[
+                    'name' => $name, 'adm' => $adm, 'phone' => '—',
+                    'parent' => $student['parent_name'] ?? '—', 'status' => 'no_phone',
+                    'reason' => 'No parent phone number registered',
+                ]],
+            ];
+        }
+
+        // Subject results (sub-components grouped under the core subject)
+        $stmt = $db->prepare("
+            SELECT
+                COALESCE(ps.id, s.id) AS core_id,
+                COALESCE(ps.subject_name, s.subject_name) AS subject_name,
+                COALESCE(ps.subject_code, s.subject_code) AS subject_code,
+                MAX(CASE WHEN ser.remarks = 'ABS' OR ser.marks_obtained IS NULL THEN 1 ELSE 0 END) AS is_abs,
+                SUM(CASE WHEN ser.remarks != 'ABS' AND ser.marks_obtained IS NOT NULL THEN ser.marks_obtained ELSE 0 END) AS marks_obtained,
+                SUM(esn.total_marks) AS total_marks,
+                MAX(CASE WHEN ser.remarks != 'ABS' THEN ser.grade ELSE NULL END) AS grade,
+                MAX(ser.remarks) AS remarks
+            FROM student_exam_results_new ser
+            JOIN subjects s ON ser.subject_id = s.id
+            JOIN exam_subjects_new esn ON esn.exam_id = ser.exam_id AND esn.subject_id = s.id
+            LEFT JOIN subjects ps ON s.parent_subject_id = ps.id
+            WHERE ser.exam_id = ? AND ser.student_id = ?
+            GROUP BY 1, 2, 3
+            ORDER BY 2
+        ");
+        $stmt->execute([$exam['id'], $student_id]);
+        $subjects = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        foreach ($subjects as &$row) {
+            if ($row['is_abs']) { $row['grade'] = 'ABS'; $row['remarks'] = 'ABS'; $row['marks_obtained'] = null; }
+        }
+        unset($row);
+
+        $sms_message = buildSMSMessage($exam, $student, $subjects);
+        $rows        = [];
+        $any_failed  = false;
+
+        // Primary parent number
+        $primary_phone = $student['parent_phone'];
+        if (sendSMS($primary_phone, $sms_message)) {
+            $rows[] = [
+                'name' => $name, 'adm' => $adm, 'phone' => $primary_phone,
+                'parent' => $student['parent_name'] ?? '—', 'status' => 'sent', 'reason' => '',
+            ];
+            logExamSMS($db, $exam['id'], $student_id, $primary_phone, $sms_message, $user_id);
+        } else {
+            $any_failed = true;
+            $rows[] = [
+                'name' => $name, 'adm' => $adm, 'phone' => $primary_phone,
+                'parent' => $student['parent_name'] ?? '—', 'status' => 'failed',
+                'reason' => 'SMS gateway error — check API credentials / balance',
+            ];
+        }
+
+        // Emergency contact (only when it differs from the parent number)
+        $emergency = trim($student['emergency_contact'] ?? '');
+        if ($emergency !== '' && $emergency !== $primary_phone) {
+            if (sendSMS($emergency, $sms_message)) {
+                $rows[] = [
+                    'name' => $name, 'adm' => $adm, 'phone' => $emergency,
+                    'parent' => 'Emergency Contact', 'status' => 'sent', 'reason' => '',
+                ];
+                logExamSMS($db, $exam['id'], $student_id, $emergency, $sms_message, $user_id);
+            } else {
+                $any_failed = true;
+                $rows[] = [
+                    'name' => $name, 'adm' => $adm, 'phone' => $emergency,
+                    'parent' => 'Emergency Contact', 'status' => 'failed',
+                    'reason' => 'SMS gateway error on emergency contact',
+                ];
+            }
+        }
+
+        return [
+            'name'   => $name,
+            'adm'    => $adm,
+            'status' => $any_failed ? 'failed' : 'sent',
+            'rows'   => $rows,
+        ];
+
+    } catch (Throwable $e) {
+        error_log('sendExamSMSForStudent: ' . $e->getMessage());
+        return smsStudentFailedRow('Student ID: ' . $student_id, 'Error: ' . $e->getMessage());
+    }
+}
+
+/**
+ * Build a single failed report row for a student that could not be processed.
+ */
+function smsStudentFailedRow($name, $reason) {
+    return [
+        'name'   => $name,
+        'adm'    => '—',
+        'status' => 'failed',
+        'rows'   => [[
+            'name' => $name, 'adm' => '—', 'phone' => '—',
+            'parent' => '—', 'status' => 'failed', 'reason' => $reason,
+        ]],
+    ];
+}
+
+/**
+ * Record a sent SMS in sms_logs (best effort — never blocks the send).
+ */
+function logExamSMS($db, $exam_id, $student_id, $phone, $message, $user_id) {
+    try {
+        $db->prepare("
+            INSERT INTO sms_logs
+                (recipient_type, recipients_count, recipient_id, phone_number, message,
+                 message_type, status, sent_at, created_at)
+            VALUES ('parent', 1, ?, ?, ?, 'exam_report', 'sent', NOW(), NOW())
+        ")->execute([$student_id, $phone, $message]);
+    } catch (Exception $e) {}
+}
 ?>
 <!DOCTYPE html>
 <html>
@@ -604,7 +646,7 @@ function sendSMS($phone, $message) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Send SMS to Parents</title>
-    <link href="assets/css/icons.css?v=1" rel="stylesheet">
+    <link href="assets/css/icons.css?v=3" rel="stylesheet">
     <style>
         :root {
             color-scheme: light;
@@ -835,6 +877,88 @@ function sendSMS($phone, $message) {
         .sms-ghost-btn .mi { font-size: 16px; }
         .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
+        /* ── Live send progress panel ─────────────────────────────── */
+        .live-panel {
+            background: var(--mono-surface);
+            border: 1px solid var(--mono-border);
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+        .live-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+        .live-head .mi { font-size: 20px; }
+        .live-head strong { font-size: 15px; }
+        .live-sub { font-size: 12px; color: var(--mono-muted); }
+        .live-stop {
+            margin-left: auto; padding: 6px 14px; border-radius: 6px;
+            border: 1px solid var(--mono-border-strong); background: transparent;
+            color: var(--mono-text); font-size: 12px; font-weight: 500;
+            cursor: pointer; font-family: 'Roboto', sans-serif;
+        }
+        .live-stop:hover { background: var(--mono-hover); }
+        .live-progress { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+        .live-bar {
+            flex: 1; height: 8px; border-radius: 999px;
+            background: var(--mono-surface-2); border: 1px solid var(--mono-border); overflow: hidden;
+        }
+        .live-bar > i { display: block; height: 100%; width: 0; background: var(--mono-solid); transition: width .25s ease; }
+        .live-bar-label { font-size: 12px; color: var(--mono-text-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+        .live-counters { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+        .live-counter {
+            border: 1px solid var(--mono-border); border-radius: 8px;
+            padding: 10px 6px; text-align: center; background: var(--mono-surface-2);
+        }
+        .live-counter .n { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+        .live-counter .l { font-size: 11px; color: var(--mono-muted); margin-top: 2px; }
+        .live-counter.ok .n { color: #1b7f37; }
+        .live-counter.err .n { color: #b3261e; }
+        .live-counter.warn .n { color: #8a6d00; }
+        .live-log {
+            max-height: 220px; overflow-y: auto;
+            border: 1px solid var(--mono-border); border-radius: 8px;
+            padding: 8px 10px; background: var(--mono-surface-2); font-size: 12px;
+        }
+        .live-line { display: flex; align-items: baseline; gap: 8px; padding: 3px 0; border-bottom: 1px dashed var(--mono-border); }
+        .live-line:last-child { border-bottom: none; }
+        .live-line .live-ico { flex: 0 0 auto; font-weight: 700; }
+        .live-line.ok .live-ico { color: #1b7f37; }
+        .live-line.err .live-ico { color: #b3261e; }
+        .live-line.warn .live-ico { color: #8a6d00; }
+        .live-line .live-who { font-weight: 600; white-space: nowrap; }
+        .live-line .live-det { color: var(--mono-muted); overflow: hidden; text-overflow: ellipsis; }
+        .live-final {
+            display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+            padding: 12px 14px; border-radius: 8px; border: 1px solid var(--mono-border);
+            border-left: 3px solid var(--mono-border-strong); margin-bottom: 12px; font-size: 13px;
+        }
+        .live-final strong { font-size: 14px; }
+        .live-final.ok { border-left-color: #1b7f37; }
+        .live-final.warn { border-left-color: #b3261e; }
+        .live-table-wrap { overflow-x: auto; border: 1px solid var(--mono-border); border-radius: 8px; }
+        .live-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+        .live-table th, .live-table td { padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--mono-border); }
+        .live-table th { font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: var(--mono-muted); background: var(--mono-surface-2); font-weight: 600; }
+        .live-table tr:last-child td { border-bottom: none; }
+        .live-name { font-weight: 600; }
+        .live-adm { font-size: 11px; color: var(--mono-muted); }
+        .live-note { color: var(--mono-muted); }
+        .live-table td.mono { font-family: monospace; }
+        .live-badge { padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 600; border: 1px solid var(--mono-border); white-space: nowrap; }
+        .live-badge.ok { color: #1b7f37; }
+        .live-badge.err { color: #b3261e; }
+        .live-badge.warn { color: #8a6d00; }
+        [data-theme="dark"] .live-counter.ok .n,
+        [data-theme="dark"] .live-line.ok .live-ico,
+        [data-theme="dark"] .live-badge.ok { color: #6ec97e; }
+        [data-theme="dark"] .live-counter.err .n,
+        [data-theme="dark"] .live-line.err .live-ico,
+        [data-theme="dark"] .live-badge.err { color: #ff8f86; }
+        [data-theme="dark"] .live-counter.warn .n,
+        [data-theme="dark"] .live-line.warn .live-ico,
+        [data-theme="dark"] .live-badge.warn { color: #e0c26a; }
+        [data-theme="dark"] .live-final.ok { border-left-color: #6ec97e; }
+        [data-theme="dark"] .live-final.warn { border-left-color: #ff8f86; }
+
         @keyframes spin {
             0% { transform: rotate(0deg); }
             100% { transform: rotate(360deg); }
@@ -864,13 +988,7 @@ function sendSMS($phone, $message) {
 
 <?php if ($message): ?>
 <div class="alert alert-<?php echo $message_type; ?>">
-    <span class="mi">
-        <?php
-        if ($message_type == 'success') echo 'check_circle';
-        elseif ($message_type == 'warning') echo 'warning';
-        else echo 'error';
-        ?>
-    </span>
+    <span class="mi mi-<?php echo $message_type == 'success' ? 'check_circle' : ($message_type == 'warning' ? 'warning' : 'error'); ?>"></span>
     <span><?php echo $message; ?></span>
 </div>
 <?php endif; ?>
@@ -981,6 +1099,28 @@ function filterSMSReport(status, btn) {
 </script>
 
 <?php endif; ?>
+
+<!-- Live SMS send progress -->
+<div id="liveSendPanel" class="live-panel" style="display:none;">
+    <div class="live-head">
+        <span class="mi mi-sms"></span>
+        <strong id="liveTitle">Sending SMS…</strong>
+        <span id="liveExam" class="live-sub"></span>
+        <button type="button" id="liveStopBtn" class="live-stop" onclick="stopLiveSend()">Stop</button>
+    </div>
+    <div class="live-progress">
+        <div class="live-bar"><i id="liveBarFill"></i></div>
+        <span id="liveBarLabel" class="live-bar-label">0 / 0</span>
+    </div>
+    <div class="live-counters">
+        <div class="live-counter ok"><div class="n" id="liveSent">0</div><div class="l">Sent</div></div>
+        <div class="live-counter err"><div class="n" id="liveFailed">0</div><div class="l">Failed</div></div>
+        <div class="live-counter warn"><div class="n" id="liveNoPhone">0</div><div class="l">No Phone</div></div>
+        <div class="live-counter"><div class="n" id="liveRemaining">0</div><div class="l">Remaining</div></div>
+    </div>
+    <div id="liveLog" class="live-log" style="display:none;"></div>
+    <div id="liveReport" style="display:none; margin-top:12px;"></div>
+</div>
 
 <div class="form-section">
     <h3 style="margin: 0 0 20px 0;">Send Exam Results via SMS</h3>
@@ -1292,55 +1432,184 @@ function previewSMS() {
     document.getElementById('previewSection').scrollIntoView({ behavior: 'smooth' });
 }
 
-function sendSMS() {
+// ── Live SMS sending with real-time sent / failed progress ───────────────────
+let liveAbort   = false;
+let liveRows    = [];
+let liveTotals  = { sent: 0, failed: 0, no_phone: 0 };
+
+function escapeHtml(value) {
+    return String(value == null ? '' : value)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function updateLiveProgress(done, total) {
+    document.getElementById('liveSent').textContent      = liveTotals.sent;
+    document.getElementById('liveFailed').textContent    = liveTotals.failed;
+    document.getElementById('liveNoPhone').textContent   = liveTotals.no_phone;
+    document.getElementById('liveRemaining').textContent = Math.max(0, total - done);
+
+    const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+    document.getElementById('liveBarFill').style.width = pct + '%';
+    document.getElementById('liveBarLabel').textContent = done + ' / ' + total + ' (' + pct + '%)';
+}
+
+function appendLiveLog(name, status, rows) {
+    const log = document.getElementById('liveLog');
+    log.style.display = 'block';
+
+    let detail = '';
+    if (rows && rows.length) {
+        detail = rows.map(r => (r.phone || '—') + (r.reason ? ' — ' + r.reason : '')).join('  |  ');
+    }
+
+    const cls  = status === 'sent' ? 'ok' : (status === 'failed' ? 'err' : 'warn');
+    const icon = status === 'sent' ? '✓' : (status === 'failed' ? '✕' : '⚠');
+
+    const line = document.createElement('div');
+    line.className = 'live-line ' + cls;
+    line.innerHTML =
+        '<span class="live-ico">' + icon + '</span>' +
+        '<span class="live-who">' + escapeHtml(name) + '</span>' +
+        '<span class="live-det">' + escapeHtml(detail) + '</span>';
+    log.appendChild(line);
+    log.scrollTop = log.scrollHeight;
+}
+
+function stopLiveSend() {
+    liveAbort = true;
+    document.getElementById('liveStopBtn').disabled = true;
+}
+
+function renderFinalReport(stopped) {
+    const processed = liveTotals.sent + liveTotals.failed + liveTotals.no_phone;
+
+    const badge = (status) => {
+        if (status === 'sent')   return '<span class="live-badge ok">SENT</span>';
+        if (status === 'failed') return '<span class="live-badge err">FAILED</span>';
+        return '<span class="live-badge warn">NO PHONE</span>';
+    };
+
+    let html = '<div class="live-final ' + (liveTotals.failed > 0 ? 'warn' : 'ok') + '">' +
+        '<strong>' + (stopped ? 'Sending stopped' : 'Sending complete') + '</strong>' +
+        '<span>Sent: ' + liveTotals.sent + '</span>' +
+        '<span>Failed: ' + liveTotals.failed + '</span>' +
+        '<span>No Phone: ' + liveTotals.no_phone + '</span>' +
+        '<span>Processed: ' + processed + '</span>' +
+        '</div>';
+
+    html += '<div class="live-table-wrap"><table class="live-table"><thead><tr>' +
+        '<th>#</th><th>Student</th><th>Parent Phone</th><th>Parent</th><th>Status</th><th>Note</th>' +
+        '</tr></thead><tbody>';
+
+    liveRows.forEach((r, i) => {
+        html += '<tr>' +
+            '<td>' + (i + 1) + '</td>' +
+            '<td><div class="live-name">' + escapeHtml(r.name) + '</div>' +
+                '<div class="live-adm">' + escapeHtml(r.adm) + '</div></td>' +
+            '<td class="mono">' + escapeHtml(r.phone) + '</td>' +
+            '<td>' + escapeHtml(r.parent) + '</td>' +
+            '<td>' + badge(r.status) + '</td>' +
+            '<td class="live-note">' + escapeHtml(r.reason || '') + '</td>' +
+            '</tr>';
+    });
+
+    html += '</tbody></table></div>';
+
+    const report = document.getElementById('liveReport');
+    report.innerHTML = html;
+    report.style.display = 'block';
+}
+
+async function sendStudentSMS(examId, studentId, reset) {
+    const body = new URLSearchParams();
+    body.append('action', 'send_sms_one');
+    body.append('exam_id', examId);
+    body.append('student_id', studentId);
+    if (reset) body.append('reset', '1');
+
+    const resp = await fetch('send_results_sms.php', { method: 'POST', body: body });
+    return await resp.json();
+}
+
+async function sendSMS() {
     const selected = document.querySelectorAll('.student-select:checked');
-    
+
     if (selected.length === 0) {
         alert('Please select at least one student');
         return;
     }
-    
-    const examId = document.getElementById('examSelector').value;
+
+    const examId     = document.getElementById('examSelector').value;
     const studentIds = Array.from(selected).map(cb => cb.dataset.studentId);
-    const totalStudents = studentsData.length;
-    const sendToAll = (studentIds.length === totalStudents);
-    
-    if (!confirm(`Send SMS to ${selected.length} parent(s)?`)) {
+    const total      = studentIds.length;
+
+    if (!confirm(`Send SMS to ${total} parent(s)?`)) {
         return;
     }
-    
+
+    // Reset live state
+    liveAbort  = false;
+    liveRows   = [];
+    liveTotals = { sent: 0, failed: 0, no_phone: 0 };
+    let resetPending = true;   // clear the server-side report on the first call
+
     const sendBtn = document.getElementById('sendBtn');
     sendBtn.disabled = true;
     sendBtn.innerHTML = '<span class="mi mi-hourglass_empty"></span> Sending...';
-    
-    // Create form and submit
-    const form = document.createElement('form');
-    form.method = 'POST';
-    form.style.display = 'none';
-    
-    const actionInput = document.createElement('input');
-    actionInput.type = 'hidden';
-    actionInput.name = 'action';
-    actionInput.value = 'send_sms';
-    form.appendChild(actionInput);
-    
-    const examIdInput = document.createElement('input');
-    examIdInput.type = 'hidden';
-    examIdInput.name = 'exam_id';
-    examIdInput.value = examId;
-    form.appendChild(examIdInput);
 
-    // Always pass individual IDs (more reliable than send_to_all)
-    studentIds.forEach(id => {
-        const input = document.createElement('input');
-        input.type = 'hidden';
-        input.name = 'student_ids[]';
-        input.value = id;
-        form.appendChild(input);
-    });
-    
-    document.body.appendChild(form);
-    form.submit();
+    const panel = document.getElementById('liveSendPanel');
+    panel.style.display = 'block';
+    document.getElementById('liveTitle').textContent = 'Sending SMS…';
+    document.getElementById('liveExam').textContent  = currentExam ? currentExam.exam_name : '';
+    const logEl = document.getElementById('liveLog');
+    logEl.innerHTML = '';
+    logEl.style.display = 'none';
+    const reportEl = document.getElementById('liveReport');
+    reportEl.innerHTML = '';
+    reportEl.style.display = 'none';
+
+    const stopBtn = document.getElementById('liveStopBtn');
+    stopBtn.disabled = false;
+    stopBtn.style.display = '';
+
+    updateLiveProgress(0, total);
+    panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    for (let i = 0; i < total; i++) {
+        if (liveAbort) break;
+
+        let res = null;
+        try {
+            res = await sendStudentSMS(examId, studentIds[i], resetPending);
+            if (res && res.success) resetPending = false;
+        } catch (e) {
+            res = null;
+        }
+
+        if (res && res.success) {
+            if (res.status === 'sent')        liveTotals.sent++;
+            else if (res.status === 'failed') liveTotals.failed++;
+            else                              liveTotals.no_phone++;
+
+            (res.rows || []).forEach(r => liveRows.push(r));
+            appendLiveLog(res.student || 'Student', res.status, res.rows);
+        } else {
+            const reason = (res && res.error) ? res.error : 'Connection error';
+            liveTotals.failed++;
+            liveRows.push({ name: 'Student ID: ' + studentIds[i], adm: '—', phone: '—', parent: '—', status: 'failed', reason: reason });
+            appendLiveLog('Student ID: ' + studentIds[i], 'failed', [{ phone: '—', reason: reason }]);
+        }
+
+        updateLiveProgress(i + 1, total);
+    }
+
+    const stopped = liveAbort;
+    document.getElementById('liveTitle').textContent = stopped ? 'Sending stopped' : 'Sending complete';
+    stopBtn.style.display = 'none';
+    sendBtn.disabled = false;
+    sendBtn.innerHTML = '<span class="mi mi-send"></span> Send SMS to Selected';
+    renderFinalReport(stopped);
 }
 </script>
 

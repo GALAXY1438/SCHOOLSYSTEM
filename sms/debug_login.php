@@ -102,7 +102,7 @@ if (empty($teachers)) {
         echo "<td>" . htmlspecialchars($t['full_name']) . "</td>";
         echo "<td>" . htmlspecialchars($t['email']) . "</td>";
         echo "<td>" . htmlspecialchars($t['status']) . "</td>";
-        echo "<td><a href='fix_teacher_password.php?user_id=" . $t['id'] . "&teacher_id=" . urlencode($t['teacher_id']) . "'>Fix Password</a></td>";
+        echo "<td><a href='fix_teacher_password?user_id=" . $t['id'] . "&teacher_id=" . urlencode($t['teacher_id']) . "'>Fix Password</a></td>";
         echo "</tr>";
     }
     
@@ -111,8 +111,8 @@ if (empty($teachers)) {
 
 echo "<hr>";
 echo "<h3>Quick Actions:</h3>";
-echo "<a href='manage_credentials.php' style='display: inline-block; padding: 10px 20px; background: #2e7d32; color: white; text-decoration: none; border-radius: 4px; margin-right: 10px;'>Manage Credentials</a>";
-echo "<a href='index.php' style='display: inline-block; padding: 10px 20px; background: #1976d2; color: white; text-decoration: none; border-radius: 4px;'>Try Login</a>";
+echo "<a href='manage_credentials' style='display: inline-block; padding: 10px 20px; background: #2e7d32; color: white; text-decoration: none; border-radius: 4px; margin-right: 10px;'>Manage Credentials</a>";
+echo "<a href='index' style='display: inline-block; padding: 10px 20px; background: #1976d2; color: white; text-decoration: none; border-radius: 4px;'>Try Login</a>";
 
 ?>
 

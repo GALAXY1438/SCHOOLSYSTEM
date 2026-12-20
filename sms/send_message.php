@@ -367,7 +367,7 @@ textarea.form-control { min-height: 96px !important; padding: 8px 10px !importan
     <?php if (!$student && $student_id > 0): ?>
     <div class="alert error">
         <span class="mi mi-error" style="font-size:20px;flex-shrink:0;"></span>
-        <span>Student not found. <a href="students.php">Go back to students</a>.</span>
+        <span>Student not found. <a href="students">Go back to students</a>.</span>
     </div>
     <?php endif; ?>
 
@@ -462,7 +462,7 @@ textarea.form-control { min-height: 96px !important; padding: 8px 10px !importan
                         <span class="mi mi-send"></span>
                         Send SMS
                     </button>
-                    <a href="students.php" class="btn btn-back">
+                    <a href="students" class="btn btn-back">
                         <span class="mi mi-arrow_back"></span>
                         Back to Students
                     </a>

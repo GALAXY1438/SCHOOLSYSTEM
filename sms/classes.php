@@ -13,6 +13,14 @@ if (!$db) {
     die("Database connection failed!");
 }
 
+// Graduated students (alumni) must not sit in a class, so the final grade
+// shows empty. Idempotent: no-op once every alumnus has been detached.
+try {
+    $db->exec("UPDATE students SET class_id = NULL WHERE status = 'graduated' AND class_id IS NOT NULL");
+} catch (Throwable $e) {
+    // Ignore — non-fatal housekeeping.
+}
+
 /**
  * Resolve the grade that follows $grade by grade_number.
  * Returns null when this is the final grade (graduation).
@@ -588,8 +596,9 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                     $created_streams = [];
                     
                     if ($is_graduation) {
-                        // Mark students as graduated (alumni) — only when no next grade exists
-                        $stmt = $db->prepare("UPDATE students SET status = 'graduated' WHERE id = ?");
+                        // Mark students as graduated (alumni) and detach them from
+                        // their final-grade class so that grade becomes empty.
+                        $stmt = $db->prepare("UPDATE students SET status = 'graduated', class_id = NULL WHERE id = ?");
                         foreach ($students as $student) {
                             $stmt->execute([$student['id']]);
                             $graduated_count++;
@@ -1743,7 +1752,7 @@ foreach ($classes as $cbc_class_row) {
 <div class="cbc-page">
 <header class="cbc-head">
     <nav class="cbc-breadcrumb" aria-label="Breadcrumb">
-        <a href="super_admin_dashboard.php">
+        <a href="super_admin_dashboard">
             <span class="mi mi-home"></span>
             <span>Dashboard</span>
         </a>
@@ -1999,7 +2008,7 @@ foreach ($classes as $cbc_class_row) {
         </div>
         <?php else: ?>
         <div class="table-container">
-            <table class="material-table">
+            <table class="material-table" data-export data-import="classes" data-export-title="Classes" data-import-cols="Class Name, Grade Level, Stream, Capacity, Academic Year">
                 <thead>
                     <tr>
                         <th style="width: 50px;">

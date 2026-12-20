@@ -119,6 +119,6 @@ if (empty($assignments)) {
     
     echo "</table>";
     
-    echo "<br><a href='teacher_homework.php' style='padding: 12px 24px; background: #667eea; color: white; text-decoration: none; border-radius: 6px; display: inline-block;'>Go to Homework Page →</a>";
+    echo "<br><a href='teacher_homework' style='padding: 12px 24px; background: #667eea; color: white; text-decoration: none; border-radius: 6px; display: inline-block;'>Go to Homework Page →</a>";
 }
 ?>

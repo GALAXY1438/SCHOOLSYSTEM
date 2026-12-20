@@ -628,19 +628,19 @@ if ($_SESSION['role'] === 'parent') {
     // Mobile navigation for parent
     ?>
     <div class="mobile-nav" style="position: fixed; bottom: 0; left: 0; right: 0; background: white; display: flex; justify-content: space-around; padding: 8px 0; box-shadow: 0 -2px 10px rgba(0,0,0,0.1); z-index: 9999;">
-        <a href="parent_dashboard.php" class="mobile-nav-item" style="display: flex; flex-direction: column; align-items: center; text-decoration: none; color: #5f6368; font-size: 12px; padding: 4px 12px;">
+        <a href="parent_dashboard" class="mobile-nav-item" style="display: flex; flex-direction: column; align-items: center; text-decoration: none; color: #5f6368; font-size: 12px; padding: 4px 12px;">
             <span class="mi mi-dashboard" style="font-size: 24px; margin-bottom: 4px;"></span>
             <span>Dashboard</span>
         </a>
-        <a href="fee_statements.php" class="mobile-nav-item" style="display: flex; flex-direction: column; align-items: center; text-decoration: none; color: #5f6368; font-size: 12px; padding: 4px 12px;">
+        <a href="fee_statements" class="mobile-nav-item" style="display: flex; flex-direction: column; align-items: center; text-decoration: none; color: #5f6368; font-size: 12px; padding: 4px 12px;">
             <span class="mi mi-receipt" style="font-size: 24px; margin-bottom: 4px;"></span>
             <span>Fees</span>
         </a>
-        <a href="school_resources_view.php" class="mobile-nav-item active" style="display: flex; flex-direction: column; align-items: center; text-decoration: none; color: #1976d2; font-size: 12px; padding: 4px 12px;">
+        <a href="school_resources_view" class="mobile-nav-item active" style="display: flex; flex-direction: column; align-items: center; text-decoration: none; color: #1976d2; font-size: 12px; padding: 4px 12px;">
             <span class="mi mi-library_books" style="font-size: 24px; margin-bottom: 4px;"></span>
             <span>Resources</span>
         </a>
-        <a href="parent_chat.php" class="mobile-nav-item" style="display: flex; flex-direction: column; align-items: center; text-decoration: none; color: #5f6368; font-size: 12px; padding: 4px 12px;">
+        <a href="parent_chat" class="mobile-nav-item" style="display: flex; flex-direction: column; align-items: center; text-decoration: none; color: #5f6368; font-size: 12px; padding: 4px 12px;">
             <span class="mi mi-chat" style="font-size: 24px; margin-bottom: 4px;"></span>
             <span>Chat</span>
         </a>

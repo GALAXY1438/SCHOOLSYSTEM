@@ -58,7 +58,7 @@ try {
     }
     
     echo "<br><p class='success'><strong>SMS Credit System Setup Complete!</strong></p>";
-    echo "<p><a href='sms.php'>Go to SMS Communication</a></p>";
+    echo "<p><a href='sms'>Go to SMS Communication</a></p>";
     
 } catch (Exception $e) {
     echo "<p class='error'>Error: " . $e->getMessage() . "</p>";

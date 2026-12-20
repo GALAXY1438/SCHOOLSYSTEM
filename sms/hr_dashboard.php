@@ -2,11 +2,13 @@
 require_once 'config/database.php';
 require_once 'config/session.php';
 require_once 'includes/functions.php';
+require_once 'includes/departments_core.php';
 
 // Central guard: this page is in the "always allowed" staff list.
 requireLogin();
 
 $db = (new Database())->connect();
+departments_ensure($db);
 
 $total_staff = 0;
 $total_teachers = 0;
@@ -31,13 +33,21 @@ try {
 } catch (Throwable $e) {
 }
 try {
-    $departments = $db->query("
-        SELECT COALESCE(NULLIF(department, ''), 'Unassigned') AS dept, COUNT(*) AS c
-        FROM staff
-        GROUP BY COALESCE(NULLIF(department, ''), 'Unassigned')
-        ORDER BY COUNT(*) DESC
-        LIMIT 8
-    ")->fetchAll(PDO::FETCH_ASSOC);
+    // Prefer the HR-managed department list, falling back to staff records.
+    $master = departments_all($db);
+    if ($master) {
+        foreach (array_slice($master, 0, 8) as $row) {
+            $departments[] = ['dept' => $row['name'], 'c' => (int)$row['staff_count']];
+        }
+    } else {
+        $departments = $db->query("
+            SELECT COALESCE(NULLIF(department, ''), 'Unassigned') AS dept, COUNT(*) AS c
+            FROM staff
+            GROUP BY COALESCE(NULLIF(department, ''), 'Unassigned')
+            ORDER BY COUNT(*) DESC
+            LIMIT 8
+        ")->fetchAll(PDO::FETCH_ASSOC);
+    }
 } catch (Throwable $e) {
 }
 
@@ -63,6 +73,9 @@ if (userHasPermission('hr.view_staff')) {
 }
 if (userHasPermission('hr.view_attendance')) {
     $quick_links[] = ['student_attendance.php', 'how_to_reg', 'Student Attendance', 'Attendance records'];
+}
+if (userHasPermission('hr.departments')) {
+    $quick_links[] = ['departments.php', 'account_tree', 'Departments', 'Add / edit departments'];
 }
 
 $page_title = "HR Dashboard";
@@ -126,7 +139,12 @@ table.mini th { font-size: 10px; text-transform: uppercase; letter-spacing: .05e
     </div>
 
     <div class="dash-card">
-        <div class="dash-card-header"><h3>Departments</h3></div>
+        <div class="dash-card-header">
+            <h3>Departments</h3>
+            <?php if (userHasPermission('hr.departments')): ?>
+            <a href="departments.php" style="font-size:12px; font-weight:600; color:var(--mono-text); text-decoration:none; border:1px solid var(--mono-border); border-radius:6px; padding:5px 10px;">Manage</a>
+            <?php endif; ?>
+        </div>
         <div class="dash-body">
             <?php if (empty($departments)): ?>
                 <div class="dash-empty">No staff records yet.</div>

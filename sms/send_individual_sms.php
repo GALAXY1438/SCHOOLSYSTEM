@@ -49,7 +49,7 @@ try {
     if ($result['success']) {
         // Log SMS
         $stmt = $db->prepare("
-            INSERT INTO sms_logs (recipient_type, recipient_id, phone_number, message, status, message_id, sent_at)
+            INSERT INTO sms_logs (recipient_type, recipient_id, phone_number, message, status, sms_id, sent_at)
             VALUES ('parent', ?, ?, ?, 'sent', ?, NOW())
         ");
         $stmt->execute([

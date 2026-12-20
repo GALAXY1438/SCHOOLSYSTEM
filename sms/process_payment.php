@@ -29,56 +29,42 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     
     if (!$access) {
         $_SESSION['error'] = "Access denied";
-        header("Location: fee_statements.php");
+        header("Location: fee_statements");
         exit;
     }
     
     try {
-        // Insert payment record
+        // Record the payment. Balances are derived live from fee_payments, so
+        // no separate balance row needs to be maintained here.
         $stmt = $db->prepare("
-            INSERT INTO fee_payments 
-            (student_id, academic_year, term, amount_paid, payment_date, payment_method, transaction_ref, recorded_by, status)
-            VALUES (?, ?, ?, ?, NOW(), ?, ?, ?, 'pending')
+            INSERT INTO fee_payments
+            (student_id, academic_year, term, amount_paid, amount, payment_date, payment_method, transaction_ref, received_by, notes)
+            VALUES (?, ?, ?, ?, ?, CURRENT_DATE, ?, ?, ?, ?)
         ");
-        
+
         $stmt->execute([
             $student_id,
             $academic_year,
             $term,
+            $amount,
             $amount,
             ucfirst($payment_method),
             $transaction_ref,
-            $_SESSION['user_id']
+            $_SESSION['user_id'],
+            'Submitted via parent portal'
         ]);
-        
-        // Update student fee balance
-        $stmt = $db->prepare("
-            INSERT INTO student_fee_balances (student_id, academic_year, term, amount_paid, balance)
-            VALUES (?, ?, ?, ?, ?)
-            ON DUPLICATE KEY UPDATE
-                amount_paid = amount_paid + VALUES(amount_paid),
-                balance = total_fees - (amount_paid + VALUES(amount_paid))
-        ");
-        
-        $stmt->execute([
-            $student_id,
-            $academic_year,
-            $term,
-            $amount,
-            -$amount
-        ]);
-        
-        $_SESSION['success'] = "Payment submitted successfully! Your payment is pending verification.";
-        header("Location: fee_statements.php");
+
+        $_SESSION['success'] = "Payment submitted successfully! Your payment will be reflected on your statement.";
+        header("Location: fee_statements");
         exit;
         
     } catch (Exception $e) {
         $_SESSION['error'] = "Error processing payment: " . $e->getMessage();
-        header("Location: pay_fees.php?student_id=" . $student_id);
+        header("Location: pay_fees?student_id=" . $student_id);
         exit;
     }
 } else {
-    header("Location: fee_statements.php");
+    header("Location: fee_statements");
     exit;
 }
 ?>

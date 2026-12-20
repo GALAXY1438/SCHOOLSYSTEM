@@ -10,6 +10,7 @@
 $exempt_pages = [
     'index.php',
     'admin_login.php',
+    'super_admin_login.php',
     'parent_login.php',
     'teacher_login.php',
     'logout.php',
@@ -113,6 +114,6 @@ if ($sub_is_expired) {
     }
 
     // Regular page request — redirect to the expired page
-    header('Location: subscription_expired.php');
+    header('Location: subscription_expired');
     exit;
 }

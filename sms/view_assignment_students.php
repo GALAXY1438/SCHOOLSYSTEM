@@ -431,7 +431,7 @@ textarea.form-control {
     <?php endif; ?>
     
     <div class="page-header">
-        <a href="teacher_assignments.php" class="back-btn">
+        <a href="teacher_assignments" class="back-btn">
             <span class="mi mi-arrow_back"></span>
             Back to Assignments
         </a>

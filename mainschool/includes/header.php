@@ -28,7 +28,7 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
     <link rel="icon" type="image/png" sizes="32x32" href="assets/images/icon-96x96.png">
     <link rel="apple-touch-icon" href="assets/images/icon-192x192.png">
     
-    <link href="assets/css/icons.css?v=1" rel="stylesheet">
+    <link href="assets/css/icons.css?v=3" rel="stylesheet">
     
     <!-- Register Service Worker -->
     <script>

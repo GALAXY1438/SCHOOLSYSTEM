@@ -15,7 +15,7 @@ if ($settings) {
     echo "<p>Sender ID: " . (empty($settings['sender_id']) ? '<span style="color: red;">NOT SET</span>' : htmlspecialchars($settings['sender_id'])) . "</p>";
 } else {
     echo "<p style='color: red;'>✗ NO SMS API SETTINGS FOUND</p>";
-    echo "<p>You need to configure SMS API first. Run <a href='configure_sms_api.php'>configure_sms_api.php</a></p>";
+    echo "<p>You need to configure SMS API first. Run <a href='configure_sms_api'>configure_sms_api.php</a></p>";
 }
 
 // Check for parents with phone numbers

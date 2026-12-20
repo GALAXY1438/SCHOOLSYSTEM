@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SMS System Status</title>
-    <link href="assets/css/icons.css?v=1" rel="stylesheet">
+    <link href="assets/css/icons.css?v=3" rel="stylesheet">
     <style>
         * {
             margin: 0;
@@ -291,15 +291,15 @@ try {
         </p>
         
         <div class="action-buttons">
-            <a href="new_exams.php" class="btn btn-primary">
+            <a href="new_exams" class="btn btn-primary">
                 <span class="mi mi-send"></span>
                 Send Exam Results SMS
             </a>
-            <a href="verify_parent_phones.php" class="btn btn-secondary">
+            <a href="verify_parent_phones" class="btn btn-secondary">
                 <span class="mi mi-phone"></span>
                 Verify Phone Numbers
             </a>
-            <a href="sms.php" class="btn btn-secondary">
+            <a href="sms" class="btn btn-secondary">
                 <span class="mi mi-settings"></span>
                 SMS Settings
             </a>
@@ -317,11 +317,11 @@ try {
         </p>
         
         <div class="action-buttons">
-            <a href="sms.php" class="btn btn-primary">
+            <a href="sms" class="btn btn-primary">
                 <span class="mi mi-settings"></span>
                 Configure SMS API
             </a>
-            <a href="verify_parent_phones.php" class="btn btn-secondary">
+            <a href="verify_parent_phones" class="btn btn-secondary">
                 <span class="mi mi-phone"></span>
                 Verify Phone Numbers
             </a>

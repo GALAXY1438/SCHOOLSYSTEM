@@ -94,7 +94,7 @@ if ($action === 'sync') {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sync Exam Subjects</title>
-<link href="assets/css/icons.css?v=1" rel="stylesheet">
+<link href="assets/css/icons.css?v=3" rel="stylesheet">
 <style>
   body { font-family: 'Segoe UI', sans-serif; background: #f4f6f8; margin: 0; padding: 24px; color: #202124; }
   .card { background: #fff; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.15); padding: 24px; max-width: 900px; margin: 0 auto 24px; }

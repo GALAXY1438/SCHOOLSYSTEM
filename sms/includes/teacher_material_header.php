@@ -1,18 +1,43 @@
+<?php
+// App Configuration: ensure app name/colour are available on every teacher page.
+if (!isset($app_name) || !isset($app_color)) {
+    $sms_teacher_cfg = app_config('teacher');
+    $app_name  = $app_name  ?? ($sms_teacher_cfg['name']  ?? 'Teacher Portal');
+    $app_color = $app_color ?? ($sms_teacher_cfg['color'] ?? '#667eea');
+}
+
+// Class teachers can review the mark sheets other teachers submitted for their
+// class. Show the approval link (with a pending badge) only to them.
+$sms_teacher_reviewer = false;
+$sms_review_pending = 0;
+if (($_SESSION['role'] ?? '') === 'teacher') {
+    require_once __DIR__ . '/results_workflow.php';
+    try {
+        $sms_hdr_db = (new Database())->connect();
+        $sms_teacher_reviewer = rw_is_reviewer($sms_hdr_db, (int)$_SESSION['user_id'], 'teacher');
+        if ($sms_teacher_reviewer) {
+            $sms_review_pending = rw_pending_count($sms_hdr_db, (int)$_SESSION['user_id'], 'teacher');
+        }
+    } catch (Throwable $e) {
+        $sms_teacher_reviewer = false;
+    }
+}
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title><?php echo $page_title ?? 'Teacher Portal'; ?> - SMS</title>
+    <title><?php echo $page_title ?? $app_name; ?> - SMS</title>
 
     <!-- PWA Meta Tags -->
-    <meta name="description" content="Teacher Portal - Manage classes, attendance, grades and communicate with parents">
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+    <meta name="description" content="<?php echo htmlspecialchars($app_name); ?> - Manage classes, attendance, grades and communicate with parents">
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="<?php echo htmlspecialchars($app_color); ?>">
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#141414">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Teacher Portal">
+    <meta name="apple-mobile-web-app-title" content="<?php echo htmlspecialchars($app_name); ?>">
 
     <!-- PWA Manifest -->
     <link rel="manifest" href="manifest-teacher.json">
@@ -31,7 +56,7 @@
         }
     </script>
 
-    <link href="assets/css/icons.css?v=1" rel="stylesheet">
+    <link href="assets/css/icons.css?v=3" rel="stylesheet">
     <style>
         * {
             margin: 0;
@@ -215,6 +240,60 @@
                 gap: 12px;
             }
         }
+
+        /* ── App Configuration: portal theme accent ──────────────────────────
+           The colour chosen for the Teacher app in App Config drives the
+           portal chrome so every page reflects the configured theme. */
+        :root { --app-accent: <?php echo htmlspecialchars($app_color); ?>; }
+
+        /* Accent line along the top bar + accent fill on mobile/desktop so the
+           teacher portal chrome matches the parent portal. */
+        body .app-bar {
+            background: var(--app-accent) !important;
+            background-image: none !important;
+            border-bottom-color: var(--app-accent) !important;
+            box-shadow: none !important;
+        }
+        body .app-bar .app-title,
+        body .app-bar .welcome-text { color: #ffffff !important; }
+        body .app-bar .icon-button {
+            background: rgba(255, 255, 255, .18) !important;
+            color: #ffffff !important;
+            border-color: rgba(255, 255, 255, .45) !important;
+        }
+        body .app-bar .icon-button .mi { color: #ffffff !important; }
+
+        /* Toolbar buttons pick up the accent on hover */
+        body .icon-button:hover {
+            background: var(--mono-hover, #ededed) !important;
+            border-color: var(--app-accent) !important;
+            color: var(--app-accent) !important;
+        }
+        body .icon-button:hover .mi { color: var(--app-accent) !important; }
+
+        /* Primary action buttons follow the configured theme colour */
+        body .btn-primary,
+        body .btn-submit,
+        body .btn-filter,
+        body .btn-save,
+        body .save-btn,
+        body .submit-btn {
+            background: var(--app-accent) !important;
+            background-image: none !important;
+            border-color: var(--app-accent) !important;
+            color: #ffffff !important;
+        }
+        body .btn-primary:hover,
+        body .btn-submit:hover,
+        body .btn-filter:hover,
+        body .btn-save:hover,
+        body .save-btn:hover,
+        body .submit-btn:hover {
+            background: var(--app-accent) !important;
+            background-image: none !important;
+            color: #ffffff !important;
+            filter: brightness(0.92);
+        }
     </style>
 
     <script>
@@ -259,69 +338,90 @@
                      alt="School Logo" 
                      style="width: 50px; height: 50px; object-fit: contain; background: white; border-radius: 12px; padding: 8px; margin-bottom: 12px;">
                 <h2 style="font-size: 16px; margin: 0; line-height: 1.3; font-weight: 600;"><?php echo htmlspecialchars($school_settings['school_name'] ?? 'SMS'); ?></h2>
-                <p style="font-size: 12px; margin: 4px 0 0 0; opacity: 0.9;">Teacher Portal</p>
+                <p style="font-size: 12px; margin: 4px 0 0 0; opacity: 0.9;"><?php echo htmlspecialchars($app_name); ?></p>
             </div>
             <?php else: ?>
-            <h2>Teacher Portal</h2>
+            <h2><?php echo htmlspecialchars($app_name); ?></h2>
             <p><?php echo htmlspecialchars($_SESSION['full_name']); ?></p>
             <?php endif; ?>
         </div>
         
         <div class="nav-menu">
-            <a href="teacher_dashboard.php" class="nav-item <?php echo (basename($_SERVER['PHP_SELF']) == 'teacher_dashboard.php') ? 'active' : ''; ?>">
+            <a href="teacher_dashboard" class="nav-item <?php echo (basename($_SERVER['PHP_SELF']) == 'teacher_dashboard.php') ? 'active' : ''; ?>">
                 <span class="mi mi-dashboard"></span>
                 <span>Dashboard</span>
             </a>
             
-            <a href="my_classes.php" class="nav-item <?php echo (basename($_SERVER['PHP_SELF']) == 'my_classes.php') ? 'active' : ''; ?>">
+            <?php if (app_feature_enabled('teacher', 'classes')): ?>
+            <a href="my_classes" class="nav-item <?php echo (basename($_SERVER['PHP_SELF']) == 'my_classes.php') ? 'active' : ''; ?>">
                 <span class="mi mi-school"></span>
                 <span>My Classes</span>
             </a>
+            <?php endif; ?>
             
-            <a href="my_students.php" class="nav-item <?php echo (basename($_SERVER['PHP_SELF']) == 'my_students.php') ? 'active' : ''; ?>">
+            <?php if (app_feature_enabled('teacher', 'students')): ?>
+            <a href="my_students" class="nav-item <?php echo (basename($_SERVER['PHP_SELF']) == 'my_students.php') ? 'active' : ''; ?>">
                 <span class="mi mi-groups"></span>
                 <span>My Students</span>
             </a>
+            <?php endif; ?>
             
-            <a href="teacher_homework.php" class="nav-item <?php echo (basename($_SERVER['PHP_SELF']) == 'teacher_homework.php') ? 'active' : ''; ?>">
+            <?php if (app_feature_enabled('teacher', 'assignments')): ?>
+            <a href="teacher_homework" class="nav-item <?php echo (basename($_SERVER['PHP_SELF']) == 'teacher_homework.php') ? 'active' : ''; ?>">
                 <span class="mi mi-assignment"></span>
                 <span>Homework</span>
             </a>
+            <?php endif; ?>
             
-            <a href="teacher_chat.php" class="nav-item <?php echo (basename($_SERVER['PHP_SELF']) == 'teacher_chat.php') ? 'active' : ''; ?>">
+            <?php if (app_feature_enabled('teacher', 'chat')): ?>
+            <a href="teacher_chat" class="nav-item <?php echo (basename($_SERVER['PHP_SELF']) == 'teacher_chat.php') ? 'active' : ''; ?>">
                 <span class="mi mi-chat"></span>
                 <span>Live Chat</span>
             </a>
+            <?php endif; ?>
             
-            <a href="mark_attendance.php" class="nav-item <?php echo (basename($_SERVER['PHP_SELF']) == 'mark_attendance.php' || basename($_SERVER['PHP_SELF']) == 'attendance.php') ? 'active' : ''; ?>">
+            <?php if (app_feature_enabled('teacher', 'attendance')): ?>
+            <a href="mark_attendance" class="nav-item <?php echo (basename($_SERVER['PHP_SELF']) == 'mark_attendance.php' || basename($_SERVER['PHP_SELF']) == 'attendance.php') ? 'active' : ''; ?>">
                 <span class="mi mi-how_to_reg"></span>
                 <span>Attendance</span>
             </a>
+            <?php endif; ?>
             
-            <a href="grades.php" class="nav-item <?php echo (basename($_SERVER['PHP_SELF']) == 'grades.php') ? 'active' : ''; ?>">
+            <?php if (app_feature_enabled('teacher', 'grades')): ?>
+            <a href="grades" class="nav-item <?php echo (basename($_SERVER['PHP_SELF']) == 'grades.php') ? 'active' : ''; ?>">
                 <span class="mi mi-star"></span>
                 <span>Grades</span>
             </a>
+            <?php endif; ?>
+
+            <?php if (!empty($sms_teacher_reviewer)): ?>
+            <a href="result_approvals" class="nav-item <?php echo (basename($_SERVER['PHP_SELF']) == 'result_approvals.php') ? 'active' : ''; ?>">
+                <span class="mi mi-assignment_turned_in"></span>
+                <span>Result Approvals<?php echo $sms_review_pending > 0 ? ' (' . (int)$sms_review_pending . ')' : ''; ?></span>
+            </a>
+            <?php endif; ?>
             
-            <a href="my_timetable.php" class="nav-item <?php echo (basename($_SERVER['PHP_SELF']) == 'my_timetable.php') ? 'active' : ''; ?>">
+            <?php if (app_feature_enabled('teacher', 'timetable')): ?>
+            <a href="my_timetable" class="nav-item <?php echo (basename($_SERVER['PHP_SELF']) == 'my_timetable.php') ? 'active' : ''; ?>">
                 <span class="mi mi-schedule"></span>
                 <span>My Timetable</span>
             </a>
+            <?php endif; ?>
             
             <div class="nav-section">
                 <div class="nav-section-title">SETTINGS & TOOLS</div>
                 
-                <a href="my_account.php" class="nav-item <?php echo (basename($_SERVER['PHP_SELF']) == 'my_account.php') ? 'active' : ''; ?>">
+                <a href="my_account" class="nav-item <?php echo (basename($_SERVER['PHP_SELF']) == 'my_account.php') ? 'active' : ''; ?>">
                     <span class="mi mi-account_circle"></span>
                     <span>My Account</span>
                 </a>
                 
-                <a href="teacher_tools.php" class="nav-item <?php echo (basename($_SERVER['PHP_SELF']) == 'teacher_tools.php') ? 'active' : ''; ?>">
+                <a href="teacher_tools" class="nav-item <?php echo (basename($_SERVER['PHP_SELF']) == 'teacher_tools.php') ? 'active' : ''; ?>">
                     <span class="mi mi-build"></span>
                     <span>Teacher Tools</span>
                 </a>
                 
-                <a href="settings.php" class="nav-item <?php echo (basename($_SERVER['PHP_SELF']) == 'settings.php') ? 'active' : ''; ?>">
+                <a href="settings" class="nav-item <?php echo (basename($_SERVER['PHP_SELF']) == 'settings.php') ? 'active' : ''; ?>">
                     <span class="mi mi-settings"></span>
                     <span>Settings</span>
                 </a>
@@ -344,13 +444,13 @@
                 </div>
             </div>
             <div class="toolbar-actions">
-                <button class="icon-button" onclick="window.location.href='notifications.php'" title="Notifications">
+                <button class="icon-button" onclick="window.location.href='notifications'" title="Notifications">
                     <span class="mi mi-notifications"></span>
                 </button>
-                <button class="icon-button" onclick="window.location.href='my_account.php'" title="My Account">
+                <button class="icon-button" onclick="window.location.href='my_account'" title="My Account">
                     <span class="mi mi-account_circle"></span>
                 </button>
-                <button class="icon-button" onclick="if(confirm('Are you sure you want to logout?')) window.location.href='logout.php'" title="Logout" style="background: #ffebee; border-color: #ffcdd2; color: #d32f2f;">
+                <button class="icon-button" onclick="if(confirm('Are you sure you want to logout?')) window.location.href='logout'" title="Logout" style="background: #ffebee; border-color: #ffcdd2; color: #d32f2f;">
                     <span class="mi mi-logout"></span>
                 </button>
             </div>

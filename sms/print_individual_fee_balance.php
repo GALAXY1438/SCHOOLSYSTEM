@@ -2,10 +2,14 @@
 require_once 'config/database.php';
 require_once 'config/session.php';
 require_once 'includes/functions.php';
+require_once 'includes/library_core.php';
+require_once 'includes/fines_core.php';
 
 requireLogin();
 
 $db = (new Database())->connect();
+library_ensure($db);
+fines_ensure($db);
 
 $student_id = isset($_GET['student_id']) ? (int)$_GET['student_id'] : 0;
 
@@ -30,6 +34,51 @@ $student = $stmt->fetch(PDO::FETCH_ASSOC);
 if (!$student) {
     die('Student not found');
 }
+
+// Waive (forgive) this student's outstanding fines straight from the statement.
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'waive_student_fines') {
+    $adm = trim((string)$student['admission_number']);
+    $now = date('Y-m-d H:i:s');
+    $db->prepare("UPDATE library_loans SET fine_status = 'waived', updated_at = ?
+                  WHERE fine_status = 'unpaid' AND borrower_ref = ?")
+       ->execute([$now, $adm]);
+    $db->prepare("UPDATE fines SET status = 'waived', updated_at = ?
+                  WHERE status = 'unpaid' AND (student_id = ? OR (student_id IS NULL AND person_ref = ?))")
+       ->execute([$now, $student_id, $adm]);
+    header('Location: print_individual_fee_balance.php?student_id=' . $student_id);
+    exit;
+}
+
+// Outstanding fines (library loans + central fines) that are embedded in the balance.
+$fine_due = 0.0;
+try {
+    $lib_rate = (float)(library_get_settings($db)['fine_per_day'] ?? 0);
+    $lfStmt = $db->prepare("SELECT status, due_date, fine_amount, book_consumable FROM library_loans
+                            WHERE fine_status = 'unpaid' AND borrower_ref = ?");
+    $lfStmt->execute([trim((string)$student['admission_number'])]);
+    foreach ($lfStmt->fetchAll(PDO::FETCH_ASSOC) as $lf) {
+        if (!empty($lf['book_consumable'])) {
+            continue;
+        }
+        $amt = in_array($lf['status'], ['returned', 'lost', 'consumed'], true)
+            ? (float)$lf['fine_amount']
+            : library_fine_for((string)$lf['due_date'], $lib_rate);
+        if ($amt > 0) {
+            $fine_due += $amt;
+        }
+    }
+} catch (Throwable $e) {
+    // Library tables not ready.
+}
+try {
+    $cfStmt = $db->prepare("SELECT COALESCE(SUM(amount), 0) FROM fines
+                            WHERE status = 'unpaid' AND (student_id = ? OR (student_id IS NULL AND person_ref = ?))");
+    $cfStmt->execute([$student_id, trim((string)$student['admission_number'])]);
+    $fine_due += (float)$cfStmt->fetchColumn();
+} catch (Throwable $e) {
+    // Fines table not ready.
+}
+$fine_due = round($fine_due, 2);
 
 // Get fee structure for this student
 $stmt = $db->prepare("
@@ -329,6 +378,15 @@ $school_settings = $db->query("SELECT * FROM school_settings LIMIT 1")->fetch(PD
         <button onclick="window.close()" class="print-btn close">
             ✕ Close
         </button>
+        <?php if ($fine_due > 0): ?>
+        <form method="POST" style="display: inline;">
+            <input type="hidden" name="action" value="waive_student_fines">
+            <input type="hidden" name="student_id" value="<?php echo (int)$student_id; ?>">
+            <button type="submit" class="print-btn" style="background: #e65100;" onclick="return confirm('Waive all outstanding fines for this student? No money will be recorded.');">
+                Waive / Forgive Fines
+            </button>
+        </form>
+        <?php endif; ?>
     </div>
 
     <div class="header">
@@ -440,8 +498,15 @@ $school_settings = $db->query("SELECT * FROM school_settings LIMIT 1")->fetch(PD
         </div>
         <?php endif; ?>
         
+        <?php if ($fine_due > 0): ?>
+        <div class="summary-row" style="background: #fff3cd; padding: 4px; margin: 5px 0; border-left: 3px solid #ff9800; color: #7a4b00;">
+            <span>Outstanding Fines (unpaid, embedded in balance):</span>
+            <span>KES <?php echo number_format($fine_due, 2); ?></span>
+        </div>
+        <?php endif; ?>
+        
         <?php 
-        $final_balance = $balance + $previous_balance;
+        $final_balance = $balance + $previous_balance + $fine_due;
         $balance_label = $final_balance < 0 ? 'Credit Balance (Overpaid):' : 'Current Balance:';
         $balance_style = $final_balance < 0 ? 'color: #28a745;' : '';
         ?>

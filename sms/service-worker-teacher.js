@@ -63,7 +63,7 @@ self.addEventListener('fetch', event => {
            h2{color:#673ab7;} a{color:#673ab7;}</style></head>
            <body><h2>📶 You are offline</h2>
            <p>Please check your internet connection and try again.</p>
-           <a href="/schoolmanagementsystem/sms/teacher_login.php">Retry</a></body></html>`,
+           <a href="/schoolmanagementsystem/sms/teacher_login">Retry</a></body></html>`,
           { headers: { 'Content-Type': 'text/html; charset=utf-8' } }
         );
       })

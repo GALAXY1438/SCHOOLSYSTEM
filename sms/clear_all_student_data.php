@@ -162,8 +162,8 @@ $db = (new Database())->connect();
                     echo "<p>You can now import fresh student data.</p>";
                     echo "</div>";
                     
-                    echo "<a href='students.php' class='btn btn-secondary'>Go to Students Page</a>";
-                    echo "<a href='import_students.php' class='btn btn-secondary'>Import Students</a>";
+                    echo "<a href='students' class='btn btn-secondary'>Go to Students Page</a>";
+                    echo "<a href='import_students' class='btn btn-secondary'>Import Students</a>";
                     
                 } catch (Exception $e) {
                     $db->rollBack();
@@ -217,7 +217,7 @@ $db = (new Database())->connect();
             <button type="submit" name="confirm" class="btn btn-danger">
                 🗑️ DELETE ALL STUDENT DATA
             </button>
-            <a href="students.php" class="btn btn-secondary">Cancel</a>
+            <a href="students" class="btn btn-secondary">Cancel</a>
         </form>
         
         <?php } ?>

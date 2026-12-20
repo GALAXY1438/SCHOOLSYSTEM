@@ -92,7 +92,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_FILES['import_file'])) {
 
                 
                 // Insert student
-                $stmt = $db->prepare("INSERT INTO students (admission_number, first_name, last_name, gender, date_of_birth, class_id, email, phone, address, status, admission_date) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())");
+                $stmt = $db->prepare("INSERT INTO students (admission_number, first_name, last_name, gender, date_of_birth, class_id, address, status, admission_date) VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW())");
                 
                 $stmt->execute([
                     $row_data['admission_number'],
@@ -101,8 +101,6 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_FILES['import_file'])) {
                     $row_data['gender'] ?? 'Male',
                     $row_data['date_of_birth'] ?? null,
                     !empty($row_data['class_id']) ? (int)$row_data['class_id'] : null,
-                    $row_data['parent_email'] ?? null,
-                    $row_data['parent_phone'] ?? null,
                     $row_data['address'] ?? null,
                     $row_data['status'] ?? 'active'
                 ]);
@@ -133,7 +131,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_FILES['import_file'])) {
                         $user_id = $db->lastInsertId();
                         
                         // Create parent record
-                        $stmt = $db->prepare("INSERT INTO parents (user_id, id_number, address) VALUES (?, ?, ?)");
+                        $stmt = $db->prepare("INSERT INTO parents (user_id, national_id, address) VALUES (?, ?, ?)");
                         $stmt->execute([
                             $user_id,
                             'ID-' . rand(10000000, 99999999),
@@ -184,6 +182,6 @@ if (!empty($errors)) {
     $_SESSION['import_errors'] = $errors;
 }
 
-header("Location: students.php");
+header("Location: students");
 exit;
 ?>

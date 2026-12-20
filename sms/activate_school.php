@@ -46,7 +46,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['activation_key'])) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Activate School</title>
-    <link href="assets/css/icons.css?v=1" rel="stylesheet">
+    <link href="assets/css/icons.css?v=3" rel="stylesheet">
     <style>
         * {
             margin: 0;
@@ -377,12 +377,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['activation_key'])) {
         }
     </style>
 
-    <link rel="stylesheet" href="assets/css/mono-theme.css?v=7">
-    <script src="assets/js/theme.js?v=1" defer></script>
+    <link rel="stylesheet" href="assets/css/mono-theme.css?v=9">
+    <script src="assets/js/theme.js?v=2" defer></script>
     <script>
         (function() {
-            var t = localStorage.getItem('sms_theme') || 'light';
+            var m = localStorage.getItem('sms_theme') || 'system';
+            var t = (m === 'light' || m === 'dark') ? m
+                  : ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light');
             document.documentElement.classList.add('theme-booting');
+            document.documentElement.setAttribute('data-theme-mode', m);
             document.documentElement.setAttribute('data-theme', t);
         })();
     </script>
@@ -473,7 +476,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['activation_key'])) {
                     <span class="mi mi-check_circle" style="font-size: 24px;"></span>
                     Your school is activated and ready to use!
                 </p>
-                <a href="super_admin_dashboard.php" class="btn-dashboard">
+                <a href="super_admin_dashboard" class="btn-dashboard">
                     <span class="mi mi-dashboard"></span>
                     Go to Dashboard
                 </a>

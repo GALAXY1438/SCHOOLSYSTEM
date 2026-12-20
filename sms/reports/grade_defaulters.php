@@ -1,14 +1,14 @@
 <?php
-require_once '../config/database.php';
-require_once '../config/session.php';
-require_once '../includes/functions.php';
+require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../config/session.php';
+require_once __DIR__ . '/../includes/functions.php';
 
 requireLogin();
 
 // Allow super_admin or custom role users with finance permissions
 if ($_SESSION['role'] !== 'super_admin') {
     if ($_SESSION['role'] !== 'custom' || !userHasPermission('finance.view')) {
-        header('Location: ../index.php');
+        header('Location: ../index');
         exit;
     }
 }
@@ -283,7 +283,7 @@ $school = $stmt->fetch(PDO::FETCH_ASSOC);
 </head>
 <body>
     <div class="header">
-        <?php if (!empty($school['school_logo']) && file_exists('../' . $school['school_logo'])): ?>
+        <?php if (!empty($school['school_logo']) && file_exists(__DIR__ . '/../' . $school['school_logo'])): ?>
             <img src="../<?php echo htmlspecialchars($school['school_logo']); ?>" alt="School Logo" class="school-logo">
         <?php endif; ?>
         <div class="school-name"><?php echo htmlspecialchars($school['school_name'] ?? 'School Management System'); ?></div>
@@ -314,7 +314,7 @@ $school = $stmt->fetch(PDO::FETCH_ASSOC);
             </div>
             
             <button type="submit" class="btn btn-primary">Filter</button>
-            <a href="grade_defaulters.php" class="btn btn-secondary">Reset</a>
+            <a href="grade_defaulters" class="btn btn-secondary">Reset</a>
             <button type="button" onclick="window.print()" class="btn btn-secondary">Print</button>
         </form>
     </div>

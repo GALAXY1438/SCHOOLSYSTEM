@@ -1,18 +1,28 @@
+<?php
+// App Configuration: branding + disabled-app guard for every parent page.
+require_once __DIR__ . '/functions.php';
+$sms_parent_cfg = app_config('parent');
+if (empty($sms_parent_cfg['enabled']) && !headers_sent()) {
+    redirect('parent_login.php');
+}
+if (!isset($app_name))  { $app_name  = $sms_parent_cfg['name']  ?? 'Parent Portal'; }
+if (!isset($app_color)) { $app_color = $sms_parent_cfg['color'] ?? '#ff9800'; }
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title><?php echo $page_title ?? 'Parent Portal'; ?> - SMS</title>
+    <title><?php echo $page_title ?? $app_name; ?> - SMS</title>
 
     <!-- PWA Meta Tags -->
-    <meta name="description" content="Parent Portal - Monitor your children's progress, attendance, fees and more">
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+    <meta name="description" content="<?php echo htmlspecialchars($app_name); ?> - Monitor your children's progress, attendance, fees and more">
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="<?php echo htmlspecialchars($app_color); ?>">
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#141414">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Parent Portal">
+    <meta name="apple-mobile-web-app-title" content="<?php echo htmlspecialchars($app_name); ?>">
 
     <!-- PWA Manifest -->
     <link rel="manifest" href="manifest-parent.json">
@@ -31,7 +41,7 @@
         }
     </script>
 
-    <link href="assets/css/icons.css?v=1" rel="stylesheet">
+    <link href="assets/css/icons.css?v=3" rel="stylesheet">
     <style>
         * {
             margin: 0;
@@ -172,6 +182,73 @@
                 gap: 12px;
             }
         }
+
+        /* App Config → Parent App theme colour, applied to the app bar */
+        :root { --app-accent: <?php echo htmlspecialchars($app_color ?? '#ff9800'); ?>; }
+        body .app-bar {
+            background: var(--app-accent) !important;
+            background-image: none !important;
+            border-bottom-color: var(--app-accent) !important;
+        }
+        body .app-bar .app-title,
+        body .app-bar .welcome-text { color: #ffffff !important; }
+        body .app-bar .icon-button {
+            background: rgba(255, 255, 255, .18) !important;
+            color: #ffffff !important;
+            border-color: rgba(255, 255, 255, .45) !important;
+        }
+        body .app-bar .icon-button:hover,
+        body .app-bar .icon-button:active {
+            background: rgba(255, 255, 255, .3) !important;
+            color: #ffffff !important;
+        }
+        body .app-bar .icon-button .mi { color: #ffffff !important; }
+
+        /* App Config → Parent App theme colour, applied to buttons too (not
+           just the header). Scoped with `html body` so it wins over the shared
+           mono-theme button rules regardless of stylesheet order. */
+        html body .btn,
+        html body .material-btn,
+        html body .btn-primary,
+        html body .btn-success,
+        html body .btn-info,
+        html body .action-btn,
+        html body .print-btn,
+        html body .export-btn,
+        html body .add-btn,
+        html body .submit-btn,
+        html body .save-btn,
+        html body .btn-login,
+        html body .btn-pay,
+        html body input[type="submit"] {
+            background: var(--app-accent) !important;
+            color: #ffffff !important;
+            border: 1px solid var(--app-accent) !important;
+        }
+        html body .btn:hover,
+        html body .material-btn:hover,
+        html body .btn-primary:hover,
+        html body .btn-success:hover,
+        html body .btn-info:hover,
+        html body .action-btn:hover,
+        html body .print-btn:hover,
+        html body .export-btn:hover,
+        html body .add-btn:hover,
+        html body .submit-btn:hover,
+        html body .save-btn:hover,
+        html body .btn-login:hover,
+        html body .btn-pay:hover,
+        html body input[type="submit"]:hover {
+            background: var(--app-accent) !important;
+            color: #ffffff !important;
+            filter: brightness(0.9);
+        }
+        html body .btn .mi,
+        html body .material-btn .mi,
+        html body .action-btn .mi,
+        html body .btn-primary .mi,
+        html body .save-btn .mi,
+        html body .add-btn .mi { color: #ffffff !important; }
     </style>
 
     <script>
@@ -211,13 +288,13 @@
                 </div>
             </div>
             <div class="toolbar-actions">
-                <button class="icon-button" onclick="window.location.href='view_announcements.php'" title="Announcements">
+                <button class="icon-button" onclick="window.location.href='view_announcements'" title="Announcements">
                     <span class="mi mi-campaign"></span>
                 </button>
-                <button class="icon-button" onclick="window.location.href='profile.php'" title="My Profile">
+                <button class="icon-button" onclick="window.location.href='profile'" title="My Profile">
                     <span class="mi mi-account_circle"></span>
                 </button>
-                <button class="icon-button" onclick="if(confirm('Are you sure you want to logout?')) window.location.href='logout.php'" title="Logout">
+                <button class="icon-button" onclick="if(confirm('Are you sure you want to logout?')) window.location.href='logout'" title="Logout">
                     <span class="mi mi-logout"></span>
                 </button>
             </div>

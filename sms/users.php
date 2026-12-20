@@ -2,6 +2,7 @@
 require_once 'config/database.php';
 require_once 'config/session.php';
 require_once 'includes/functions.php';
+require_once 'includes/activity_log.php';
 
 requireLogin();
 requireRole('super_admin');
@@ -40,7 +41,12 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['action'])) {
             $hashed_password = password_hash($password, PASSWORD_DEFAULT);
             $stmt = $db->prepare("INSERT INTO users (username, email, password, full_name, phone, role, status) VALUES (?, ?, ?, ?, ?, ?, 'active')");
             $stmt->execute([$username, $email, $hashed_password, $full_name, $phone, $role]);
-            
+            $new_user_id = (int)$db->lastInsertId();
+
+            activity_log($db, 'user.create', "Created user \"{$username}\" ({$full_name}) with role \"{$role}\"", [
+                'category' => 'users', 'entity_type' => 'user', 'entity_id' => $new_user_id,
+            ]);
+
             $message = "User added successfully!";
             $message_type = 'success';
         }
@@ -70,7 +76,11 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['action'])) {
             
             $stmt = $db->prepare("UPDATE users SET username = ?, email = ?, full_name = ?, phone = ?, role = ?, status = ? WHERE id = ?");
             $stmt->execute([$username, $email, $full_name, $phone, $role, $status, $user_id]);
-            
+
+            activity_log($db, 'user.update', "Updated user \"{$username}\" ({$full_name}) — role \"{$role}\", status \"{$status}\"", [
+                'category' => 'users', 'entity_type' => 'user', 'entity_id' => $user_id,
+            ]);
+
             $message = "User updated successfully!";
             $message_type = 'success';
         }
@@ -82,7 +92,16 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['action'])) {
             $hashed_password = password_hash($new_password, PASSWORD_DEFAULT);
             $stmt = $db->prepare("UPDATE users SET password = ? WHERE id = ?");
             $stmt->execute([$hashed_password, $user_id]);
-            
+
+            $tgt = $db->prepare("SELECT username, full_name FROM users WHERE id = ?");
+            $tgt->execute([$user_id]);
+            $target = $tgt->fetch(PDO::FETCH_ASSOC) ?: [];
+            $target_label = $target['username'] ?? ('#' . $user_id);
+
+            activity_log($db, 'user.password', "Reset password for user \"{$target_label}\"", [
+                'category' => 'users', 'entity_type' => 'user', 'entity_id' => $user_id,
+            ]);
+
             $message = "Password reset successfully!";
             $message_type = 'success';
         }
@@ -93,10 +112,19 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['action'])) {
             if ($user_id == $_SESSION['user_id']) {
                 throw new Exception("You cannot delete your own account!");
             }
-            
+
+            $tgt = $db->prepare("SELECT username, full_name FROM users WHERE id = ?");
+            $tgt->execute([$user_id]);
+            $target = $tgt->fetch(PDO::FETCH_ASSOC) ?: [];
+            $target_label = $target['username'] ?? ('#' . $user_id);
+
             $stmt = $db->prepare("DELETE FROM users WHERE id = ?");
             $stmt->execute([$user_id]);
-            
+
+            activity_log($db, 'user.delete', "Deleted user \"{$target_label}\"" . (!empty($target['full_name']) ? " ({$target['full_name']})" : ''), [
+                'category' => 'users', 'entity_type' => 'user', 'entity_id' => $user_id,
+            ]);
+
             $message = "User deleted successfully!";
             $message_type = 'success';
         }
@@ -266,14 +294,14 @@ body .modal-content { background: var(--mono-surface) !important; border: 1px so
                 <span class="mi mi-search"></span>
                 <span>Filter</span>
             </button>
-            <a href="users.php" class="material-btn outlined">
+            <a href="users" class="material-btn outlined">
                 <span class="mi mi-clear"></span>
                 <span>Clear</span>
             </a>
         </form>
         
         <div class="table-container">
-            <table>
+            <table data-export data-import="users" data-export-title="Users" data-import-cols="Full Name, Username, Email, Phone, Role, Status">
                 <thead>
                     <tr>
                         <th>User</th>

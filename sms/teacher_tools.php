@@ -162,7 +162,7 @@ include 'includes/teacher_material_header.php';
     
     <div class="section-title">Teaching & Learning</div>
     <div class="tools-grid">
-        <a href="teacher_homework.php" class="tool-card">
+        <a href="teacher_homework" class="tool-card">
             <div class="tool-icon green">
                 <span class="mi mi-assignment"></span>
             </div>
@@ -170,7 +170,7 @@ include 'includes/teacher_material_header.php';
             <p>Create, manage, and grade student assignments</p>
         </a>
         
-        <a href="my_classes.php" class="tool-card">
+        <a href="my_classes" class="tool-card">
             <div class="tool-icon blue">
                 <span class="mi mi-school"></span>
             </div>
@@ -178,7 +178,7 @@ include 'includes/teacher_material_header.php';
             <p>View all your assigned classes and subjects</p>
         </a>
         
-        <a href="my_students.php" class="tool-card">
+        <a href="my_students" class="tool-card">
             <div class="tool-icon purple">
                 <span class="mi mi-groups"></span>
             </div>
@@ -186,7 +186,7 @@ include 'includes/teacher_material_header.php';
             <p>View and manage students in your classes</p>
         </a>
         
-        <a href="grades.php" class="tool-card">
+        <a href="grades" class="tool-card">
             <div class="tool-icon orange">
                 <span class="mi mi-grade"></span>
             </div>
@@ -194,7 +194,7 @@ include 'includes/teacher_material_header.php';
             <p>Enter and manage student exam marks and grades</p>
         </a>
         
-        <a href="teacher_chat.php" class="tool-card">
+        <a href="teacher_chat" class="tool-card">
             <div class="tool-icon teal">
                 <span class="mi mi-chat"></span>
             </div>
@@ -205,7 +205,7 @@ include 'includes/teacher_material_header.php';
     
     <div class="section-title">Attendance & Records</div>
     <div class="tools-grid">
-        <a href="mark_attendance.php" class="tool-card">
+        <a href="mark_attendance" class="tool-card">
             <div class="tool-icon teal">
                 <span class="mi mi-how_to_reg"></span>
             </div>
@@ -213,7 +213,7 @@ include 'includes/teacher_material_header.php';
             <p>Record daily student attendance for your classes</p>
         </a>
         
-        <a href="attendance.php" class="tool-card">
+        <a href="attendance" class="tool-card">
             <div class="tool-icon blue">
                 <span class="mi mi-event_note"></span>
             </div>
@@ -224,7 +224,7 @@ include 'includes/teacher_material_header.php';
     
     <div class="section-title">Planning & Schedule</div>
     <div class="tools-grid">
-        <a href="my_timetable.php" class="tool-card">
+        <a href="my_timetable" class="tool-card">
             <div class="tool-icon green">
                 <span class="mi mi-schedule"></span>
             </div>
@@ -232,7 +232,7 @@ include 'includes/teacher_material_header.php';
             <p>View your teaching schedule and class periods</p>
         </a>
         
-        <a href="calendar.php" class="tool-card">
+        <a href="calendar" class="tool-card">
             <div class="tool-icon purple">
                 <span class="mi mi-event"></span>
             </div>
@@ -243,7 +243,7 @@ include 'includes/teacher_material_header.php';
     
     <div class="section-title">Resources & Settings</div>
     <div class="tools-grid">
-        <a href="learning.php" class="tool-card">
+        <a href="learning" class="tool-card">
             <div class="tool-icon orange">
                 <span class="mi mi-menu_book"></span>
             </div>
@@ -251,7 +251,7 @@ include 'includes/teacher_material_header.php';
             <p>Access teaching materials and resources</p>
         </a>
         
-        <a href="my_account.php" class="tool-card">
+        <a href="my_account" class="tool-card">
             <div class="tool-icon blue">
                 <span class="mi mi-account_circle"></span>
             </div>

@@ -105,18 +105,26 @@ html, body {
     color: var(--mono-text) !important;
 }
 
-/* ---------- Unified typography (matches dashboard) ---------- */
+/* ---------- Unified typography — single source of truth for every portal ----------
+   This stylesheet is injected on every page (admin, teacher, parent, staff),
+   so the font family and the type scale below keep the whole app consistent
+   and professional. `html body` raises the specificity so page-level rules
+   that also use !important (e.g. `.page-title`) are overridden too. */
 html, body {
     font-family: 'Roboto', 'Segoe UI', Arial, sans-serif !important;
 }
 
 body {
-    font-size: 14px;
-    line-height: 1.5;
+    font-size: 14px !important;
+    line-height: 1.5 !important;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
 }
 
-body :where(p, li, td, label, a, button, input, select, textarea,
-           h1, h2, h3, h4, h5, h6, small, strong, em, blockquote, figcaption) {
+body :where(p, li, dt, dd, td, th, label, a, button, input, select, textarea,
+           small, strong, em, blockquote, figcaption, span, div,
+           h1, h2, h3, h4, h5, h6) {
     font-family: 'Roboto', 'Segoe UI', Arial, sans-serif !important;
 }
 
@@ -125,18 +133,48 @@ body :where(pre, code, kbd, samp) {
     font-family: 'Consolas', 'Courier New', monospace !important;
 }
 
-/* Consistent type scale */
-h1 { font-size: 22px; font-weight: 600; line-height: 1.3; letter-spacing: -0.2px; }
-h2 { font-size: 18px; font-weight: 600; line-height: 1.3; }
-h3 { font-size: 16px; font-weight: 600; line-height: 1.35; }
-h4 { font-size: 14px; font-weight: 600; line-height: 1.4; }
-h5 { font-size: 13px; font-weight: 600; line-height: 1.4; }
-h6 { font-size: 12px; font-weight: 600; line-height: 1.4; text-transform: uppercase; letter-spacing: 0.6px; }
+/* Consistent type scale — page & app titles, headings, body, tables, controls */
+html body h1, html body .page-title, html body .page-header h1,
+html body .header h1, html body .app-title, html body .report-header h1,
+html body .card-header h1, html body .settings-hero h1, html body .doc-hero h1 {
+    font-size: 22px !important;
+    font-weight: 600 !important;
+    line-height: 1.3 !important;
+    letter-spacing: -0.2px;
+}
+html body h2, html body .section-title {
+    font-size: 18px !important;
+    font-weight: 600 !important;
+    line-height: 1.3 !important;
+}
+html body h3 {
+    font-size: 16px !important;
+    font-weight: 600 !important;
+    line-height: 1.35 !important;
+}
+html body h4 {
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    line-height: 1.4 !important;
+}
+html body h5 {
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    line-height: 1.4 !important;
+}
+html body h6 {
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    line-height: 1.4 !important;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+}
 
-table th { font-size: 12px; font-weight: 600; letter-spacing: 0.5px; }
-table td { font-size: 13px; }
-
-button, input, select, textarea { font-size: 14px; }
+/* Data tables & form controls */
+html body table th { font-size: 12px !important; font-weight: 600 !important; letter-spacing: 0.04em; }
+html body table td { font-size: 13px !important; }
+html body button, html body input, html body select, html body textarea { font-size: 14px !important; }
+html body small, html body .text-small, html body .caption { font-size: 12px !important; }
 
 body, .sidebar, .top-bar, .main-content, .content-area,
 .notification-dropdown, .nav-item, .material-btn, .card,
@@ -163,11 +201,23 @@ body, .sidebar, .top-bar, .main-content, .content-area,
 .sidebar .nav-item { color: var(--mono-text-2) !important; border-left-color: transparent !important; }
 .sidebar .nav-item:hover { background: var(--mono-hover) !important; color: var(--mono-text) !important; }
 .sidebar .nav-item.active {
-    background: var(--mono-solid) !important;
-    color: var(--mono-on-solid) !important;
-    border-left-color: var(--mono-border-strong) !important;
+    background: var(--mono-surface-2) !important;
+    color: var(--mono-text) !important;
+    border-left-color: transparent !important;
+    font-weight: 600 !important;
+    position: relative;
 }
-.sidebar .nav-item.active .mi { color: var(--mono-on-solid) !important; }
+.sidebar .nav-item.active::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 8px;
+    bottom: 8px;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--mono-solid);
+}
+.sidebar .nav-item.active .mi { color: var(--mono-text) !important; opacity: 1; }
 
 .tb-btn, .theme-toggle { color: var(--mono-text-2) !important; }
 .tb-btn:hover, .theme-toggle:hover { background: var(--mono-hover) !important; color: var(--mono-text) !important; }
@@ -655,6 +705,95 @@ p, span, div, li, td, th { border-color: var(--mono-border); }
     background: var(--mono-hover) !important;
 }
 
+/* ---------- Notification dropdown (professional) ---------- */
+.notification-dropdown {
+    width: 360px !important;
+    border-radius: 10px !important;
+    overflow: hidden !important;
+}
+.notification-header {
+    padding: 12px 16px !important;
+    border-bottom: 1px solid var(--mono-border) !important;
+    background: var(--mono-surface) !important;
+}
+.nd-title {
+    margin: 0 !important;
+    font-size: 13.5px !important;
+    font-weight: 600 !important;
+    color: var(--mono-text) !important;
+}
+.nd-action {
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    color: var(--mono-text-2) !important;
+    text-decoration: none !important;
+}
+.nd-action:hover { color: var(--mono-text) !important; text-decoration: underline !important; }
+.nd-events {
+    padding: 10px 16px !important;
+    background: var(--mono-surface-2) !important;
+    border-bottom: 1px solid var(--mono-border) !important;
+}
+.nd-events-title {
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    margin-bottom: 8px !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    letter-spacing: .04em !important;
+    text-transform: uppercase !important;
+    color: var(--mono-muted) !important;
+}
+.nd-events-title .mi { font-size: 15px !important; }
+.nd-event {
+    background: var(--mono-surface) !important;
+    border: 1px solid var(--mono-border) !important;
+    border-radius: 6px !important;
+    padding: 7px 9px !important;
+    margin-bottom: 6px !important;
+}
+.nd-event:last-child { margin-bottom: 0 !important; }
+.nd-event-name { font-size: 12.5px !important; font-weight: 600 !important; color: var(--mono-text) !important; }
+.nd-event-meta {
+    display: flex !important;
+    gap: 6px !important;
+    margin-top: 2px !important;
+    font-size: 11px !important;
+    color: var(--mono-muted) !important;
+}
+.nd-event-when { font-weight: 600 !important; color: var(--mono-text-2) !important; }
+.notification-list { max-height: 340px !important; }
+.notification-item {
+    padding: 11px 16px !important;
+    gap: 11px !important;
+    border-bottom: 1px solid var(--mono-border) !important;
+    align-items: flex-start !important;
+}
+.notification-item.unread { border-left: 3px solid var(--mono-solid) !important; }
+.nd-icon {
+    flex: 0 0 auto !important;
+    width: 30px !important;
+    height: 30px !important;
+    border-radius: 8px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: var(--mono-surface-2) !important;
+    font-size: 16px !important;
+    color: var(--mono-text-2) !important;
+}
+.nd-body { min-width: 0 !important; flex: 1 1 auto !important; }
+.nd-notif-title { margin: 0 !important; font-size: 12.5px !important; font-weight: 600 !important; color: var(--mono-text) !important; }
+.nd-notif-msg { margin: 2px 0 0 !important; font-size: 11.5px !important; color: var(--mono-text-2) !important; line-height: 1.45 !important; }
+.nd-notif-time { margin: 3px 0 0 !important; font-size: 11px !important; color: var(--mono-muted) !important; }
+.nd-empty { padding: 32px 16px !important; text-align: center !important; color: var(--mono-muted) !important; }
+.nd-empty .mi { display: block !important; font-size: 34px !important; margin-bottom: 8px !important; opacity: .6 !important; }
+.nd-empty p { margin: 0 !important; font-size: 12.5px !important; }
+.notification-footer { padding: 10px 16px !important; border-top: 1px solid var(--mono-border) !important; }
+.nd-viewall { font-size: 12.5px !important; font-weight: 600 !important; color: var(--mono-text) !important; text-decoration: none !important; }
+.nd-viewall:hover { text-decoration: underline !important; }
+
 /* ---------- Icons / stats / progress ---------- */
 .stat-icon, .icon-circle, .icon-badge, .round-icon {
     background: var(--mono-surface-2) !important;
@@ -1018,12 +1157,12 @@ body .current-day { background: var(--mono-surface-2) !important; }
     .mono-theme-toggle { bottom: 24px; right: 24px; }
 }
 
-/* ---------- Parent portal coloured blocks (gradients → mono) ---------- */
+/* ---------- Sidebar / portal headers (light surface, not solid black) ---------- */
 .page-header-section,
 .sidebar-header {
-    background: var(--mono-solid) !important;
-    color: var(--mono-on-solid) !important;
-    border-color: var(--mono-border-strong) !important;
+    background: var(--mono-surface) !important;
+    color: var(--mono-text) !important;
+    border-color: var(--mono-border) !important;
     box-shadow: none !important;
 }
 .page-header-section h1, .page-header-section h2, .page-header-section h3,
@@ -1031,7 +1170,7 @@ body .current-day { background: var(--mono-surface-2) !important; }
 .page-header-section strong, .page-header-section .mi,
 .sidebar-header h1, .sidebar-header h2, .sidebar-header h3,
 .sidebar-header p, .sidebar-header span, .sidebar-header .mi {
-    color: var(--mono-on-solid) !important;
+    color: var(--mono-text) !important;
 }
 
 /* Icon tiles / avatars that carried gradients */
@@ -1072,6 +1211,106 @@ body .current-day { background: var(--mono-surface-2) !important; }
 .message-input:focus {
     border-color: var(--mono-border-strong) !important;
     box-shadow: 0 0 0 3px var(--mono-ring) !important;
+}
+
+/* ---------- Parent portal: legacy hard-coded light colours ----------
+   The parent pages were authored with fixed light-theme colours (dark text
+   on white cards). In dark mode the shared surface rules repaint the cards
+   but those fixed colours stayed dark, so the text vanished. Remap the known
+   legacy classes to the active theme tokens. */
+[data-theme="dark"] .child-card,
+[data-theme="dark"] .student-selector,
+[data-theme="dark"] .child-selector,
+[data-theme="dark"] .assignment-card,
+[data-theme="dark"] .assignment-description,
+[data-theme="dark"] .notification-card,
+[data-theme="dark"] .notification-target,
+[data-theme="dark"] .empty-state,
+[data-theme="dark"] .profile-card,
+[data-theme="dark"] .detail-card,
+[data-theme="dark"] .children-section,
+[data-theme="dark"] .communication-section,
+[data-theme="dark"] .table-container,
+[data-theme="dark"] .report-card,
+[data-theme="dark"] .class-teacher-card,
+[data-theme="dark"] .teachers-section,
+[data-theme="dark"] .teacher-item,
+[data-theme="dark"] .chat-area,
+[data-theme="dark"] .chat-header,
+[data-theme="dark"] .stat-card,
+[data-theme="dark"] .attendance-list,
+[data-theme="dark"] .student-fee-card,
+[data-theme="dark"] .fee-summary,
+[data-theme="dark"] .back-btn,
+[data-theme="dark"] .material-table th {
+    background: var(--mono-surface) !important;
+    background-image: none !important;
+    color: var(--mono-text) !important;
+}
+[data-theme="dark"] .teacher-item:hover,
+[data-theme="dark"] .attendance-item:hover,
+[data-theme="dark"] .material-table tbody tr:hover {
+    background: var(--mono-hover) !important;
+}
+[data-theme="dark"] .teacher-item.active {
+    background: var(--mono-surface-2) !important;
+    box-shadow: none !important;
+}
+
+[data-theme="dark"] .page-header h1,
+[data-theme="dark"] .child-info h3,
+[data-theme="dark"] .detail-value,
+[data-theme="dark"] .attendance-student,
+[data-theme="dark"] .teacher-name,
+[data-theme="dark"] .chat-header .teacher-name,
+[data-theme="dark"] .assignment-title,
+[data-theme="dark"] .assignment-description,
+[data-theme="dark"] .notification-title,
+[data-theme="dark"] .notification-message,
+[data-theme="dark"] .empty-state h3,
+[data-theme="dark"] .profile-info h2,
+[data-theme="dark"] .detail-card h3,
+[data-theme="dark"] .children-section h3,
+[data-theme="dark"] .communication-section h3,
+[data-theme="dark"] .class-teacher-card h2,
+[data-theme="dark"] .teachers-section h2,
+[data-theme="dark"] .teacher-info h3,
+[data-theme="dark"] .detail-item .value,
+[data-theme="dark"] .material-table th,
+[data-theme="dark"] .material-table td,
+[data-theme="dark"] .student-selector label,
+[data-theme="dark"] .child-selector label,
+[data-theme="dark"] .report-title,
+[data-theme="dark"] .section-title,
+[data-theme="dark"] .payment-date,
+[data-theme="dark"] .summary-value,
+[data-theme="dark"] .stat-value,
+[data-theme="dark"] .feedback-box strong {
+    color: var(--mono-text) !important;
+}
+
+[data-theme="dark"] .page-subtitle,
+[data-theme="dark"] .child-info p,
+[data-theme="dark"] .detail-label,
+[data-theme="dark"] .attendance-date,
+[data-theme="dark"] .teacher-subject,
+[data-theme="dark"] .chat-header .teacher-subject,
+[data-theme="dark"] .meta-item,
+[data-theme="dark"] .notification-teacher,
+[data-theme="dark"] .notification-date,
+[data-theme="dark"] .notification-target,
+[data-theme="dark"] .empty-state p,
+[data-theme="dark"] .parent-id,
+[data-theme="dark"] .report-meta,
+[data-theme="dark"] .subjects-taught,
+[data-theme="dark"] .summary-label,
+[data-theme="dark"] .payment-method,
+[data-theme="dark"] .payment-history h4,
+[data-theme="dark"] .no-payments,
+[data-theme="dark"] .no-records,
+[data-theme="dark"] .stat-label,
+[data-theme="dark"] .mobile-nav-item {
+    color: var(--mono-text-2) !important;
 }
 
 @media print {

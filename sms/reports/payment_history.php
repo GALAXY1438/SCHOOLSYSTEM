@@ -1,14 +1,14 @@
 <?php
-require_once '../config/database.php';
-require_once '../config/session.php';
-require_once '../includes/functions.php';
+require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../config/session.php';
+require_once __DIR__ . '/../includes/functions.php';
 
 requireLogin();
 
 // Allow super_admin or custom role users with finance permissions
 if ($_SESSION['role'] !== 'super_admin') {
     if ($_SESSION['role'] !== 'custom' || !userHasPermission('finance.view')) {
-        header('Location: ../index.php');
+        header('Location: ../index');
         exit;
     }
 }
@@ -19,6 +19,8 @@ $db = (new Database())->connect();
 $term_filter = isset($_GET['term']) ? (int)$_GET['term'] : 0;
 $year_filter = isset($_GET['year']) ? (int)$_GET['year'] : date('Y');
 $payment_method = isset($_GET['method']) ? $_GET['method'] : '';
+$grade_filter = isset($_GET['grade']) ? $_GET['grade'] : '';
+$student_filter = isset($_GET['student_id']) ? (int)$_GET['student_id'] : 0;
 
 // Build query
 $query = "
@@ -27,7 +29,8 @@ $query = "
         s.first_name,
         s.last_name,
         s.admission_number,
-        c.class_name
+        c.class_name,
+        c.grade_level
     FROM fee_payments fp
     JOIN students s ON fp.student_id = s.id
     LEFT JOIN classes c ON s.class_id = c.id
@@ -49,6 +52,16 @@ if ($year_filter > 0) {
 if (!empty($payment_method)) {
     $query .= " AND fp.payment_method = ?";
     $params[] = $payment_method;
+}
+
+if ($grade_filter !== '') {
+    $query .= " AND c.grade_level = ?";
+    $params[] = $grade_filter;
+}
+
+if ($student_filter > 0) {
+    $query .= " AND fp.student_id = ?";
+    $params[] = $student_filter;
 }
 
 $query .= " ORDER BY fp.payment_date DESC, fp.id DESC";
@@ -272,7 +285,7 @@ $school = $stmt->fetch(PDO::FETCH_ASSOC);
 </head>
 <body>
     <div class="header">
-        <?php if (!empty($school['school_logo']) && file_exists('../' . $school['school_logo'])): ?>
+        <?php if (!empty($school['school_logo']) && file_exists(__DIR__ . '/../' . $school['school_logo'])): ?>
             <img src="../<?php echo htmlspecialchars($school['school_logo']); ?>" alt="School Logo" class="school-logo">
         <?php endif; ?>
         <div class="school-name"><?php echo htmlspecialchars($school['school_name'] ?? 'School Management System'); ?></div>
@@ -285,11 +298,23 @@ $school = $stmt->fetch(PDO::FETCH_ASSOC);
             <?php if ($year_filter > 0): ?>
                 | Year <?php echo $year_filter; ?>
             <?php endif; ?>
+            <?php if ($grade_filter !== ''): ?>
+                | Grade: <?php echo htmlspecialchars($grade_filter); ?>
+            <?php endif; ?>
+            <?php if ($student_filter > 0): ?>
+                | Student ID: <?php echo (int)$student_filter; ?>
+            <?php endif; ?>
         </div>
     </div>
     
     <div class="filters">
         <form method="GET" style="display: flex; gap: 15px; align-items: center; flex-wrap: wrap; width: 100%;">
+            <?php if ($grade_filter !== ''): ?>
+                <input type="hidden" name="grade" value="<?php echo htmlspecialchars($grade_filter); ?>">
+            <?php endif; ?>
+            <?php if ($student_filter > 0): ?>
+                <input type="hidden" name="student_id" value="<?php echo (int)$student_filter; ?>">
+            <?php endif; ?>
             <div class="filter-group">
                 <label>Term:</label>
                 <select name="term">
@@ -321,7 +346,7 @@ $school = $stmt->fetch(PDO::FETCH_ASSOC);
             </div>
             
             <button type="submit" class="btn btn-primary">Filter</button>
-            <a href="payment_history.php" class="btn btn-secondary">Reset</a>
+            <a href="payment_history" class="btn btn-secondary">Reset</a>
             <button type="button" onclick="window.print()" class="btn btn-secondary">Print</button>
         </form>
     </div>

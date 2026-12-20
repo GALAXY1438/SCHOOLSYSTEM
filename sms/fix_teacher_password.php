@@ -49,8 +49,8 @@ if ($user_id > 0 && !empty($teacher_id)) {
             echo "</div>";
         }
         
-        echo "<br><a href='debug_login.php' style='display: inline-block; padding: 10px 20px; background: #2e7d32; color: white; text-decoration: none; border-radius: 4px; margin-right: 10px;'>Back to Debug</a>";
-        echo "<a href='index.php' style='display: inline-block; padding: 10px 20px; background: #1976d2; color: white; text-decoration: none; border-radius: 4px;'>Try Login</a>";
+        echo "<br><a href='debug_login' style='display: inline-block; padding: 10px 20px; background: #2e7d32; color: white; text-decoration: none; border-radius: 4px; margin-right: 10px;'>Back to Debug</a>";
+        echo "<a href='index' style='display: inline-block; padding: 10px 20px; background: #1976d2; color: white; text-decoration: none; border-radius: 4px;'>Try Login</a>";
     } else {
         echo "User not found!";
     }

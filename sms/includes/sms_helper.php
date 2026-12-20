@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 /**
  * BlessedTexts SMS API Helper Class
  * 
@@ -153,7 +153,22 @@ class BlessedTextsSMS {
             }
             
             $result = json_decode($response, true);
-            
+
+            // The provider replied with something we cannot read (HTML error page,
+            // blocked request, empty body…). Surface the HTTP status and a short
+            // snippet of the reply so the real cause is visible.
+            if (!is_array($result)) {
+                $snippet = trim(preg_replace('/\s+/', ' ', (string)$response));
+                if (strlen($snippet) > 200) {
+                    $snippet = substr($snippet, 0, 200) . '...';
+                }
+                return [
+                    'success' => false,
+                    'error' => 'Unexpected response from the SMS provider (HTTP ' . $http_code . ')'
+                        . ($snippet !== '' ? ': ' . strip_tags($snippet) : ': the provider returned an empty response')
+                ];
+            }
+
             // Handle balance check response
             if (isset($result['status_code']) && $result['status_code'] == '1000' && isset($result['balance'])) {
                 return [
@@ -161,11 +176,11 @@ class BlessedTextsSMS {
                     'balance' => $result['balance']
                 ];
             }
-            
+
             // Handle SMS send response (array of results)
-            if (is_array($result) && isset($result[0])) {
+            if (isset($result[0])) {
                 $first_result = $result[0];
-                
+
                 if ($first_result['status_code'] == '1000') {
                     return [
                         'success' => true,
@@ -181,7 +196,16 @@ class BlessedTextsSMS {
                     ];
                 }
             }
-            
+
+            // Provider reported an error as a single object
+            if (isset($result['status_code'])) {
+                $desc = $result['status_desc'] ?? $this->getErrorMessage($result['status_code']);
+                return [
+                    'success' => false,
+                    'error' => (string)$desc
+                ];
+            }
+
             return [
                 'success' => false,
                 'error' => 'Unexpected response format'

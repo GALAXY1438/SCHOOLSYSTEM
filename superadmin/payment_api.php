@@ -22,6 +22,9 @@ try {
     )");
 } catch (Exception $e) {}
 
+// SMS recharge needs the registered M-Pesa channel id (added on demand).
+try { $db->exec("ALTER TABLE payment_api_settings ADD COLUMN IF NOT EXISTS channel_id VARCHAR(50)"); } catch (Exception $e) {}
+
 $message = '';
 $message_type = '';
 
@@ -29,16 +32,21 @@ $message_type = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
     if ($_POST['action'] === 'save_payhero') {
         try {
-            $api_username = trim($_POST['api_username']);
-            $api_password = trim($_POST['api_password']);
-            $account_id = trim($_POST['account_id']);
-            $auth_token = trim($_POST['auth_token']);
-            $callback_url = trim($_POST['callback_url']);
-            
+            $api_username = trim($_POST['api_username'] ?? '');
+            $api_password = trim($_POST['api_password'] ?? '');
+            $account_id = trim($_POST['account_id'] ?? '');
+            $channel_id = trim($_POST['channel_id'] ?? '');
+            $auth_token = trim($_POST['auth_token'] ?? '');
+            $callback_url = trim($_POST['callback_url'] ?? '');
+
+            if ($api_username === '' || $api_password === '' || $account_id === '' || $auth_token === '') {
+                throw new Exception('API username, password, account ID and auth token are required.');
+            }
+
             // Check if record exists
             $stmt = $db->query("SELECT id FROM payment_api_settings WHERE provider_name = 'PayHero' LIMIT 1");
             $exists = $stmt->fetch();
-            
+
             if ($exists) {
                 // Update existing
                 $stmt = $db->prepare("
@@ -46,23 +54,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                     SET api_username = ?, 
                         api_password = ?, 
                         account_id = ?, 
+                        channel_id = ?,
                         auth_token = ?, 
                         callback_url = ?,
                         updated_at = CURRENT_TIMESTAMP
                     WHERE provider_name = 'PayHero'
                 ");
-                $stmt->execute([$api_username, $api_password, $account_id, $auth_token, $callback_url]);
+                $stmt->execute([$api_username, $api_password, $account_id, $channel_id, $auth_token, $callback_url]);
             } else {
                 // Insert new
                 $stmt = $db->prepare("
                     INSERT INTO payment_api_settings 
-                    (provider_name, api_username, api_password, account_id, auth_token, callback_url, is_active, created_at)
-                    VALUES ('PayHero', ?, ?, ?, ?, ?, 1, NOW())
+                    (provider_name, api_username, api_password, account_id, channel_id, auth_token, callback_url, is_active, created_at)
+                    VALUES ('PayHero', ?, ?, ?, ?, ?, ?, 1, NOW())
                 ");
-                $stmt->execute([$api_username, $api_password, $account_id, $auth_token, $callback_url]);
+                $stmt->execute([$api_username, $api_password, $account_id, $channel_id, $auth_token, $callback_url]);
             }
             
-            $message = 'PayHero API credentials saved successfully!';
+            $message = 'PayHero API credentials saved successfully.';
             $message_type = 'success';
             
             logSuperAdminActivity($db, 'payment_api_update', 'Updated PayHero API credentials');
@@ -113,7 +122,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             $result = json_decode($response, true);
             
             if ($httpCode === 201 && isset($result['id'])) {
-                $message = "Payment channel registered successfully! Channel ID: {$result['id']}";
+                $message = "Payment channel registered successfully. Channel ID: {$result['id']}";
                 $message_type = 'success';
                 
                 logSuperAdminActivity($db, 'channel_registered', "Registered {$channel_type} channel: {$result['id']}");
@@ -168,7 +177,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             $result = json_decode($response, true);
             
             if ($httpCode === 200 && isset($result['id'])) {
-                $message = "Payment channel updated successfully!";
+                $message = "Payment channel updated successfully.";
                 $message_type = 'success';
                 
                 logSuperAdminActivity($db, 'channel_updated', "Updated channel: {$channel_id}");
@@ -197,6 +206,8 @@ if (!$payhero) {
         'callback_url' => 'https://6e67-129-222-187-247.ngrok-free.app/Humanresourse/sms/payment_callback.php'
     ];
 }
+
+$is_configured = !empty($payhero['id']) || !empty($payhero['auth_token']);
 
 // Fetch registered payment channels from PayHero
 $channels = [];
@@ -237,270 +248,205 @@ include 'includes/header.php';
 ?>
 
 <style>
-.api-card {
-    background: white;
-    border-radius: 8px;
-    padding: 32px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-    margin-bottom: 24px;
-}
+    .page-wrap { width: 100%; }
 
-.api-header {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    margin-bottom: 24px;
-    padding-bottom: 20px;
-    border-bottom: 2px solid #e0e0e0;
-}
+    .page-head { margin-bottom: 16px; }
+    .page-head h1 { font-size: 19px; font-weight: 600; margin: 0 0 3px; }
+    .page-head p { margin: 0; font-size: 12.5px; color: var(--mono-muted); }
 
-.api-icon {
-    width: 64px;
-    height: 64px;
-    border-radius: 12px;
-    background: linear-gradient(135deg, #1976d2 0%, #1565c0 100%);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.api-icon .mi {
-    font-size: 36px;
-    color: white;
-}
-
-.api-title h2 {
-    font-size: 24px;
-    font-weight: 500;
-    color: #202124;
-    margin-bottom: 4px;
-}
-
-.api-title p {
-    font-size: 14px;
-    color: #5f6368;
-}
-
-.form-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 24px;
-    margin-bottom: 24px;
-}
-
-.form-group {
-    margin-bottom: 24px;
-}
-
-.form-group label {
-    display: block;
-    font-size: 13px;
-    font-weight: 500;
-    color: #5f6368;
-    margin-bottom: 8px;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-}
-
-.form-control {
-    width: 100%;
-    padding: 14px 16px;
-    border: 1px solid #dadce0;
-    border-radius: 4px;
-    font-size: 15px;
-    font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;
-    transition: all 0.2s ease;
-    background: #fafafa;
-}
-
-.form-control:focus {
-    outline: none;
-    border-color: #1976d2;
-    background: white;
-    box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.1);
-}
-
-.form-control[readonly] {
-    background: #f5f5f5;
-    color: #5f6368;
-}
-
-.btn {
-    padding: 14px 28px;
-    border: none;
-    border-radius: 4px;
-    font-size: 14px;
-    font-weight: 500;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    text-decoration: none;
-    transition: all 0.2s ease;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-}
-
-.btn-primary {
-    background: #1976d2;
-    color: white;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
-}
-
-.btn-primary:hover {
-    background: #1565c0;
-    box-shadow: 0 4px 8px rgba(0,0,0,0.3);
-}
-
-.btn .mi {
-    font-size: 20px;
-}
-
-.alert {
-    padding: 16px 20px;
-    border-radius: 4px;
-    margin-bottom: 24px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    font-size: 14px;
-    animation: slideIn 0.3s ease;
-}
-
-@keyframes slideIn {
-    from {
-        opacity: 0;
-        transform: translateY(-10px);
+    /* Card shell — matches the SMS API page so the pages read as one system. */
+    .api-card {
+        background: var(--mono-surface);
+        border: 1px solid var(--mono-border);
+        border-radius: 10px;
+        padding: 20px;
+        box-shadow: var(--mono-shadow);
     }
-    to {
-        opacity: 1;
-        transform: translateY(0);
+
+    /* Card header */
+    .api-header { display: flex; align-items: center; gap: 12px; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid var(--mono-border); }
+    .api-header .status-badge { margin-left: auto; }
+    .api-icon {
+        width: 38px; height: 38px; border-radius: 9px; flex-shrink: 0;
+        background: var(--mono-solid); color: var(--mono-on-solid);
+        display: flex; align-items: center; justify-content: center;
     }
-}
+    .api-icon .mi { font-size: 19px; }
+    .api-title h2 { font-size: 14px; font-weight: 600; margin: 0 0 1px; }
+    .api-title p { margin: 0; font-size: 11.5px; color: var(--mono-muted); }
 
-.alert-success {
-    background: #e8f5e9;
-    color: #2e7d32;
-    border-left: 4px solid #4caf50;
-}
+    /* Form */
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    @media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 10.5px; font-weight: 600; letter-spacing: .5px; text-transform: uppercase; color: var(--mono-muted); margin-bottom: 4px; }
+    .form-control {
+        width: 100%; height: 32px; padding: 0 10px; font-size: 12.5px; font-family: inherit; box-sizing: border-box;
+        border: 1px solid var(--mono-border); border-radius: 7px;
+        background: var(--mono-surface); color: var(--mono-text);
+    }
+    .form-control:focus { border-color: var(--mono-border-strong); box-shadow: 0 0 0 2px var(--mono-ring); outline: none; }
+    .form-control[readonly] { background: var(--mono-surface-2); color: var(--mono-muted); }
+    select.form-control { cursor: pointer; }
+    .form-help { font-size: 11px; color: var(--mono-muted); margin-top: 4px; }
+    .form-actions { display: flex; gap: 8px; align-items: center; margin-top: 4px; flex-wrap: wrap; }
+    .key-wrap { position: relative; }
+    .key-wrap .form-control { padding-right: 36px; }
+    .key-toggle {
+        position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
+        width: 26px; height: 26px; border: 0; border-radius: 6px; cursor: pointer;
+        background: transparent; color: var(--mono-muted);
+        display: flex; align-items: center; justify-content: center;
+    }
+    .key-toggle:hover { background: var(--mono-hover); color: var(--mono-text); }
 
-.alert-error {
-    background: #ffebee;
-    color: #c62828;
-    border-left: 4px solid #f44336;
-}
+    /* Summary key/value rows */
+    .kv { display: flex; flex-direction: column; gap: 2px; padding: 9px 0; border-bottom: 1px solid var(--mono-border); }
+    .kv:last-child { border-bottom: 0; }
+    .kv .k { font-size: 10.5px; font-weight: 600; letter-spacing: .5px; text-transform: uppercase; color: var(--mono-muted); }
+    .kv .v { font-size: 12.5px; color: var(--mono-text); word-break: break-all; }
+    .kv .v code {
+        display: inline-block; background: var(--mono-surface-2); border: 1px solid var(--mono-border);
+        border-radius: 5px; padding: 1px 7px; font-size: 12px;
+    }
 
-.alert .mi {
-    font-size: 24px;
-}
+    /* Status pills */
+    .status-badge {
+        display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px;
+        border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap;
+        border: 1px solid var(--mono-border) !important;
+        border-left-width: 1px !important;
+    }
+    .status-badge .mi { font-size: 14px; }
+    .status-badge.status-active {
+        background: var(--mono-solid) !important;
+        color: var(--mono-on-solid) !important;
+        border-color: var(--mono-border-strong) !important;
+    }
+    .status-badge.status-inactive {
+        background: transparent !important;
+        border-style: dashed !important;
+        border-color: var(--mono-border-strong) !important;
+    }
 
-.info-box {
-    background: #e3f2fd;
-    padding: 20px;
-    border-radius: 8px;
-    border-left: 4px solid #1976d2;
-    margin-bottom: 24px;
-}
+    /* Channel type chip */
+    .type-chip {
+        display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px;
+        font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .4px;
+        border: 1px solid var(--mono-border); background: var(--mono-surface-2); color: var(--mono-text);
+    }
+    .type-chip .mi { font-size: 14px; }
 
-.info-box h4 {
-    margin: 0 0 12px 0;
-    color: #1976d2;
-    font-size: 16px;
-    font-weight: 500;
-}
+    /* Alerts */
+    .alert {
+        display: flex; align-items: center; gap: 8px;
+        padding: 11px 14px; border-radius: 8px; font-size: 12.5px;
+    }
+    .alert .mi { font-size: 16px; flex-shrink: 0; }
 
-.info-box p {
-    margin: 0 0 8px 0;
-    color: #1565c0;
-    font-size: 14px;
-    line-height: 1.6;
-}
+    /* Secondary action reads as an outline button, not a second primary */
+    .btn.btn-outline {
+        background: transparent !important;
+        color: var(--mono-text) !important;
+        border: 1px solid var(--mono-border-strong) !important;
+    }
+    .btn.btn-outline:hover { background: var(--mono-hover) !important; }
 
-.info-box code {
-    background: rgba(25, 118, 210, 0.1);
-    padding: 2px 8px;
-    border-radius: 3px;
-    font-family: 'Courier New', monospace;
-    font-size: 13px;
-}
+    /* Table */
+    .table-scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th {
+        text-align: left; padding: 9px 10px; font-size: 10.5px; font-weight: 600;
+        text-transform: uppercase; letter-spacing: .5px; color: var(--mono-muted);
+        border-bottom: 1px solid var(--mono-border); white-space: nowrap;
+    }
+    td { padding: 10px; font-size: 12.5px; border-bottom: 1px solid var(--mono-border); vertical-align: middle; }
+    .cell-muted { color: var(--mono-muted); font-size: 11.5px; }
+    .code-chip {
+        display: inline-block; font-family: 'Consolas', 'Courier New', monospace; font-size: 11.5px;
+        background: var(--mono-surface-2); border: 1px solid var(--mono-border); border-radius: 6px;
+        padding: 2px 7px; color: var(--mono-text);
+    }
 
-.status-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 12px;
-    border-radius: 16px;
-    font-size: 12px;
-    font-weight: 500;
-    text-transform: uppercase;
-}
-
-.status-active {
-    background: #e8f5e9;
-    color: #2e7d32;
-}
-
-.status-inactive {
-    background: #ffebee;
-    color: #c62828;
-}
+    /* Modal */
+    .modal-backdrop {
+        display: none; position: fixed; inset: 0; z-index: 1000;
+        background: rgba(0, 0, 0, .45);
+        align-items: center; justify-content: center; padding: 24px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+        width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto;
+        background: var(--mono-surface); border: 1px solid var(--mono-border);
+        border-radius: 12px; box-shadow: 0 18px 48px rgba(0, 0, 0, .28);
+    }
+    .modal-head {
+        display: flex; align-items: center; justify-content: space-between; gap: 12px;
+        padding: 13px 18px; border-bottom: 1px solid var(--mono-border);
+    }
+    .modal-head h3 { margin: 0; font-size: 13.5px; font-weight: 600; color: var(--mono-text); }
+    .modal-close {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 26px; height: 26px; padding: 0; font-family: inherit; cursor: pointer;
+        background: none; border: 1px solid transparent; border-radius: 6px; color: var(--mono-muted);
+    }
+    .modal-close:hover { background: var(--mono-hover); color: var(--mono-text); border-color: var(--mono-border); }
+    .modal-close .mi { font-size: 16px; }
+    .modal-body { padding: 16px 18px; }
+    .modal-foot {
+        display: flex; align-items: center; justify-content: flex-end; gap: 8px;
+        padding: 13px 18px; border-top: 1px solid var(--mono-border); background: var(--mono-surface-2);
+    }
 </style>
 
-<div style="padding: 24px;">
-    <div style="margin-bottom: 32px;">
-        <h1 style="font-size: 28px; font-weight: 600; color: #202124; margin-bottom: 8px;">
-            Payment API Configuration
-        </h1>
-        <p style="color: #5f6368; font-size: 15px;">Configure payment gateway credentials for processing transactions</p>
+<div class="page-wrap">
+
+    <div class="page-head">
+        <h1>Payment API Configuration</h1>
+        <p>Configure payment gateway credentials for processing transactions</p>
     </div>
 
     <?php if ($message): ?>
-        <div class="alert alert-<?php echo $message_type; ?>">
+        <div class="alert alert-<?php echo $message_type === 'success' ? 'success' : 'error'; ?>" style="margin-bottom: 20px;">
             <span class="mi <?php echo $message_type === 'success' ? 'mi-check_circle' : 'mi-error'; ?>"></span>
-            <?php echo htmlspecialchars($message); ?>
+            <span><?php echo htmlspecialchars($message); ?></span>
         </div>
     <?php endif; ?>
 
     <!-- PayHero API Configuration -->
-    <div class="api-card">
+    <div class="api-card" style="margin-bottom: 20px;">
         <div class="api-header">
-            <div class="api-icon">
-                <span class="mi mi-payment"></span>
-            </div>
+            <div class="api-icon"><span class="mi mi-payment"></span></div>
             <div class="api-title">
                 <h2>PayHero API</h2>
-                <p>Configure PayHero payment gateway for MPESA STK Push and payment processing</p>
+                <p>Credentials for MPESA STK Push and payment processing</p>
             </div>
-            <?php if ($payhero): ?>
-                <div style="margin-left: auto;">
-                    <span class="status-badge status-active">
-                        <span class="mi mi-check_circle" style="font-size: 16px;"></span>
-                        Configured
-                    </span>
-                </div>
+            <?php if ($is_configured): ?>
+                <span class="status-badge status-active"><span class="mi mi-check_circle"></span> Configured</span>
+            <?php else: ?>
+                <span class="status-badge status-inactive"><span class="mi mi-warning"></span> Not configured</span>
             <?php endif; ?>
         </div>
 
         <form method="POST" action="">
             <input type="hidden" name="action" value="save_payhero">
-            
+
             <div class="form-grid">
                 <div class="form-group">
-                    <label>API Username *</label>
-                    <input type="text" name="api_username" class="form-control" 
-                           value="<?php echo htmlspecialchars($payhero['api_username'] ?? ''); ?>" 
+                    <label for="api_username">API Username *</label>
+                    <input type="text" id="api_username" name="api_username" class="form-control"
+                           value="<?php echo htmlspecialchars($payhero['api_username'] ?? ''); ?>"
                            placeholder="e.g., vULTj5PJnPoAUFlzFzGo" required>
                 </div>
 
                 <div class="form-group">
-                    <label>API Password *</label>
-                    <div style="position: relative;">
-                        <input type="password" name="api_password" id="api_password" class="form-control" 
-                               value="<?php echo htmlspecialchars($payhero['api_password'] ?? ''); ?>" 
-                               placeholder="Enter API password" required>
-                        <button type="button" onclick="togglePassword()" 
-                                style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; padding: 8px; display: flex; align-items: center;">
-                            <span class="mi mi-visibility" id="password_icon" style="color: #5f6368; font-size: 20px;"></span>
+                    <label for="api_password">API Password *</label>
+                    <div class="key-wrap">
+                        <input type="password" name="api_password" id="api_password" class="form-control"
+                               value="<?php echo htmlspecialchars($payhero['api_password'] ?? ''); ?>"
+                               placeholder="Enter API password" required autocomplete="off">
+                        <button type="button" class="key-toggle" onclick="togglePassword()" aria-label="Show or hide password">
+                            <span class="mi mi-visibility" id="password_icon"></span>
                         </button>
                     </div>
                 </div>
@@ -508,52 +454,53 @@ include 'includes/header.php';
 
             <div class="form-grid">
                 <div class="form-group">
-                    <label>Account ID *</label>
-                    <input type="text" name="account_id" class="form-control" 
-                           value="<?php echo htmlspecialchars($payhero['account_id'] ?? ''); ?>" 
+                    <label for="account_id">Account ID *</label>
+                    <input type="text" id="account_id" name="account_id" class="form-control"
+                           value="<?php echo htmlspecialchars($payhero['account_id'] ?? ''); ?>"
                            placeholder="e.g., 7092" required>
                 </div>
 
                 <div class="form-group">
-                    <label>Basic Auth Token *</label>
-                    <input type="text" name="auth_token" class="form-control" 
-                           value="<?php echo htmlspecialchars($payhero['auth_token'] ?? ''); ?>" 
+                    <label for="auth_token">Basic Auth Token *</label>
+                    <input type="text" id="auth_token" name="auth_token" class="form-control"
+                           value="<?php echo htmlspecialchars($payhero['auth_token'] ?? ''); ?>"
                            placeholder="Basic ..." required>
                 </div>
             </div>
 
             <div class="form-group">
-                <label>Callback URL *</label>
-                <input type="url" name="callback_url" class="form-control" 
-                       value="<?php echo htmlspecialchars($payhero['callback_url'] ?? ''); ?>" 
-                       placeholder="https://yourdomain.com/payment_callback.php" required>
-                <small style="color: #5f6368; font-size: 12px; display: block; margin-top: 6px;">
-                    This URL will receive payment status notifications from PayHero
-                </small>
+                <label for="channel_id">M-Pesa Channel ID</label>
+                <input type="text" id="channel_id" name="channel_id" class="form-control"
+                       value="<?php echo htmlspecialchars($payhero['channel_id'] ?? ''); ?>"
+                       placeholder="e.g., 6745">
+                <div class="form-help">Channel used when schools buy SMS credits. Leave blank to use the Account ID.</div>
             </div>
 
-            <div style="display: flex; gap: 12px; margin-top: 32px;">
+            <div class="form-group">
+                <label for="callback_url">Callback URL *</label>
+                <input type="url" id="callback_url" name="callback_url" class="form-control"
+                       value="<?php echo htmlspecialchars($payhero['callback_url'] ?? ''); ?>"
+                       placeholder="https://yourdomain.com/payment_callback.php" required>
+                <div class="form-help">This URL will receive payment status notifications from PayHero</div>
+            </div>
+
+            <div class="form-actions">
                 <button type="submit" class="btn btn-primary">
-                    <span class="mi mi-save"></span>
-                    Save Configuration
+                    <span class="mi mi-save"></span> Save Configuration
                 </button>
-                
-                <?php if ($payhero && isset($payhero['id'])): ?>
-                <a href="test_payhero_connection.php" target="_blank" class="btn" style="background: #4caf50; text-decoration: none;">
-                    <span class="mi mi-check_circle"></span>
-                    Test Connection
-                </a>
+                <?php if ($is_configured): ?>
+                    <a class="btn btn-outline" href="test_payhero_connection.php" target="_blank" rel="noopener">
+                        <span class="mi mi-check_circle"></span> Test Connection
+                    </a>
                 <?php endif; ?>
             </div>
         </form>
     </div>
 
     <!-- Payment Channel Registration -->
-    <div class="api-card">
+    <div class="api-card" style="margin-bottom: 20px;">
         <div class="api-header">
-            <div class="api-icon" style="background: linear-gradient(135deg, #4caf50 0%, #388e3c 100%);">
-                <span class="mi mi-account_balance"></span>
-            </div>
+            <div class="api-icon"><span class="mi mi-account_balance"></span></div>
             <div class="api-title">
                 <h2>Payment Channels</h2>
                 <p>Register and manage payment channels (Till, Paybill, Bank)</p>
@@ -562,10 +509,10 @@ include 'includes/header.php';
 
         <form method="POST" action="" id="channelForm">
             <input type="hidden" name="action" value="register_channel">
-            
+
             <div class="form-grid">
                 <div class="form-group">
-                    <label>Channel Type *</label>
+                    <label for="channel_type">Channel Type *</label>
                     <select name="channel_type" id="channel_type" class="form-control" required onchange="toggleBankFields()">
                         <option value="">-- Select Channel Type --</option>
                         <option value="till">Till Number</option>
@@ -575,41 +522,40 @@ include 'includes/header.php';
                 </div>
 
                 <div class="form-group" id="short_code_group">
-                    <label id="short_code_label">Short Code / Till Number *</label>
-                    <input type="text" name="short_code" id="short_code" class="form-control" 
+                    <label id="short_code_label" for="short_code">Short Code / Till Number *</label>
+                    <input type="text" name="short_code" id="short_code" class="form-control"
                            placeholder="e.g., 123456" required>
                 </div>
             </div>
 
             <div class="form-group" id="bank_paybill_group" style="display: none;">
-                <label>Select Bank *</label>
+                <label for="bank_paybill">Select Bank *</label>
                 <select name="bank_paybill" id="bank_paybill" class="form-control" onchange="updateBankShortCode()">
                     <option value="">-- Select Bank --</option>
                     <?php foreach ($bankPaybills as $bank): ?>
-                        <option value="<?php echo htmlspecialchars($bank['paybill']); ?>" 
+                        <option value="<?php echo htmlspecialchars($bank['paybill']); ?>"
                                 data-name="<?php echo htmlspecialchars($bank['name']); ?>">
-                            <?php echo htmlspecialchars($bank['name']); ?> (<?php echo $bank['paybill']; ?>)
+                            <?php echo htmlspecialchars($bank['name']); ?> (<?php echo htmlspecialchars($bank['paybill']); ?>)
                         </option>
                     <?php endforeach; ?>
                 </select>
             </div>
 
             <div class="form-group" id="account_number_group" style="display: none;">
-                <label>Account Number *</label>
-                <input type="text" name="account_number" id="account_number" class="form-control" 
+                <label for="account_number">Account Number *</label>
+                <input type="text" name="account_number" id="account_number" class="form-control"
                        placeholder="Enter your bank account number">
             </div>
 
             <div class="form-group">
-                <label>Description *</label>
-                <input type="text" name="description" class="form-control" 
+                <label for="description">Description *</label>
+                <input type="text" id="description" name="description" class="form-control"
                        placeholder="e.g., Main Till, School Paybill, KCB Account" required>
             </div>
 
-            <div style="display: flex; gap: 12px; margin-top: 24px;">
-                <button type="submit" class="btn btn-primary" style="background: #4caf50;">
-                    <span class="mi mi-add_circle"></span>
-                    Register Channel
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                    <span class="mi mi-add_circle"></span> Register Channel
                 </button>
             </div>
         </form>
@@ -670,77 +616,52 @@ include 'includes/header.php';
 
     <!-- Registered Channels Table -->
     <?php if (count($channels) > 0): ?>
-    <div class="api-card">
-        <h3 style="margin: 0 0 20px 0; font-size: 18px; font-weight: 500; color: #202124;">
-            Registered Payment Channels
-        </h3>
-        
-        <div style="overflow-x: auto;">
-            <table style="width: 100%; border-collapse: collapse;">
+    <div class="api-card" style="margin-bottom: 20px;">
+        <h3 style="font-size: 13px; font-weight: 600; margin: 0 0 10px;">Registered Payment Channels</h3>
+
+        <div class="table-scroll">
+            <table>
                 <thead>
-                    <tr style="background: #f5f5f5; border-bottom: 2px solid #e0e0e0;">
-                        <th style="padding: 12px; text-align: left; font-size: 13px; font-weight: 500; color: #5f6368;">Channel ID</th>
-                        <th style="padding: 12px; text-align: left; font-size: 13px; font-weight: 500; color: #5f6368;">Type</th>
-                        <th style="padding: 12px; text-align: left; font-size: 13px; font-weight: 500; color: #5f6368;">Short Code</th>
-                        <th style="padding: 12px; text-align: left; font-size: 13px; font-weight: 500; color: #5f6368;">Account Number</th>
-                        <th style="padding: 12px; text-align: left; font-size: 13px; font-weight: 500; color: #5f6368;">Description</th>
-                        <th style="padding: 12px; text-align: left; font-size: 13px; font-weight: 500; color: #5f6368;">Balance</th>
-                        <th style="padding: 12px; text-align: left; font-size: 13px; font-weight: 500; color: #5f6368;">Status</th>
-                        <th style="padding: 12px; text-align: left; font-size: 13px; font-weight: 500; color: #5f6368;">Registered</th>
-                        <th style="padding: 12px; text-align: left; font-size: 13px; font-weight: 500; color: #5f6368;">Actions</th>
+                    <tr>
+                        <th>Channel ID</th>
+                        <th>Type</th>
+                        <th>Short Code</th>
+                        <th>Account Number</th>
+                        <th>Description</th>
+                        <th>Balance</th>
+                        <th>Status</th>
+                        <th>Registered</th>
+                        <th>Actions</th>
                     </tr>
                 </thead>
                 <tbody>
                     <?php foreach ($channels as $channel): ?>
-                    <tr style="border-bottom: 1px solid #e0e0e0;">
-                        <td style="padding: 12px; font-size: 14px; color: #202124;">
-                            <strong><?php echo htmlspecialchars($channel['id']); ?></strong>
-                        </td>
-                        <td style="padding: 12px; font-size: 14px;">
-                            <span style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: 500; text-transform: uppercase;
-                                <?php 
-                                if ($channel['channel_type'] === 'till') echo 'background: #e3f2fd; color: #1976d2;';
-                                elseif ($channel['channel_type'] === 'paybill') echo 'background: #f3e5f5; color: #7b1fa2;';
-                                else echo 'background: #e8f5e9; color: #388e3c;';
-                                ?>">
-                                <span class="mi 
-                                    <?php 
-                                    if ($channel['channel_type'] === 'till') echo 'mi-store';
-                                    elseif ($channel['channel_type'] === 'paybill') echo 'mi-receipt';
-                                    else echo 'mi-account_balance';
-                                    ?>
-                                " style="font-size: 14px;"></span>
-                                <?php echo htmlspecialchars($channel['channel_type']); ?>
+                    <?php
+                        $ctype = $channel['channel_type'] ?? '';
+                        $ctype_icon = $ctype === 'till' ? 'mi-store' : ($ctype === 'paybill' ? 'mi-receipt' : 'mi-account_balance');
+                    ?>
+                    <tr>
+                        <td><span class="code-chip"><?php echo htmlspecialchars($channel['id']); ?></span></td>
+                        <td>
+                            <span class="type-chip">
+                                <span class="mi <?php echo $ctype_icon; ?>"></span>
+                                <?php echo htmlspecialchars($ctype); ?>
                             </span>
                         </td>
-                        <td style="padding: 12px; font-size: 14px; color: #202124; font-family: monospace;">
-                            <?php echo htmlspecialchars($channel['short_code']); ?>
-                        </td>
-                        <td style="padding: 12px; font-size: 14px; color: #5f6368; font-family: monospace;">
-                            <?php echo htmlspecialchars($channel['account_number'] ?? '-'); ?>
-                        </td>
-                        <td style="padding: 12px; font-size: 14px; color: #202124;">
-                            <?php echo htmlspecialchars($channel['description']); ?>
-                        </td>
-                        <td style="padding: 12px; font-size: 14px; color: #202124; font-weight: 500;">
-                            KES <?php echo number_format($channel['balance_plain'] ?? 0, 2); ?>
-                        </td>
-                        <td style="padding: 12px;">
+                        <td><span class="code-chip"><?php echo htmlspecialchars($channel['short_code']); ?></span></td>
+                        <td class="cell-muted"><?php echo htmlspecialchars($channel['account_number'] ?? '-'); ?></td>
+                        <td><?php echo htmlspecialchars($channel['description']); ?></td>
+                        <td>KES <?php echo number_format($channel['balance_plain'] ?? 0, 2); ?></td>
+                        <td>
                             <span class="status-badge <?php echo $channel['is_active'] ? 'status-active' : 'status-inactive'; ?>">
-                                <span class="mi 
-                                    <?php echo $channel['is_active'] ? 'mi-check_circle' : 'mi-cancel'; ?>
-                                " style="font-size: 14px;"></span>
+                                <span class="mi <?php echo $channel['is_active'] ? 'mi-check_circle' : 'mi-cancel'; ?>"></span>
                                 <?php echo $channel['is_active'] ? 'Active' : 'Inactive'; ?>
                             </span>
                         </td>
-                        <td style="padding: 12px; font-size: 13px; color: #5f6368;">
-                            <?php echo date('M d, Y', strtotime($channel['created_at'])); ?>
-                        </td>
-                        <td style="padding: 12px;">
-                            <button onclick='openEditModal(<?php echo json_encode($channel); ?>)' 
-                                    style="background: #1976d2; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500;">
-                                <span class="mi mi-edit" style="font-size: 16px;"></span>
-                                Edit
+                        <td class="cell-muted"><?php echo date('M d, Y', strtotime($channel['created_at'])); ?></td>
+                        <td>
+                            <button type="button" class="btn" onclick="openEditModal(<?php echo htmlspecialchars(json_encode($channel), ENT_QUOTES); ?>)">
+                                <span class="mi mi-edit"></span> Edit
                             </button>
                         </td>
                     </tr>
@@ -751,142 +672,93 @@ include 'includes/header.php';
     </div>
     <?php endif; ?>
 
-    <!-- API Documentation -->
-    <div class="api-card">
-        <h3 style="margin: 0 0 16px 0; font-size: 18px; font-weight: 500; color: #202124;">
-            Current System Configuration
-        </h3>
-        
-        <div style="background: #f8f9fa; padding: 16px; border-radius: 4px; margin-bottom: 12px;">
-            <div style="display: flex; justify-content: space-between; align-items: start;">
-                <div style="flex: 1;">
-                    <strong style="color: #202124; display: block; margin-bottom: 8px;">API Username:</strong>
-                    <code style="display: block; color: #1976d2; font-size: 13px; background: white; padding: 8px; border-radius: 4px;">
-                        <?php echo htmlspecialchars($payhero['api_username'] ?? 'Not configured'); ?>
-                    </code>
-                </div>
-            </div>
-        </div>
+    <!-- Current System Configuration -->
+    <div class="api-card" style="margin-bottom: 20px;">
+        <h3 style="font-size: 13px; font-weight: 600; margin: 0 0 4px;">Current System Configuration</h3>
 
-        <div style="background: #f8f9fa; padding: 16px; border-radius: 4px; margin-bottom: 12px;">
-            <div style="display: flex; justify-content: space-between; align-items: start;">
-                <div style="flex: 1;">
-                    <strong style="color: #202124; display: block; margin-bottom: 8px;">Account ID:</strong>
-                    <code style="display: block; color: #1976d2; font-size: 13px; background: white; padding: 8px; border-radius: 4px;">
-                        <?php echo htmlspecialchars($payhero['account_id'] ?? 'Not configured'); ?>
-                    </code>
-                </div>
-            </div>
+        <div class="kv">
+            <span class="k">API Username</span>
+            <span class="v"><code><?php echo htmlspecialchars($payhero['api_username'] ?? 'Not configured'); ?></code></span>
         </div>
-
-        <div style="background: #f8f9fa; padding: 16px; border-radius: 4px; margin-bottom: 12px;">
-            <div style="display: flex; justify-content: space-between; align-items: start;">
-                <div style="flex: 1;">
-                    <strong style="color: #202124; display: block; margin-bottom: 8px;">Callback URL:</strong>
-                    <code style="display: block; color: #1976d2; font-size: 13px; background: white; padding: 8px; border-radius: 4px; word-break: break-all;">
-                        <?php echo htmlspecialchars($payhero['callback_url'] ?? 'Not configured'); ?>
-                    </code>
-                </div>
-            </div>
+        <div class="kv">
+            <span class="k">Account ID</span>
+            <span class="v"><code><?php echo htmlspecialchars($payhero['account_id'] ?? 'Not configured'); ?></code></span>
+        </div>
+        <div class="kv">
+            <span class="k">Callback URL</span>
+            <span class="v"><?php echo htmlspecialchars($payhero['callback_url'] ?? 'Not configured'); ?></span>
         </div>
     </div>
 
-    <!-- API Documentation -->
+    <!-- API Endpoints -->
     <div class="api-card">
-        <h3 style="margin: 0 0 16px 0; font-size: 18px; font-weight: 500; color: #202124;">
-            API Endpoints
-        </h3>
-        
-        <div style="background: #f8f9fa; padding: 16px; border-radius: 4px; margin-bottom: 12px;">
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-                <div>
-                    <strong style="color: #202124;">Payment API URL:</strong>
-                    <code style="display: block; margin-top: 4px; color: #1976d2; font-size: 13px;">
-                        https://backend.payhero.co.ke/api/v2/payments
-                    </code>
-                </div>
-            </div>
-        </div>
+        <h3 style="font-size: 13px; font-weight: 600; margin: 0 0 4px;">API Endpoints</h3>
 
-        <div style="background: #f8f9fa; padding: 16px; border-radius: 4px;">
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-                <div>
-                    <strong style="color: #202124;">Payment Channels API:</strong>
-                    <code style="display: block; margin-top: 4px; color: #1976d2; font-size: 13px;">
-                        https://backend.payhero.co.ke/api/v2/payment_channels
-                    </code>
-                </div>
-            </div>
+        <div class="kv">
+            <span class="k">Payment API URL</span>
+            <span class="v"><code>https://backend.payhero.co.ke/api/v2/payments</code></span>
+        </div>
+        <div class="kv">
+            <span class="k">Payment Channels API</span>
+            <span class="v"><code>https://backend.payhero.co.ke/api/v2/payment_channels</code></span>
         </div>
     </div>
 </div>
 
 <!-- Edit Channel Modal -->
-<div id="editModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 9999; align-items: center; justify-content: center;">
-    <div style="background: white; border-radius: 8px; width: 90%; max-width: 600px; max-height: 90vh; overflow-y: auto; box-shadow: 0 4px 20px rgba(0,0,0,0.3);">
-        <div style="padding: 24px; border-bottom: 1px solid #e0e0e0; display: flex; justify-content: space-between; align-items: center;">
-            <h3 style="margin: 0; font-size: 20px; font-weight: 500; color: #202124;">Edit Payment Channel</h3>
-            <button onclick="closeEditModal()" style="background: none; border: none; cursor: pointer; padding: 8px;">
-                <span class="mi mi-close" style="color: #5f6368;"></span>
+<div id="editModal" class="modal-backdrop">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+        <div class="modal-head">
+            <h3 id="editModalTitle">Edit Payment Channel</h3>
+            <button type="button" class="modal-close" onclick="closeEditModal()" aria-label="Close">
+                <span class="mi mi-close"></span>
             </button>
         </div>
-        
-        <form id="editChannelForm" method="POST" action="" style="padding: 24px;">
+
+        <form id="editChannelForm" method="POST" action="">
             <input type="hidden" name="action" value="update_channel">
             <input type="hidden" name="channel_id" id="edit_channel_id">
-            
-            <div style="margin-bottom: 20px;">
-                <label style="display: block; font-size: 13px; font-weight: 500; color: #5f6368; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">
-                    Channel ID
-                </label>
-                <input type="text" id="edit_channel_id_display" class="form-control" readonly style="background: #f5f5f5;">
+
+            <div class="modal-body">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="edit_channel_id_display">Channel ID</label>
+                        <input type="text" id="edit_channel_id_display" class="form-control" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_channel_type">Channel Type</label>
+                        <input type="text" id="edit_channel_type" class="form-control" readonly>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="edit_short_code">Short Code</label>
+                    <input type="text" name="short_code" id="edit_short_code" class="form-control" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="edit_account_number">Account Number</label>
+                    <input type="text" name="account_number" id="edit_account_number" class="form-control">
+                </div>
+
+                <div class="form-group">
+                    <label for="edit_description">Description *</label>
+                    <input type="text" name="description" id="edit_description" class="form-control" required>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label for="edit_is_active">Status</label>
+                    <select name="is_active" id="edit_is_active" class="form-control">
+                        <option value="1">Active</option>
+                        <option value="0">Inactive</option>
+                    </select>
+                </div>
             </div>
-            
-            <div style="margin-bottom: 20px;">
-                <label style="display: block; font-size: 13px; font-weight: 500; color: #5f6368; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">
-                    Channel Type
-                </label>
-                <input type="text" id="edit_channel_type" class="form-control" readonly style="background: #f5f5f5;">
-            </div>
-            
-            <div style="margin-bottom: 20px;">
-                <label style="display: block; font-size: 13px; font-weight: 500; color: #5f6368; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">
-                    Short Code
-                </label>
-                <input type="text" name="short_code" id="edit_short_code" class="form-control" required>
-            </div>
-            
-            <div style="margin-bottom: 20px;">
-                <label style="display: block; font-size: 13px; font-weight: 500; color: #5f6368; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">
-                    Account Number
-                </label>
-                <input type="text" name="account_number" id="edit_account_number" class="form-control">
-            </div>
-            
-            <div style="margin-bottom: 20px;">
-                <label style="display: block; font-size: 13px; font-weight: 500; color: #5f6368; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">
-                    Description *
-                </label>
-                <input type="text" name="description" id="edit_description" class="form-control" required>
-            </div>
-            
-            <div style="margin-bottom: 20px;">
-                <label style="display: block; font-size: 13px; font-weight: 500; color: #5f6368; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">
-                    Status
-                </label>
-                <select name="is_active" id="edit_is_active" class="form-control">
-                    <option value="1">Active</option>
-                    <option value="0">Inactive</option>
-                </select>
-            </div>
-            
-            <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 24px;">
-                <button type="button" onclick="closeEditModal()" class="btn" style="background: #f5f5f5; color: #5f6368;">
-                    Cancel
-                </button>
+
+            <div class="modal-foot">
+                <button type="button" class="btn btn-outline" onclick="closeEditModal()">Cancel</button>
                 <button type="submit" class="btn btn-primary">
-                    <span class="mi mi-save"></span>
-                    Save Changes
+                    <span class="mi mi-save"></span> Save Changes
                 </button>
             </div>
         </form>
@@ -897,7 +769,7 @@ include 'includes/header.php';
 function togglePassword() {
     const passwordInput = document.getElementById('api_password');
     const passwordIcon = document.getElementById('password_icon');
-    
+
     if (passwordInput.type === 'password') {
         passwordInput.type = 'text';
         passwordIcon.className = 'mi mi-visibility_off';
@@ -915,20 +787,20 @@ function openEditModal(channel) {
     document.getElementById('edit_account_number').value = channel.account_number || '';
     document.getElementById('edit_description').value = channel.description;
     document.getElementById('edit_is_active').value = channel.is_active ? '1' : '0';
-    
-    const modal = document.getElementById('editModal');
-    modal.style.display = 'flex';
+
+    document.getElementById('editModal').classList.add('open');
 }
 
 function closeEditModal() {
-    document.getElementById('editModal').style.display = 'none';
+    document.getElementById('editModal').classList.remove('open');
 }
 
 // Close modal when clicking outside
-document.getElementById('editModal').addEventListener('click', function(e) {
-    if (e.target === this) {
-        closeEditModal();
-    }
+document.getElementById('editModal').addEventListener('click', function (e) {
+    if (e.target === this) { closeEditModal(); }
+});
+document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { closeEditModal(); }
 });
 </script>
 

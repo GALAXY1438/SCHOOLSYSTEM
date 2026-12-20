@@ -54,6 +54,18 @@ if (!function_exists('sms_staff_page_permissions')) {
 
             // ---- HR ----
             'staff'                       => 'hr.view_staff',
+            'departments'                 => 'hr.departments',
+            'generate_staff_id'           => 'hr.view_staff',
+            'payroll'                     => 'hr.payroll',
+            'payroll_employees'           => 'hr.payroll',
+            'payroll_salary'              => 'hr.payroll',
+            'payroll_components'          => 'hr.payroll',
+            'payroll_setup'               => 'hr.payroll',
+            'payroll_attendance'          => 'hr.payroll',
+            'payroll_leave'               => 'hr.payroll',
+            'payroll_payslips'            => 'hr.payroll',
+            'payroll_payments'            => 'hr.payroll',
+            'payroll_reports'             => 'hr.payroll',
             'teachers'                    => 'hr.view_staff',
             'teacher_analytics'           => 'hr.view_staff',
             'assign_teachers_quick'       => 'hr.edit_staff',
@@ -76,11 +88,15 @@ if (!function_exists('sms_staff_page_permissions')) {
             'get_students_by_grade'       => 'students.view',
             'school_resources'            => 'students.view',
             'school_resources_view'       => 'students.view',
-            'boarding_management'         => 'students.view',
+
+            // ---- Boarding ----
+            'boarding_management'         => 'boarding.view',
+            'boarding_reports'            => 'boarding.view',
 
             // ---- Exams ----
             'new_exams'                   => 'exams.view',
             'exams'                       => 'exams.view',
+            'result_approvals'            => 'exams.approve_results',
             'configure_exam'              => 'exams.create',
             'exam_reports'                => 'exams.print_reports',
             'exam_analytics'              => 'exams.view',
@@ -111,6 +127,26 @@ if (!function_exists('sms_staff_page_permissions')) {
             'setup_grade_subject_settings'=> 'academic.settings',
             'print_subjects'              => 'academic.subjects',
             'print_timetable'             => 'academic.settings',
+
+            // ---- Secretariat ----
+            'secretariat'                 => 'secretariat.view',
+            'secretariat_reports'         => 'secretariat.view',
+            'secretariat_meeting_reports'  => 'secretariat.view',
+            'secretariat_attendance_register' => 'secretariat.view',
+
+            // ---- Clearance ----
+            'clearance'                   => 'clearance.view',
+            'clearance_print'             => 'clearance.view',
+            'clearance_certificate_print' => 'clearance.view',
+            'clearance_collections_print' => 'clearance.view',
+
+            // ---- File Organization ----
+            'file_organization'           => 'files.view',
+
+            // ---- Library ----
+            'library'                     => 'library.view',
+            'library_register'            => 'library.view',
+            'library_borrowers'           => 'library.view',
 
             // ---- System ----
             'users'                       => 'system.users',
@@ -278,8 +314,8 @@ if (!function_exists('denyStaffAccess')) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Access denied - School Management System</title>
-    <link href="assets/css/icons.css?v=1" rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/mono-theme.css?v=7">
+    <link href="assets/css/icons.css?v=3" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/mono-theme.css?v=9">
     <style>
         body { min-height: 100vh; margin: 0; display: flex; align-items: center; justify-content: center;
                font-family: 'Roboto','Segoe UI',Tahoma,sans-serif; background: var(--mono-bg, #f4f4f4); color: var(--mono-text, #0f0f0f); padding: 24px; }

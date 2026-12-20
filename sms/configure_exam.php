@@ -17,7 +17,7 @@ if (!$db) {
 $exam_id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 
 if ($exam_id <= 0) {
-    header('Location: new_exams.php');
+    header('Location: new_exams');
     exit;
 }
 
@@ -101,11 +101,11 @@ try {
     $exam = $stmt->fetch(PDO::FETCH_ASSOC);
     
     if (!$exam) {
-        header('Location: new_exams.php');
+        header('Location: new_exams');
         exit;
     }
 } catch (Exception $e) {
-    header('Location: new_exams.php');
+    header('Location: new_exams');
     exit;
 }
 
@@ -431,7 +431,7 @@ include 'includes/header.php';
     <div class="page-header">
         <div class="header-content">
             <div class="header-left">
-                <a href="new_exams.php" class="back-btn">
+                <a href="new_exams" class="back-btn">
                     <span class="mi mi-arrow_back"></span>
                 </a>
                 <div>

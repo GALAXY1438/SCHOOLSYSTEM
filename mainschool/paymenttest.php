@@ -106,7 +106,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['initiate_payment'])) 
     <title>Payment Gateway - PayHero</title>
     
     <!-- Icons -->
-    <link href="assets/css/icons.css?v=1" rel="stylesheet">
+    <link href="assets/css/icons.css?v=3" rel="stylesheet">
     <!-- Google Fonts -->
     
     <style>

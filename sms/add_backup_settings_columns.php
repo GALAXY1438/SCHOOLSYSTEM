@@ -25,5 +25,5 @@ foreach ($columns as $sql) {
         echo "⚠️ " . htmlspecialchars($e->getMessage()) . "<br>";
     }
 }
-echo "<br><strong>Done. <a href='backup_settings.php'>Go to Backup Settings</a> — then delete this file.</strong>";
+echo "<br><strong>Done. <a href='backup_settings'>Go to Backup Settings</a> — then delete this file.</strong>";
 ?>

@@ -48,22 +48,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                     $new_balance = $credits;
                 }
 
-                // School log
+                // School log. sms_logs.recipient_type is varchar(7) and
+                // recipient_id / phone_number are NOT NULL with no default,
+                // so keep the type short and pass the required columns.
                 $school_db->prepare("
-                    INSERT INTO sms_logs (recipient_type, recipients_count, message, status, cost, sent_at)
-                    VALUES ('admin_recharge', 1, ?, 'completed', ?, NOW())
+                    INSERT INTO sms_logs (recipient_type, recipient_id, recipients_count, phone_number, message, status, cost, sent_at)
+                    VALUES ('admin', 0, 1, '', ?, 'completed', ?, NOW())
                 ")->execute(["Admin recharge: +{$credits} credits. Notes: {$notes}", $credits]);
 
-                // Superadmin log
-                try {
-                    $db->prepare("
-                        INSERT INTO admin_actions (admin_id, action_type, target_school, details, created_at)
-                        VALUES (?, 'sms_recharge', ?, ?, NOW())
-                    ")->execute([getSuperAdminId(), $school_database,
-                        "Recharged {$credits} credits. New balance: {$new_balance}. Notes: {$notes}"]);
-                } catch (Exception $ignored) {}
+                // Superadmin audit log
+                logSuperAdminActivity($db, 'sms_recharge',
+                    "Recharged {$credits} credits to {$school_database}. New balance: {$new_balance}."
+                    . ($notes !== '' ? " Notes: {$notes}" : ''));
 
-                $message = "✅ Successfully added {$credits} SMS credits to <strong>{$school_database}</strong>. New balance: <strong>" . number_format($new_balance) . "</strong>";
+                $message = "Successfully added {$credits} SMS credits to <strong>{$school_database}</strong>. New balance: <strong>" . number_format($new_balance) . "</strong>";
                 $message_type = 'success';
 
             } catch (Exception $e) {
@@ -102,20 +100,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
 
                 // School log
                 $school_db->prepare("
-                    INSERT INTO sms_logs (recipient_type, recipients_count, message, status, cost, sent_at)
-                    VALUES ('admin_deduct', 1, ?, 'completed', ?, NOW())
+                    INSERT INTO sms_logs (recipient_type, recipient_id, recipients_count, phone_number, message, status, cost, sent_at)
+                    VALUES ('admin', 0, 1, '', ?, 'completed', ?, NOW())
                 ")->execute(["Admin deduction: -{$credits} credits. Notes: {$notes}", $credits]);
 
-                // Superadmin log
-                try {
-                    $db->prepare("
-                        INSERT INTO admin_actions (admin_id, action_type, target_school, details, created_at)
-                        VALUES (?, 'sms_deduct', ?, ?, NOW())
-                    ")->execute([getSuperAdminId(), $school_database,
-                        "Deducted {$credits} credits. New balance: {$new_balance}. Notes: {$notes}"]);
-                } catch (Exception $ignored) {}
+                // Superadmin audit log
+                logSuperAdminActivity($db, 'sms_deduct',
+                    "Deducted {$credits} credits from {$school_database}. New balance: {$new_balance}."
+                    . ($notes !== '' ? " Notes: {$notes}" : ''));
 
-                $message = "✅ Successfully deducted {$credits} SMS credits from <strong>{$school_database}</strong>. New balance: <strong>" . number_format($new_balance) . "</strong>";
+                $message = "Successfully deducted {$credits} SMS credits from <strong>{$school_database}</strong>. New balance: <strong>" . number_format($new_balance) . "</strong>";
                 $message_type = 'success';
 
             } catch (Exception $e) {
@@ -151,20 +145,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
 
                 // School log
                 $school_db->prepare("
-                    INSERT INTO sms_logs (recipient_type, recipients_count, message, status, cost, sent_at)
-                    VALUES ('admin_reset', 1, ?, 'completed', 0, NOW())
+                    INSERT INTO sms_logs (recipient_type, recipient_id, recipients_count, phone_number, message, status, cost, sent_at)
+                    VALUES ('admin', 0, 1, '', ?, 'completed', 0, NOW())
                 ")->execute(["Admin reset balance to 0 (was {$old_balance}). Notes: {$notes}"]);
 
-                // Superadmin log
-                try {
-                    $db->prepare("
-                        INSERT INTO admin_actions (admin_id, action_type, target_school, details, created_at)
-                        VALUES (?, 'sms_reset', ?, ?, NOW())
-                    ")->execute([getSuperAdminId(), $school_database,
-                        "Reset SMS balance to 0 (was {$old_balance}). Notes: {$notes}"]);
-                } catch (Exception $ignored) {}
+                // Superadmin audit log
+                logSuperAdminActivity($db, 'sms_reset',
+                    "Reset {$school_database} SMS balance to 0 (was {$old_balance})."
+                    . ($notes !== '' ? " Notes: {$notes}" : ''));
 
-                $message = "✅ SMS balance for <strong>{$school_database}</strong> has been reset to <strong>0</strong> (was {$old_balance}).";
+                $message = "SMS balance for <strong>{$school_database}</strong> has been reset to <strong>0</strong> (was {$old_balance}).";
                 $message_type = 'success';
 
             } catch (Exception $e) {
@@ -176,15 +166,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
 }
 
 // ── Load schools + balances ─────────────────────────────────────────────────
+// `schools.is_active` is the real column (there is no `status` column), and
+// `database_name` is the join key that points at each school's own database.
 $schools = [];
 try {
-    $stmt = $db->query("SELECT database_name, school_name FROM schools WHERE status = 'active' ORDER BY school_name");
+    $stmt = $db->query("SELECT database_name, school_name FROM schools WHERE is_active = 1 ORDER BY school_name");
     $schools = $stmt->fetchAll(PDO::FETCH_ASSOC);
 } catch (Exception $e) {
-    $schools = [
-        ['database_name' => 'mainschool', 'school_name' => 'Main School (Template)'],
-        ['database_name' => 'sms1',       'school_name' => 'SMS School'],
-    ];
+    error_log('sms_management.php school list failed: ' . $e->getMessage());
+    $message = 'Could not load the school list: ' . $e->getMessage();
+    $message_type = 'error';
 }
 
 $school_balances = [];
@@ -207,173 +198,172 @@ include 'includes/header.php';
 ?>
 
 <style>
-/* ── Base cards ─────────────────────────────────────────────────────────── */
-.card {
-    background: white;
-    border-radius: 8px;
-    padding: 24px;
-    margin-bottom: 24px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-}
-.card-title {
-    font-size: 18px;
-    font-weight: 500;
-    margin-bottom: 20px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    color: #202124;
-}
+    .sms-page { width: 100%; }
 
-/* ── Tabs ───────────────────────────────────────────────────────────────── */
-.tabs {
-    display: flex;
-    gap: 4px;
-    border-bottom: 2px solid #e0e0e0;
-    margin-bottom: 24px;
-    flex-wrap: wrap;
-}
-.tab-btn {
-    padding: 10px 20px;
-    border: none;
-    background: none;
-    font-size: 14px;
-    font-weight: 500;
-    font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;
-    cursor: pointer;
-    color: #5f6368;
-    border-bottom: 3px solid transparent;
-    margin-bottom: -2px;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    transition: all 0.2s;
-    border-radius: 4px 4px 0 0;
-}
-.tab-btn:hover { background: #f5f5f5; color: #202124; }
-.tab-btn.active { color: #1976d2; border-bottom-color: #1976d2; }
-.tab-btn.tab-deduct.active  { color: #f57c00; border-bottom-color: #f57c00; }
-.tab-btn.tab-reset.active   { color: #d32f2f; border-bottom-color: #d32f2f; }
-.tab-panel { display: none; }
-.tab-panel.active { display: block; }
+    /* ── Base cards ─────────────────────────────────────────────────────── */
+    .card {
+        background: var(--mono-surface);
+        border: 1px solid var(--mono-border);
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 18px;
+        box-shadow: var(--mono-shadow);
+    }
+    .card-title {
+        font-size: 14px;
+        font-weight: 600;
+        margin: 0 0 16px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--mono-text);
+    }
+    .card-title .mi { font-size: 18px; }
 
-/* ── Form controls ──────────────────────────────────────────────────────── */
-.form-group { margin-bottom: 18px; }
-.form-group label {
-    display: block;
-    font-size: 13px;
-    font-weight: 500;
-    color: #5f6368;
-    margin-bottom: 6px;
-    text-transform: uppercase;
-    letter-spacing: 0.4px;
-}
-.form-control {
-    width: 100%;
-    padding: 12px 14px;
-    border: 1px solid #dadce0;
-    border-radius: 4px;
-    font-size: 14px;
-    font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;
-    transition: border-color 0.2s;
-    background: #fafafa;
-    box-sizing: border-box;
-}
-.form-control:focus {
-    outline: none;
-    background: white;
-    box-shadow: 0 0 0 3px rgba(25,118,210,0.12);
-    border-color: #1976d2;
-}
-.form-control.deduct:focus  { border-color: #f57c00; box-shadow: 0 0 0 3px rgba(245,124,0,0.12); }
-.form-control.reset-ctrl:focus { border-color: #d32f2f; box-shadow: 0 0 0 3px rgba(211,47,47,0.12); }
+    /* ── Tabs ───────────────────────────────────────────────────────────── */
+    .tabs {
+        display: flex;
+        gap: 4px;
+        border-bottom: 1px solid var(--mono-border);
+        margin-bottom: 18px;
+        flex-wrap: wrap;
+    }
+    .tab-btn {
+        padding: 8px 14px;
+        border: none;
+        background: none;
+        font-size: 12.5px;
+        font-weight: 600;
+        font-family: inherit;
+        cursor: pointer;
+        color: var(--mono-muted);
+        border-bottom: 2px solid transparent;
+        margin-bottom: -1px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        transition: all .15s ease;
+    }
+    .tab-btn .mi { font-size: 16px; }
+    .tab-btn:hover { background: var(--mono-hover); color: var(--mono-text); }
+    .tab-btn.active,
+    .tab-btn.tab-deduct.active,
+    .tab-btn.tab-reset.active {
+        color: var(--mono-text);
+        border-bottom-color: var(--mono-border-strong);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
 
-.form-row {
-    display: grid;
-    grid-template-columns: 2fr 1fr;
-    gap: 16px;
-}
-@media (max-width: 768px) { .form-row { grid-template-columns: 1fr; } }
+    /* ── Form controls ──────────────────────────────────────────────────── */
+    .form-group { margin-bottom: 14px; }
+    .form-group label {
+        display: block;
+        font-size: 10.5px;
+        font-weight: 600;
+        color: var(--mono-muted);
+        margin-bottom: 4px;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+    }
+    .form-control {
+        width: 100%;
+        height: 32px;
+        padding: 0 10px;
+        border: 1px solid var(--mono-border);
+        border-radius: 7px;
+        font-size: 12.5px;
+        font-family: inherit;
+        background: var(--mono-surface);
+        color: var(--mono-text);
+        box-sizing: border-box;
+    }
+    textarea.form-control { height: auto; padding: 8px 10px; resize: vertical; }
+    .form-control:focus,
+    .form-control.deduct:focus,
+    .form-control.reset-ctrl:focus {
+        outline: none;
+        border-color: var(--mono-border-strong);
+        box-shadow: 0 0 0 2px var(--mono-ring);
+    }
 
-/* ── Buttons ────────────────────────────────────────────────────────────── */
-.btn {
-    padding: 12px 24px;
-    border: none;
-    border-radius: 4px;
-    font-size: 14px;
-    font-weight: 500;
-    font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;
-    cursor: pointer;
-    transition: all 0.2s;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    text-decoration: none;
-    letter-spacing: 0.3px;
-}
-.btn-primary  { background: #1976d2; color: white; }
-.btn-primary:hover  { background: #1565c0; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
-.btn-warning  { background: #f57c00; color: white; }
-.btn-warning:hover  { background: #e65100; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
-.btn-danger   { background: #d32f2f; color: white; }
-.btn-danger:hover   { background: #b71c1c; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
-.btn-secondary { background: #f5f5f5; color: #5f6368; border: 1px solid #dadce0; }
-.btn-secondary:hover { background: #e0e0e0; }
+    .form-row {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 14px;
+    }
+    @media (max-width: 768px) { .form-row { grid-template-columns: 1fr; } }
 
-/* ── Alert ──────────────────────────────────────────────────────────────── */
-.alert {
-    padding: 14px 18px;
-    border-radius: 4px;
-    margin-bottom: 20px;
-    font-size: 14px;
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    line-height: 1.5;
-}
-.alert.success { background: #e8f5e9; color: #1b5e20; border-left: 4px solid #4caf50; }
-.alert.error   { background: #ffebee; color: #b71c1c; border-left: 4px solid #f44336; }
+    /* ── Secondary button ───────────────────────────────────────────────── */
+    .btn.btn-secondary {
+        background: transparent !important;
+        color: var(--mono-text) !important;
+        border: 1px solid var(--mono-border-strong) !important;
+    }
+    .btn.btn-secondary:hover { background: var(--mono-hover) !important; }
 
-/* ── School balance cards ───────────────────────────────────────────────── */
-.schools-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-    gap: 16px;
-}
-.school-card {
-    background: #fffde7;
-    border-radius: 8px;
-    padding: 20px;
-    border-left: 4px solid #f57c00;
-    position: relative;
-}
-.school-name   { font-size: 15px; font-weight: 600; color: #202124; margin-bottom: 4px; }
-.school-db     { font-size: 11px; color: #9e9e9e; font-family: monospace; margin-bottom: 12px; }
-.balance-num   { font-size: 28px; font-weight: 700; color: #f57c00; display: flex; align-items: center; gap: 6px; }
-.balance-label { font-size: 12px; color: #757575; margin-top: 4px; }
-.balance-zero  { color: #bdbdbd; }
+    /* ── Alert ──────────────────────────────────────────────────────────── */
+    .alert {
+        padding: 11px 14px;
+        border-radius: 8px;
+        margin-bottom: 16px;
+        font-size: 12.5px;
+        display: flex;
+        align-items: flex-start;
+        gap: 9px;
+        line-height: 1.5;
+    }
+    .alert .mi { font-size: 17px; flex-shrink: 0; }
 
-/* ── Reset warning box ──────────────────────────────────────────────────── */
-.reset-warning {
-    background: #fff3e0;
-    border: 1px solid #ffcc80;
-    border-radius: 6px;
-    padding: 14px 16px;
-    margin-bottom: 20px;
-    display: flex;
-    gap: 10px;
-    align-items: flex-start;
-    font-size: 13px;
-    color: #e65100;
-    line-height: 1.6;
-}
+    /* ── School balance cards ───────────────────────────────────────────── */
+    .schools-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+        gap: 12px;
+    }
+    .school-card {
+        background: var(--mono-surface);
+        border: 1px solid var(--mono-border);
+        border-left: 3px solid var(--mono-border-strong) !important;
+        border-radius: 9px;
+        padding: 14px 16px;
+    }
+    .school-name   { font-size: 14px; font-weight: 600; color: var(--mono-text); margin-bottom: 3px; }
+    .school-db     { font-size: 11px; color: var(--mono-muted); font-family: monospace; margin-bottom: 10px; }
+    .balance-num   { font-size: 26px; font-weight: 700; color: var(--mono-text) !important; display: flex; align-items: center; gap: 6px; line-height: 1.1; }
+    .balance-label { font-size: 11px; color: var(--mono-muted); margin-top: 2px; }
+    .balance-zero  { color: var(--mono-muted) !important; }
+
+    /* ── Reset warning box ──────────────────────────────────────────────── */
+    .reset-warning {
+        background: var(--mono-surface-2);
+        border: 1px solid var(--mono-border);
+        border-left: 4px solid var(--mono-border-strong) !important;
+        border-radius: 8px;
+        padding: 12px 14px;
+        margin-bottom: 16px;
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+        font-size: 12.5px;
+        color: var(--mono-text-2);
+        line-height: 1.6;
+    }
+    .reset-warning .mi { font-size: 18px; color: var(--mono-text); flex-shrink: 0; }
+    .reset-warning code {
+        background: var(--mono-surface);
+        border: 1px solid var(--mono-border);
+        border-radius: 4px;
+        padding: 1px 6px;
+        font-size: 12px;
+    }
 </style>
 
-<div style="padding: 24px;">
+<div class="sms-page">
 
 <?php if ($message): ?>
 <div class="alert <?php echo $message_type; ?>">
-    <span class="mi <?php echo $message_type === 'success' ? 'mi-check_circle' : 'mi-error'; ?>" style="font-size:20px;flex-shrink:0;"></span>
+    <span class="mi <?php echo $message_type === 'success' ? 'mi-check_circle' : 'mi-error'; ?>" style="font-size:17px;flex-shrink:0;"></span>
     <span><?php echo $message; ?></span>
 </div>
 <?php endif; ?>
@@ -385,10 +375,6 @@ include 'includes/header.php';
             <span class="mi mi-account_balance_wallet"></span>
             School SMS Balances
         </h2>
-        <a href="sms_payment_settings.php" class="btn btn-secondary">
-            <span class="mi mi-settings" style="font-size:18px;"></span>
-            Payment Settings
-        </a>
     </div>
     <div class="schools-grid">
         <?php foreach ($schools as $school): 
@@ -499,10 +485,10 @@ include 'includes/header.php';
     <!-- ── TAB: RESET ── -->
     <div id="tab-reset" class="tab-panel">
         <div class="reset-warning">
-            <span class="mi mi-warning" style="font-size:22px;flex-shrink:0;"></span>
+            <span class="mi mi-warning" style="font-size:18px;flex-shrink:0;"></span>
             <div>
                 <strong>This action sets the school's SMS balance to exactly 0.</strong><br>
-                It cannot be undone. To confirm, select a school, type <code style="background:#ffe0b2;padding:1px 5px;border-radius:3px;">RESET</code> in the confirmation field below, then click the button.
+                It cannot be undone. To confirm, select a school, type <code>RESET</code> in the confirmation field below, then click the button.
             </div>
         </div>
         <form method="POST" action=""
@@ -539,7 +525,7 @@ include 'includes/header.php';
     </div>
 </div>
 
-</div><!-- /padding wrapper -->
+</div><!-- /.sms-page -->
 
 <script>
 // ── Tab switcher ────────────────────────────────────────────────────────────

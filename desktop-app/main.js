@@ -319,9 +319,16 @@ async function startPhpServer() {
     const logFile = path.join(LOG_DIR, 'php.log');
     const out = fs.openSync(logFile, 'a');
 
+    // Clean URLs + security rules are handled by router.php (mirrors .htaccess).
+    const router = path.join(WEB_ROOT, 'router.php');
+    const phpArgs = ['-d', 'variables_order=EGPCS', '-S', `127.0.0.1:${port}`, '-t', WEB_ROOT];
+    if (fs.existsSync(router)) {
+        phpArgs.push(router);
+    }
+
     phpProc = spawn(
         php,
-        ['-d', 'variables_order=EGPCS', '-S', `127.0.0.1:${port}`, '-t', WEB_ROOT],
+        phpArgs,
         { cwd: WEB_ROOT, stdio: ['ignore', out, out], windowsHide: true }
     );
 

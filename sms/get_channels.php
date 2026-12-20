@@ -125,7 +125,7 @@ $result = json_decode($response, true);
             </div>
         <?php endif; ?>
         
-        <a href="paymenttest.php" class="back-link">← Back to Payment Test</a>
+        <a href="paymenttest" class="back-link">← Back to Payment Test</a>
     </div>
 </body>
 </html>

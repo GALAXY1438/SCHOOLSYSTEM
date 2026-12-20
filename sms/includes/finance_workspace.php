@@ -83,7 +83,7 @@ $fw_default_group = 'overview';
             <h3>Finance Management</h3>
             <p>Fee structures, payments, accounts and reports — organised in one workspace.</p>
         </div>
-        <a class="fw-open" href="finance.php" target="_blank" rel="noopener">
+        <a class="fw-open" href="finance" target="_blank" rel="noopener">
             <span class="mi mi-open_in_new"></span><span>Open full page</span>
         </a>
     </div>

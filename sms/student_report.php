@@ -494,7 +494,7 @@ try {
         <!-- Actions -->
         <div class="actions no-print">
             <button onclick="window.print()" class="btn btn-primary">Print Report</button>
-            <a href="new_exams.php" class="btn btn-secondary">Back to Exams</a>
+            <a href="new_exams" class="btn btn-secondary">Back to Exams</a>
         </div>
     </div>
 </body>

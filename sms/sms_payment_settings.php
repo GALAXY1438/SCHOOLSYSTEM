@@ -89,7 +89,7 @@ try {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SMS Payment Settings</title>
-    <link href="assets/css/icons.css?v=1" rel="stylesheet">
+    <link href="assets/css/icons.css?v=3" rel="stylesheet">
     <style>
         * {
             margin: 0;
@@ -348,7 +348,7 @@ try {
                     </div>
 
                     <div class="actions">
-                        <a href="sms.php" class="btn btn-secondary">
+                        <a href="sms" class="btn btn-secondary">
                             <span class="mi mi-arrow_back"></span>
                             Back to SMS
                         </a>

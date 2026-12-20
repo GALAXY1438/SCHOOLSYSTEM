@@ -1,13 +1,20 @@
 <!-- Material Bottom Navigation (Mobile Only) -->
+<?php
+// Keep the app theme colour available even on parent pages that don't include
+// the shared parent header, so the bar is always themed.
+$__nav_cfg    = function_exists('app_config') ? app_config('parent') : [];
+$__nav_accent = $__nav_cfg['color'] ?? '#ff9800';
+?>
 <style>
+    :root { --app-accent: <?php echo htmlspecialchars($__nav_accent); ?>; }
     /* Bottom Navigation Styles */
     .parent-bottom-nav {
         position: fixed;
         bottom: 0;
         left: 0;
         right: 0;
-        background: var(--mono-surface, #ffffff);
-        box-shadow: 0 -1px 0 var(--mono-border, #dedede);
+        background: var(--app-accent, #ff9800);
+        box-shadow: 0 -1px 0 rgba(0, 0, 0, .15);
         display: flex;
         justify-content: space-around;
         padding: 10px 0 14px 0;
@@ -21,9 +28,9 @@
         flex-direction: column;
         align-items: center;
         gap: 4px;
-        padding: 4px 8px;
+        padding: 4px 4px;
         text-decoration: none;
-        color: var(--mono-muted, #7c7c7c);
+        color: rgba(255, 255, 255, .78);
         transition: color 0.3s;
         flex: 1;
         max-width: 80px;
@@ -31,8 +38,8 @@
     }
     
     .parent-bottom-nav .nav-item.active {
-        color: var(--mono-text, #0f0f0f);
-        font-weight: 600;
+        color: #ffffff;
+        font-weight: 700;
     }
     
     .parent-bottom-nav .nav-item .mi {
@@ -47,10 +54,53 @@
         max-width: 100%;
     }
     
+    /* Floating chat button (bottom-right) */
+    .parent-chat-fab {
+        position: fixed;
+        right: 18px;
+        bottom: 96px;
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        background: var(--app-accent, #ff9800);
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, .3);
+        z-index: 9998;
+        text-decoration: none;
+        transition: transform .15s ease;
+    }
+
+    .parent-chat-fab .mi {
+        font-size: 26px;
+        color: #ffffff;
+    }
+
+    .parent-chat-fab:active {
+        transform: scale(.94);
+    }
+
+    /* The floating dark/light toggle is injected bottom-right by the theme
+       injector; lift it above the chat button so the two never overlap. */
+    .mono-theme-toggle {
+        bottom: 164px !important;
+        right: 16px !important;
+    }
+
     /* Hide on desktop */
     @media (min-width: 769px) {
         .parent-bottom-nav {
             display: none;
+        }
+        .parent-chat-fab {
+            right: 24px;
+            bottom: 24px;
+        }
+        .mono-theme-toggle {
+            bottom: 96px !important;
+            right: 24px !important;
         }
     }
     
@@ -72,27 +122,36 @@ if (isset($children) && !empty($children)) {
 ?>
 
 <div class="parent-bottom-nav">
-    <a href="parent_dashboard.php" class="nav-item <?php echo ($current_page == 'parent_dashboard.php') ? 'active' : ''; ?>">
+    <a href="parent_dashboard" class="nav-item <?php echo ($current_page == 'parent_dashboard.php') ? 'active' : ''; ?>">
         <span class="mi mi-home"></span>
         <span>Home</span>
     </a>
-    <a href="my_children.php" class="nav-item <?php echo ($current_page == 'my_children.php') ? 'active' : ''; ?>">
+    <?php if (app_feature_enabled('parent', 'children')): ?>
+    <a href="my_children" class="nav-item <?php echo ($current_page == 'my_children.php') ? 'active' : ''; ?>">
         <span class="mi mi-groups"></span>
         <span>Children</span>
     </a>
-    <a href="parent_view_results.php<?php echo $first_child_id ? '?student_id='.$first_child_id : ''; ?>" class="nav-item <?php echo ($current_page == 'parent_view_results.php') ? 'active' : ''; ?>">
+    <?php endif; ?>
+    <?php if (app_feature_enabled('parent', 'results')): ?>
+    <a href="parent_view_results<?php echo $first_child_id ? '?student_id='.$first_child_id : ''; ?>" class="nav-item <?php echo ($current_page == 'parent_view_results.php') ? 'active' : ''; ?>">
         <span class="mi mi-assessment"></span>
         <span>Results</span>
     </a>
-    <a href="parent_assignments.php" class="nav-item <?php echo ($current_page == 'parent_assignments.php') ? 'active' : ''; ?>">
+    <?php endif; ?>
+    <?php if (app_feature_enabled('parent', 'assignments')): ?>
+    <a href="parent_assignments" class="nav-item <?php echo ($current_page == 'parent_assignments.php') ? 'active' : ''; ?>">
         <span class="mi mi-assignment"></span>
         <span>Homework</span>
     </a>
-    <a href="profile.php" class="nav-item <?php echo ($current_page == 'profile.php') ? 'active' : ''; ?>">
-        <span class="mi mi-person"></span>
-        <span>Profile</span>
-    </a>
+    <?php endif; ?>
 </div>
+
+<?php if (app_feature_enabled('parent', 'chat') && $current_page !== 'parent_chat.php'): ?>
+<!-- Floating chat button (bottom-right), instead of a nav bar item -->
+<a href="parent_chat" class="parent-chat-fab" title="Chat with teachers" aria-label="Chat with teachers">
+    <span class="mi mi-chat"></span>
+</a>
+<?php endif; ?>
 
 <!-- PWA Install Prompt - Parent Portal -->
 <div id="pwa-install-banner" style="
