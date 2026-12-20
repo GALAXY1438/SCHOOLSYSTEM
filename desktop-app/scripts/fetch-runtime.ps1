@@ -50,6 +50,28 @@ if ((Test-Path $phpIni) -and -not (Select-String -Path $phpIni -Pattern 'SMS: di
     Write-Host '  disabled OPcache in php.ini'
 }
 
+# Required extensions. When the runtime is seeded from php.ini-development every
+# extension is still commented out, so PHP would start WITHOUT pgsql/sodium and
+# the app would then fail on a fresh install with a database or licence error.
+# `extension=sodium` is what verifies the Ed25519 (asymmetric) licence keys.
+if ((Test-Path $phpIni) -and -not (Select-String -Path $phpIni -Pattern 'SMS: required extensions' -Quiet)) {
+    if (-not (Select-String -Path $phpIni -Pattern '^\s*extension_dir\s*=' -Quiet)) {
+        Add-Content -Path $phpIni -Value 'extension_dir = "ext"'
+        Write-Host '  set extension_dir in php.ini'
+    }
+    $needed = @('pdo_pgsql', 'pgsql', 'mbstring', 'curl', 'openssl', 'fileinfo', 'gd', 'zip', 'intl', 'sodium')
+    $toAdd  = @()
+    foreach ($ext in $needed) {
+        if (-not (Select-String -Path $phpIni -Pattern "^\s*extension\s*=\s*$ext\s*$" -Quiet)) {
+            $toAdd += "extension=$ext"
+        }
+    }
+    if ($toAdd.Count -gt 0) {
+        Add-Content -Path $phpIni -Value (("`r`n; SMS: required extensions`r`n") + ($toAdd -join "`r`n"))
+        Write-Host ("  ensured required PHP extensions: " + ($toAdd -join ', '))
+    }
+}
+
 Write-Host '== Bundling PostgreSQL ==' -ForegroundColor Cyan
 if ([string]::IsNullOrWhiteSpace($PgSource)) {
     $PgSource = Get-ChildItem 'C:\Program Files\PostgreSQL' -Directory -ErrorAction SilentlyContinue |

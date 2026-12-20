@@ -3,8 +3,8 @@
  * Portal landing page (site root).
  *
  * Lets staff, teachers and parents choose their own separate login.
- * The Super Administrator sign-in is intentionally NOT listed here — it is a
- * private URL known only to the administrator (privacy + security).
+ * The Super Administrator sign-in is also listed here, linking to its own
+ * dedicated page at /super_admin_login.
  */
 require_once 'config/database.php';
 require_once 'config/session.php';
@@ -30,7 +30,7 @@ try {
     // keep defaults
 }
 
-// The selectable portals (super admin deliberately excluded).
+// The selectable portals.
 $portals = [
     [
         'name'    => app_config('staff')['name'] ?? 'Staff Portal',
@@ -55,6 +55,14 @@ $portals = [
         'icon'    => 'family_restroom',
         'url'     => 'parent_login',
         'enabled' => app_enabled('parent'),
+    ],
+    [
+        'name'    => 'Super Admin',
+        'desc'    => 'Full system control & advanced settings',
+        'color'   => '#c62828',
+        'icon'    => 'security',
+        'url'     => 'super_admin_login',
+        'enabled' => true,
     ],
 ];
 ?>
@@ -136,7 +144,7 @@ $portals = [
 
         .grid {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
             gap: 20px;
         }
 

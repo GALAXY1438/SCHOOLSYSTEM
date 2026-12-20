@@ -1,0 +1,101 @@
+{
+  "name": "school-suite-launcher",
+  "productName": "School Suite",
+  "version": "2.0.0",
+  "description": "All-in-one desktop launcher that opens the School Management System and the SuperAdmin Control Center from a single window. Bundles PHP and PostgreSQL so it runs completely offline.",
+  "main": "main.js",
+  "author": "School Management System",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --publish never",
+    "pack": "electron-builder --dir",
+    "release": "electron-builder --win nsis --publish always",
+    "fetch-runtime": "powershell -ExecutionPolicy Bypass -File ./scripts/fetch-runtime.ps1"
+  },
+  "dependencies": {
+    "electron-updater": "^6.3.9"
+  },
+  "devDependencies": {
+    "electron": "^32.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.schoolms.suite",
+    "productName": "School Suite",
+    "files": [
+      "main.js",
+      "preload.js"
+    ],
+    "extraResources": [
+      {
+        "from": "../sms",
+        "to": "app/sms",
+        "filter": [
+          "**/*",
+          "!node_modules/**",
+          "!.git/**",
+          "!**/*.md",
+          "!.env",
+          "!config/install.lock",
+          "!backups/**",
+          "!uploads/**",
+          "!**/debug_save_*.txt",
+          "!**/*_logs.txt",
+          "!**/payment_debug.txt",
+          "!**/channel_registration_debug.txt",
+          "!**/*.backup",
+          "!phpmailer.zip"
+        ]
+      },
+      {
+        "from": "../superadmin",
+        "to": "app/superadmin",
+        "filter": [
+          "**/*",
+          "!node_modules/**",
+          "!.git/**",
+          "!**/*.md",
+          "!database/**"
+        ]
+      },
+      {
+        "from": "runtime",
+        "to": "runtime",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "win": {
+      "signAndEditExecutable": false,
+      "icon": "build/Dsms.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "installerIcon": "build/Dsms.ico",
+      "uninstallerIcon": "build/Dsms.ico"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "GALAXY1438",
+        "repo": "SCHOOLSYSTEM",
+        "releaseType": "release"
+      }
+    ]
+  }
+}

@@ -101,11 +101,17 @@ try {
             is_active           SMALLINT DEFAULT 1,
             is_activated        SMALLINT DEFAULT 0,
             activated_at        TIMESTAMP,
+            last_seen           TIMESTAMP,
+            app_version         VARCHAR(20),
             created_at          TIMESTAMP DEFAULT NOW(),
             created_by          INT
         )
     ");
     echo "<div class='success'>✓ schools table ready</div>";
+
+    // Tracking columns for existing installs (idempotent).
+    $db->exec("ALTER TABLE schools ADD COLUMN IF NOT EXISTS last_seen TIMESTAMP NULL");
+    $db->exec("ALTER TABLE schools ADD COLUMN IF NOT EXISTS app_version VARCHAR(20) NULL");
 
     // ── subscription_plans ─────────────────────────────────────────────────
     $db->exec("

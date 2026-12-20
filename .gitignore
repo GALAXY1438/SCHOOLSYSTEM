@@ -42,6 +42,9 @@ sms/*-*-*-*-*-*-*.txt
 # Temporary debug/probe scripts
 sms/_*_probe*.php
 sms/*_tmp.php
+# Ed25519 licence PRIVATE key (owner machine only).
+# The public key (sms/config/license_public_key.php) is safe to commit.
+superadmin/config/license_keys.php
 
 # ============================================================
 #  OS / editor

@@ -13,6 +13,7 @@
 define('SUPERADMIN_API_URL_DEFAULT', 'http://127.0.0.1:8090/api');
 
 require_once __DIR__ . '/license.php';
+require_once __DIR__ . '/control_manifest.php';
 
 /**
  * Base URL of the SuperAdmin control-centre API.
@@ -77,7 +78,6 @@ function checkSchoolActivation() {
                     $notExpired = true;
                 }
             }
-            $active = $isActivated && $subActive && $notExpired;
 
             // Modules the owner licensed to this school (blank => all).
             $modules = [];
@@ -96,10 +96,25 @@ function checkSchoolActivation() {
             }
 
             $active = $isActivated && $subActive && $notExpired;
+
+            // Remote revocation (offline): the owner's signed control manifest
+            // can revoke this school. Read from the cached, verified copy so it
+            // is honoured even with no connectivity.
+            $revoked = false;
+            try {
+                $revoked = sms_school_is_revoked(SCHOOL_DB_NAME);
+            } catch (Throwable $e) {
+                $revoked = false;
+            }
+            if ($revoked) {
+                $active = false;
+            }
+
             return [
                 'is_activated' => $isActivated,
                 'is_active' => $active,
                 'requires_activation' => !$active,
+                'revoked' => $revoked,
                 'school_name' => $row['school_name'],
                 'activated_at' => $row['activated_at'] ?? null,
                 'modules' => $modules,

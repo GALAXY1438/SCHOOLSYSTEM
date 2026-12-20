@@ -27,6 +27,10 @@ const net = require('net');
 
 const PACKAGED = app.isPackaged;
 
+// Taskbar / window icon. Installed builds already carry this as the exe icon;
+// this only matters when running from source (`npm start`).
+const WINDOW_ICON = path.join(__dirname, 'build', 'Dsms.ico');
+
 // ── Location of the PHP web application -------------------------------------
 // Packaged install: copied into the owner's writable folder at first run.
 // Development:     served straight from the repo's `superadmin/` folder.
@@ -47,8 +51,15 @@ const WEB_ROOT = PACKAGED ? path.join(SA_ROOT, 'app') : BUNDLED_WEB;
 
 // Private PostgreSQL cluster for the control plane, created on first run when
 // the installer ships a bundled database engine.
+//
+// The port is NOT hard-coded: owner machines very often already run their own
+// PostgreSQL on 5432. The port is chosen once (preferring 5433, then 5432 when
+// free, otherwise any free port) and remembered in SA_PORT_FILE. The chosen
+// port is then handed to PHP via the SA_DB_PORT environment variable, which is
+// exactly what superadmin/config/database.php reads.
 const PG_DATA = path.join(SA_ROOT, 'pgdata');
-const PG_PORT = 5432;
+const SA_PORT_FILE = path.join(SA_ROOT, '.sa-pg-port');
+let PG_PORT = 5432;
 
 // Marker written once the control-plane database has been created and seeded.
 const DB_MARKER = path.join(SA_ROOT, '.db-ready');
@@ -81,13 +92,12 @@ function ensureRootFolders() {
 function findPhp() {
     const candidates = [
         path.join(BUNDLED_RUNTIME, 'php', 'php.exe'),
-        path.join(BUNDLED_RUNTIME, 'php', 'php'),
-        'C:\\php\\php.exe'
+        path.join(BUNDLED_RUNTIME, 'php', 'php')
     ];
     for (const c of candidates) {
         if (fs.existsSync(c)) return c;
     }
-    return 'php'; // fall back to PATH
+    return null; // no usable engine bundled — caller shows a clear error
 }
 
 function getFreePort() {
@@ -142,6 +152,7 @@ function runPhp(php, args) {
         const proc = spawn(php, args, {
             cwd: WEB_ROOT,
             windowsHide: true,
+            env: { ...process.env, SA_DB_PORT: String(PG_PORT) },
             stdio: ['ignore', 'pipe', 'pipe']
         });
         let out = '';
@@ -174,16 +185,49 @@ function waitForPort(port, timeoutMs = 20000) {
     });
 }
 
+// Decide which TCP port the control-plane cluster uses. Prefer 5433 (so the
+// control plane never clashes with a school install on 5432), then 5432 when
+// free, otherwise any free port.
+async function resolvePgPort() {
+    try {
+        const saved = parseInt(fs.readFileSync(SA_PORT_FILE, 'utf8').trim(), 10);
+        if (Number.isInteger(saved) && saved > 0 && saved < 65536) return saved;
+    } catch (_) { /* not chosen yet */ }
+
+    if (!(await isPortOpen(5433))) return 5433;
+    if (!(await isPortOpen(5432))) return 5432;
+    return getFreePort();
+}
+
+function persistPgPort() {
+    try { fs.writeFileSync(SA_PORT_FILE, String(PG_PORT), 'utf8'); } catch (_) { /* ignore */ }
+}
+
 async function startBundledPostgres() {
     const initdb = findPgBin('initdb');
     const pgCtl = findPgBin('pg_ctl');
     if (!initdb || !pgCtl) return;              // no bundled engine — use whatever is installed
-    if (await isPortOpen(PG_PORT)) return;      // a database server is already running
+
+    PG_PORT = await resolvePgPort();
+    persistPgPort();
+
+    const initialized = fs.existsSync(path.join(PG_DATA, 'PG_VERSION'));
+
+    if (await isPortOpen(PG_PORT)) {
+        if (initialized) {
+            // Our own cluster from a previous run is still listening — reuse it.
+            pgStarted = true;
+            return;
+        }
+        // The port is taken by a server we did not create — move to a free port.
+        PG_PORT = await getFreePort();
+        persistPgPort();
+    }
 
     fs.mkdirSync(SA_ROOT, { recursive: true });
     const logFile = path.join(LOG_DIR, 'postgres.log');
 
-    if (!fs.existsSync(path.join(PG_DATA, 'PG_VERSION'))) {
+    if (!initialized) {
         fs.mkdirSync(PG_DATA, { recursive: true });
         await runTool(initdb, ['-D', PG_DATA, '-U', 'admin', '-A', 'trust', '-E', 'UTF8', '--no-locale']);
     }
@@ -201,7 +245,8 @@ async function startBundledPostgres() {
         throw new Error(
             `The bundled database did not start (${e.message}).\n\n` +
             'If you opened the app with "Run as administrator", close it and open it ' +
-            'normally — the local database will not run elevated.'
+            'normally — the local database will not run elevated.\n\n' +
+            `Logs: ${logFile}`
         );
     }
     pgStarted = true;
@@ -227,6 +272,7 @@ async function ensureControlDatabase() {
     if (!fs.existsSync(script)) return;
 
     const php = findPhp();
+    if (!php) return;
     const out = await runPhp(php, [script]);
     // The script reports completion in its HTML output; anything else (a PHP
     // fatal, a connection error) means the control plane is not ready yet.
@@ -262,15 +308,30 @@ async function startPhpServer() {
     await startBundledPostgres();
     await ensureControlDatabase();
 
-    const port = await getFreePort();
     const php = findPhp();
+    if (!php) {
+        throw new Error(
+            'The bundled PHP engine is missing.\n\n' +
+            `Expected it at: ${path.join(BUNDLED_RUNTIME, 'php')}\n\n` +
+            'This usually means the installer did not ship the runtime folder. ' +
+            'Re-run the installer, or rebuild it with "npm run fetch-runtime" first.'
+        );
+    }
+
+    const port = await getFreePort();
     const logFile = path.join(LOG_DIR, 'php.log');
     const out = fs.openSync(logFile, 'a');
 
     phpProc = spawn(
         php,
         ['-d', 'variables_order=EGPCS', '-S', `127.0.0.1:${port}`, '-t', WEB_ROOT],
-        { cwd: WEB_ROOT, stdio: ['ignore', out, out], windowsHide: true }
+        {
+            cwd: WEB_ROOT,
+            stdio: ['ignore', out, out],
+            windowsHide: true,
+            // The web app reads SA_DB_PORT so it connects to our private cluster.
+            env: { ...process.env, SA_DB_PORT: String(PG_PORT) }
+        }
     );
 
     phpProc.on('error', (err) => {
@@ -303,6 +364,7 @@ function createWindow(port) {
         backgroundColor: '#f5f5f5',
         show: false,
         autoHideMenuBar: true,
+        icon: fs.existsSync(WINDOW_ICON) ? WINDOW_ICON : undefined,
         webPreferences: {
             preload: path.join(__dirname, 'preload.js'),
             contextIsolation: true,

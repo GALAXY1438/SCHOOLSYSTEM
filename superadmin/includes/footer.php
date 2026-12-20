@@ -1,4 +1,6 @@
-    </div> <!-- End main-content -->
+        </div> <!-- End content-area -->
+    </main> <!-- End main-content -->
+</div> <!-- End app-container -->
 
 <?php
 // PWA Install Prompt for Super Admin

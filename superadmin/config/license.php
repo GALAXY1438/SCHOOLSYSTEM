@@ -2,17 +2,39 @@
 /**
  * Offline License Library — SuperAdmin (generator side)
  *
- * Produces self-contained, signed license keys that are bound to a school name
- * and an expiry date. The key can be validated offline by a school install
- * (see sms/config/license.php) with no server or database connection required.
+ * Produces self-contained keys that are bound to a school name, an expiry date
+ * and an optional module list. Keys are signed with Ed25519 using the OWNER's
+ * private key, so any school install can verify them offline with the matching
+ * public key (see sms/config/license.php) — no server or database connection
+ * required, and no secret shared with the schools.
  *
- * IMPORTANT: SMS_LICENSE_SECRET below MUST be identical to the value used in
- * sms/config/license.php, otherwise generated keys will not validate.
+ * The key-pair is created once with:
+ *     php tools/generate_license_keys.php
+ * and stored in config/license_keys.php (git-ignored).
  */
 
+require_once __DIR__ . '/license_keys.php';
+
+// ── Legacy HMAC support (v1 keys) ────────────────────────────────────────────
+// Kept only so the owner can temporarily accept old keys during a re-issue
+// window. New keys are always Ed25519.
 if (!defined('SMS_LICENSE_SECRET')) {
-    // 64-hex shared secret. Keep the generator (SuperAdmin) and the schools in sync.
     define('SMS_LICENSE_SECRET', '7c1f4a9e2d8b6035f5a2c7e9b1d48306e9f2a5c8b3d70614a8e2c5f9b3d6017a');
+}
+if (!defined('SMS_LICENSE_ALLOW_LEGACY_HMAC')) {
+    define('SMS_LICENSE_ALLOW_LEGACY_HMAC', false);
+}
+
+// First byte of an Ed25519 key. Legacy keys begin with text, never 0x02.
+if (!defined('SMS_LICENSE_VERSION_ED25519')) {
+    define('SMS_LICENSE_VERSION_ED25519', 0x02);
+}
+
+/**
+ * Whether this PHP build can create/verify Ed25519 signatures.
+ */
+function sms_license_ed25519_available() {
+    return extension_loaded('sodium') && function_exists('sodium_crypto_sign_detached');
 }
 
 /**
@@ -74,6 +96,39 @@ function sms_license_normalize_name($name) {
 }
 
 /**
+ * Split a signed payload into [school name, expiry timestamp, modules].
+ *
+ * @return array|null Null when the payload is malformed.
+ */
+function sms_license_parse_payload($payload) {
+    $modules = [];
+    $recSep = strpos($payload, "\x1E");
+    if ($recSep !== false) {
+        $moduleCsv = substr($payload, $recSep + 1);
+        $payload = substr($payload, 0, $recSep);
+        foreach (explode(',', $moduleCsv) as $m) {
+            $m = strtolower(trim($m));
+            if ($m !== '') {
+                $modules[] = $m;
+            }
+        }
+    }
+
+    $sep = strrpos($payload, "\x1F");
+    if ($sep === false) {
+        return null;
+    }
+    $boundName = substr($payload, 0, $sep);
+    $expiryTail = substr($payload, $sep + 1);
+    if (strlen($expiryTail) < 4) {
+        return null;
+    }
+    $expiryTs = unpack('N', substr($expiryTail, 0, 4))[1];
+
+    return [$boundName, $expiryTs, $modules];
+}
+
+/**
  * Generate a signed, school-bound license key.
  *
  * @param string      $schoolName  Exact school name the key is bound to
@@ -81,8 +136,17 @@ function sms_license_normalize_name($name) {
  * @param int         $months      Validity in months when $expiryDate is null
  * @param array|null  $modules     Module keys the school may use (baked into the key)
  * @return array ['key' => string, 'expiry' => 'Y-m-d', 'school_name' => string, 'modules' => array]
+ * @throws RuntimeException When the Ed25519 key material is unavailable.
  */
 function generateLicenseKey($schoolName, $expiryDate = null, $months = 12, $modules = null) {
+    if (!sms_license_ed25519_available()) {
+        throw new RuntimeException('The PHP "sodium" extension is required to sign licence keys. Enable it with: extension=sodium');
+    }
+    $privateKey = base64_decode(SMS_LICENSE_PRIVATE_KEY, true);
+    if ($privateKey === false || strlen($privateKey) !== 64) {
+        throw new RuntimeException('Licence private key is missing. Run: php tools/generate_license_keys.php');
+    }
+
     $normalized = sms_license_normalize_name($schoolName);
 
     if ($expiryDate === null || $expiryDate === '') {
@@ -93,11 +157,10 @@ function generateLicenseKey($schoolName, $expiryDate = null, $months = 12, $modu
         $expiryTs = time() + (86400 * 365);
     }
 
-    // Payload = "<normalized name>\x1F<packed expiry>"; signature = first 6 bytes of HMAC.
+    // Payload = "<normalized name>\x1F<packed expiry>", optionally followed by
+    // "\x1E<csv modules>". The whole payload is what gets signed.
     $payload = $normalized . "\x1F" . pack('N', $expiryTs);
 
-    // Optional module list, appended after a \x1E record separator. Keys older
-    // build (no module data) stay valid — the school then treats it as "all".
     $moduleList = [];
     if (is_array($modules)) {
         $moduleList = array_values(array_unique(array_filter(array_map(
@@ -110,9 +173,10 @@ function generateLicenseKey($schoolName, $expiryDate = null, $months = 12, $modu
         $payload .= "\x1E" . implode(',', $moduleList);
     }
 
-    $sig = substr(hash_hmac('sha256', $payload, SMS_LICENSE_SECRET, true), 0, 6);
+    $signature = sodium_crypto_sign_detached($payload, $privateKey);
+    $raw = chr(SMS_LICENSE_VERSION_ED25519) . $payload . $signature;
 
-    $encoded = sms_license_b32_encode($payload . $sig);
+    $encoded = sms_license_b32_encode($raw);
     $key = trim(chunk_split($encoded, 5, '-'), '-');
 
     return [
@@ -136,35 +200,50 @@ function validateLicenseKey($key, $schoolName) {
         return ['valid' => false, 'message' => 'Invalid license key format.'];
     }
 
-    $sig     = substr($raw, -6);
-    $payload = substr($raw, 0, -6);
+    $version = ord($raw[0]);
 
-    $expected = substr(hash_hmac('sha256', $payload, SMS_LICENSE_SECRET, true), 0, 6);
-    if (!hash_equals($expected, $sig)) {
-        return ['valid' => false, 'message' => 'Invalid license key. Please check for typos.'];
-    }
+    if ($version === SMS_LICENSE_VERSION_ED25519) {
+        $body = substr($raw, 1);
+        if (strlen($body) < 72) {
+            return ['valid' => false, 'message' => 'Invalid license key format.'];
+        }
+        $sig     = substr($body, -64);
+        $payload = substr($body, 0, -64);
 
-    // Split off the optional module list (after \x1E) before parsing the core.
-    $modules = [];
-    $recSep = strpos($payload, "\x1E");
-    if ($recSep !== false) {
-        $moduleCsv = substr($payload, $recSep + 1);
-        $payload = substr($payload, 0, $recSep);
-        foreach (explode(',', $moduleCsv) as $m) {
-            $m = strtolower(trim($m));
-            if ($m !== '') {
-                $modules[] = $m;
-            }
+        if (!function_exists('sodium_crypto_sign_verify_detached')) {
+            return ['valid' => false, 'message' => 'The PHP "sodium" extension is required to verify licence keys.'];
+        }
+        $publicKey = base64_decode(SMS_LICENSE_PUBLIC_KEY, true);
+        if ($publicKey === false || strlen($publicKey) !== 32) {
+            return ['valid' => false, 'message' => 'The licence public key is missing or invalid.'];
+        }
+
+        $verified = false;
+        try {
+            $verified = sodium_crypto_sign_verify_detached($sig, $payload, $publicKey);
+        } catch (Throwable $e) {
+            $verified = false;
+        }
+        if (!$verified) {
+            return ['valid' => false, 'message' => 'Invalid license key. Please check for typos.'];
+        }
+    } else {
+        if (!SMS_LICENSE_ALLOW_LEGACY_HMAC) {
+            return ['valid' => false, 'message' => 'This license key uses an obsolete format. Please request a new key.'];
+        }
+        $sig     = substr($raw, -6);
+        $payload = substr($raw, 0, -6);
+        $expected = substr(hash_hmac('sha256', $payload, SMS_LICENSE_SECRET, true), 0, 6);
+        if (!hash_equals($expected, $sig)) {
+            return ['valid' => false, 'message' => 'Invalid license key. Please check for typos.'];
         }
     }
 
-    $sep = strrpos($payload, "\x1F");
-    if ($sep === false) {
+    $parsed = sms_license_parse_payload($payload);
+    if ($parsed === null) {
         return ['valid' => false, 'message' => 'Invalid license key payload.'];
     }
-
-    $boundName = substr($payload, 0, $sep);
-    $expiryTs  = unpack('N', substr($payload, $sep + 1))[1];
+    [$boundName, $expiryTs, $modules] = $parsed;
 
     $localName = sms_license_normalize_name($schoolName);
     if ($localName !== '' && $boundName !== $localName) {

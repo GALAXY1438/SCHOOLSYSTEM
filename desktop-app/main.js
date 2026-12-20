@@ -22,6 +22,7 @@ const { spawn } = require('child_process');
 const path = require('path');
 const fs = require('fs');
 const http = require('http');
+const https = require('https');
 const net = require('net');
 
 const PACKAGED = app.isPackaged;
@@ -49,8 +50,16 @@ const WEB_ROOT = PACKAGED ? path.join(SCHOOL_DIR, 'app') : BUNDLED_WEB;
 
 // Private PostgreSQL cluster for this school, created on first run when the
 // installer ships a bundled database engine.
+//
+// The port is NOT hard-coded. A brand-new school machine very often already
+// runs its own PostgreSQL on 5432 (or has another service on it), and binding
+// our private cluster to the same port would make the app talk to a foreign
+// server with the wrong credentials — a classic "new school install" failure.
+// So the port is chosen once (preferring 5432 when free) and remembered in
+// PG_PORT_FILE for every later launch.
 const PG_DATA = path.join(SCHOOL_DIR, 'pgdata');
-const PG_PORT = 5432;
+const PG_PORT_FILE = path.join(SCHOOL_DIR, '.pg-port');
+let PG_PORT = 5432;
 
 let phpProc = null;
 let pgStarted = false;
@@ -70,8 +79,9 @@ function copyDir(src, dest, skip = []) {
 }
 
 // Never overwrite these when refreshing a school's copy of the application:
-// its database settings, its "set-up complete" marker, and its own data.
-const SCHOOL_DATA_SKIP = ['node_modules', '.git', '.env', 'install.lock', 'backups', 'uploads'];
+// its database settings, its "set-up complete" marker, its own data, and its
+// runtime cache (which holds the verified control manifest).
+const SCHOOL_DATA_SKIP = ['node_modules', '.git', '.env', 'install.lock', 'backups', 'uploads', 'cache'];
 
 // Remembers which application version a school's local copy was taken from, so
 // a desktop update can refresh the code without touching the school's data.
@@ -141,15 +151,59 @@ function ensureEnvFile() {
     fs.writeFileSync(envPath, lines.join('\r\n'), 'utf8');
 }
 
+// Keep an existing .env pointing at the cluster's actual port (used when the
+// preferred port turns out to be taken at startup).
+function updateEnvDbPort() {
+    const envPath = path.join(WEB_ROOT, '.env');
+    try {
+        if (!fs.existsSync(envPath)) return;
+        let text = fs.readFileSync(envPath, 'utf8');
+        if (/^\s*DB_PORT\s*=/m.test(text)) {
+            text = text.replace(/^\s*DB_PORT\s*=.*$/m, 'DB_PORT=' + PG_PORT);
+        } else {
+            text = text.replace(/\r?\n?$/, '\r\n') + 'DB_PORT=' + PG_PORT + '\r\n';
+        }
+        fs.writeFileSync(envPath, text, 'utf8');
+    } catch (_) { /* ignore */ }
+}
+
 function ensureUploadFolders() {
     for (const sub of UPLOAD_SUBDIRS) {
         fs.mkdirSync(path.join(WEB_ROOT, 'uploads', sub), { recursive: true });
     }
 }
 
-function ensureSchoolFolders() {
+// Decide which TCP port this school's private PostgreSQL cluster uses.
+// Order of preference:
+//   1. A port we already chose on a previous launch (PG_PORT_FILE).
+//   2. The port recorded in this school's existing .env (older installs).
+//   3. 5432 if it is free, otherwise any free ephemeral port.
+async function resolvePgPort() {
+    try {
+        const saved = parseInt(fs.readFileSync(PG_PORT_FILE, 'utf8').trim(), 10);
+        if (Number.isInteger(saved) && saved > 0 && saved < 65536) return saved;
+    } catch (_) { /* not chosen yet */ }
+
+    try {
+        const env = fs.readFileSync(path.join(WEB_ROOT, '.env'), 'utf8');
+        const m = env.match(/^\s*DB_PORT\s*=\s*(\d+)/m);
+        if (m) return parseInt(m[1], 10);
+    } catch (_) { /* no existing env */ }
+
+    if (!(await isPortOpen(5432))) return 5432;
+    return getFreePort();
+}
+
+function persistPgPort() {
+    try { fs.writeFileSync(PG_PORT_FILE, String(PG_PORT), 'utf8'); } catch (_) { /* ignore */ }
+}
+
+async function ensureSchoolFolders() {
     fs.mkdirSync(SCHOOL_DIR, { recursive: true });
     fs.mkdirSync(LOG_DIR, { recursive: true });
+    // Resolve the database port BEFORE writing .env so the two always agree.
+    PG_PORT = await resolvePgPort();
+    persistPgPort();
     // First launch: clone the application locally so this school owns its files
     // and its own database from now on. On later launches after an update, the
     // same call refreshes the code while preserving the school's data.
@@ -163,13 +217,12 @@ function ensureSchoolFolders() {
 function findPhp() {
     const candidates = [
         path.join(BUNDLED_RUNTIME, 'php', 'php.exe'),
-        path.join(BUNDLED_RUNTIME, 'php', 'php'),
-        'C:\\php\\php.exe'
+        path.join(BUNDLED_RUNTIME, 'php', 'php')
     ];
     for (const c of candidates) {
         if (fs.existsSync(c)) return c;
     }
-    return 'php'; // fall back to PATH
+    return null; // no usable engine bundled — caller shows a clear error
 }
 
 function getFreePort() {
@@ -248,12 +301,27 @@ async function startBundledPostgres() {
     const initdb = findPgBin('initdb');
     const pgCtl = findPgBin('pg_ctl');
     if (!initdb || !pgCtl) return;              // no bundled engine — use whatever is installed
-    if (await isPortOpen(PG_PORT)) return;      // a database server is already running
+
+    const initialized = fs.existsSync(path.join(PG_DATA, 'PG_VERSION'));
+
+    if (await isPortOpen(PG_PORT)) {
+        if (initialized) {
+            // Our own cluster from a previous run is still listening — reuse it.
+            pgStarted = true;
+            return;
+        }
+        // The port is taken by a server we did not create (for example the
+        // school's own PostgreSQL). Move to a free port so we never talk to a
+        // foreign database using credentials it does not know.
+        PG_PORT = await getFreePort();
+        persistPgPort();
+        updateEnvDbPort();
+    }
 
     fs.mkdirSync(SCHOOL_DIR, { recursive: true });
     const logFile = path.join(LOG_DIR, 'postgres.log');
 
-    if (!fs.existsSync(path.join(PG_DATA, 'PG_VERSION'))) {
+    if (!initialized) {
         fs.mkdirSync(PG_DATA, { recursive: true });
         await runTool(initdb, ['-D', PG_DATA, '-U', 'admin', '-A', 'trust', '-E', 'UTF8', '--no-locale']);
     }
@@ -274,7 +342,8 @@ async function startBundledPostgres() {
         throw new Error(
             `The bundled database did not start (${e.message}).\n\n` +
             'If you opened the app with "Run as administrator", close it and open it ' +
-            'normally — the local database will not run elevated.'
+            'normally — the local database will not run elevated.\n\n' +
+            `Logs: ${logFile}`
         );
     }
     pgStarted = true;
@@ -311,11 +380,20 @@ function waitForServer(port, timeoutMs = 30000) {
 // ── PHP server lifecycle -----------------------------------------------------
 
 async function startPhpServer() {
-    ensureSchoolFolders();
+    await ensureSchoolFolders();
     await startBundledPostgres();
 
-    const port = await getFreePort();
     const php = findPhp();
+    if (!php) {
+        throw new Error(
+            'The bundled PHP engine is missing.\n\n' +
+            `Expected it at: ${path.join(BUNDLED_RUNTIME, 'php')}\n\n` +
+            'This usually means the installer did not ship the runtime folder. ' +
+            'Re-run the installer, or rebuild it with "npm run fetch-runtime" first.'
+        );
+    }
+
+    const port = await getFreePort();
     const logFile = path.join(LOG_DIR, 'php.log');
     const out = fs.openSync(logFile, 'a');
 
@@ -399,6 +477,123 @@ function logUpdate(line) {
     } catch (_) { /* logging must never break startup */ }
 }
 
+// Reads the optional control-plane configuration. It can be dropped either into
+// the school's data folder or next to the installed resources, and any of the
+// values can be overridden with an environment variable (useful for testing).
+// Expected shape:
+//   { "controlUrl": "https://control.example.com/api",
+//     "provider": "generic", "url": "https://control.example.com/updates" }
+function readUpdateConfig() {
+    const merged = {};
+    const candidates = [
+        path.join(SCHOOL_DIR, 'update-config.json'),
+        path.join(process.resourcesPath, 'update-config.json')
+    ];
+    for (const c of candidates) {
+        try {
+            if (!fs.existsSync(c)) continue;
+            Object.assign(merged, JSON.parse(fs.readFileSync(c, 'utf8')) || {});
+        } catch (e) {
+            logUpdate('Ignored update-config.json: ' + (e && e.message ? e.message : String(e)));
+        }
+    }
+    if (process.env.SMS_CONTROL_URL) merged.controlUrl = process.env.SMS_CONTROL_URL;
+    return merged;
+}
+
+function applyFeedOverride() {
+    const cfg = readUpdateConfig();
+    if (cfg && cfg.url) {
+        autoUpdater.setFeedURL({ provider: cfg.provider || 'generic', url: cfg.url });
+        logUpdate(`Using control-plane update feed: ${cfg.url}`);
+    }
+}
+
+// ── Control-plane channel (offline-safe) ─────────────────────────────────────
+// When the school has connectivity we (a) refresh the signed control manifest
+// the PHP app verifies offline, and (b) post a heartbeat so the owner can see
+// the school's last-seen time and version. Both are strictly best-effort: if the
+// school is offline, nothing happens and the app keeps working exactly as before.
+
+function httpRequestJson(url, { method = 'GET', body = null, timeout = 5000 } = {}) {
+    return new Promise((resolve, reject) => {
+        let lib;
+        try { lib = new URL(url).protocol === 'https:' ? https : http; }
+        catch (e) { return reject(e); }
+        const req = lib.request(url, { method, timeout }, (res) => {
+            let data = '';
+            res.on('data', (d) => { data += d; });
+            res.on('end', () => {
+                if (res.statusCode < 200 || res.statusCode >= 300) {
+                    return reject(new Error(`HTTP ${res.statusCode}`));
+                }
+                try { resolve(JSON.parse(data)); } catch (e) { reject(e); }
+            });
+        });
+        req.on('timeout', () => req.destroy(new Error('timeout')));
+        req.on('error', reject);
+        if (body) {
+            const payload = JSON.stringify(body);
+            req.setHeader('Content-Type', 'application/json');
+            req.setHeader('Content-Length', Buffer.byteLength(payload));
+            req.write(payload);
+        }
+        req.end();
+    });
+}
+
+function readEnvValue(key) {
+    try {
+        const env = fs.readFileSync(path.join(WEB_ROOT, '.env'), 'utf8');
+        const m = env.match(new RegExp('^\\s*' + key + '\\s*=\\s*(.+)$', 'm'));
+        return m ? m[1].trim().replace(/^["']|["']$/g, '') : '';
+    } catch (_) { return ''; }
+}
+
+// Fetch the owner's signed control manifest and cache it for the PHP app, which
+// verifies the signature offline before honouring a revocation.
+async function refreshControlManifest() {
+    const cfg = readUpdateConfig();
+    const base = (cfg.controlUrl || '').replace(/\/+$/, '');
+    if (!base) return;
+    try {
+        const doc = await httpRequestJson(base + '/control_manifest.php');
+        if (!doc || !doc.success || !doc.payload || !doc.signature) return;
+        const cacheDir = path.join(WEB_ROOT, 'cache');
+        fs.mkdirSync(cacheDir, { recursive: true });
+        fs.writeFileSync(
+            path.join(cacheDir, 'control_manifest.json'),
+            JSON.stringify({ payload: doc.payload, signature: doc.signature })
+        );
+        logUpdate('Refreshed control manifest from the control centre.');
+    } catch (e) {
+        logUpdate('Control manifest refresh skipped: ' + (e && e.message ? e.message : String(e)));
+    }
+}
+
+async function sendHeartbeat() {
+    const cfg = readUpdateConfig();
+    const base = (cfg.controlUrl || '').replace(/\/+$/, '');
+    if (!base) return;
+    const dbName = readEnvValue('DB_NAME') || 'sms1';
+    try {
+        await httpRequestJson(base + '/heartbeat.php', {
+            method: 'POST',
+            body: { db_name: dbName, app_version: app.getVersion() }
+        });
+        logUpdate(`Heartbeat sent for ${dbName} (v${app.getVersion()}).`);
+    } catch (e) {
+        logUpdate('Heartbeat skipped: ' + (e && e.message ? e.message : String(e)));
+    }
+}
+
+function setupControlChannel() {
+    if (!PACKAGED) return;
+    // Run both in the background so a slow/absent network never delays startup.
+    refreshControlManifest();
+    sendHeartbeat();
+}
+
 function setupAutoUpdate() {
     if (!PACKAGED) {
         logUpdate('Skipped update check: running from source, not an installed build.');
@@ -407,6 +602,7 @@ function setupAutoUpdate() {
 
     autoUpdater.autoDownload = false;          // ask the school before downloading
     autoUpdater.autoInstallOnAppQuit = true;
+    applyFeedOverride();                       // let the control plane redirect updates
 
     autoUpdater.on('checking-for-update', () => logUpdate('Checking GitHub for updates...'));
     autoUpdater.on('update-not-available', (info) => logUpdate(`Up to date (installed v${app.getVersion()}, latest v${info.version}).`));
@@ -477,6 +673,8 @@ if (!gotLock) {
 
         // Ask GitHub for a newer release in the background, once the window is up.
         setTimeout(setupAutoUpdate, 2500);
+        // Refresh the signed control manifest + report in (both optional).
+        setTimeout(setupControlChannel, 3500);
 
         app.on('activate', () => {
             if (BrowserWindow.getAllWindows().length === 0 && mainWindow === null) {
